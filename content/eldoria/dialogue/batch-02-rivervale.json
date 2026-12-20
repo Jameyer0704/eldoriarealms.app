@@ -164,18 +164,18 @@
     "rating": "pg13",
     "gift_taste": {
       "loved": [
-        "i-rv-rope-knot-bracelet",
-        "i-rv-cider-locket"
+        "i-rv-cider-locket",
+        "i-rv-spiced-draught"
       ],
       "liked": [
-        "i-rv-spiced-draught",
+        "i-harbor-lantern",
         "i-honey-cakes"
       ],
       "disliked": [
         "i-court-perfume"
       ],
       "hated": [
-        "i-rv-crown-bond"
+        "i-forged-seal-rubbing"
       ]
     },
     "lead_profile": {
@@ -197,7 +197,82 @@
       "milestone_scenes": [
         "kael-thornmantle-romance-closed-door",
         "kael-thornmantle-romance-confidant-closed-door"
-      ]
+      ],
+      "repo_id": "kael_rivervale",
+      "name": "Kael Thornmantle",
+      "pronouns": "he/him",
+      "species": "Human",
+      "archetype": "Charming Smuggler / Rogue",
+      "bond_gates": {
+        "stranger": {
+          "affection": 0
+        },
+        "acquaintance": {
+          "affection_min": 1,
+          "turns_min": 2
+        },
+        "friend": {
+          "affection_min": 3,
+          "trust_min": 2
+        },
+        "spark": {
+          "affection_min": 5,
+          "trust_min": 3,
+          "tension_max": 3,
+          "unlocks": "duet_magic"
+        },
+        "confidant": {
+          "affection_min": 6,
+          "trust_min": 5,
+          "secret_shared": true,
+          "mature_eligible": true
+        },
+        "beloved": {
+          "affection_min": 8,
+          "trust_min": 5,
+          "tension_below": 3,
+          "vow_accepted": true
+        }
+      },
+      "gift_taste": {
+        "loved": [
+          "i-rv-cider-locket",
+          "i-rv-spiced-draught"
+        ],
+        "liked": [
+          "i-harbor-lantern",
+          "i-honey-cakes"
+        ],
+        "disliked": [
+          "i-court-perfume"
+        ],
+        "hated": [
+          "i-forged-seal-rubbing"
+        ]
+      },
+      "schedule": {
+        "dawn": "loc-rivervale-quays",
+        "afternoon": "loc-rivervale-quays",
+        "dusk": "loc-lantern-bridge",
+        "night": "loc-tarnished-flagon"
+      },
+      "schedule_note": "Dawn/Afternoon Rivervale Quays; Dusk Lantern Bridge; Night Tarnished Flagon.",
+      "roster_arc": [
+        "Reach friend",
+        "Learn Gran's cellar debt",
+        "Swap Crown bond (DC 13)",
+        "Outrun toll guards on Lantern Bridge",
+        "Third-lamp midnight spark/vow"
+      ],
+      "relationship_model_preference": "open",
+      "relationship_model_note": "Open to polyamory (enthusiastic if honest).",
+      "home_invite": {
+        "eligible_from_stage": "beloved",
+        "requires": "bonded (tide-vow, leaf-vow or chosen ceremony) and a PlayerHome",
+        "note": "open-actions.md 2.5: bonded partners can be invited as PlayerHome residents."
+      },
+      "canon_source": "cast-roster.md",
+      "keepsake_item_id": "i-rv-cider-locket"
     }
   },
   {
@@ -566,19 +641,18 @@
     "rating": "pg13",
     "gift_taste": {
       "loved": [
-        "i-rv-moth-veil-pin",
         "i-rv-veiled-signet",
-        "i-rv-moth-wing-charm"
+        "i-ink-and-quill"
       ],
       "liked": [
-        "i-rv-rope-knot-bracelet",
-        "i-moth-marked-ribbon"
+        "i-dawn-lens",
+        "i-lark-song-box"
       ],
       "disliked": [
-        "i-honey-cakes"
+        "i-ferry-rope-bracelet"
       ],
       "hated": [
-        "i-rv-crown-bond"
+        "i-court-perfume"
       ]
     },
     "lead_profile": {
@@ -601,7 +675,81 @@
       "milestone_scenes": [
         "isyra-vale-romance-closed-door",
         "isyra-vale-romance-confidant-closed-door"
-      ]
+      ],
+      "repo_id": "isyra_veil",
+      "name": "Isyra Vale",
+      "species": "Half-Elf",
+      "archetype": "Velvet Spy / Veiled Circle Agent",
+      "bond_gates": {
+        "stranger": {
+          "affection": 0
+        },
+        "acquaintance": {
+          "affection_min": 1,
+          "turns_min": 2
+        },
+        "friend": {
+          "affection_min": 3,
+          "trust_min": 2
+        },
+        "spark": {
+          "affection_min": 5,
+          "trust_min": 3,
+          "tension_max": 3,
+          "unlocks": "duet_magic"
+        },
+        "confidant": {
+          "affection_min": 6,
+          "trust_min": 5,
+          "secret_shared": true,
+          "mature_eligible": true
+        },
+        "beloved": {
+          "affection_min": 8,
+          "trust_min": 5,
+          "tension_below": 3,
+          "vow_accepted": true
+        }
+      },
+      "gift_taste": {
+        "loved": [
+          "i-rv-veiled-signet",
+          "i-ink-and-quill"
+        ],
+        "liked": [
+          "i-dawn-lens",
+          "i-lark-song-box"
+        ],
+        "disliked": [
+          "i-ferry-rope-bracelet"
+        ],
+        "hated": [
+          "i-court-perfume"
+        ]
+      },
+      "schedule": {
+        "morning": "loc-hesk-orchard",
+        "afternoon": "loc-hesk-orchard",
+        "dusk": "loc-cider-cellar",
+        "night": "loc-cider-cellar"
+      },
+      "schedule_note": "Morning/Afternoon Hesk Orchard; Dusk/Night Cider Cellar (rivervale.cider-cellar).",
+      "roster_arc": [
+        "Reach friend",
+        "Decode dead-drop behind third cask",
+        "Tail Crown ink-runner (Stealth DC 14)",
+        "Choose to save or burn informant",
+        "Secret safehouse confession"
+      ],
+      "relationship_model_preference": "open",
+      "relationship_model_note": "Open to polyamory (enthusiastic if honest).",
+      "home_invite": {
+        "eligible_from_stage": "beloved",
+        "requires": "bonded (tide-vow, leaf-vow or chosen ceremony) and a PlayerHome",
+        "note": "open-actions.md 2.5: bonded partners can be invited as PlayerHome residents."
+      },
+      "canon_source": "cast-roster.md",
+      "keepsake_item_id": "i-rv-moth-wing-charm"
     }
   },
   {
@@ -957,6 +1105,99 @@
       "stage_greetings": 6,
       "milestone_scenes": [
         "miri-lark-romance-closed-door"
+      ],
+      "repo_id": "miri_lark",
+      "name": "Miri",
+      "pronouns": "she/her",
+      "age": 28,
+      "species": "Human",
+      "archetype": "Playful Innkeeper / Confidante",
+      "bond_gates": {
+        "stranger": {
+          "affection": 0
+        },
+        "acquaintance": {
+          "affection_min": 1,
+          "turns_min": 2
+        },
+        "friend": {
+          "affection_min": 3,
+          "trust_min": 2
+        },
+        "spark": {
+          "affection_min": 5,
+          "trust_min": 3,
+          "tension_max": 3,
+          "unlocks": "duet_magic"
+        },
+        "confidant": {
+          "affection_min": 6,
+          "trust_min": 5,
+          "secret_shared": true,
+          "mature_eligible": true
+        },
+        "beloved": {
+          "affection_min": 8,
+          "trust_min": 5,
+          "tension_below": 3,
+          "vow_accepted": true
+        }
+      },
+      "gift_taste": {
+        "loved": [
+          "i-lark-song-box",
+          "i-honey-cakes"
+        ],
+        "liked": [
+          "i-pear-blossom-comb",
+          "i-harbor-lantern"
+        ],
+        "disliked": [
+          "i-forged-seal-rubbing"
+        ],
+        "hated": [
+          "i-court-perfume"
+        ]
+      },
+      "schedule": {
+        "dawn": "loc-lantern-lark",
+        "morning": "loc-lantern-lark",
+        "afternoon": "loc-salt-market",
+        "dusk": "loc-lantern-lark",
+        "night": "loc-lantern-lark"
+      },
+      "schedule_note": "Dawn-Night The Lantern & Lark; Afternoon Salt Market.",
+      "roster_arc": [
+        "Reach friend",
+        "Inspect forged guest-book page",
+        "Track courier note to Rivervale cellar",
+        "Clear her tavern from Crown auditors (DC 13)",
+        "Midnight hearth confession"
+      ],
+      "relationship_model_preference": "open",
+      "relationship_model_note": "Open to polyamory (enthusiastic if honest).",
+      "home_invite": {
+        "eligible_from_stage": "beloved",
+        "requires": "bonded (tide-vow, leaf-vow or chosen ceremony) and a PlayerHome",
+        "note": "open-actions.md 2.5: bonded partners can be invited as PlayerHome residents."
+      },
+      "canon_source": "cast-roster.md",
+      "keepsake_item_id": "i-rv-pressed-blossom"
+    },
+    "gift_taste": {
+      "loved": [
+        "i-lark-song-box",
+        "i-honey-cakes"
+      ],
+      "liked": [
+        "i-pear-blossom-comb",
+        "i-harbor-lantern"
+      ],
+      "disliked": [
+        "i-forged-seal-rubbing"
+      ],
+      "hated": [
+        "i-court-perfume"
       ]
     }
   },
@@ -1275,6 +1516,99 @@
       "stage_greetings": 6,
       "milestone_scenes": [
         "cael-maren-romance-closed-door"
+      ],
+      "repo_id": "cael_maren",
+      "name": "Lord Cael Maren",
+      "pronouns": "he/him",
+      "age": 29,
+      "species": "Human",
+      "archetype": "Brooding Noble / Guarded Heir",
+      "bond_gates": {
+        "stranger": {
+          "affection": 0
+        },
+        "acquaintance": {
+          "affection_min": 1,
+          "turns_min": 2
+        },
+        "friend": {
+          "affection_min": 3,
+          "trust_min": 2
+        },
+        "spark": {
+          "affection_min": 5,
+          "trust_min": 3,
+          "tension_max": 3,
+          "unlocks": "duet_magic"
+        },
+        "confidant": {
+          "affection_min": 6,
+          "trust_min": 5,
+          "secret_shared": true,
+          "mature_eligible": true
+        },
+        "beloved": {
+          "affection_min": 8,
+          "trust_min": 5,
+          "tension_below": 3,
+          "vow_accepted": true
+        }
+      },
+      "gift_taste": {
+        "loved": [
+          "i-court-perfume",
+          "i-brass-star-chart"
+        ],
+        "liked": [
+          "i-dawn-lens",
+          "i-ink-and-quill"
+        ],
+        "disliked": [
+          "i-honey-cakes"
+        ],
+        "hated": [
+          "i-ferry-rope-bracelet"
+        ]
+      },
+      "schedule": {
+        "dawn": "loc-maren-manor",
+        "morning": "loc-maren-manor",
+        "afternoon": "loc-maren-manor",
+        "dusk": "loc-lantern-lark",
+        "night": "loc-maren-manor"
+      },
+      "schedule_note": "Dawn-Afternoon & Night Maren Manor; Dusk Lantern & Lark / Moon Garden.",
+      "roster_arc": [
+        "Reach friend",
+        "Confront Crown clerks at Manor",
+        "Trace scraped receipt to Rivervale",
+        "Expose Bailiff Vane's forgery (DC 13)",
+        "Rain-swept manor gallery vow"
+      ],
+      "relationship_model_preference": "exclusive",
+      "relationship_model_note": "Prefers exclusivity; declines polyamory cleanly with zero hostility, staying Close Friend.",
+      "home_invite": {
+        "eligible_from_stage": "beloved",
+        "requires": "bonded (tide-vow, leaf-vow or chosen ceremony) and a PlayerHome",
+        "note": "open-actions.md 2.5: bonded partners can be invited as PlayerHome residents."
+      },
+      "canon_source": "cast-roster.md",
+      "keepsake_item_id": "i-rv-silver-lantern-charm"
+    },
+    "gift_taste": {
+      "loved": [
+        "i-court-perfume",
+        "i-brass-star-chart"
+      ],
+      "liked": [
+        "i-dawn-lens",
+        "i-ink-and-quill"
+      ],
+      "disliked": [
+        "i-honey-cakes"
+      ],
+      "hated": [
+        "i-ferry-rope-bracelet"
       ]
     }
   },
@@ -2541,5 +2875,804 @@
     ],
     "audience": "all",
     "rating": "pg13"
+  },
+  {
+    "id": "tomas-briar-greeting-stranger",
+    "npc_id": "tomas-briar",
+    "context": "greeting",
+    "conditions": {
+      "stage": "stranger"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the priory garden, a man with rolled linen sleeves looks up from a bed of herbs. \"You're hurt somewhere,\" he says gently. \"Everyone who comes to Rivervale is, one way or another. I'm Tomas Redfern. I keep the priory's remedies.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "His golden-amber eyes are warm and watchful. \"If you need anything mended, come find me. If you need anything hidden, I'll pretend I didn't hear it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "tomas-briar-greeting-acquaintance",
+    "npc_id": "tomas-briar",
+    "context": "greeting",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You came back,\" Tomas says, and the smile reaches his eyes. \"Most people only visit when they're bleeding.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "tomas-briar-greeting-friend",
+    "npc_id": "tomas-briar",
+    "context": "greeting",
+    "conditions": {
+      "stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "He sets down his mortar. \"Sit with me a while. The herbs can wait, and I've missed talking to someone who isn't a prior.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "tomas-briar-greeting-spark",
+    "npc_id": "tomas-briar",
+    "context": "greeting",
+    "conditions": {
+      "stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Tomas looks up, and something soft and unguarded crosses his face. \"I was hoping you'd come,\" he says quietly. \"Is that all right to say?\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "tomas-briar-greeting-confidant",
+    "npc_id": "tomas-briar",
+    "context": "greeting",
+    "conditions": {
+      "stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"There you are.\" He reaches for your hand, then pauses, waiting. \"Stay close today? The moon is waxing, and I feel steadier when you're near.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "tomas-briar-greeting-beloved",
+    "npc_id": "tomas-briar",
+    "context": "greeting",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Tomas crosses the garden to meet you, smiling like dawn. \"Come here,\" he says softly. \"I've been waiting all morning to see you.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "tomas-briar-dialogue-options",
+    "npc_id": "tomas-briar",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "(Options offered when the beat is quiet or rising; free typing always works.)",
+        "choices": [
+          {
+            "text": "wit: Ask Tomas what grows in the priory garden",
+            "intent": "ask"
+          },
+          {
+            "text": "Ask Tomas about the full moon",
+            "intent": "ask"
+          },
+          {
+            "text": "heart: Tell Tomas something true about your own scars",
+            "intent": "confide"
+          },
+          {
+            "text": "heart: Tell Tomas his hands are gentle",
+            "intent": "flirt"
+          },
+          {
+            "text": "wit: Challenge Tomas to name every herb in the orchard",
+            "intent": "challenge"
+          },
+          {
+            "text": "risk: Offer to stand with Tomas if a hunter comes",
+            "intent": "protect"
+          },
+          {
+            "text": "heart: Ask Tomas how he bears the curse",
+            "intent": "comfort"
+          },
+          {
+            "text": "heart: Offer Tomas a gift from your satchel",
+            "intent": "give_gift"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      "ask",
+      "confide",
+      "flirt",
+      "challenge",
+      "protect",
+      "comfort",
+      "give_gift"
+    ],
+    "gift_taste": {
+      "loved": [
+        "i-rv-spiced-draught",
+        "i-honey-cakes"
+      ],
+      "liked": [
+        "i-rv-cider-locket",
+        "i-harbor-lantern"
+      ],
+      "disliked": [
+        "i-forged-seal-rubbing"
+      ],
+      "hated": [
+        "i-ll-silver-hairpin"
+      ]
+    },
+    "rating": "pg13",
+    "lead_profile": {
+      "repo_id": "tomas_briar",
+      "name": "Tomas Redfern",
+      "gender": "man",
+      "pronouns": "he/him",
+      "age": 31,
+      "species": "Werewolf",
+      "role": "Priory healer and herbalist",
+      "archetype": "Gentle Healer / Cursed Protector",
+      "look": "Warm golden-amber eyes, tousled auburn hair, rolled linen sleeves showing faint silver scars, leather apothecary satchel.",
+      "personality": "Soft-spoken, attentive, fiercely feral only when someone threatens you",
+      "want": "A cure, or control, over his full-moon curse.",
+      "romanceable": true,
+      "romance_quest_ids": [
+        "q-rv-tomas-wolf-moon"
+      ],
+      "arc_stages": [
+        "stranger",
+        "acquaintance",
+        "friend",
+        "spark",
+        "confidant",
+        "beloved"
+      ],
+      "bond_gates": {
+        "stranger": {
+          "affection": 0
+        },
+        "acquaintance": {
+          "affection_min": 1,
+          "turns_min": 2
+        },
+        "friend": {
+          "affection_min": 3,
+          "trust_min": 2
+        },
+        "spark": {
+          "affection_min": 5,
+          "trust_min": 3,
+          "tension_max": 3,
+          "unlocks": "duet_magic"
+        },
+        "confidant": {
+          "affection_min": 6,
+          "trust_min": 5,
+          "secret_shared": true,
+          "mature_eligible": true
+        },
+        "beloved": {
+          "affection_min": 8,
+          "trust_min": 5,
+          "tension_below": 3,
+          "vow_accepted": true
+        }
+      },
+      "stage_greetings": 6,
+      "milestone_scenes": [
+        "tomas-briar-milestone-acquaintance",
+        "tomas-briar-milestone-friend",
+        "tomas-briar-milestone-spark",
+        "tomas-briar-milestone-confidant",
+        "tomas-briar-milestone-beloved"
+      ],
+      "keepsake_item_id": "i-tomas-moon-herb-charm",
+      "gift_taste": {
+        "loved": [
+          "i-rv-spiced-draught",
+          "i-honey-cakes"
+        ],
+        "liked": [
+          "i-rv-cider-locket",
+          "i-harbor-lantern"
+        ],
+        "disliked": [
+          "i-forged-seal-rubbing"
+        ],
+        "hated": [
+          "i-ll-silver-hairpin"
+        ]
+      },
+      "schedule": {
+        "dawn": "loc-rivervale-priory",
+        "morning": "loc-rivervale-priory",
+        "afternoon": "loc-hesk-orchard",
+        "dusk": "loc-lantern-bridge",
+        "night": "loc-lantern-bridge"
+      },
+      "schedule_note": "Dawn–Afternoon Rivervale Priory & Hesk Orchard; Dusk/Night Lantern Bridge edge.",
+      "schedule_rooms": {
+        "dusk": "west-stair",
+        "night": "west-stair"
+      },
+      "portrait_brief": "Tomas Redfern, man, 31, werewolf healer. Warm golden-amber eyes, tousled auburn hair, rolled linen sleeves showing faint silver scars, a leather apothecary satchel. Gentle, attentive expression with a quiet strength; unmistakably adult. Set: priory herb garden, orchard rows, lantern-lit bridge edge. Portraits: neutral, warm, guarded, hurt. Locked cartoon style per art-direction.md; suggestive at most in the steamy tier.",
+      "relationship_model_preference": "conditional",
+      "relationship_model_note": "Conditional: needs trust >= 6 and reassurance.",
+      "home_invite": {
+        "eligible_from_stage": "beloved",
+        "requires": "bonded (tide-vow, leaf-vow or chosen ceremony) and a PlayerHome",
+        "note": "open-actions.md 2.5: bonded partners can be invited as PlayerHome residents."
+      },
+      "mature_beats": {
+        "steamy": "spark/confidant, non-explicit",
+        "explicit": "single earned milestone at confidant/beloved, behind LEGAL_GATE_EXPLICIT_ENABLED, geo check and the 10% cap"
+      },
+      "canon_source": "cast-roster.md"
+    }
+  },
+  {
+    "id": "tomas-briar-gift-loved",
+    "npc_id": "tomas-briar",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "loved"
+    },
+    "bond_event": "gift_loved",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "He smiles, slow and surprised, and holds it as if it were warm. \"You remembered what I like,\" he says quietly. \"Most people remember what I am.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "tomas-briar-gift-liked",
+    "npc_id": "tomas-briar",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "liked"
+    },
+    "bond_event": "gift_liked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "He turns it over carefully, mindful of his scarred hands. \"That's kind,\" he says. \"Thank you. I'll keep it close.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "tomas-briar-gift-disliked",
+    "npc_id": "tomas-briar",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "disliked"
+    },
+    "bond_event": "gift_disliked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "His smile stays gentle, but he sets it down. \"A forgery,\" he says softly. \"I've seen what those cost people. I'd rather not keep one.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "tomas-briar-gift-hated",
+    "npc_id": "tomas-briar",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "hated"
+    },
+    "bond_event": "gift_hated",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "He draws back before his fingers touch it, breath catching. \"Silver,\" he says quietly. \"It burns me. Please, keep it away.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "tomas-briar-memory-tomas-lean-in",
+    "npc_id": "tomas-briar",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "tomas_lean_in"
+    },
+    "memory": {
+      "text": "You leaned in when Tomas made his vow in the dawn meadow.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The meadow at dawn,\" he says softly. \"I think of it every time the light comes up.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "tomas-briar-memory-tomas-not-yet",
+    "npc_id": "tomas-briar",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "tomas_not_yet"
+    },
+    "memory": {
+      "text": "You told Tomas 'not yet' in the dawn meadow.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Not yet,\" he repeats gently. \"That's all right. I'm patient. Healers have to be.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "tomas-briar-memory-tomas-romance-declined",
+    "npc_id": "tomas-briar",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "tomas_romance_declined"
+    },
+    "memory": {
+      "text": "You chose to keep things a friendship with Tomas.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Friends, then,\" he says, smiling. \"I'd be lucky to have you as one.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "tomas-briar-memory-hunter-faced",
+    "npc_id": "tomas-briar",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "tomas_hunter_faced"
+    },
+    "memory": {
+      "text": "You stood with Tomas when the hunter tracking him came to Rivervale.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You stood beside me when he came,\" Tomas says quietly. \"No one has done that before.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "tomas-briar-quest-tomas-wolf-moon",
+    "npc_id": "tomas-briar",
+    "context": "quest:q-rv-tomas-wolf-moon",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"There's a moon-herb that grows in the Hesk orchard,\" Tomas says. \"It won't cure me. But it keeps the change gentle.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Would you help me gather it before the next full moon?\"",
+        "choices": [
+          {
+            "text": "heart: Of course. Show me where it grows.",
+            "bond_delta": 1
+          },
+          {
+            "text": "wit: Only if you tell me what it costs.",
+            "bond_delta": 0
+          }
+        ]
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "tomas-briar-milestone-acquaintance",
+    "npc_id": "tomas-briar",
+    "context": "romance:acquaintance",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "milestone": {
+      "stage": "acquaintance",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the priory cloister, Tomas binds a cut on your hand with careful fingers. \"There,\" he says. \"You'll heal clean. Come back if it aches.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "tomas-briar-milestone-friend",
+    "npc_id": "tomas-briar",
+    "context": "romance:friend",
+    "conditions": {
+      "stage": "friend"
+    },
+    "milestone": {
+      "stage": "friend",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the orchard at afternoon, Tomas shows you the moon-herb's silver leaves. \"It only opens near the full moon,\" he says. \"Like me, I suppose.\" He smiles, a little sad."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "tomas-briar-milestone-spark",
+    "npc_id": "tomas-briar",
+    "context": "romance:spark",
+    "conditions": {
+      "stage": "spark"
+    },
+    "milestone": {
+      "stage": "spark",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "At the edge of the Lantern Bridge at dusk, Tomas stands close enough that you feel the warmth of him. \"I'm careful with everyone,\" he says. \"With you, I keep forgetting to be.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "tomas-briar-milestone-confidant",
+    "npc_id": "tomas-briar",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "milestone": {
+      "stage": "confidant",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "After the storm, Tomas sits beside you, fever-warm. \"I'm afraid of what I become,\" he says quietly. \"But I'm more afraid of losing you to it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "tomas-briar-milestone-beloved",
+    "npc_id": "tomas-briar",
+    "context": "romance:beloved",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "milestone": {
+      "stage": "beloved",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the meadow at dawn, Tomas takes your hands. \"My people make promises at first light,\" he says. \"I won't ask unless you want it. But I want you to know mine.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "tomas-briar-beat-competence",
+    "npc_id": "tomas-briar",
+    "context": "idle",
+    "fantasy_beats": [
+      "competence",
+      "power"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "A fever runs through the priory's guests, and the usual remedies fail. You find the right blend before anyone else does. Tomas watches you work, then smiles. \"You have a healer's hands,\" he says. \"And a better eye than mine.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "tomas-briar-beat-chosen",
+    "npc_id": "tomas-briar",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "fantasy_beats": [
+      "being_chosen",
+      "\"The prior offered me a quiet post far upriver,\" Tomas says. \"No hunters, no questions.\" He looks at you steadily. \"I said no. I'd rather stay where you are.\""
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc"
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "tomas-briar-beat-tenderness",
+    "npc_id": "tomas-briar",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "fantasy_beats": [
+      "tenderness_after_danger",
+      "\"Sit,\" Tomas says gently. \"Let me see that.\" His hands are warm and careful as he binds the cut. \"You stepped in front of me. Let me take care of you now.\""
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc"
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "tomas-briar-beat-protection",
+    "npc_id": "tomas-briar",
+    "context": "idle",
+    "fantasy_beats": [
+      "protection_both_ways",
+      "loyal_companion"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The hunter's crossbow rises toward you. Tomas moves faster than you thought anyone could, placing himself between you and the bolt, a low growl in his chest. When the danger turns toward him, you are already at his side."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "tomas-briar-romance-closed-door",
+    "npc_id": "tomas-briar",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the orchard at dusk, the apple leaves stir. Tomas stands close, warm and careful. \"May I?\" he asks softly. If you lean in, he meets you halfway, and his kiss is gentle and warm. Fade to black as the lanterns light along the river."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "tomas-briar-romance-confidant-closed-door",
+    "npc_id": "tomas-briar",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the apothecary loft, morning light falls across the herbs. Tomas draws close and stops, smiling. \"Tell me to stop and I'm gone,\" he says. If you pull him near, his kiss is slow and sure. Fade to black as the birds wake outside."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "tomas-briar-mature-slow-burn",
+    "npc_id": "tomas-briar",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "slow-burn",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Tomas",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "tomas-briar-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on.",
+      "text": "In the apothecary loft, morning light falls across the herbs. Tomas draws close and stops, smiling. \"Tell me to stop and I'm gone,\" he says. If you pull him near, his kiss is slow and sure. Fade to black as the birds wake outside."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The loft is warm with the scent of drying herbs. Tomas sits beside you, fever-warm from the change, and looks at you with quiet longing. \"If you'd rather not,\" he says softly, \"say so, and I'll walk you down to the garden.\" If you stay, he lifts a careful hand to your cheek and waits one heartbeat longer. Then he kisses you, slow and gentle. Fade to black as the rain softens on the roof."
+      }
+    ],
+    "afterglow": "Tomas tells you he has not slept through a full moon in years. \"Last night I did,\" he says quietly. \"Because you stayed.\""
+  },
+  {
+    "id": "tomas-briar-mature-steamy",
+    "npc_id": "tomas-briar",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "steamy",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Tomas",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "tomas-briar-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on.",
+      "text": "In the apothecary loft, morning light falls across the herbs. Tomas draws close and stops, smiling. \"Tell me to stop and I'm gone,\" he says. If you pull him near, his kiss is slow and sure. Fade to black as the birds wake outside."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "During the storm, Tomas holds your hands in his fever-warm ones, a low plea in his voice to stay close. \"Tell me you want this,\" he says. When you do, the careful gentleness in him gives way to something warmer. His kiss deepens; his hands find your waist, patient and sure, and he breathes your name like a promise. Heat, breath and the sound of rain carry the scene until the door closes softly behind you both."
+      }
+    ],
+    "afterglow": "Tomas tells you he has not slept through a full moon in years. \"Last night I did,\" he says quietly. \"Because you stayed.\""
+  },
+  {
+    "id": "tomas-briar-mature-explicit",
+    "npc_id": "tomas-briar",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "explicit",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false,
+      "explicit_text_gate": "LEGAL_GATE_EXPLICIT_ENABLED",
+      "fallback_heat_if_gate_off": "steamy",
+      "guidelines_block": "M3"
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Tomas",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "tomas-briar-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on and the explicit-text gate is ON.",
+      "text": "In the apothecary loft, morning light falls across the herbs. Tomas draws close and stops, smiling. \"Tell me to stop and I'm gone,\" he says. If you pull him near, his kiss is slow and sure. Fade to black as the birds wake outside."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Morning light fills the sun-warmed apothecary loft, the day after the full moon. Tomas sits beside you on soft linen, calm now, and looks at you with open tenderness. \"Tell me to stop and I'm gone,\" he says. When you draw him close, he kisses you slowly, as if he has all the time in the world. He undresses you gently, pausing whenever you pause, smiling when you reach for him in turn. He draws you down into the warm linen and takes his time, lips and hands tracing your skin, learning what makes you breathe his name. When you move together it is heated and tender, gentle and sure. Afterward he lies against you, fingers tracing idle lines along your arm. \"Stay,\" he murmurs. \"The moon is gone, and I'm still here.\""
+      }
+    ],
+    "afterglow": "Tomas tells you he has not slept through a full moon in years. \"Last night I did,\" he says quietly. \"Because you stayed.\"",
+    "geo_block": [
+      "SD",
+      "OH",
+      "IA"
+    ],
+    "fallback_when_geo_blocked": "steamy",
+    "m3_conformance": "Adults 21+ (Tomas 31 per cast-roster.md), player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow. Sun-warmed apothecary loft, morning after the full moon; Tomas is 31. Single earned milestone; occasional beat inside the 10% cap."
   }
 ]

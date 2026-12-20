@@ -15,7 +15,9 @@
     "giftable": true,
     "gift_npc_ids": [
       "seraphine-dumont",
-      "cael-maren"
+      "cael-maren",
+      "voss-valen",
+      "calista-vane"
     ],
     "reactions": {
       "seraphine-dumont": {
@@ -25,6 +27,14 @@
       "cael-maren": {
         "kind": "gift_loved",
         "text": "He looks at the ribbon for a long moment. \"You know what this says, here.\" He doesn't give it back."
+      },
+      "voss-valen": {
+        "kind": "gift_loved",
+        "text": "He lifts it to his face and smiles, slow and dangerous. \"You know exactly what you're doing,\" he murmurs. \"How refreshing.\""
+      },
+      "calista-vane": {
+        "kind": "gift_loved",
+        "text": "She winds it around one jeweled finger and smiles, slow and pleased. \"Oh, you do know how to play,\" she says. \"And you meant it. That's rarer.\""
       }
     },
     "dice_bonuses": [
@@ -74,8 +84,12 @@
     ],
     "reactions": {
       "seraphine-dumont": {
-        "kind": "gift_loved",
+        "kind": "gift_liked",
         "text": "She turns it in the light. \"You kept it sharp. Good.\""
+      },
+      "tomas-briar": {
+        "kind": "gift_hated",
+        "text": "He draws back before his fingers touch it, breath catching. \"Silver,\" he says quietly. \"It burns me. Please, keep it away.\""
       }
     },
     "dice_bonuses": [
@@ -433,5 +447,101 @@
       "mechanical": "Legendary. +3 Persuasion; reveals a sincere promise once per rest.",
       "itemType": "relic"
     }
+  },
+  {
+    "id": "i-cassian-crimson-signet",
+    "repo_id": "i_cassian_crimson_signet",
+    "name": "Crimson Signet Ring",
+    "kind": "gift",
+    "story_kind": "keepsake",
+    "rarity": "rare",
+    "slot": "accessory",
+    "value_gp": 120,
+    "keepsake_from": "voss-valen",
+    "description": "A dark silver signet set with a deep crimson stone.",
+    "story": "A dark silver signet set with a deep crimson stone.",
+    "look": "Dark silver band, crimson stone cut like a drop of wine.",
+    "lore": "Cassian wore this ring as a mark of his sire-bond to the Queen. When the bond broke, he had the crest filed smooth. He gives it only to someone he chose freely.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "voss-valen"
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "persuasion",
+        "bonus": 1
+      }
+    ],
+    "effects": [
+      {
+        "stat": "persuasion",
+        "amount": 1
+      }
+    ],
+    "reactions": {
+      "voss-valen": {
+        "kind": "gift_loved",
+        "text": "\"You kept it,\" he says softly. \"I hoped you would.\""
+      }
+    },
+    "quest_ids": [
+      "q-ll-cassian-blood-velvet"
+    ],
+    "rating": "pg13",
+    "region_id": "llerivalen",
+    "library": {
+      "sensory": "Dark silver band, crimson stone cut like a drop of wine.",
+      "mechanical": "Keepsake from Cassian. +1 persuasion.",
+      "itemType": "keepsake"
+    },
+    "canon_status": "proposed in cast backfill; keepsake not named in cast-roster.md"
+  },
+  {
+    "id": "i-calista-emerald-hair-comb",
+    "repo_id": "i_calista_emerald_hair_comb",
+    "name": "Emerald Court Comb",
+    "kind": "gift",
+    "story_kind": "keepsake",
+    "rarity": "rare",
+    "slot": "accessory",
+    "value_gp": 120,
+    "keepsake_from": "calista-vane",
+    "description": "A gold hair comb set with small emeralds.",
+    "story": "A gold hair comb set with small emeralds.",
+    "look": "Gold teeth, three emeralds, a tiny thorn engraved on the spine.",
+    "lore": "Calista wore this comb the night she tore up the Queen's decree. She gives it only to someone she chose over the court.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "calista-vane"
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "persuasion",
+        "bonus": 1
+      }
+    ],
+    "effects": [
+      {
+        "stat": "persuasion",
+        "amount": 1
+      }
+    ],
+    "reactions": {
+      "calista-vane": {
+        "kind": "gift_loved",
+        "text": "\"You kept it,\" she says softly. \"I hoped you would.\""
+      }
+    },
+    "quest_ids": [
+      "q-ll-calista-thorns-wine"
+    ],
+    "rating": "pg13",
+    "region_id": "llerivalen",
+    "library": {
+      "sensory": "Gold teeth, three emeralds, a tiny thorn engraved on the spine.",
+      "mechanical": "Keepsake from Calista. +1 persuasion.",
+      "itemType": "keepsake"
+    },
+    "canon_status": "proposed in cast backfill; keepsake not named in cast-roster.md"
   }
 ]

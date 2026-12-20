@@ -1,0 +1,670 @@
+[
+  {
+    "id": "i-fh-iron-ring",
+    "repo_id": "i_fh_iron_ring",
+    "name": "Cold-Iron Oath Ring",
+    "kind": "gift",
+    "story_kind": "keepsake",
+    "rarity": "rare",
+    "slot": "accessory",
+    "value_gp": 120,
+    "keepsake_from": "theron-ashvein",
+    "description": "A plain band of cold iron forged at Blackmere's gate, dark and heavy, warm only against skin.",
+    "story": "A plain band of cold iron forged at Blackmere's gate.",
+    "look": "Dark cold iron, unpolished, a faint wolf scratched inside the band.",
+    "lore": "Forged at Blackmere's gate. Northern knights swear Wolf-Oaths palm-to-palm over cold iron, and a ring of it is given only to the one they would defend above any lord. Theron Ashvein gives this one when his oath is spoken. Theron: keepsake; triggers Wolf-Oath dialogue.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "theron-ashvein"
+    ],
+    "effects": [
+      {
+        "stat": "ac",
+        "amount": 1
+      },
+      {
+        "stat": "intimidation",
+        "amount": 1
+      }
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "intimidation",
+        "bonus": 1
+      }
+    ],
+    "passive_effect": "+1 AC.",
+    "reactions": {
+      "theron-ashvein": {
+        "kind": "gift_loved",
+        "text": "He turns the ring once in his palm. \"You kept it. Then you know what it means.\""
+      },
+      "brenna-kestrel": {
+        "kind": "gift_loved",
+        "text": "Her grin falters, then comes back softer. \"Cold iron. You don't give this lightly, and neither do I. I'll wear it.\""
+      },
+      "freya-stonehelm": {
+        "kind": "gift_loved",
+        "text": "She laughs, delighted, and slides it onto her thumb. \"Ha! Now that's a northern gift.\""
+      },
+      "torin-skaldsson": {
+        "kind": "gift_loved",
+        "text": "He closes his great hand around it. \"Iron remembers every oath spoken over it. I'll remember this one.\""
+      }
+    },
+    "worn_in_scenes": {
+      "npc_id": "theron-ashvein",
+      "trust_delta": 1
+    },
+    "quest_ids": [
+      "q-fh-theron-name"
+    ],
+    "drop_from": "q-fh-theron-name",
+    "canon_status": "canon: items-catalog.md Frosthold keepsake (Theron).",
+    "mech": "Rare accessory keepsake. +1 AC, +1 Intimidation.",
+    "region_id": "frosthold",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Dark cold iron, unpolished, a faint wolf scratched inside the band.",
+      "mechanical": "Rare accessory keepsake. +1 AC, +1 Intimidation.",
+      "itemType": "keepsake"
+    }
+  },
+  {
+    "id": "i-boss-wolf-mantle",
+    "repo_id": "i_boss_wolf_mantle",
+    "name": "Wolf Mantle of Blackmere",
+    "kind": "boss",
+    "story_kind": "boss_drop",
+    "rarity": "epic",
+    "slot": "cloak",
+    "catalog_rarity": "boss_drop",
+    "value_note": "Priceless (unsellable)",
+    "description": "A frost-silver wolf pelt torn from Blackmere's battlements, heavy and warm, the fur rimed with ice that never melts.",
+    "story": "A frost-silver wolf pelt torn from Blackmere's battlements.",
+    "look": "Frost-silver fur, scarred leather lining, iron clasp shaped like a wolf's jaw.",
+    "lore": "Frost-silver wolf pelt torn from Blackmere's battlements. General Korr wore it as regent of the Iron Gates, bought with Crown coin. Theron: \"Wear it so the north remembers who freed them.\"",
+    "giftable": false,
+    "effects": [
+      {
+        "stat": "ac",
+        "amount": 2
+      },
+      {
+        "stat": "intimidation",
+        "amount": 2
+      }
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "intimidation",
+        "bonus": 2
+      }
+    ],
+    "passive_effect": "+2 AC. Cold resistance; the first hit taken each fight is reduced by 5.",
+    "reactions": {
+      "theron-ashvein": {
+        "kind": "gift_liked",
+        "text": "\"Wear it so the north remembers who freed them.\""
+      }
+    },
+    "quest_ids": [
+      "q-fh-wolf-oath"
+    ],
+    "drop_from": "boss-general-korr",
+    "canon_status": "canon: items-catalog.md Boss 3 General Korr drop.",
+    "mech": "Boss drop cloak. +2 AC, +2 Intimidation. Cold resistance; first hit taken each fight reduced by 5.",
+    "region_id": "frosthold",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Frost-silver fur, scarred leather lining, iron clasp shaped like a wolf's jaw.",
+      "mechanical": "Boss drop cloak. +2 AC, +2 Intimidation. Cold resistance; first hit taken each fight reduced by 5.",
+      "itemType": "boss_drop"
+    }
+  },
+  {
+    "id": "i-fh-kestrel-pin",
+    "repo_id": "i_fh_kestrel_pin",
+    "name": "Kestrel Feather Pin",
+    "kind": "gift",
+    "story_kind": "keepsake",
+    "rarity": "uncommon",
+    "value_gp": 60,
+    "keepsake_from": "brenna-kestrel",
+    "description": "An iron pin shaped like a kestrel's feather, the edges nicked from years on a cloak clasp.",
+    "story": "An iron pin shaped like a kestrel's feather, the edges nicked from years on a cloak clasp.",
+    "look": "An iron pin shaped like a kestrel's feather, the edges nicked from years on a cloak clasp.",
+    "lore": "Brenna Kestrel's mother pinned it to Brenna's first cloak the day she swore to win back her hold's honour. Brenna gives it only to someone who beat her fairly and never once looked down on her.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "brenna-kestrel"
+    ],
+    "effects": [
+      {
+        "stat": "athletics",
+        "amount": 1,
+        "condition": "in combat"
+      }
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "athletics",
+        "bonus": 1,
+        "condition": "in combat"
+      }
+    ],
+    "reactions": {
+      "brenna-kestrel": {
+        "kind": "gift_loved",
+        "text": "She pins it to your cloak herself, briskly, as if it were nothing. \"Don't lose it. I'll know.\""
+      }
+    },
+    "worn_in_scenes": {
+      "npc_id": "brenna-kestrel",
+      "trust_delta": 1
+    },
+    "quest_ids": [
+      "q-fh-brenna-steel-pride"
+    ],
+    "mech": "Keepsake. +1 Athletics in combat.",
+    "region_id": "frosthold",
+    "rating": "pg13",
+    "library": {
+      "sensory": "An iron pin shaped like a kestrel's feather, the edges nicked from years on a cloak clasp.",
+      "mechanical": "Keepsake. +1 Athletics in combat.",
+      "itemType": "keepsake"
+    }
+  },
+  {
+    "id": "i-fh-hearthstone-bead",
+    "repo_id": "i_fh_hearthstone_bead",
+    "name": "Stonehelm Hearthstone Bead",
+    "kind": "gift",
+    "story_kind": "keepsake",
+    "rarity": "uncommon",
+    "value_gp": 60,
+    "keepsake_from": "freya-stonehelm",
+    "description": "A bead chipped from a dwarf clan's hearthstone, warm grey stone carved with a small flame.",
+    "story": "A bead chipped from a dwarf clan's hearthstone, warm grey stone carved with a small flame.",
+    "look": "A bead chipped from a dwarf clan's hearthstone, warm grey stone carved with a small flame.",
+    "lore": "When the Stonehelm hall was frost-shattered, Freya kept one chip of its hearthstone. She gives a bead of it to someone who helped her carry it home, and who can match her laugh.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "freya-stonehelm"
+    ],
+    "effects": [
+      {
+        "stat": "constitution_saves",
+        "amount": 1,
+        "condition": "against cold"
+      }
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "constitution_saves",
+        "bonus": 1,
+        "condition": "against cold"
+      }
+    ],
+    "reactions": {
+      "freya-stonehelm": {
+        "kind": "gift_loved",
+        "text": "She presses it into your palm and folds your fingers over it. \"Warm as the old hall. Keep it close.\""
+      }
+    },
+    "worn_in_scenes": {
+      "npc_id": "freya-stonehelm",
+      "trust_delta": 1
+    },
+    "quest_ids": [
+      "q-fh-freya-songs-hearth"
+    ],
+    "mech": "Keepsake. +1 Constitution_saves against cold.",
+    "region_id": "frosthold",
+    "rating": "pg13",
+    "library": {
+      "sensory": "A bead chipped from a dwarf clan's hearthstone, warm grey stone carved with a small flame.",
+      "mechanical": "Keepsake. +1 Constitution_saves against cold.",
+      "itemType": "keepsake"
+    }
+  },
+  {
+    "id": "i-fh-skald-verse-ring",
+    "repo_id": "i_fh_skald_verse_ring",
+    "name": "Skald's Verse Ring",
+    "kind": "gift",
+    "story_kind": "keepsake",
+    "rarity": "uncommon",
+    "value_gp": 60,
+    "keepsake_from": "torin-skaldsson",
+    "description": "A bone-and-iron ring engraved with a line of northern verse too worn to read.",
+    "story": "A bone-and-iron ring engraved with a line of northern verse too worn to read.",
+    "look": "A bone-and-iron ring engraved with a line of northern verse too worn to read.",
+    "lore": "Torin Skaldsson carved the ring with the first verse of his clan's forbidden ballad. He gives it to someone who heard the ballad and kept it safe.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "torin-skaldsson"
+    ],
+    "effects": [
+      {
+        "stat": "performance",
+        "amount": 1,
+        "condition": "when speaking or singing"
+      }
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "performance",
+        "bonus": 1,
+        "condition": "when speaking or singing"
+      }
+    ],
+    "reactions": {
+      "torin-skaldsson": {
+        "kind": "gift_loved",
+        "text": "He turns the ring so the verse faces you. \"Now you carry the line I could not sing aloud.\""
+      }
+    },
+    "worn_in_scenes": {
+      "npc_id": "torin-skaldsson",
+      "trust_delta": 1
+    },
+    "quest_ids": [
+      "q-fh-torin-skald-blade"
+    ],
+    "mech": "Keepsake. +1 Performance when speaking or singing.",
+    "region_id": "frosthold",
+    "rating": "pg13",
+    "library": {
+      "sensory": "A bone-and-iron ring engraved with a line of northern verse too worn to read.",
+      "mechanical": "Keepsake. +1 Performance when speaking or singing.",
+      "itemType": "keepsake"
+    }
+  },
+  {
+    "id": "i-fh-spiced-wine",
+    "repo_id": "i_fh_spiced_wine",
+    "name": "Blackmere Spiced Wine",
+    "kind": "consumable",
+    "story_kind": "consumable",
+    "rarity": "common",
+    "value_gp": 10,
+    "description": "Hot red wine steeped with northern spices, served in clay cups in the Blackmere Mead Hall.",
+    "story": "Hot red wine steeped with northern spices.",
+    "look": "Deep red wine steaming in a clay cup, smelling of clove and pine resin.",
+    "lore": "The Mead Hall's answer to the cold. Northerners say a cup of it can warm a frozen argument as well as frozen hands.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "freya-stonehelm",
+      "brenna-kestrel",
+      "theron-ashvein",
+      "torin-skaldsson"
+    ],
+    "use": {
+      "label": "Drink",
+      "effect": {
+        "type": "heal",
+        "amount": "2d6+2",
+        "clears": "1 scratch"
+      },
+      "consumes": true
+    },
+    "reactions": {
+      "freya-stonehelm": {
+        "kind": "gift_liked",
+        "text": "She drains half in one gulp. \"Good. Now the other half's yours, if you can keep up.\""
+      },
+      "brenna-kestrel": {
+        "kind": "gift_liked",
+        "text": "\"Bribery,\" she says, and drinks it anyway."
+      },
+      "theron-ashvein": {
+        "kind": "gift_liked",
+        "text": "He nods his thanks and holds the cup in both hands until it cools."
+      },
+      "torin-skaldsson": {
+        "kind": "gift_liked",
+        "text": "\"Warm wine and good company. That's two verses already.\""
+      }
+    },
+    "quest_ids": [
+      "q-fh-daily-letters"
+    ],
+    "drop_from": "loc-blackmere-mead-hall",
+    "mech": "Use: heal 2d6+2 HP, clears 1 scratch.",
+    "region_id": "frosthold",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Deep red wine steaming in a clay cup, smelling of clove and pine resin.",
+      "mechanical": "Use: heal 2d6+2 HP, clears 1 scratch.",
+      "itemType": "consumable"
+    }
+  },
+  {
+    "id": "i-fh-wolf-fur-cloak",
+    "repo_id": "i_fh_wolf_fur_cloak",
+    "name": "Northern Wolf-Fur Cloak",
+    "kind": "gear",
+    "story_kind": "gear",
+    "rarity": "uncommon",
+    "slot": "cloak",
+    "value_gp": 90,
+    "description": "A heavy cloak of grey wolf fur with an iron clasp, made for the Frosthold wind.",
+    "story": "A heavy cloak of grey wolf fur with an iron clasp.",
+    "look": "Thick grey fur, leather ties, an iron clasp shaped like a wolf's head.",
+    "lore": "Every northern rider owns one. The fur is combed with pine resin so the snow slides off.",
+    "giftable": true,
+    "gift_npc_ids": [
+      "theron-ashvein"
+    ],
+    "effects": [
+      {
+        "stat": "cold_resistance",
+        "amount": 1
+      }
+    ],
+    "dice_bonuses": [],
+    "passive_effect": "Advantage on saving throws against extreme cold.",
+    "reactions": {
+      "theron-ashvein": {
+        "kind": "gift_liked",
+        "text": "\"Good fur. You'll need it up here.\""
+      }
+    },
+    "drop_from": "loc-blackmere-mead-hall",
+    "mech": "Uncommon cloak. Advantage on saves against extreme cold.",
+    "region_id": "frosthold",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Thick grey fur, leather ties, an iron clasp shaped like a wolf's head.",
+      "mechanical": "Uncommon cloak. Advantage on saves against extreme cold.",
+      "itemType": "gear"
+    }
+  },
+  {
+    "id": "i-fh-gate-iron-shield",
+    "repo_id": "i_fh_gate_iron_shield",
+    "name": "Iron Gate Shield",
+    "kind": "gear",
+    "story_kind": "gear",
+    "rarity": "rare",
+    "slot": "shield",
+    "value_gp": 160,
+    "description": "A black iron shield banded like the Iron Gates, dented by rams and fire.",
+    "story": "A black iron shield banded like the Iron Gates.",
+    "look": "Black iron, three riveted bands, frost caught in the dents.",
+    "lore": "Carried by the gate guard of Blackmere. The dents are counted as honours; a smooth shield means its bearer never stood at the gate.",
+    "giftable": false,
+    "effects": [
+      {
+        "stat": "ac",
+        "amount": 2
+      }
+    ],
+    "dice_bonuses": [],
+    "passive_effect": "+2 AC.",
+    "quest_ids": [
+      "q-fh-wolf-oath"
+    ],
+    "drop_from": "loc-iron-gates",
+    "mech": "Rare shield. +2 AC.",
+    "region_id": "frosthold",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Black iron, three riveted bands, frost caught in the dents.",
+      "mechanical": "Rare shield. +2 AC.",
+      "itemType": "gear"
+    }
+  },
+  {
+    "id": "i-fh-korrs-orders",
+    "repo_id": "i_fh_korrs_orders",
+    "name": "Korr's Burned-Village Orders",
+    "kind": "key",
+    "story_kind": "quest",
+    "rarity": "rare",
+    "value_note": "Quest item",
+    "description": "A scorched sheet of orders in General Korr's hand, sealed with a scorched wolf, commanding a border village burned.",
+    "story": "Scorched orders commanding a border village burned.",
+    "look": "Vellum browned at the edges, hard black script, a scorched wolf seal.",
+    "lore": "The orders General Korr wrote for the border village, and then blamed on Theron Ashvein when Theron refused to carry them out. Found in Korr's command tent, they prove the exile's innocence.",
+    "giftable": false,
+    "quest_ids": [
+      "q-fh-theron-name",
+      "q-fh-wolf-oath"
+    ],
+    "drop_from": "loc-korrs-camp",
+    "mech": "Quest item. Proof of Theron's innocence.",
+    "region_id": "frosthold",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Vellum browned at the edges, hard black script, a scorched wolf seal.",
+      "mechanical": "Quest item. Proof of Theron's innocence.",
+      "itemType": "quest"
+    }
+  },
+  {
+    "id": "i-fh-ashvein-banner",
+    "repo_id": "i_fh_ashvein_banner",
+    "name": "Ashvein House Banner",
+    "kind": "key",
+    "story_kind": "quest",
+    "rarity": "rare",
+    "value_note": "Quest item",
+    "description": "A grey wool banner stitched with a wolf beneath falling ash, taken when House Ashvein was disgraced.",
+    "story": "A grey wool banner stitched with a wolf beneath falling ash.",
+    "look": "Grey wool, smoke-stained, a wolf worked in darker thread under flecks of ash.",
+    "lore": "The banner of House Ashvein hung in the Spared Village hall until Theron was exiled and it was taken away. Reclaiming it restores his house's name before the holds.",
+    "giftable": false,
+    "quest_ids": [
+      "q-fh-theron-name"
+    ],
+    "drop_from": "loc-korrs-camp",
+    "canon_status": "proposed: cast-roster.md names the step 'Reclaim his house banner'; banner design and location are mine.",
+    "mech": "Quest item. Restores House Ashvein's name.",
+    "region_id": "frosthold",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Grey wool, smoke-stained, a wolf worked in darker thread under flecks of ash.",
+      "mechanical": "Quest item. Restores House Ashvein's name.",
+      "itemType": "quest"
+    }
+  },
+  {
+    "id": "i-fh-stonehelm-hearthstone",
+    "repo_id": "i_fh_stonehelm_hearthstone",
+    "name": "Stonehelm Hearthstone",
+    "kind": "key",
+    "story_kind": "quest",
+    "rarity": "uncommon",
+    "value_note": "Quest item",
+    "description": "A broad grey hearthstone carved with the Stonehelm clan's flame, cold to the touch away from its hall.",
+    "story": "A grey hearthstone carved with the Stonehelm clan's flame.",
+    "look": "Grey stone, a carved flame, one corner chipped away.",
+    "lore": "The hearthstone of Freya Stonehelm's clan, carried from their frost-shattered hall and later stolen from the Blackmere Forge shelf. A clan without its hearthstone cannot rebuild.",
+    "giftable": false,
+    "quest_ids": [
+      "q-fh-freya-songs-hearth"
+    ],
+    "drop_from": "loc-korrs-camp",
+    "canon_status": "proposed: cast-roster.md names 'Recover her clan's hearthstone'; the theft is mine.",
+    "mech": "Quest item. Lets the Stonehelm clan rebuild.",
+    "region_id": "frosthold",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Grey stone, a carved flame, one corner chipped away.",
+      "mechanical": "Quest item. Lets the Stonehelm clan rebuild.",
+      "itemType": "quest"
+    }
+  },
+  {
+    "id": "i-fh-ashbound-pay-writ",
+    "repo_id": "i_fh_ashbound_pay_writ",
+    "name": "Crown Pay Writ",
+    "kind": "collectible",
+    "story_kind": "collectible",
+    "rarity": "uncommon",
+    "value_note": "Quest item",
+    "description": "A writ of payment from Llerivalen to the Ashbound Companies, sealed with a gold hollow circlet.",
+    "story": "A Crown writ paying the Ashbound Companies.",
+    "look": "Cream vellum, neat court script, a gold hollow circlet pressed in wax.",
+    "lore": "Found in the pay chest at Korr's camp. It shows Crown gold paying the Companies to hold the Iron Gates, one more thread in the border war that hides the mass erasures.",
+    "giftable": false,
+    "quest_ids": [
+      "q-fh-ashbound-company-coin"
+    ],
+    "drop_from": "loc-korrs-camp",
+    "mech": "Collectible. Proof that Crown coin paid the Companies.",
+    "region_id": "frosthold",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Cream vellum, neat court script, a gold hollow circlet pressed in wax.",
+      "mechanical": "Collectible. Proof that Crown coin paid the Companies.",
+      "itemType": "collectible"
+    }
+  },
+  {
+    "id": "i-fh-raven-summons",
+    "repo_id": "i_fh_raven_summons",
+    "name": "Frosthold Raven Summons",
+    "kind": "collectible",
+    "story_kind": "collectible",
+    "rarity": "common",
+    "value_note": "Quest item",
+    "description": "A scrap of vellum carried north-to-south by an ash-black raven, sealed with a wolf in black wax.",
+    "story": "A raven-borne summons from Frosthold.",
+    "look": "Curled vellum, black wax wolf seal, a single ash-black feather stuck to it.",
+    "lore": "Blackmere burns. Come north. One of the summons the ash-black ravens carried to Silvergale at the end of Chapter 5.",
+    "giftable": false,
+    "quest_ids": [
+      "q-fh-wolf-oath"
+    ],
+    "drop_from": "frosthold-road",
+    "mech": "Collectible. The summons that called you north.",
+    "region_id": "frosthold",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Curled vellum, black wax wolf seal, a single ash-black feather stuck to it.",
+      "mechanical": "Collectible. The summons that called you north.",
+      "itemType": "collectible"
+    }
+  },
+  {
+    "id": "i-fh-ember-pact-sketch",
+    "repo_id": "i_fh_ember_pact_sketch",
+    "name": "Ember Pact Blade Sketch",
+    "kind": "collectible",
+    "story_kind": "collectible",
+    "rarity": "rare",
+    "value_note": "Quest item",
+    "description": "A charcoal sketch of a long blade with a rune-lit fuller, annotated in an Emberforge smith's shorthand.",
+    "story": "A sketch of a rune-lit blade in Emberforge shorthand.",
+    "look": "Smudged charcoal on heavy paper, a blade drawn true, notes crowded in the margins.",
+    "lore": "Found among the Companies' papers. The notes describe a blade that can shatter the Hollow Crown, and warn that the Crown's assassins have been sent to Ironspire. It points the way to Emberforge.",
+    "giftable": false,
+    "quest_ids": [
+      "q-fh-ember-blade-sketch"
+    ],
+    "drop_from": "loc-korrs-camp",
+    "canon_status": "proposed: expands Korr's dying words (main-story.md ch 6) into a findable clue.",
+    "mech": "Collectible. Clue pointing to Cindervow in Emberforge.",
+    "region_id": "frosthold",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Smudged charcoal on heavy paper, a blade drawn true, notes crowded in the margins.",
+      "mechanical": "Collectible. Clue pointing to Cindervow in Emberforge.",
+      "itemType": "collectible"
+    }
+  },
+  {
+    "id": "i-leg-wolf-oath-iron",
+    "repo_id": "i_leg_wolf_oath_iron",
+    "name": "Iron of the First Wolf-Oath",
+    "kind": "legendary",
+    "story_kind": "relic",
+    "rarity": "legendary",
+    "slot": "focus",
+    "value_note": "Priceless (unsellable)",
+    "description": "A bar of cold iron worn smooth by generations of clasped hands, faintly warm where oaths were sworn over it.",
+    "story": "A bar of cold iron worn smooth by generations of clasped hands.",
+    "look": "Dark iron, palm-polished in the middle, faint oath-marks along its length.",
+    "lore": "The cold iron of the Iron Hearth, over which the first northern Wolf-Oath was spoken palm-to-palm. It is said to grow warm when an oath nearby is true, and cold when one is broken. After the Iron Gates were freed, the holds offered it to the one who stood with them.",
+    "giftable": false,
+    "effects": [
+      {
+        "stat": "ac",
+        "amount": 1
+      },
+      {
+        "stat": "oathbinding_spell",
+        "amount": 2
+      }
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "oathbinding",
+        "bonus": 2
+      }
+    ],
+    "passive_effect": "Once per long rest, an ally you have sworn to protect within 30 ft takes half damage from one attack (Oathbinding).",
+    "quest_ids": [
+      "q-fh-wolf-oath"
+    ],
+    "drop_from": "loc-iron-hearth",
+    "canon_status": "proposed: items-catalog.md lists no Frosthold legendary; needs Wren's ruling.",
+    "mech": "Legendary focus. +1 AC, +2 Oathbinding. Once per long rest, a sworn-protected ally takes half damage.",
+    "region_id": "frosthold",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Dark iron, palm-polished in the middle, faint oath-marks along its length.",
+      "mechanical": "Legendary focus. +1 AC, +2 Oathbinding. Once per long rest, a sworn-protected ally takes half damage.",
+      "itemType": "relic"
+    }
+  },
+  {
+    "id": "i-boss-korr-halberd",
+    "repo_id": "i_boss_korr_halberd",
+    "name": "Korr's Frost-Bitten Halberd",
+    "kind": "boss",
+    "story_kind": "boss_drop",
+    "rarity": "epic",
+    "slot": "weapon",
+    "catalog_rarity": "boss_drop",
+    "value_note": "Priceless (unsellable)",
+    "description": "General Korr's long halberd, its blade rimed with frost that bites deeper than steel.",
+    "story": "General Korr's frost-rimed halberd.",
+    "look": "Black haft, a broad hooked blade furred with white frost.",
+    "lore": "The halberd Korr swept across the battlements in his Iron Shieldwall. It was taken from the frozen parapet where it stuck after his fall.",
+    "giftable": false,
+    "effects": [
+      {
+        "stat": "attack",
+        "amount": 1
+      },
+      {
+        "stat": "cold_damage",
+        "amount": 1
+      }
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "attack",
+        "bonus": 1
+      }
+    ],
+    "passive_effect": "On a hit, deal +1d4 cold damage.",
+    "quest_ids": [
+      "q-fh-wolf-oath"
+    ],
+    "drop_from": "boss-general-korr",
+    "canon_status": "proposed: second Boss 3 drop; bosses.md lists only i_boss_wolf_mantle.",
+    "mech": "Boss drop weapon. +1 attack; +1d4 cold damage on hit.",
+    "region_id": "frosthold",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Black haft, a broad hooked blade furred with white frost.",
+      "mechanical": "Boss drop weapon. +1 attack; +1d4 cold damage on hit.",
+      "itemType": "boss_drop"
+    }
+  }
+]

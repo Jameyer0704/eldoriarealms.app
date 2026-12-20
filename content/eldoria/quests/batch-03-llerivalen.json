@@ -287,9 +287,36 @@
           }
         ],
         "next": [
-          "balcony-confession"
+          "malcor-trap"
         ],
         "scene": "The secret lock clicks under her silver hairpin. Inside, portraits watch from the walls, and one is turned to the stone. Seraphine kneels by a cabinet and draws out a slim bundle of pages. \"Everyone the Crown unmade,\" she says quietly. \"Someone should remember them. I decided it would be me.\""
+      },
+      {
+        "id": "malcor-trap",
+        "title": "Malcor's trap",
+        "objective": "Survive Malcor's trap in the Privy Gallery",
+        "journal_text": "Get yourself and Seraphine out of the trap Malcor set in the Privy Gallery. Insight or Athletics, DC 14.",
+        "location_id": "loc-privy-gallery",
+        "room_id": "portrait-wall",
+        "npc_ids": [
+          "seraphine-dumont",
+          "lord-inquisitor-malcor"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Insight/Athletics",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The cabinet door slams and a needle-thin blade scores your sleeve. Seraphine pulls you through the portrait passage a heartbeat before the guards arrive. You escape with the catalogue, but Malcor now knows someone has read it.",
+        "next": [
+          "balcony-confession"
+        ],
+        "scene": "A soft click behind you. The gallery door locks, and thin wires glint across the portrait wall, strung like a harp. \"Malcor,\" Seraphine breathes. \"He knew.\" Footsteps approach on the stair. She looks at you, calm cracking for the first time. \"Together, then.\"",
+        "fantasy_beats": [
+          "protection_both_ways",
+          "power"
+        ]
       },
       {
         "id": "balcony-confession",
@@ -403,7 +430,7 @@
       ],
       "text": "200 XP, the Razor Silver Hairpin, and Seraphine's Confidant gate."
     },
-    "notes": "quest-library step 4 names spark/confidant; rewards name the confidant gate, so the milestone is confidant. Mature variant allowed at confidant."
+    "notes": "quest-library step 4 names spark/confidant; rewards name the confidant gate, so the milestone is confidant. Mature variant allowed at confidant. Cast backfill: extended from 4 to 5 steps to match the roster arc (4) Survive Malcor's trap; new step id malcor-trap inserted before balcony-confession."
   },
   {
     "id": "q-ll-crown-favor",
@@ -856,5 +883,464 @@
       "text": "40 XP and a shared moment (+1 affinity, +1 trust, -1 tension) with the companion present.",
       "bond_note": "npc_id 'companion' means whichever present friend+ companion the player chooses."
     }
+  },
+  {
+    "id": "q-ll-cassian-blood-velvet",
+    "repo_id": "q_ll_cassian_blood_velvet",
+    "title": "Blood & Velvet",
+    "kind": "romance",
+    "repo_kind": "romance",
+    "region": "llerivalen",
+    "region_id": "llerivalen",
+    "romance_npc_id": "voss-valen",
+    "giver_npc_id": "voss-valen",
+    "summary": "Lord Cassian Valen trades barbs with you at court, then proposes a forced alliance at the masquerade. Earn his trust, accept the alliance, let him ask permission before tasting a drop of blood, help him break Vespera's hold over his sire-bond, and meet him on the rooftop at midnight.",
+    "start_when": {
+      "type": "bond",
+      "npc_id": "voss-valen",
+      "stage": "friend"
+    },
+    "rating": "pg13",
+    "start_step_id": "cassian-friend",
+    "steps": [
+      {
+        "id": "cassian-friend",
+        "title": "Barbs at court",
+        "objective": "Trade verbal barbs with Cassian and reach Friend",
+        "journal_text": "Trade verbal barbs with Lord Cassian Valen until he counts you a friend.",
+        "location_id": "loc-sunken-court",
+        "room_id": "ballroom",
+        "npc_ids": [
+          "voss-valen"
+        ],
+        "complete_when": {
+          "type": "bond",
+          "npc_id": "voss-valen",
+          "stage": "friend"
+        },
+        "next": [
+          "masquerade-alliance"
+        ]
+      },
+      {
+        "id": "masquerade-alliance",
+        "title": "A forced alliance",
+        "objective": "Accept Cassian's alliance at the masquerade",
+        "journal_text": "Meet Cassian at the masquerade and decide whether to accept his alliance.",
+        "location_id": "loc-sunken-court",
+        "room_id": "ballroom",
+        "npc_ids": [
+          "voss-valen"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "voss-valen"
+        },
+        "next": [
+          "permission-drop"
+        ],
+        "scene": "Behind a pillar of drowned marble, Cassian catches your sleeve. \"The Queen's guards are asking about you,\" he murmurs. \"And about me. I'd rather we were a problem together than separately.\" He offers his arm, and waits."
+      },
+      {
+        "id": "permission-drop",
+        "title": "A drop, asked for",
+        "objective": "Answer Cassian when he asks permission before tasting a drop of blood",
+        "journal_text": "Cassian asks permission before tasting a drop of your blood. Answer him. Persuasion or Insight, DC 14.",
+        "location_id": "loc-llerivalen-masked-gallery",
+        "room_id": "mirror-walk",
+        "npc_ids": [
+          "voss-valen"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Persuasion/Insight",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "You hesitate, and Cassian steps back at once, hands open. \"Then no,\" he says quietly. \"Never without your word.\" The moment passes, and he does not ask again tonight.",
+        "choices_note": "Refusing costs nothing.",
+        "next": [
+          "break-sire-bond"
+        ],
+        "scene": "In the mirror-walk, Cassian stops a careful distance away. \"I need a drop,\" he says softly. \"To read the Queen's hold on me. But I will not take it.\" He meets your eyes. \"May I? Say no, and it's no.\"",
+        "milestone": {
+          "stage": "spark",
+          "label": "A moment with Lord Cassian Valen",
+          "note": "Spark stage: stays closed-door (PG-13); Mature Mode intimacy begins at Confidant."
+        }
+      },
+      {
+        "id": "break-sire-bond",
+        "title": "The sire-bond",
+        "objective": "Help Cassian destroy Vespera's hold over his sire-bond",
+        "journal_text": "Help Cassian break Vespera's hold over his sire-bond in the Privy Vault. Arcana, DC 15.",
+        "location_id": "loc-privy-vault",
+        "room_id": "ink-wells",
+        "npc_ids": [
+          "voss-valen"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Arcana",
+          "dc": 15
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The bond snaps partway and lashes back. Cassian staggers, and you catch him. The hold is weakened, not broken, and Vespera will feel the strain. You will need another chance.",
+        "on_complete": [
+          {
+            "type": "set_flag",
+            "flag": "cassian_sire_bond_broken"
+          }
+        ],
+        "next": [
+          "rooftop-vow"
+        ],
+        "scene": "In the cold of the Privy Vault, black ink trembles in the wells. Cassian kneels beside them, jaw tight. \"Her hold runs through this,\" he says. \"Break it with me.\""
+      },
+      {
+        "id": "rooftop-vow",
+        "title": "Rooftop midnight",
+        "objective": "Meet Cassian on the rooftop at midnight",
+        "journal_text": "Meet Cassian on the rooftop above the Sunken Court at midnight and answer what he asks.",
+        "location_id": "loc-glass-masquerade-balcony",
+        "room_id": "balcony-rail",
+        "npc_ids": [
+          "voss-valen"
+        ],
+        "requires_time": [
+          "night"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "cassian-rooftop-vow"
+        },
+        "next": {
+          "branch": "cassian-rooftop-vow",
+          "options": {
+            "lean_in": [],
+            "not_yet": [],
+            "friendship": []
+          }
+        },
+        "scene": "Midnight lays silver over the drowned spires. Cassian waits at the balcony rail, coat unfastened, the city quiet below. \"I am free of her,\" he says. \"And I find I want to spend that freedom with you.\" He doesn't move closer. \"I'm not asking for a vow. I'm asking whether you want me close.\"",
+        "choices": [
+          {
+            "branch": "lean_in",
+            "text": "Lean in",
+            "sets_flags": [
+              "cassian_lean_in"
+            ]
+          },
+          {
+            "branch": "not_yet",
+            "text": "Not yet",
+            "sets_flags": [
+              "cassian_not_yet"
+            ]
+          },
+          {
+            "branch": "friendship",
+            "text": "Keep this a friendship",
+            "sets_flags": [
+              "cassian_romance_declined"
+            ]
+          }
+        ],
+        "scene_if_romance_declined": "Cassian inclines his head. \"Then friends,\" he says. \"I have had few worth keeping.\"",
+        "milestone": {
+          "stage": "confidant",
+          "label": "A moment with Lord Cassian Valen",
+          "buttons": [
+            "Lean in",
+            "Not yet",
+            "Keep this a friendship"
+          ],
+          "skip_if_romance_declined": true
+        },
+        "mature_variant": {
+          "rating": "mature",
+          "min_stage": "confidant",
+          "requires": "Mature Mode on (signed-in 18+ account with attestation), player initiates or clearly accepts",
+          "skip_if_romance_declined": true,
+          "heat": {
+            "slow_burn": "Candlelight flickers in the shadowed gallery. Cassian stands close, velvet voice low. \"If you'd rather not,\" he says softly, \"say so, and I'll see you safely to your door.\" If you stay, he lifts cool fingers to your cheek and waits one heartbeat longer. Then he kisses you, slow and certain. Fade to black as the candles gutter.",
+            "steamy": "In a shadowed gallery, Cassian's cool lips brush your cheek, and he stops there. \"May I?\" he asks softly. \"Tell me you want this.\" When you do, his restraint gives way to something warmer. His kiss deepens; his hands settle at your waist, patient and sure. Heat, breath and candlelit shadow carry the scene until the gallery door closes softly behind you both.",
+            "explicit": "The door of Cassian's candlelit crimson suite closes behind you. He sets aside his evening coat and looks at you, unguarded at last. \"Tell me to stop and I'm gone,\" he says. When you draw him close, he kisses you with a hunger held back for years. He undresses you slowly, pausing whenever you pause, smiling when you reach for him in turn. He draws you down onto crimson silk and takes his time, lips and hands tracing your skin, learning what makes you breathe his name. When you move together it is heated and tender, possessive only in the way you welcome. Afterward he lies against you, cool fingers tracing idle lines along your arm. \"Stay,\" he murmurs. \"The night is long, and I would spend it with you.\""
+          },
+          "consent": {
+            "check_in": "Tell me to stop and I'm gone.",
+            "choices": [
+              "heart: Stay with Cassian",
+              "Fade to black",
+              "Step back"
+            ],
+            "decline_penalty": "none"
+          },
+          "afterglow": "Cassian tells you the sire-bond is broken. \"I chose you freely,\" he says quietly. \"Remember that, when the court says otherwise.\"",
+          "explicit_requires": "LEGAL_GATE_EXPLICIT_ENABLED on; otherwise explicit falls back to steamy",
+          "pg13_base": "scene",
+          "text_only": true,
+          "characters_min_age": 21,
+          "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+          "explicit_cadence": {
+            "role": "occasional_beat",
+            "max_share_of_turns": 0.1,
+            "chainable": false,
+            "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+          },
+          "explicit_geo_block": [
+            "SD",
+            "OH",
+            "IA"
+          ],
+          "explicit_fallback_when_geo_blocked": "steamy",
+          "setting_note": "Candlelit crimson suite in the Sunken Court, at night; Cassian is 34."
+        }
+      }
+    ],
+    "rewards": {
+      "xp": 220,
+      "item_ids": [
+        "i-cassian-crimson-signet"
+      ],
+      "bond": [
+        {
+          "npc_id": "voss-valen",
+          "kind": "confided"
+        }
+      ],
+      "text": "220 XP, the Crimson Signet Ring keepsake from Cassian, and Cassian's Confidant stage."
+    },
+    "notes": "Cast backfill from cast-roster.md 5-step arc (Blood & Velvet). New lead for this region.",
+    "chapter": 4
+  },
+  {
+    "id": "q-ll-calista-thorns-wine",
+    "repo_id": "q_ll_calista_thorns_wine",
+    "title": "Crown of Thorns & Wine",
+    "kind": "romance",
+    "repo_kind": "romance",
+    "region": "llerivalen",
+    "region_id": "llerivalen",
+    "romance_npc_id": "calista-vane",
+    "giver_npc_id": "calista-vane",
+    "summary": "Duchess Calista Moreau starts as your political rival at court. Outmaneuver her, accept her wicked truce, debate her in the wine cellar, stand by her when she defects from Vespera to save you, and meet her in the palace garden.",
+    "start_when": {
+      "type": "bond",
+      "npc_id": "calista-vane",
+      "stage": "friend"
+    },
+    "rating": "pg13",
+    "start_step_id": "calista-outmaneuver",
+    "steps": [
+      {
+        "id": "calista-outmaneuver",
+        "title": "A rival at court",
+        "objective": "Outmaneuver Duchess Calista at court",
+        "journal_text": "Outmaneuver Duchess Calista Moreau at court. Persuasion, DC 14.",
+        "location_id": "loc-marble-spires",
+        "room_id": "spire-bridge",
+        "npc_ids": [
+          "calista-vane"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Persuasion",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "Calista wins the exchange with a smile, and the salon applauds her. But she lingers afterward, curious. \"Again tomorrow,\" she says. \"I want to see if you learn.\"",
+        "next": [
+          "calista-truce"
+        ]
+      },
+      {
+        "id": "calista-truce",
+        "title": "A wicked truce",
+        "objective": "Hear Calista's proposal of a wicked truce",
+        "journal_text": "Meet Calista in the Sunken Court salon and hear her offer of a truce.",
+        "location_id": "loc-sunken-court",
+        "room_id": "champagne-gallery",
+        "npc_ids": [
+          "calista-vane"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "calista-vane"
+        },
+        "next": [
+          "wine-cellar-debate"
+        ],
+        "scene": "Calista lifts a glass in the champagne gallery. \"A truce,\" she says. \"You stop embarrassing me in public, and I'll stop arranging embarrassments for you. Mostly.\""
+      },
+      {
+        "id": "wine-cellar-debate",
+        "title": "Wine-cellar debate",
+        "objective": "Debate Calista in the wine cellar",
+        "journal_text": "Debate Calista in the wine cellar beneath the Sunken Court.",
+        "location_id": "loc-sunken-court",
+        "room_id": "wine-cellar",
+        "npc_ids": [
+          "calista-vane"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "calista-vane"
+        },
+        "next": [
+          "calista-defects"
+        ],
+        "scene": "Below the salon, the wine cellar is cool and candlelit. Calista leans against a rack of dusty bottles. \"Tell me why you're really here,\" she says. \"And don't lie. I'll know.\" The debate turns quieter, and closer.",
+        "milestone": {
+          "stage": "spark",
+          "label": "A moment with Duchess Calista Moreau",
+          "note": "Spark stage: stays closed-door (PG-13); Mature Mode intimacy begins at Confidant."
+        }
+      },
+      {
+        "id": "calista-defects",
+        "title": "The burned decree",
+        "objective": "Stand by Calista when she defects from Vespera to save you",
+        "journal_text": "Stand by Calista when she defects from Vespera to save you.",
+        "location_id": "loc-sunken-court",
+        "room_id": "ballroom",
+        "npc_ids": [
+          "calista-vane"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "calista-vane"
+        },
+        "on_complete": [
+          {
+            "type": "set_flag",
+            "flag": "calista_defected"
+          }
+        ],
+        "fantasy_beats": [
+          "being_chosen",
+          "protection_both_ways"
+        ],
+        "next": [
+          "palace-garden-vow"
+        ],
+        "scene": "Guards close in across the ballroom. Calista steps between you and them, holding a sealed decree. She tears it in half. \"No,\" she says to the Queen's captain. \"Not this one.\""
+      },
+      {
+        "id": "palace-garden-vow",
+        "title": "Palace garden",
+        "objective": "Meet Calista in the palace garden",
+        "journal_text": "Meet Calista in the palace garden and answer what she asks.",
+        "location_id": "loc-marble-spires",
+        "room_id": "palace-garden",
+        "npc_ids": [
+          "calista-vane"
+        ],
+        "requires_time": [
+          "night"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "calista-garden-vow"
+        },
+        "next": {
+          "branch": "calista-garden-vow",
+          "options": {
+            "lean_in": [],
+            "not_yet": [],
+            "friendship": []
+          }
+        },
+        "scene": "Night-blooming flowers open along the palace garden paths. Calista waits by a marble fountain, crown of gold pins set aside. \"I've spent my life playing games,\" she says. \"This isn't one.\" She doesn't move closer. \"I'm not asking for a vow. I'm asking whether you want me close.\"",
+        "choices": [
+          {
+            "branch": "lean_in",
+            "text": "Lean in",
+            "sets_flags": [
+              "calista_lean_in"
+            ]
+          },
+          {
+            "branch": "not_yet",
+            "text": "Not yet",
+            "sets_flags": [
+              "calista_not_yet"
+            ]
+          },
+          {
+            "branch": "friendship",
+            "text": "Keep this a friendship",
+            "sets_flags": [
+              "calista_romance_declined"
+            ]
+          }
+        ],
+        "scene_if_romance_declined": "Calista smiles at the fountain. \"Then friends,\" she says. \"I've never had one worth keeping.\"",
+        "milestone": {
+          "stage": "confidant",
+          "label": "A moment with Duchess Calista Moreau",
+          "buttons": [
+            "Lean in",
+            "Not yet",
+            "Keep this a friendship"
+          ],
+          "skip_if_romance_declined": true
+        },
+        "mature_variant": {
+          "rating": "mature",
+          "min_stage": "confidant",
+          "requires": "Mature Mode on (signed-in 18+ account with attestation), player initiates or clearly accepts",
+          "skip_if_romance_declined": true,
+          "heat": {
+            "slow_burn": "Candlelight glows in the quiet wine cellar. Calista sets down her glass and looks at you, languid smile softening. \"If you'd rather not,\" she says softly, \"say so, and I'll walk you back to the salon.\" If you stay, she lifts a jeweled hand to your cheek and waits one heartbeat longer. Then she kisses you, slow and certain. Fade to black as the candles gutter.",
+            "steamy": "Calista sets down her champagne glass and unties the silk ribbon from her wrist, looping it loosely around yours. \"Tell me you want this,\" she says. When you do, her teasing gives way to warmth. Her kiss deepens; her hands find your collar, patient and sure, and she laughs softly when you pull her closer. Heat, breath and candlelight carry the scene until the door closes softly behind you both.",
+            "explicit": "The door of Calista's private marble bath-chamber closes, steam curling through lamplight. She sets aside her court decree, burned at the edges, and looks at you, unguarded at last. \"Tell me to stop and I'm gone,\" she says. When you draw her close, she kisses you with a warmth she never shows the court. She undresses you slowly, pausing whenever you pause, smiling when you reach for her in turn. She draws you down onto warm silk and takes her time, lips and hands tracing your skin, learning what makes you breathe her name. When you move together it is heated and tender, languid and sure. Afterward she lies against you, fingers tracing idle lines along your arm. \"Stay,\" she murmurs. \"The court can wait until morning.\""
+          },
+          "consent": {
+            "check_in": "Tell me to stop and I'm gone.",
+            "choices": [
+              "heart: Stay with Calista",
+              "Fade to black",
+              "Step back"
+            ],
+            "decline_penalty": "none"
+          },
+          "afterglow": "Calista tells you she burned her court decree. \"No more orders,\" she says quietly. \"Only choices. And I choose this.\"",
+          "explicit_requires": "LEGAL_GATE_EXPLICIT_ENABLED on; otherwise explicit falls back to steamy",
+          "pg13_base": "scene",
+          "text_only": true,
+          "characters_min_age": 21,
+          "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+          "explicit_cadence": {
+            "role": "occasional_beat",
+            "max_share_of_turns": 0.1,
+            "chainable": false,
+            "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+          },
+          "explicit_geo_block": [
+            "SD",
+            "OH",
+            "IA"
+          ],
+          "explicit_fallback_when_geo_blocked": "steamy",
+          "setting_note": "Her private marble bath-chamber after she burns her court decree; Calista is 32."
+        }
+      }
+    ],
+    "rewards": {
+      "xp": 220,
+      "item_ids": [
+        "i-calista-emerald-hair-comb"
+      ],
+      "bond": [
+        {
+          "npc_id": "calista-vane",
+          "kind": "confided"
+        }
+      ],
+      "text": "220 XP, the Emerald Court Comb keepsake from Calista, and Calista's Confidant stage."
+    },
+    "notes": "Cast backfill from cast-roster.md 5-step arc (Crown of Thorns & Wine). New lead for this region.",
+    "chapter": 4
   }
 ]

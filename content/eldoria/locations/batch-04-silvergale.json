@@ -5,11 +5,11 @@
     "name": "Silvergale",
     "kind": "region",
     "region": "silvergale",
-    "description": "An elven-human scholarly enclave of white cedar, silver chimes and starlit pools, home to Starfall Academy and the cracked Memory-Vaults.",
+    "description": "An elven-human scholarly enclave of white cedar, silver chimes and starlit pools, home to Starfall Conclave and the cracked Memory-Vaults.",
     "mood": "White cedar, silver chimes, starlit pools, ink-stained parchment.",
-    "lede": "Moon-silver groves climb toward a pale academy tower, and the chimes hung in the cedar never quite stop.",
+    "lede": "Moon-silver groves climb toward a pale conclave tower, and the chimes hung in the cedar never quite stop.",
     "lore": "Silvergale is an elven-human scholarly enclave where vows spoken under silver leaves bind the soul. In the Age of Salt and Silver, its elven archivists built the Memory-Vaults with the tide-wrights of the estuary, to chart both stars and bloodlines. The Silver Concord keeps its oldest catalogues here. Lyra Moonwhisper, a Silver Concord archivist, guards the cracked Memory-Vaults and knows more about your bloodline than she has said.",
-    "hook": "Somewhere under the academy, a vault has cracked, and the names inside it are leaking into the groves.",
+    "hook": "Somewhere under the conclave, a vault has cracked, and the names inside it are leaking into the groves.",
     "encounter": "A silver chime rings once as you pass, though there is no wind.",
     "npc_ids": [
       "lyra-moonwhisper"
@@ -35,12 +35,111 @@
     "time_of_day": {
       "dawn": "Mist lifts off the starlit pools. Cedar needles shine wet, and the first chimes answer the light.",
       "morning": "Scholars cross the grove paths with ink on their cuffs. Somewhere a bell marks the hour, clear and cold.",
-      "afternoon": "Sun filters silver through the leaves. Copyists sit on the academy steps with boards on their knees.",
+      "afternoon": "Sun filters silver through the leaves. Copyists sit on the conclave steps with boards on their knees.",
       "dusk": "The groves turn blue-silver. Lanterns are lit along the paths, and the chimes grow softer, as if listening.",
       "night": "Stars stand in the pools like scattered coins. Vows are spoken under the silver leaves, quietly, and kept."
     },
     "rooms": [],
-    "rating": "pg13"
+    "rating": "pg13",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-silvergale",
+      "region": "silvergale",
+      "template": "wild",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-silvergale-day"
+        },
+        "foreground": "TODO:scene-silvergale-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:silvergale-road": {
+          "x": 0.0781,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-silvergale-road",
+          "type": "door",
+          "label": "Silvergale Road",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-silvergale->silvergale-road",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        }
+      ],
+      "npcSpawns": [],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-silvergale-road",
+          "to": "silvergale-road",
+          "exitKey": "loc-silvergale->silvergale-road",
+          "label": "Silvergale Road",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
   },
   {
     "id": "silvergale-road",
@@ -60,7 +159,8 @@
     "connection_ids": [
       "loc-sunken-court",
       "loc-silvergale",
-      "loc-moon-silver-groves"
+      "loc-moon-silver-groves",
+      "frosthold-road"
     ],
     "connections": [
       {
@@ -74,6 +174,11 @@
       {
         "to": "loc-moon-silver-groves",
         "turns": 1
+      },
+      {
+        "to": "frosthold-road",
+        "turns": 3,
+        "locked_until": "frosthold_raven"
       }
     ],
     "time_of_day": {
@@ -126,7 +231,375 @@
       }
     ],
     "notes": "Defines the placeholder unlock silvergale-road from batch-03 quest q-ll-glass-masquerade.",
-    "rating": "pg13"
+    "rating": "pg13",
+    "explore": {
+      "schema": 1,
+      "locationId": "silvergale-road",
+      "region": "silvergale",
+      "template": "wild",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-silvergale-road-day"
+        },
+        "foreground": "TODO:scene-silvergale-road-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-sunken-court": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-silvergale": {
+          "x": 0.9219,
+          "y": 0.5833
+        },
+        "from:loc-moon-silver-groves": {
+          "x": 0.5156,
+          "y": 0.3056
+        },
+        "from:frosthold-road": {
+          "x": 0.5156,
+          "y": 0.8611
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-sunken-court",
+          "type": "door",
+          "label": "Sunken Court",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "silvergale-road->loc-sunken-court",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-silvergale",
+          "type": "door",
+          "label": "Silvergale",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "silvergale-road->loc-silvergale",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-moon-silver-groves",
+          "type": "door",
+          "label": "Moon-Silver Groves",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "silvergale-road->loc-moon-silver-groves",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-frosthold-road",
+          "type": "door",
+          "label": "Frosthold Road",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.7356,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          },
+          "refId": "silvergale-road->frosthold-road",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ],
+          "lockedWhen": {
+            "flag": "frosthold_raven",
+            "flagValue": false,
+            "reason": "Not yet."
+          }
+        },
+        {
+          "id": "hs-npc-concord-courier-elowen-farrow",
+          "type": "npc",
+          "label": "Elowen Farrow",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.5833
+          },
+          "refId": "concord-courier-elowen-farrow",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "morning",
+              "afternoon",
+              "dusk"
+            ]
+          }
+        },
+        {
+          "id": "hs-hoofprints",
+          "type": "object",
+          "label": "Hoofprints",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2931,
+            "y": 0.5939,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.3281,
+            "y": 0.6944
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Hoofprints overlap in the soft needles. Some are fresh, and some turn back toward the capital."
+        },
+        {
+          "id": "hs-way-chime-stone",
+          "type": "object",
+          "label": "Way-chime stone",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6056,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.6406,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A white marker hung with silver chimes. Names of old scholars are carved down one side, some worn blank."
+        },
+        {
+          "id": "hs-star-chart",
+          "type": "loot",
+          "label": "Silvergale star-chart",
+          "shape": {
+            "kind": "circle",
+            "x": 0.5156,
+            "y": 0.6944,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.75
+          },
+          "refId": "i-sg-star-chart",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-sg-star-chart",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A star-chart, rolled and tied with silver cord, rests at the foot of the way-stone.",
+          "once": true
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "concord-courier-elowen-farrow",
+          "at": {
+            "x": 0.5156,
+            "y": 0.5278
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": {
+              "x": 0.5156,
+              "y": 0.5278
+            },
+            "afternoon": {
+              "x": 0.5156,
+              "y": 0.5278
+            },
+            "dusk": {
+              "x": 0.5156,
+              "y": 0.5278
+            },
+            "night": null
+          },
+          "hotspotId": "hs-npc-concord-courier-elowen-farrow"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-sunken-court",
+          "to": "loc-sunken-court",
+          "exitKey": "silvergale-road->loc-sunken-court",
+          "label": "Sunken Court",
+          "turns": 3,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-silvergale",
+          "to": "loc-silvergale",
+          "exitKey": "silvergale-road->loc-silvergale",
+          "label": "Silvergale",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-moon-silver-groves",
+          "to": "loc-moon-silver-groves",
+          "exitKey": "silvergale-road->loc-moon-silver-groves",
+          "label": "Moon-Silver Groves",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        },
+        {
+          "hotspotId": "hs-exit-frosthold-road",
+          "to": "frosthold-road",
+          "exitKey": "silvergale-road->frosthold-road",
+          "label": "Frosthold Road",
+          "turns": 3,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          },
+          "lockedUntil": "frosthold_raven"
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    },
+    "open_action_hooks": {
+      "jobs": [
+        {
+          "id": "job-sg-courier-escort",
+          "title": "Courier escort",
+          "pay_gp": 30,
+          "skill": "Survival",
+          "dc": 14
+        }
+      ],
+      "rules": "open-actions.md: hooks only; engine owns costs, caps (1 job shift and 1 craft per in-game day, craft rarity <= rare, +2 max) and dice."
+    },
+    "emergent_npc_hooks": {
+      "allowed": true,
+      "suggested_roles": [
+        "Road courier"
+      ],
+      "rules": "emergent-romance.md: adults 21+ only, no youthful or school framing, names must not collide with the 25 canon leads; romanceable only after friend + player-led consent beat."
+    }
   },
   {
     "id": "loc-moon-silver-groves",
@@ -135,15 +608,16 @@
     "kind": "wild",
     "region": "silvergale",
     "parent_id": "loc-silvergale",
-    "description": "The silver-leaved groves around Starfall Academy, where paths wind between white cedar and pools hold the stars.",
+    "description": "The silver-leaved groves around Starfall Conclave, where paths wind between white cedar and pools hold the stars.",
     "mood": "Silver leaves, soft chimes, cold clear water.",
     "lede": "Silver leaves turn overhead with a sound like distant glass, and the paths open onto pools that keep the night sky.",
-    "lore": "The Moon-Silver Groves surround Starfall Academy. Their leaves stay silver in every season, and chimes are hung where paths cross so no one wanders into the older groves unheard. The Vow Grove and the Moonwell lie deeper in. At dusk the light here is the color scholars call moon-silver, and it is the hour when vows are most often spoken.",
+    "lore": "The Moon-Silver Groves surround Starfall Conclave. Their leaves stay silver in every season, and chimes are hung where paths cross so no one wanders into the older groves unheard. The Vow Grove and the Moonwell lie deeper in. At dusk the light here is the color scholars call moon-silver, and it is the hour when vows are most often spoken.",
     "hook": "A path of fallen silver leaves leads off the main way, toward a glow that is not lantern light.",
     "encounter": "A pair of Concord scholars argue softly over a rubbing of bark, then fall silent when they see you.",
     "npc_ids": [
       "lyra-moonwhisper",
-      "concord-courier-elowen-farrow"
+      "concord-courier-elowen-farrow",
+      "zephyr-quill"
     ],
     "connection_ids": [
       "silvergale-road",
@@ -178,7 +652,8 @@
     },
     "rooms": [
       "grove-path",
-      "starlit-pool"
+      "starlit-pool",
+      "cliffside-overlook"
     ],
     "room_details": [
       {
@@ -204,28 +679,508 @@
             }
           }
         ]
+      },
+      {
+        "id": "cliffside-overlook",
+        "name": "The Cliffside Overlook",
+        "atmosphere": {
+          "night": "A moonlit ledge above the groves, open to the wind."
+        }
       }
     ],
-    "rating": "pg13"
+    "rating": "pg13",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-moon-silver-groves",
+      "region": "silvergale",
+      "template": "wild",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-moon-silver-groves-day"
+        },
+        "foreground": "TODO:scene-moon-silver-groves-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:silvergale-road": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-starfall-academy": {
+          "x": 0.9219,
+          "y": 0.5833
+        },
+        "from:loc-silvergale-vow-grove": {
+          "x": 0.5156,
+          "y": 0.3056
+        },
+        "from:loc-silvergale-moonwell": {
+          "x": 0.5156,
+          "y": 0.8611
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-silvergale-road",
+          "type": "door",
+          "label": "Silvergale Road",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-moon-silver-groves->silvergale-road",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-starfall-academy",
+          "type": "door",
+          "label": "Starfall Conclave",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-moon-silver-groves->loc-starfall-academy",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-silvergale-vow-grove",
+          "type": "door",
+          "label": "Vow Grove",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-moon-silver-groves->loc-silvergale-vow-grove",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-silvergale-moonwell",
+          "type": "door",
+          "label": "Moonwell",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.7356,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          },
+          "refId": "loc-moon-silver-groves->loc-silvergale-moonwell",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-lyra-moonwhisper",
+          "type": "npc",
+          "label": "Lyra Moonwhisper",
+          "shape": {
+            "kind": "rect",
+            "x": 0.5431,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.5781,
+            "y": 0.5833
+          },
+          "refId": "lyra-moonwhisper",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dusk",
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-concord-courier-elowen-farrow",
+          "type": "npc",
+          "label": "Elowen Farrow",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2931,
+            "y": 0.3733,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.3281,
+            "y": 0.6389
+          },
+          "refId": "concord-courier-elowen-farrow",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "morning",
+              "afternoon"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-zephyr-quill",
+          "type": "npc",
+          "label": "Zephyr Thorne",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6369,
+            "y": 0.4289,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.6719,
+            "y": 0.6944
+          },
+          "refId": "zephyr-quill",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dusk",
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-starlit-pool",
+          "type": "object",
+          "label": "Starlit pool",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6056,
+            "y": 0.5939,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.6406,
+            "y": 0.6944
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A wide pool holding the stars. Silver leaves float on it and do not sink."
+        },
+        {
+          "id": "hs-path-chimes",
+          "type": "object",
+          "label": "Crossing chimes",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3556,
+            "y": 0.3161,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.3906,
+            "y": 0.4167
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Chimes hang where the paths cross, so no one wanders into the older groves unheard."
+        },
+        {
+          "id": "hs-silver-leaf",
+          "type": "loot",
+          "label": "Pressed silver leaf",
+          "shape": {
+            "kind": "circle",
+            "x": 0.2656,
+            "y": 0.6944,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.2656,
+            "y": 0.75
+          },
+          "refId": "i-sg-silver-leaf-vow",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-sg-silver-leaf-vow",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A silver leaf lies pressed between two flat stones, its veins bright as thread.",
+          "once": true
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "lyra-moonwhisper",
+          "at": {
+            "x": 0.5781,
+            "y": 0.5278
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": {
+              "x": 0.5781,
+              "y": 0.5278
+            },
+            "night": {
+              "x": 0.5781,
+              "y": 0.5278
+            }
+          },
+          "hotspotId": "hs-npc-lyra-moonwhisper"
+        },
+        {
+          "npcId": "concord-courier-elowen-farrow",
+          "at": {
+            "x": 0.3281,
+            "y": 0.5833
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": {
+              "x": 0.3281,
+              "y": 0.5833
+            },
+            "afternoon": {
+              "x": 0.3281,
+              "y": 0.5833
+            },
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-concord-courier-elowen-farrow"
+        },
+        {
+          "npcId": "zephyr-quill",
+          "at": {
+            "x": 0.6719,
+            "y": 0.6389
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": {
+              "x": 0.6719,
+              "y": 0.6389
+            },
+            "night": {
+              "x": 0.6719,
+              "y": 0.6389
+            }
+          },
+          "hotspotId": "hs-npc-zephyr-quill"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-silvergale-road",
+          "to": "silvergale-road",
+          "exitKey": "loc-moon-silver-groves->silvergale-road",
+          "label": "Silvergale Road",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-starfall-academy",
+          "to": "loc-starfall-academy",
+          "exitKey": "loc-moon-silver-groves->loc-starfall-academy",
+          "label": "Starfall Conclave",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-silvergale-vow-grove",
+          "to": "loc-silvergale-vow-grove",
+          "exitKey": "loc-moon-silver-groves->loc-silvergale-vow-grove",
+          "label": "Vow Grove",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        },
+        {
+          "hotspotId": "hs-exit-silvergale-moonwell",
+          "to": "loc-silvergale-moonwell",
+          "exitKey": "loc-moon-silver-groves->loc-silvergale-moonwell",
+          "label": "Moonwell",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    },
+    "npc_presence": [
+      {
+        "npc_id": "zephyr-quill",
+        "times": [
+          "dusk",
+          "night"
+        ],
+        "room_id": "starlit-pool"
+      },
+      {
+        "npc_id": "lyra-moonwhisper",
+        "times": [
+          "dusk",
+          "night"
+        ]
+      }
+    ],
+    "emergent_npc_hooks": {
+      "allowed": true,
+      "suggested_roles": [
+        "Grove groundskeeper"
+      ],
+      "rules": "emergent-romance.md: adults 21+ only, no youthful or school framing, names must not collide with the 25 canon leads; romanceable only after friend + player-led consent beat."
+    }
   },
   {
     "id": "loc-starfall-academy",
     "repo_id": "silvergale.starfall-academy",
-    "name": "Starfall Academy",
+    "name": "Starfall Conclave",
     "kind": "city",
     "region": "silvergale",
     "parent_id": "loc-silvergale",
     "faction_id": "silver-concord",
-    "description": "Silvergale's great academy of stars, vows and memory, built of pale stone and white cedar above the groves.",
+    "description": "Silvergale's great conclave of stars, vows and memory, built of pale stone and white cedar above the groves.",
     "mood": "Ink-stained parchment, lamp oil, cedar, the tick of star-clocks.",
     "lede": "A pale tower rises from the groves, its windows lit like a constellation someone arranged on purpose.",
-    "lore": "Starfall Academy is the heart of Silvergale, where elven and human scholars study the stars, the old vows and the Memory-Vaults beneath. The Silver Concord keeps its catalogue here. Starfall is an adult arcane research conclave of fellows and archivists, and its halls are for grown scholars and visiting envoys, and the readers' hall stays open late for anyone with a question and the patience to wait for an answer. Lyra Moonwhisper keeps her workroom off the readers' hall, beside the stair down to the vaults.",
-    "hook": "A notice on the academy door asks for news of a stolen memory-vault shard, and offers no reward.",
+    "lore": "Starfall Conclave is the heart of Silvergale, where elven and human scholars study the stars, the old vows and the Memory-Vaults beneath. The Silver Concord keeps its catalogue here. Starfall is an adult arcane research conclave of fellows and archivists, and its halls are for adult researchers only, everyone 25 or older, and visiting envoys, and the readers' hall stays open late for anyone with a question and the patience to wait for an answer. Lyra Moonwhisper keeps her workroom off the readers' hall, beside the stair down to the vaults.",
+    "hook": "A notice on the conclave door asks for news of a stolen memory-vault shard, and offers no reward.",
     "encounter": "A porter asks your business, then glances at the ink on your hands and lets you pass.",
     "npc_ids": [
       "lyra-moonwhisper",
-      "starfall-rector-oren-thalas",
-      "dame-ilsa-brennick"
+      "starfall-archivist-halden-thalas",
+      "dame-ilsa-brennick",
+      "zephyr-quill",
+      "corvus-ash"
     ],
     "connection_ids": [
       "loc-moon-silver-groves",
@@ -258,12 +1213,14 @@
     "rooms": [
       "academy-gate",
       "readers-hall",
-      "lyra-workroom"
+      "lyra-workroom",
+      "observatory-dome",
+      "upper-conclave-terrace"
     ],
     "room_details": [
       {
         "id": "academy-gate",
-        "name": "The Academy Gate",
+        "name": "The Conclave Gate",
         "atmosphere": {
           "morning": "Pale stone doors carved with stars. A notice about a stolen shard is pinned beside them."
         },
@@ -304,9 +1261,650 @@
             }
           }
         ]
+      },
+      {
+        "id": "observatory-dome",
+        "name": "The Observatory Dome",
+        "atmosphere": {
+          "night": "A domed roof opens to the stars above scattered charts and cushions."
+        }
+      },
+      {
+        "id": "upper-conclave-terrace",
+        "name": "The Upper Conclave Terrace",
+        "atmosphere": {
+          "dusk": "A high terrace of pale stone looking over the silver groves."
+        }
       }
     ],
-    "rating": "pg13"
+    "rating": "pg13",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-starfall-academy",
+      "region": "silvergale",
+      "template": "room",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-starfall-academy-day"
+        },
+        "foreground": "TODO:scene-starfall-academy-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "#####......................#####",
+        "####........................####",
+        "####........................####",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "####........................####",
+        "####........................####",
+        "#####......................#####",
+        "######....................######",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-moon-silver-groves": {
+          "x": 0.1094,
+          "y": 0.5833
+        },
+        "from:loc-silvergale-archive-stair": {
+          "x": 0.8906,
+          "y": 0.5833
+        },
+        "from:loc-silvergale-memory-vault": {
+          "x": 0.5156,
+          "y": 0.3056
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-moon-silver-groves",
+          "type": "door",
+          "label": "Moon-Silver Groves",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          },
+          "refId": "loc-starfall-academy->loc-moon-silver-groves",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-silvergale-archive-stair",
+          "type": "door",
+          "label": "Archive Stair",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.8906,
+            "y": 0.5833
+          },
+          "refId": "loc-starfall-academy->loc-silvergale-archive-stair",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-silvergale-memory-vault",
+          "type": "door",
+          "label": "Memory-Vaults",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-starfall-academy->loc-silvergale-memory-vault",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ],
+          "lockedWhen": {
+            "flag": "q-sg-vault-shard:lyra-meeting",
+            "flagValue": false,
+            "reason": "Not yet."
+          }
+        },
+        {
+          "id": "hs-npc-lyra-moonwhisper",
+          "type": "npc",
+          "label": "Lyra Moonwhisper",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6681,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.7031,
+            "y": 0.5278
+          },
+          "refId": "lyra-moonwhisper",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dawn",
+              "morning",
+              "afternoon"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-starfall-archivist-halden-thalas",
+          "type": "npc",
+          "label": "Archivist Halden Thalas",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2931,
+            "y": 0.2067,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.3281,
+            "y": 0.4722
+          },
+          "refId": "starfall-archivist-halden-thalas",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dawn",
+              "morning",
+              "afternoon"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-dame-ilsa-brennick",
+          "type": "npc",
+          "label": "Dame Ilsa Brennick",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4494,
+            "y": 0.3733,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.4844,
+            "y": 0.6389
+          },
+          "refId": "dame-ilsa-brennick",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "afternoon"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-zephyr-quill",
+          "type": "npc",
+          "label": "Zephyr Thorne",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3869,
+            "y": 0.4844,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.4219,
+            "y": 0.75
+          },
+          "refId": "zephyr-quill",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "morning",
+              "afternoon"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-corvus-ash",
+          "type": "npc",
+          "label": "Dr. Corvus Sterling",
+          "shape": {
+            "kind": "rect",
+            "x": 0.7619,
+            "y": 0.4289,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.7969,
+            "y": 0.6944
+          },
+          "refId": "corvus-ash",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "afternoon",
+              "dusk"
+            ]
+          }
+        },
+        {
+          "id": "hs-gate-notice",
+          "type": "object",
+          "label": "Gate notice",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4494,
+            "y": 0.2606,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.4844,
+            "y": 0.3611
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Pale stone doors carved with stars. A notice about a stolen shard is pinned beside them."
+        },
+        {
+          "id": "hs-concord-desk",
+          "type": "shop",
+          "label": "Concord reading desk",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2206,
+            "y": 0.4678,
+            "w": 0.09,
+            "h": 0.12
+          },
+          "standAt": {
+            "x": 0.2656,
+            "y": 0.5833
+          },
+          "refId": "shop-starfall-concord",
+          "defaultAction": "buy",
+          "actions": [
+            "buy",
+            "talk",
+            "inspect",
+            "steal"
+          ],
+          "inspectText": "A reading desk stacked with cedar ink, star-charts and chime focuses for visiting scholars."
+        },
+        {
+          "id": "hs-lyra-workroom",
+          "type": "object",
+          "label": "Lyra's workroom",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6994,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.7344,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A narrow room of star-charts, shard fragments and a cold cup of tea. A silver chime hangs by the window."
+        },
+        {
+          "id": "hs-cedar-ink",
+          "type": "loot",
+          "label": "White cedar ink",
+          "shape": {
+            "kind": "circle",
+            "x": 0.5781,
+            "y": 0.6389,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.5781,
+            "y": 0.6944
+          },
+          "refId": "i-sg-cedar-ink",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-sg-cedar-ink",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A small bottle of white cedar ink sits forgotten on a long table under a green-shaded lamp.",
+          "once": true
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "lyra-moonwhisper",
+          "at": {
+            "x": 0.7031,
+            "y": 0.4722
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": {
+              "x": 0.7031,
+              "y": 0.4722
+            },
+            "morning": {
+              "x": 0.7031,
+              "y": 0.4722
+            },
+            "afternoon": {
+              "x": 0.7031,
+              "y": 0.4722
+            },
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-lyra-moonwhisper"
+        },
+        {
+          "npcId": "starfall-archivist-halden-thalas",
+          "at": {
+            "x": 0.3281,
+            "y": 0.4167
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.3281,
+              "y": 0.4167
+            },
+            "morning": {
+              "x": 0.3281,
+              "y": 0.4167
+            },
+            "afternoon": {
+              "x": 0.3281,
+              "y": 0.4167
+            },
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-starfall-archivist-halden-thalas"
+        },
+        {
+          "npcId": "dame-ilsa-brennick",
+          "at": {
+            "x": 0.4844,
+            "y": 0.5833
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": {
+              "x": 0.4844,
+              "y": 0.5833
+            },
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-dame-ilsa-brennick"
+        },
+        {
+          "npcId": "zephyr-quill",
+          "at": {
+            "x": 0.4219,
+            "y": 0.6944
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": {
+              "x": 0.4219,
+              "y": 0.6944
+            },
+            "afternoon": {
+              "x": 0.4219,
+              "y": 0.6944
+            },
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-zephyr-quill"
+        },
+        {
+          "npcId": "corvus-ash",
+          "at": {
+            "x": 0.7969,
+            "y": 0.6389
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": {
+              "x": 0.7969,
+              "y": 0.6389
+            },
+            "dusk": {
+              "x": 0.7969,
+              "y": 0.6389
+            },
+            "night": null
+          },
+          "hotspotId": "hs-npc-corvus-ash"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-moon-silver-groves",
+          "to": "loc-moon-silver-groves",
+          "exitKey": "loc-starfall-academy->loc-moon-silver-groves",
+          "label": "Moon-Silver Groves",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-silvergale-archive-stair",
+          "to": "loc-silvergale-archive-stair",
+          "exitKey": "loc-starfall-academy->loc-silvergale-archive-stair",
+          "label": "Archive Stair",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.8906,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-silvergale-memory-vault",
+          "to": "loc-silvergale-memory-vault",
+          "exitKey": "loc-starfall-academy->loc-silvergale-memory-vault",
+          "label": "Memory-Vaults",
+          "turns": 2,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "lockedUntil": "q-sg-vault-shard:lyra-meeting"
+        }
+      ],
+      "shops": [
+        "shop-starfall-concord"
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    },
+    "npc_presence": [
+      {
+        "npc_id": "zephyr-quill",
+        "times": [
+          "morning",
+          "afternoon"
+        ],
+        "room_id": "readers-hall"
+      },
+      {
+        "npc_id": "corvus-ash",
+        "times": [
+          "afternoon",
+          "dusk"
+        ],
+        "room_id": "upper-conclave-terrace"
+      },
+      {
+        "npc_id": "lyra-moonwhisper",
+        "times": [
+          "dawn",
+          "morning",
+          "afternoon"
+        ]
+      }
+    ],
+    "open_action_hooks": {
+      "jobs": [
+        {
+          "id": "job-sg-catalogue-copyist",
+          "title": "Catalogue copyist",
+          "pay_gp": 20,
+          "skill": "History",
+          "dc": 11
+        }
+      ],
+      "factions": [
+        "silver-concord"
+      ],
+      "crafting": [
+        {
+          "station": "bindery bench",
+          "makes": [
+            "gift"
+          ],
+          "dc": {
+            "common": 12,
+            "uncommon": 14
+          }
+        }
+      ],
+      "homes": [
+        {
+          "tier": "cottage",
+          "cost_gp": 120,
+          "note": "A cedar cottage at the edge of the groves."
+        }
+      ],
+      "rules": "open-actions.md: hooks only; engine owns costs, caps (1 job shift and 1 craft per in-game day, craft rarity <= rare, +2 max) and dice."
+    },
+    "emergent_npc_hooks": {
+      "allowed": true,
+      "suggested_roles": [
+        "Visiting star-scholar",
+        "Bindery craftswoman"
+      ],
+      "rules": "emergent-romance.md: adults 21+ only, no youthful or school framing, names must not collide with the 25 canon leads; romanceable only after friend + player-led consent beat."
+    },
+    "conclave_note": "The Starfall conclave is for adult researchers only, everyone 25 or older. It is never a school. Its people are fellows, archivists and visiting envoys.",
+    "display_name_note": "Display name changed from the former school-like name to Starfall Conclave per cast-roster.md and mature-mode-guidelines 11.3; ids loc-starfall-academy / academy-gate unchanged.",
+    "adult_researchers_only": true,
+    "min_researcher_age": 25
   },
   {
     "id": "loc-silvergale-archive-stair",
@@ -316,7 +1914,7 @@
     "region": "silvergale",
     "parent_id": "loc-starfall-academy",
     "faction_id": "silver-concord",
-    "description": "The narrow stair through Starfall Academy's archive, where leaning shelves force two people to choose who yields.",
+    "description": "The narrow stair through Starfall Conclave's archive, where leaning shelves force two people to choose who yields.",
     "mood": "Dust, dry paper, rain on old glass.",
     "lede": "The archive stair is narrow, and the shelves lean in until two people cannot pass without choosing who turns sideways.",
     "lore": "The archive stair climbs through the Concord's oldest shelves. Dust tastes like dry paper and rain. Lyra Moonwhisper climbs it with a shard-shaped gap in the catalog she will not explain to a stranger. Labels are written twice, once in a hand that is still here and once in a hand the shelf has started to forget. A ladder is missing its third rung. At the top, a window shows the moonwell as a coin. One drawer is locked from the inside. The index says the drawer is empty. The drawer is not empty.",
@@ -381,7 +1979,280 @@
         ]
       }
     ],
-    "rating": "pg13"
+    "rating": "pg13",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-silvergale-archive-stair",
+      "region": "silvergale",
+      "template": "room",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-silvergale-archive-stair-day"
+        },
+        "foreground": "TODO:scene-silvergale-archive-stair-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "#####......................#####",
+        "####........................####",
+        "####........................####",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "####........................####",
+        "####........................####",
+        "#####......................#####",
+        "######....................######",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-starfall-academy": {
+          "x": 0.1094,
+          "y": 0.5833
+        },
+        "from:loc-silvergale-memory-vault": {
+          "x": 0.8906,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-starfall-academy",
+          "type": "door",
+          "label": "Starfall Conclave",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          },
+          "refId": "loc-silvergale-archive-stair->loc-starfall-academy",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-silvergale-memory-vault",
+          "type": "door",
+          "label": "Memory-Vaults",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.8906,
+            "y": 0.5833
+          },
+          "refId": "loc-silvergale-archive-stair->loc-silvergale-memory-vault",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-lyra-moonwhisper",
+          "type": "npc",
+          "label": "Lyra Moonwhisper",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.5278
+          },
+          "refId": "lyra-moonwhisper",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "morning",
+              "afternoon"
+            ]
+          }
+        },
+        {
+          "id": "hs-locked-drawer",
+          "type": "container",
+          "label": "Locked drawer",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6006,
+            "y": 0.4222,
+            "w": 0.08,
+            "h": 0.1
+          },
+          "standAt": {
+            "x": 0.6406,
+            "y": 0.5278
+          },
+          "defaultAction": "open",
+          "actions": [
+            "open",
+            "inspect",
+            "pick_lock",
+            "steal"
+          ],
+          "loot": [
+            {
+              "itemId": "i-sg-drawer-folio",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A drawer locked from the inside, indexed as empty. The index and the drawer disagree, and the drawer is heavier.",
+          "once": true,
+          "lockedWhen": {
+            "flag": "archive_drawer_opened",
+            "flagValue": false,
+            "reason": "The drawer is locked from the inside."
+          }
+        },
+        {
+          "id": "hs-stair-ladder",
+          "type": "object",
+          "label": "Archive ladder",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2931,
+            "y": 0.4272,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.3281,
+            "y": 0.5278
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A ladder leans on the shelves, missing its third rung. Labels are written twice, in two different hands."
+        },
+        {
+          "id": "hs-stair-window",
+          "type": "object",
+          "label": "Stair window",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.2606,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3611
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "At the top of the stair, a window shows the moonwell as a coin of pale light."
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "lyra-moonwhisper",
+          "at": {
+            "x": 0.5156,
+            "y": 0.4722
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": {
+              "x": 0.5156,
+              "y": 0.4722
+            },
+            "afternoon": {
+              "x": 0.5156,
+              "y": 0.4722
+            },
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-lyra-moonwhisper"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-starfall-academy",
+          "to": "loc-starfall-academy",
+          "exitKey": "loc-silvergale-archive-stair->loc-starfall-academy",
+          "label": "Starfall Conclave",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-silvergale-memory-vault",
+          "to": "loc-silvergale-memory-vault",
+          "exitKey": "loc-silvergale-archive-stair->loc-silvergale-memory-vault",
+          "label": "Memory-Vaults",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.8906,
+            "y": 0.5833
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
   },
   {
     "id": "loc-silvergale-memory-vault",
@@ -391,14 +2262,15 @@
     "region": "silvergale",
     "parent_id": "loc-silvergale",
     "faction_id": "silver-concord",
-    "description": "The ancient vaults beneath Starfall Academy where living vellum keeps bloodlines, treaties and vows, now cracked and leaking memory.",
+    "description": "The ancient vaults beneath Starfall Conclave where living vellum keeps bloodlines, treaties and vows, now cracked and leaking memory.",
     "mood": "Cold stone, old vellum, a faint hum like a held note.",
     "lede": "Below the archive stair, the Memory-Vaults wait in the cold, and one of them has cracked from floor to ceiling.",
     "lore": "In the Age of Salt and Silver, the elven archivists of Silvergale built the Memory-Vaults with the tide-wrights of the estuary, to chart both stars and bloodlines. The vaults keep living vellum: records that remember. One vault is cracked, and slivers of its light, the memory-vault shards, have gone missing. The Silver Concord's secret work is recovering those shards before mortal kings rewrite bloodlines. Lyra Moonwhisper is the only archivist who can open the cracked vault, and she will not do it alone.",
     "hook": "Light leaks from the crack in thin gold threads, and each thread carries a whisper.",
     "encounter": "A whisper says a name. For a moment you are sure it is yours.",
     "npc_ids": [
-      "lyra-moonwhisper"
+      "lyra-moonwhisper",
+      "corvus-ash"
     ],
     "connection_ids": [
       "loc-silvergale-archive-stair",
@@ -465,7 +2337,337 @@
         "actions": []
       }
     ],
-    "rating": "pg13"
+    "rating": "pg13",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-silvergale-memory-vault",
+      "region": "silvergale",
+      "template": "cave",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-silvergale-memory-vault-day"
+        },
+        "foreground": "TODO:scene-silvergale-memory-vault-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "##########............##########",
+        "#########..............#########",
+        "########................########",
+        "#######..................#######",
+        "######....................######",
+        "######....................######",
+        "#####......................#####",
+        "#####......................#####",
+        "######....................######",
+        "#######..................#######",
+        "########................########",
+        "#########....######.....########",
+        "##########...######....#########",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-silvergale-archive-stair": {
+          "x": 0.1719,
+          "y": 0.5278
+        },
+        "from:loc-starfall-academy": {
+          "x": 0.8281,
+          "y": 0.5278
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-silvergale-archive-stair",
+          "type": "door",
+          "label": "Archive Stair",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1719,
+            "y": 0.5278
+          },
+          "refId": "loc-silvergale-memory-vault->loc-silvergale-archive-stair",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-starfall-academy",
+          "type": "door",
+          "label": "Starfall Conclave",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.8281,
+            "y": 0.5278
+          },
+          "refId": "loc-silvergale-memory-vault->loc-starfall-academy",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-lyra-moonwhisper",
+          "type": "npc",
+          "label": "Lyra Moonwhisper",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3556,
+            "y": 0.2067,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.3906,
+            "y": 0.4722
+          },
+          "refId": "lyra-moonwhisper",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "afternoon"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-corvus-ash",
+          "type": "npc",
+          "label": "Dr. Corvus Sterling",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6369,
+            "y": 0.3733,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.6719,
+            "y": 0.6389
+          },
+          "refId": "corvus-ash",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dawn",
+              "morning",
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-vault-prism",
+          "type": "loot",
+          "label": "Cracked vault prism",
+          "shape": {
+            "kind": "circle",
+            "x": 0.5156,
+            "y": 0.4722,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.5278
+          },
+          "refId": "i-sg-vault-prism",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-sg-vault-prism",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A cracked prism rests in the shard alcove, and starlight breaks inside it into silver threads.",
+          "once": true
+        },
+        {
+          "id": "hs-cracked-vault",
+          "type": "object",
+          "label": "Cracked vault door",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6681,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.7031,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "The vault door is split by a long crack. Cold air breathes out of it, smelling of old paper and rain."
+        },
+        {
+          "id": "hs-antechamber",
+          "type": "object",
+          "label": "Vault antechamber",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2931,
+            "y": 0.4828,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.3281,
+            "y": 0.5833
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Catalogues line the antechamber. One entry has a shard-shaped gap where a record should be."
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "lyra-moonwhisper",
+          "at": {
+            "x": 0.3906,
+            "y": 0.4167
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": {
+              "x": 0.3906,
+              "y": 0.4167
+            },
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-lyra-moonwhisper"
+        },
+        {
+          "npcId": "corvus-ash",
+          "at": {
+            "x": 0.6719,
+            "y": 0.5833
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": {
+              "x": 0.6719,
+              "y": 0.5833
+            },
+            "morning": {
+              "x": 0.6719,
+              "y": 0.5833
+            },
+            "afternoon": null,
+            "dusk": null,
+            "night": {
+              "x": 0.6719,
+              "y": 0.5833
+            }
+          },
+          "hotspotId": "hs-npc-corvus-ash"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-silvergale-archive-stair",
+          "to": "loc-silvergale-archive-stair",
+          "exitKey": "loc-silvergale-memory-vault->loc-silvergale-archive-stair",
+          "label": "Archive Stair",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.1719,
+            "y": 0.5278
+          }
+        },
+        {
+          "hotspotId": "hs-exit-starfall-academy",
+          "to": "loc-starfall-academy",
+          "exitKey": "loc-silvergale-memory-vault->loc-starfall-academy",
+          "label": "Starfall Conclave",
+          "turns": 2,
+          "arriveAt": {
+            "x": 0.8281,
+            "y": 0.5278
+          }
+        }
+      ],
+      "combat": {
+        "enabled": true
+      },
+      "rating": "pg13"
+    },
+    "npc_presence": [
+      {
+        "npc_id": "corvus-ash",
+        "times": [
+          "dawn",
+          "morning",
+          "night"
+        ]
+      }
+    ]
   },
   {
     "id": "loc-silvergale-vow-grove",
@@ -541,7 +2743,352 @@
       }
     ],
     "notes": "Used as the moon-silver grove (silvergale.moon-grove in quest-library.md) for the Lyra romance quest at dusk.",
-    "rating": "pg13"
+    "rating": "pg13",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-silvergale-vow-grove",
+      "region": "silvergale",
+      "template": "wild",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-silvergale-vow-grove-day"
+        },
+        "foreground": "TODO:scene-silvergale-vow-grove-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-moon-silver-groves": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-silvergale-moonwell": {
+          "x": 0.9219,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-moon-silver-groves",
+          "type": "door",
+          "label": "Moon-Silver Groves",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-silvergale-vow-grove->loc-moon-silver-groves",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-silvergale-moonwell",
+          "type": "door",
+          "label": "Moonwell",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-silvergale-vow-grove->loc-silvergale-moonwell",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-lyra-moonwhisper",
+          "type": "npc",
+          "label": "Lyra Moonwhisper",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3869,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.4219,
+            "y": 0.5833
+          },
+          "refId": "lyra-moonwhisper",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dusk"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-vow-keeper-sael-rowan",
+          "type": "npc",
+          "label": "Sael Rowan",
+          "shape": {
+            "kind": "rect",
+            "x": 0.5744,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.6094,
+            "y": 0.5278
+          },
+          "refId": "vow-keeper-sael-rowan",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dusk",
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-sealed-name-tree",
+          "type": "object",
+          "label": "Sealed-name tree",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6681,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.7031,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A fresh cut weeps bright sap over a name someone tried to close away."
+        },
+        {
+          "id": "hs-sealed-bark",
+          "type": "loot",
+          "label": "Rubbing of the sealed name",
+          "shape": {
+            "kind": "circle",
+            "x": 0.7656,
+            "y": 0.5833,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.7656,
+            "y": 0.6389
+          },
+          "refId": "i-sg-sealed-bark",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-sg-sealed-bark",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A bark rubbing lies at the roots, its charcoal lines tracing a name that refuses to stay hidden.",
+          "once": true
+        },
+        {
+          "id": "hs-star-glass",
+          "type": "loot",
+          "label": "Vowbound Star-Glass",
+          "shape": {
+            "kind": "circle",
+            "x": 0.5156,
+            "y": 0.4167,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.4722
+          },
+          "refId": "i-sg-vowbound-star-glass",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-sg-vowbound-star-glass",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A shard of star-glass hangs in the vow circle, bound with silver thread, humming faintly.",
+          "once": true,
+          "questRelevant": true
+        },
+        {
+          "id": "hs-vow-circle",
+          "type": "object",
+          "label": "Vow circle",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3869,
+            "y": 0.5383,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.4219,
+            "y": 0.6389
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A ring of silver trees, moss underfoot, old cuts healed into pale scars."
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "lyra-moonwhisper",
+          "at": {
+            "x": 0.4219,
+            "y": 0.5278
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": {
+              "x": 0.4219,
+              "y": 0.5278
+            },
+            "night": null
+          },
+          "hotspotId": "hs-npc-lyra-moonwhisper"
+        },
+        {
+          "npcId": "vow-keeper-sael-rowan",
+          "at": {
+            "x": 0.6094,
+            "y": 0.4722
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": {
+              "x": 0.6094,
+              "y": 0.4722
+            },
+            "night": {
+              "x": 0.6094,
+              "y": 0.4722
+            }
+          },
+          "hotspotId": "hs-npc-vow-keeper-sael-rowan"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-moon-silver-groves",
+          "to": "loc-moon-silver-groves",
+          "exitKey": "loc-silvergale-vow-grove->loc-moon-silver-groves",
+          "label": "Moon-Silver Groves",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-silvergale-moonwell",
+          "to": "loc-silvergale-moonwell",
+          "exitKey": "loc-silvergale-vow-grove->loc-silvergale-moonwell",
+          "label": "Moonwell",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
   },
   {
     "id": "loc-silvergale-moonwell",
@@ -619,6 +3166,369 @@
         "actions": []
       }
     ],
-    "rating": "pg13"
+    "rating": "pg13",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-silvergale-moonwell",
+      "region": "silvergale",
+      "template": "wild",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-silvergale-moonwell-day"
+        },
+        "foreground": "TODO:scene-silvergale-moonwell-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-moon-silver-groves": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-silvergale-vow-grove": {
+          "x": 0.9219,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-moon-silver-groves",
+          "type": "door",
+          "label": "Moon-Silver Groves",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-silvergale-moonwell->loc-moon-silver-groves",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-silvergale-vow-grove",
+          "type": "door",
+          "label": "Vow Grove",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-silvergale-moonwell->loc-silvergale-vow-grove",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-lyra-moonwhisper",
+          "type": "npc",
+          "label": "Lyra Moonwhisper",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3869,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.4219,
+            "y": 0.5278
+          },
+          "refId": "lyra-moonwhisper",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-moonwell-keeper-tamsin-wren",
+          "type": "npc",
+          "label": "Tamsin Wren",
+          "shape": {
+            "kind": "rect",
+            "x": 0.5431,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.5781,
+            "y": 0.5278
+          },
+          "refId": "moonwell-keeper-tamsin-wren",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ]
+        },
+        {
+          "id": "hs-well-rim",
+          "type": "object",
+          "label": "Well rim",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Cold stone rim, silver leaves floating. Couples leave bracelets here and come back to see if the well kept them."
+        },
+        {
+          "id": "hs-moonwell-bracelet",
+          "type": "loot",
+          "label": "Moonwell bracelet",
+          "shape": {
+            "kind": "circle",
+            "x": 0.6094,
+            "y": 0.5278,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.6094,
+            "y": 0.5833
+          },
+          "refId": "i-sg-moonwell-bracelet",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-sg-moonwell-bracelet",
+              "qty": 1
+            }
+          ],
+          "inspectText": "One bracelet rests on the rim, and the name inside it is not the name its owner answers to.",
+          "once": true
+        },
+        {
+          "id": "hs-moonwell-draught",
+          "type": "loot",
+          "label": "Moonwell draught",
+          "shape": {
+            "kind": "circle",
+            "x": 0.3594,
+            "y": 0.5833,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.3594,
+            "y": 0.6389
+          },
+          "refId": "i-sg-moonwell-draught",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-sg-moonwell-draught",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A small vial of well water, stoppered with mint leaves, left on the flat stones.",
+          "once": true
+        },
+        {
+          "id": "hs-mint-stones",
+          "type": "object",
+          "label": "Mint stones",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2619,
+            "y": 0.6494,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.2969,
+            "y": 0.75
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Flat stones crushed with wild mint, worn smooth by generations of visitors."
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "lyra-moonwhisper",
+          "at": {
+            "x": 0.4219,
+            "y": 0.4722
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": null,
+            "night": {
+              "x": 0.4219,
+              "y": 0.4722
+            }
+          },
+          "hotspotId": "hs-npc-lyra-moonwhisper"
+        },
+        {
+          "npcId": "moonwell-keeper-tamsin-wren",
+          "at": {
+            "x": 0.5781,
+            "y": 0.4722
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": {
+              "x": 0.5781,
+              "y": 0.4722
+            },
+            "morning": {
+              "x": 0.5781,
+              "y": 0.4722
+            },
+            "afternoon": {
+              "x": 0.5781,
+              "y": 0.4722
+            },
+            "dusk": {
+              "x": 0.5781,
+              "y": 0.4722
+            },
+            "night": {
+              "x": 0.5781,
+              "y": 0.4722
+            }
+          },
+          "hotspotId": "hs-npc-moonwell-keeper-tamsin-wren"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-moon-silver-groves",
+          "to": "loc-moon-silver-groves",
+          "exitKey": "loc-silvergale-moonwell->loc-moon-silver-groves",
+          "label": "Moon-Silver Groves",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-silvergale-vow-grove",
+          "to": "loc-silvergale-vow-grove",
+          "exitKey": "loc-silvergale-moonwell->loc-silvergale-vow-grove",
+          "label": "Vow Grove",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    },
+    "open_action_hooks": {
+      "crafting": [
+        {
+          "station": "moonwell stillroom",
+          "makes": [
+            "consumable"
+          ],
+          "dc": {
+            "common": 12,
+            "uncommon": 14,
+            "rare": 16
+          }
+        }
+      ],
+      "rules": "open-actions.md: hooks only; engine owns costs, caps (1 job shift and 1 craft per in-game day, craft rarity <= rare, +2 max) and dice."
+    }
   }
 ]

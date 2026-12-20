@@ -2059,5 +2059,234 @@
     "repo_id": "q_harbor_daily_tide_charts",
     "region_id": "harbor_estuary",
     "repo_kind": "repeatable"
+  },
+  {
+    "id": "q-harbor-nerissa-salt-gold",
+    "repo_id": "q_harbor_nerissa_salt_gold",
+    "title": "Salt & Sunken Gold",
+    "kind": "romance",
+    "repo_kind": "romance",
+    "region": "harbor-estuary",
+    "region_id": "harbor_estuary",
+    "romance_npc_id": "nerissa-tide",
+    "giver_npc_id": "nerissa-tide",
+    "summary": "Nerissa Solis wants the sunken merfolk treaty stone the Crown stole from her reef. Earn her trust, dive beneath Lantern Quay, outwit the Crown's divers, return the stone to the reef shrine, and meet her in the moonlit cove.",
+    "start_when": {
+      "type": "bond",
+      "npc_id": "nerissa-tide",
+      "stage": "friend"
+    },
+    "rating": "pg13",
+    "start_step_id": "nerissa-friend",
+    "steps": [
+      {
+        "id": "nerissa-friend",
+        "title": "A friend on the sea-stairs",
+        "objective": "Reach Friend with Nerissa Solis",
+        "journal_text": "Grow close enough to Nerissa Solis that she counts you a friend.",
+        "location_id": "loc-harbor-docks",
+        "room_id": "sea-stairs",
+        "npc_ids": [
+          "nerissa-tide"
+        ],
+        "complete_when": {
+          "type": "bond",
+          "npc_id": "nerissa-tide",
+          "stage": "friend"
+        },
+        "next": [
+          "dive-lantern-quay"
+        ]
+      },
+      {
+        "id": "dive-lantern-quay",
+        "title": "Beneath Lantern Quay",
+        "objective": "Dive beneath Lantern Quay with Nerissa",
+        "journal_text": "Dive beneath Lantern Quay with Nerissa and find the sunken treaty stone. Athletics, DC 13.",
+        "location_id": "loc-harbor-docks",
+        "room_id": "under-lantern-quay",
+        "npc_ids": [
+          "nerissa-tide"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Athletics",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The cold takes your breath and the current spins you sideways. Nerissa catches your wrist and pulls you into a pocket of still water beneath the stones. \"Breathe. Again, with me.\" Together you reach the hollow where the stone lies.",
+        "on_complete": [
+          {
+            "type": "give_item",
+            "item_id": "i-nerissa-treaty-stone"
+          }
+        ],
+        "next": [
+          "outwit-crown-divers"
+        ],
+        "scene": "The water under Lantern Quay is green and cold, lit in wavering stripes by the lamps above. Nerissa moves through it as if it were air, scales flashing teal. She points down to a hollow in the old stones, where something pale and carved waits under silt."
+      },
+      {
+        "id": "outwit-crown-divers",
+        "title": "Crown divers",
+        "objective": "Outwit the Crown's divers in the flooded vault passage",
+        "journal_text": "Outwit the Crown's divers searching the flooded passage for the treaty stone. Stealth or Deception, DC 13.",
+        "location_id": "loc-harbor-docks",
+        "room_id": "under-lantern-quay",
+        "npc_ids": [
+          "nerissa-tide"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Stealth/Deception",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "A diver's lamp swings toward you. Nerissa kicks up a cloud of silt and pulls you behind a fallen arch; the light passes, but one diver shouts that someone else is down here. They will be watching the quay now.",
+        "next": [
+          "reef-shrine"
+        ],
+        "scene": "Lantern beams cut through the water ahead. Three Crown divers comb the passage, weighted belts gleaming. Nerissa presses close to the stone beside you. \"They think the sea belongs to them,\" she whispers through a bubble of charmed air. \"Let's teach them otherwise.\""
+      },
+      {
+        "id": "reef-shrine",
+        "title": "The reef shrine",
+        "objective": "Return the treaty stone to the reef shrine",
+        "journal_text": "Carry the treaty stone to the reef shrine in the hidden cove and set it back in place.",
+        "location_id": "loc-nerissa-reef-shrine",
+        "room_id": "shrine-pool",
+        "npc_ids": [
+          "nerissa-tide"
+        ],
+        "complete_when": {
+          "type": "have_item",
+          "item_id": "i-nerissa-treaty-stone"
+        },
+        "on_complete": [
+          {
+            "type": "set_flag",
+            "flag": "nerissa_stone_returned"
+          }
+        ],
+        "next": [
+          "cove-vow"
+        ],
+        "scene": "The reef shrine rises from a clear pool in the hidden cove, pale coral carved with tide-marks. The hollow at its heart is empty. As Nerissa lifts the treaty stone, the water around it brightens, and the carved marks begin to glow faintly, one by one."
+      },
+      {
+        "id": "cove-vow",
+        "title": "Moonlit cove",
+        "objective": "Meet Nerissa in the moonlit cove",
+        "journal_text": "Meet Nerissa in the moonlit cove and answer what she asks.",
+        "location_id": "loc-nerissa-reef-shrine",
+        "room_id": "moonlit-cove",
+        "npc_ids": [
+          "nerissa-tide"
+        ],
+        "requires_time": [
+          "night"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "nerissa-cove-vow"
+        },
+        "next": {
+          "branch": "nerissa-cove-vow",
+          "options": {
+            "lean_in": [],
+            "not_yet": [],
+            "friendship": []
+          }
+        },
+        "scene": "Moonlight lies on the cove like silk. The shrine glows softly behind her. Nerissa stands at the water's edge, cutlass set aside. \"My people seal promises with salt and tide,\" she says. \"I'm not asking for a promise. I'm asking whether you want me close.\" She waits, fearless and very still.",
+        "choices": [
+          {
+            "branch": "lean_in",
+            "text": "Lean in",
+            "sets_flags": [
+              "nerissa_lean_in"
+            ]
+          },
+          {
+            "branch": "not_yet",
+            "text": "Not yet",
+            "sets_flags": [
+              "nerissa_not_yet"
+            ]
+          },
+          {
+            "branch": "friendship",
+            "text": "Keep this a friendship",
+            "sets_flags": [
+              "nerissa_romance_declined"
+            ]
+          }
+        ],
+        "scene_if_romance_declined": "Nerissa smiles out at the moonlit water. \"Then friends,\" she says. \"The best kind of crew.\"",
+        "milestone": {
+          "stage": "confidant",
+          "label": "A moment with Nerissa Solis",
+          "buttons": [
+            "Lean in",
+            "Not yet",
+            "Keep this a friendship"
+          ],
+          "skip_if_romance_declined": true
+        },
+        "mature_variant": {
+          "rating": "mature",
+          "min_stage": "confidant",
+          "requires": "Mature Mode on (signed-in 18+ account with attestation), player initiates or clearly accepts",
+          "skip_if_romance_declined": true,
+          "heat": {
+            "slow_burn": "The tidewater is warm and lit gold by the harbor lanterns. Nerissa brushes wet hair back from her face and looks at you, fearless and a little unguarded. \"If you'd rather not,\" she says softly, \"say so, and I'll swim you back to the stairs myself.\" If you stay, she rests her cool fingers at your jaw and waits one heartbeat longer. Then she kisses you, slow and salt-sweet. Fade to black as the tide rises around you both.",
+            "steamy": "Waist-deep in warm lantern-lit tidewater, Nerissa draws you close and stops there, sea-silk clinging, breath warm against your cheek. \"Tell me you want this.\" When you do, her laughter turns low and delighted. Her kiss deepens; her hands slide to your collar, patient and sure, and she pulls you closer as the water moves around you. Heat, breath and salt-sweet lantern light carry the scene until the tide carries you both toward the quiet of the cove.",
+            "explicit": "The hidden sea-cave grotto glows blue-green with bioluminescent tide. Nerissa leads you inside, water lapping warm at the stone, and turns to you with the lantern light caught in her scales. \"Tell me to stop and I'm gone,\" she says. When you draw her close, she kisses you like the tide coming in, sure and unhurried. She slips the sea-silk from her shoulders, pausing whenever you pause, smiling when you reach for her in turn. She draws you down onto soft sea-grass bedding and takes her time, lips and hands tracing your skin, learning what makes you breathe her name. When you move together it is heated and joyful, salt-warm and tender. Afterward she lies against you, tracing idle lines along your arm as the glowing tide pulses softly. \"Stay,\" she murmurs. \"The sea can keep its secrets tonight.\""
+          },
+          "consent": {
+            "check_in": "Tell me to stop and I'm gone.",
+            "choices": [
+              "heart: Stay with Nerissa",
+              "Fade to black",
+              "Step back"
+            ],
+            "decline_penalty": "none"
+          },
+          "afterglow": "Nerissa tells you the name her people gave the reef before the Crown came. \"No one on land knows it,\" she says. \"Now you do.\"",
+          "explicit_requires": "LEGAL_GATE_EXPLICIT_ENABLED on; otherwise explicit falls back to steamy",
+          "pg13_base": "scene",
+          "text_only": true,
+          "characters_min_age": 21,
+          "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+          "explicit_cadence": {
+            "role": "occasional_beat",
+            "max_share_of_turns": 0.1,
+            "chainable": false,
+            "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+          },
+          "explicit_geo_block": [
+            "SD",
+            "OH",
+            "IA"
+          ],
+          "explicit_fallback_when_geo_blocked": "steamy",
+          "setting_note": "Hidden sea-cave grotto lit by bioluminescent tide; Nerissa is 29."
+        }
+      }
+    ],
+    "rewards": {
+      "xp": 200,
+      "item_ids": [
+        "i-nerissa-tide-pearl"
+      ],
+      "bond": [
+        {
+          "npc_id": "nerissa-tide",
+          "kind": "confided"
+        }
+      ],
+      "text": "200 XP, the Tide-Pearl keepsake from Nerissa, and Nerissa's Confidant stage."
+    },
+    "notes": "Cast backfill from cast-roster.md 5-step arc (Salt & Sunken Gold). New lead for this region."
   }
 ]

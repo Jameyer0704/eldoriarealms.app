@@ -169,22 +169,15 @@
     "gift_taste": {
       "loved": [
         "i-sg-star-pendant",
-        "i-sg-silver-leaf-vow",
         "i-brass-star-chart"
       ],
       "liked": [
-        "i-sg-cedar-ink",
-        "i-sg-star-chart",
-        "i-sg-chime-focus",
-        "i-sg-moonwell-draught",
-        "i-concord-moon-quill"
+        "i-dawn-lens",
+        "i-ink-and-quill"
       ],
-      "disliked": [
-        "i-ll-spire-champagne",
-        "i-court-perfume"
-      ],
+      "disliked": [],
       "hated": [
-        "i-hollow-crown-signet"
+        "i-forged-seal-rubbing"
       ]
     },
     "lead_profile": {
@@ -219,13 +212,82 @@
       ],
       "keepsake_item_id": "i-sg-star-pendant",
       "schedule": {
-        "dawn": "loc-silvergale-moonwell",
+        "dawn": "loc-starfall-academy",
         "morning": "loc-starfall-academy",
-        "afternoon": "loc-silvergale-archive-stair",
-        "dusk": "loc-silvergale-vow-grove",
-        "night": "loc-starfall-academy"
+        "afternoon": "loc-starfall-academy",
+        "dusk": "loc-moon-silver-groves",
+        "night": "loc-moon-silver-groves"
       },
-      "portrait_brief": "Lyra Moonwhisper, woman, 30, Silver Concord archivist. Silver pins in dark hair, sleeves pinned back, ink on her fingers, a silver crescent-and-quill pin. Fierce, steady gaze with hidden warmth. Set: star-charts, shard fragments, moon-silver leaves. Portraits: neutral, warm, guarded, hurt. Locked cartoon style per art-direction.md; suggestive at most in the steamy tier."
+      "portrait_brief": "Lyra Moonwhisper, woman, 30, Silver Concord archivist. Silver pins in dark hair, sleeves pinned back, ink on her fingers, a silver crescent-and-quill pin. Fierce, steady gaze with hidden warmth. Set: star-charts, shard fragments, moon-silver leaves. Portraits: neutral, warm, guarded, hurt. Locked cartoon style per art-direction.md; suggestive at most in the steamy tier.",
+      "species": "High Elf",
+      "archetype": "Fierce Archivist / Old-Soul Mystic",
+      "bond_gates": {
+        "stranger": {
+          "affection": 0
+        },
+        "acquaintance": {
+          "affection_min": 1,
+          "turns_min": 2
+        },
+        "friend": {
+          "affection_min": 3,
+          "trust_min": 2
+        },
+        "spark": {
+          "affection_min": 5,
+          "trust_min": 3,
+          "tension_max": 3,
+          "unlocks": "duet_magic"
+        },
+        "confidant": {
+          "affection_min": 6,
+          "trust_min": 5,
+          "secret_shared": true,
+          "mature_eligible": true
+        },
+        "beloved": {
+          "affection_min": 8,
+          "trust_min": 5,
+          "tension_below": 3,
+          "vow_accepted": true
+        }
+      },
+      "gift_taste": {
+        "loved": [
+          "i-sg-star-pendant",
+          "i-brass-star-chart"
+        ],
+        "liked": [
+          "i-dawn-lens",
+          "i-ink-and-quill"
+        ],
+        "disliked": [],
+        "hated": [
+          "i-forged-seal-rubbing"
+        ]
+      },
+      "schedule_note": "Dawn-Afternoon Starfall Conclave (silvergale.starfall-academy, adult research hall); Dusk/Night Moon-Silver Groves.",
+      "roster_arc": [
+        "Reach friend",
+        "Align twin vault shards (Arcana DC 14)",
+        "Confront her about your erased record",
+        "Defend grove from Crown hunters",
+        "Silver-leaf soul vow"
+      ],
+      "relationship_model_preference": "conditional",
+      "relationship_model_note": "Conditional: needs trust >= 6 and reassurance.",
+      "home_invite": {
+        "eligible_from_stage": "beloved",
+        "requires": "bonded (tide-vow, leaf-vow or chosen ceremony) and a PlayerHome",
+        "note": "open-actions.md 2.5: bonded partners can be invited as PlayerHome residents."
+      },
+      "canon_source": "cast-roster.md",
+      "gift_taste_pending": {
+        "disliked": [
+          "i-am-war-draught"
+        ],
+        "note": "Roster item ships in a later batch."
+      }
     },
     "rating": "pg13"
   },
@@ -863,13 +925,13 @@
     "m3_conformance": "Adults 21+ (Lyra 30 per audience-parity.md), player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow. Private rooms in the groves, an adult setting."
   },
   {
-    "id": "starfall-rector-oren-thalas-greeting",
-    "npc_id": "starfall-rector-oren-thalas",
+    "id": "starfall-archivist-halden-thalas-greeting",
+    "npc_id": "starfall-archivist-halden-thalas",
     "context": "greeting",
     "lines": [
       {
         "speaker": "npc",
-        "text": "Welcome to Starfall. I'm Oren Thalas, rector here. We keep old things safe, and lately the old things have been disappearing."
+        "text": "Welcome to Starfall. I'm Halden Thalas, archivist here. We keep old things safe, and lately the old things have been disappearing."
       },
       {
         "speaker": "npc",
@@ -879,8 +941,8 @@
     "rating": "pg13"
   },
   {
-    "id": "starfall-rector-oren-thalas-quest-drawer",
-    "npc_id": "starfall-rector-oren-thalas",
+    "id": "starfall-archivist-halden-thalas-quest-drawer",
+    "npc_id": "starfall-archivist-halden-thalas",
     "context": "quest:q-sg-drawer-indexed-empty",
     "lines": [
       {
@@ -891,8 +953,8 @@
     "rating": "pg13"
   },
   {
-    "id": "starfall-rector-oren-thalas-idle",
-    "npc_id": "starfall-rector-oren-thalas",
+    "id": "starfall-archivist-halden-thalas-idle",
+    "npc_id": "starfall-archivist-halden-thalas",
     "context": "idle",
     "lines": [
       {
@@ -997,5 +1059,1609 @@
       }
     ],
     "rating": "pg13"
+  },
+  {
+    "id": "zephyr-quill-greeting-stranger",
+    "npc_id": "zephyr-quill",
+    "context": "greeting",
+    "conditions": {
+      "stage": "stranger"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "At a chart table in the conclave hall, a fae with silver-teal hair looks up, ink on their cuffs. \"You're standing on my leyline,\" they say cheerfully. \"Or possibly I'm standing on yours. I'm Zephyr Thorne. I map things that don't stay still.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "Their luminous eyes sparkle. \"Are you lost, or looking? Either is interesting.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "zephyr-quill-greeting-acquaintance",
+    "npc_id": "zephyr-quill",
+    "context": "greeting",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You again!\" Zephyr grins. \"Good. My maps were getting lonely.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "zephyr-quill-greeting-friend",
+    "npc_id": "zephyr-quill",
+    "context": "greeting",
+    "conditions": {
+      "stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "They pat the bench beside them. \"Sit. I've found a star that wasn't there yesterday, and I want a witness.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "zephyr-quill-greeting-spark",
+    "npc_id": "zephyr-quill",
+    "context": "greeting",
+    "conditions": {
+      "stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Zephyr looks up, and their grin softens. \"I was hoping you'd come,\" they say. \"Don't tell the stars. They gossip.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "zephyr-quill-greeting-confidant",
+    "npc_id": "zephyr-quill",
+    "context": "greeting",
+    "conditions": {
+      "stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"There you are,\" they say warmly. \"Stay a while? I've saved you the best view.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "zephyr-quill-greeting-beloved",
+    "npc_id": "zephyr-quill",
+    "context": "greeting",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Zephyr crosses the grove to meet you, smiling like starlight. \"Come here,\" they say. \"I've been charting the hours until you came back.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "zephyr-quill-dialogue-options",
+    "npc_id": "zephyr-quill",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "(Options offered when the beat is quiet or rising; free typing always works.)",
+        "choices": [
+          {
+            "text": "wit: Ask Zephyr what the rogue star-mote is",
+            "intent": "ask"
+          },
+          {
+            "text": "Ask Zephyr about the fae leylines",
+            "intent": "ask"
+          },
+          {
+            "text": "heart: Tell Zephyr something true about yourself",
+            "intent": "confide"
+          },
+          {
+            "text": "heart: Tell Zephyr their maps are beautiful",
+            "intent": "flirt"
+          },
+          {
+            "text": "wit: Challenge Zephyr to name a constellation faster than you",
+            "intent": "challenge"
+          },
+          {
+            "text": "risk: Offer to help Zephyr guard the leyline",
+            "intent": "protect"
+          },
+          {
+            "text": "heart: Ask Zephyr what they hide behind the mischief",
+            "intent": "comfort"
+          },
+          {
+            "text": "heart: Offer Zephyr a gift from your satchel",
+            "intent": "give_gift"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      "ask",
+      "confide",
+      "flirt",
+      "challenge",
+      "protect",
+      "comfort",
+      "give_gift"
+    ],
+    "gift_taste": {
+      "loved": [
+        "i-brass-star-chart",
+        "i-sg-star-pendant"
+      ],
+      "liked": [
+        "i-dawn-lens",
+        "i-ink-and-quill"
+      ],
+      "disliked": [],
+      "hated": []
+    },
+    "rating": "pg13",
+    "lead_profile": {
+      "repo_id": "zephyr_quill",
+      "name": "Zephyr Thorne",
+      "gender": "nonbinary",
+      "pronouns": "they/them",
+      "age": 29,
+      "species": "Fae",
+      "role": "Star-cartographer and fellow of the Starfall conclave",
+      "archetype": "Eccentric Star-Cartographer / Forbidden Scholar",
+      "look": "Androgynous sharp features, iridescent silver-teal hair, star-mapped velvet cape, ink-stained cuffs, mischievous luminous eyes.",
+      "personality": "Playful, brilliant, delightfully chaotic",
+      "want": "Map the hidden fae leylines connecting Silvergale to Silkwood.",
+      "romanceable": true,
+      "romance_quest_ids": [
+        "q-sg-zephyr-unwritten-maps"
+      ],
+      "arc_stages": [
+        "stranger",
+        "acquaintance",
+        "friend",
+        "spark",
+        "confidant",
+        "beloved"
+      ],
+      "bond_gates": {
+        "stranger": {
+          "affection": 0
+        },
+        "acquaintance": {
+          "affection_min": 1,
+          "turns_min": 2
+        },
+        "friend": {
+          "affection_min": 3,
+          "trust_min": 2
+        },
+        "spark": {
+          "affection_min": 5,
+          "trust_min": 3,
+          "tension_max": 3,
+          "unlocks": "duet_magic"
+        },
+        "confidant": {
+          "affection_min": 6,
+          "trust_min": 5,
+          "secret_shared": true,
+          "mature_eligible": true
+        },
+        "beloved": {
+          "affection_min": 8,
+          "trust_min": 5,
+          "tension_below": 3,
+          "vow_accepted": true
+        }
+      },
+      "stage_greetings": 6,
+      "milestone_scenes": [
+        "zephyr-quill-milestone-acquaintance",
+        "zephyr-quill-milestone-friend",
+        "zephyr-quill-milestone-spark",
+        "zephyr-quill-milestone-confidant",
+        "zephyr-quill-milestone-beloved"
+      ],
+      "keepsake_item_id": "i-zephyr-star-mote-vial",
+      "gift_taste": {
+        "loved": [
+          "i-brass-star-chart",
+          "i-sg-star-pendant"
+        ],
+        "liked": [
+          "i-dawn-lens",
+          "i-ink-and-quill"
+        ],
+        "disliked": [],
+        "hated": []
+      },
+      "schedule": {
+        "morning": "loc-starfall-academy",
+        "afternoon": "loc-starfall-academy",
+        "dusk": "loc-moon-silver-groves",
+        "night": "loc-moon-silver-groves"
+      },
+      "schedule_note": "Morning/Afternoon Starfall Research Conclave; Dusk/Night Moon-Silver Groves.",
+      "schedule_rooms": {
+        "morning": "readers-hall",
+        "afternoon": "readers-hall",
+        "dusk": "starlit-pool",
+        "night": "starlit-pool"
+      },
+      "portrait_brief": "Zephyr Thorne, nonbinary, 29, fae star-cartographer. Androgynous sharp features, iridescent silver-teal hair, star-mapped velvet cape, ink-stained cuffs, mischievous luminous eyes. Playful, brilliant, chaotic; unmistakably adult. Set: conclave chart tables, starlit grove pool, observatory dome. Portraits: neutral, warm, guarded, hurt. Locked cartoon style per art-direction.md; suggestive at most in the steamy tier.",
+      "relationship_model_preference": "open",
+      "relationship_model_note": "Open to polyamory (enthusiastic if honest).",
+      "home_invite": {
+        "eligible_from_stage": "beloved",
+        "requires": "bonded (tide-vow, leaf-vow or chosen ceremony) and a PlayerHome",
+        "note": "open-actions.md 2.5: bonded partners can be invited as PlayerHome residents."
+      },
+      "mature_beats": {
+        "steamy": "spark/confidant, non-explicit",
+        "explicit": "single earned milestone at confidant/beloved, behind LEGAL_GATE_EXPLICIT_ENABLED, geo check and the 10% cap"
+      },
+      "canon_source": "cast-roster.md",
+      "gift_taste_pending": {
+        "disliked": [
+          "i-am-war-draught"
+        ],
+        "hated": [
+          "i-fh-iron-ring"
+        ],
+        "note": "Roster gift ids from later-region batches not yet in 01-04; add when those items ship."
+      }
+    }
+  },
+  {
+    "id": "zephyr-quill-gift-loved",
+    "npc_id": "zephyr-quill",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "loved"
+    },
+    "bond_event": "gift_loved",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Their eyes light up like a new constellation. \"Oh, this is wonderful,\" they say, delighted. \"You noticed what I love. Hardly anyone does.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "zephyr-quill-gift-liked",
+    "npc_id": "zephyr-quill",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "liked"
+    },
+    "bond_event": "gift_liked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "They turn it over, grinning. \"Useful and lovely,\" they say. \"Like a well-drawn map. Thank you.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "zephyr-quill-gift-disliked",
+    "npc_id": "zephyr-quill",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "disliked"
+    },
+    "bond_event": "gift_disliked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "They wrinkle their nose. \"War brew,\" they say. \"It smells like endings. I'd rather keep beginnings.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "zephyr-quill-gift-hated",
+    "npc_id": "zephyr-quill",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "hated"
+    },
+    "bond_event": "gift_hated",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "They step back quickly. \"Cold iron,\" they say, wincing. \"It stings my kind. Please keep it away.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "zephyr-quill-memory-zephyr-lean-in",
+    "npc_id": "zephyr-quill",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "zephyr_lean_in"
+    },
+    "memory": {
+      "text": "You leaned in when Zephyr made their vow under the observatory dome.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Under the dome,\" they say softly. \"I've drawn it on three maps since.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "zephyr-quill-memory-zephyr-not-yet",
+    "npc_id": "zephyr-quill",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "zephyr_not_yet"
+    },
+    "memory": {
+      "text": "You told Zephyr 'not yet' under the observatory dome.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Not yet,\" they repeat, smiling. \"The stars are patient. So am I.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "zephyr-quill-memory-zephyr-romance-declined",
+    "npc_id": "zephyr-quill",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "zephyr_romance_declined"
+    },
+    "memory": {
+      "text": "You chose to keep things a friendship with Zephyr.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Friends,\" they say, grinning. \"My favorite kind of constellation.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "zephyr-quill-memory-leyline-stable",
+    "npc_id": "zephyr-quill",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "zephyr_leyline_stable"
+    },
+    "memory": {
+      "text": "You helped Zephyr stabilize the leyline breach.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The leyline holds,\" they say. \"Because you held it with me.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "zephyr-quill-quest-zephyr-unwritten-maps",
+    "npc_id": "zephyr-quill",
+    "context": "quest:q-sg-zephyr-unwritten-maps",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"A star-mote got loose from my chart,\" Zephyr says. \"If it reaches the leyline, it'll tangle every path in the grove.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Chase it with me?\"",
+        "choices": [
+          {
+            "text": "wit: Lead on, cartographer.",
+            "bond_delta": 1
+          },
+          {
+            "text": "heart: Only if you stay close.",
+            "bond_delta": 1
+          }
+        ]
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "zephyr-quill-milestone-acquaintance",
+    "npc_id": "zephyr-quill",
+    "context": "romance:acquaintance",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "milestone": {
+      "stage": "acquaintance",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the readers' hall, Zephyr slides a half-finished map toward you. \"Tell me what's wrong with it,\" they say. \"Everyone else is too polite.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "zephyr-quill-milestone-friend",
+    "npc_id": "zephyr-quill",
+    "context": "romance:friend",
+    "conditions": {
+      "stage": "friend"
+    },
+    "milestone": {
+      "stage": "friend",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "By the starlit pool at dusk, Zephyr names a constellation after you, then pretends they didn't. \"It's only a working title,\" they say."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "zephyr-quill-milestone-spark",
+    "npc_id": "zephyr-quill",
+    "context": "romance:spark",
+    "conditions": {
+      "stage": "spark"
+    },
+    "milestone": {
+      "stage": "spark",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Starlight motes drift around you both. Zephyr steps close, playful and suddenly shy. \"Is it strange,\" they murmur, \"that I keep finding you on every map?\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "zephyr-quill-milestone-confidant",
+    "npc_id": "zephyr-quill",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "milestone": {
+      "stage": "confidant",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Zephyr tells you a fae secret they have never shared. \"If you knew my truename, you could bind me,\" they say quietly. \"I'm telling you anyway.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "zephyr-quill-milestone-beloved",
+    "npc_id": "zephyr-quill",
+    "context": "romance:beloved",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "milestone": {
+      "stage": "beloved",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Under the observatory dome, Zephyr takes your hands. \"Fae vows are dangerous things,\" they say. \"I won't make one unless you want it. But I want you to know mine.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "zephyr-quill-beat-competence",
+    "npc_id": "zephyr-quill",
+    "context": "idle",
+    "fantasy_beats": [
+      "competence",
+      "power"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "A leyline knot tangles the grove paths, and the conclave fellows argue over it. You trace the knot to its source and loosen it cleanly. Zephyr stares, then laughs in delight. \"You solved it,\" they say. \"I've been staring at that for a week.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "zephyr-quill-beat-chosen",
+    "npc_id": "zephyr-quill",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "fantasy_beats": [
+      "being_chosen",
+      "\"The fae courts offered me a place among the star-singers,\" Zephyr says. \"Far from here.\" They look at you steadily. \"I said no. I'd rather map the sky with you.\""
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc"
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "zephyr-quill-beat-tenderness",
+    "npc_id": "zephyr-quill",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "fantasy_beats": [
+      "tenderness_after_danger",
+      "\"Hold still,\" Zephyr says, gentle for once. Starlight gathers at their fingertips as they mend the scrape on your arm. \"You caught me when the breach threw me. Let me look after you now.\""
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc"
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "zephyr-quill-beat-protection",
+    "npc_id": "zephyr-quill",
+    "context": "idle",
+    "fantasy_beats": [
+      "protection_both_ways",
+      "loyal_companion"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The leyline flares, wild and bright. Zephyr throws up a shield of starlight between you and the surge. When the surge turns toward them, you are already there."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "zephyr-quill-romance-closed-door",
+    "npc_id": "zephyr-quill",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Starlight motes drift around you both in the grove. Zephyr stands close, smiling. \"May I?\" they ask softly. If you lean in, they meet you halfway, and their kiss is light and warm. Fade to black as the motes drift upward."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "zephyr-quill-romance-confidant-closed-door",
+    "npc_id": "zephyr-quill",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Under the observatory dome, Zephyr draws close and stops. \"Tell me to stop and I'm gone,\" they say. If you pull them near, their kiss is slow and sure. Fade to black as the stars turn overhead."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "zephyr-quill-mature-slow-burn",
+    "npc_id": "zephyr-quill",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "slow-burn",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Zephyr",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "zephyr-quill-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on.",
+      "text": "Under the observatory dome, Zephyr draws close and stops. \"Tell me to stop and I'm gone,\" they say. If you pull them near, their kiss is slow and sure. Fade to black as the stars turn overhead."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Starlight motes drift lazily through the observatory dome. Zephyr stands close, mischief softened into longing. \"If you'd rather not,\" they say softly, \"say so, and I'll walk you back to the grove.\" If you stay, they lift ink-stained fingers to your cheek and wait one heartbeat longer. Then they kiss you, slow and warm. Fade to black as the motes dim."
+      }
+    ],
+    "afterglow": "Zephyr traces a new constellation on your palm. \"I named it for tonight,\" they say softly. \"Only we know what it means.\""
+  },
+  {
+    "id": "zephyr-quill-mature-steamy",
+    "npc_id": "zephyr-quill",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "steamy",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Zephyr",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "zephyr-quill-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on.",
+      "text": "Under the observatory dome, Zephyr draws close and stops. \"Tell me to stop and I'm gone,\" they say. If you pull them near, their kiss is slow and sure. Fade to black as the stars turn overhead."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Floating starlight motes drift around you both as Zephyr tugs your collar closer, playful and breathless. \"Tell me you want this,\" they murmur. When you do, their mischief melts into warmth. Their kiss deepens; their hands find your waist, patient and sure, and they laugh softly when you pull them closer. Heat, breath and drifting starlight carry the scene until the dome falls quiet around you both."
+      }
+    ],
+    "afterglow": "Zephyr traces a new constellation on your palm. \"I named it for tonight,\" they say softly. \"Only we know what it means.\""
+  },
+  {
+    "id": "zephyr-quill-mature-explicit",
+    "npc_id": "zephyr-quill",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "explicit",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false,
+      "explicit_text_gate": "LEGAL_GATE_EXPLICIT_ENABLED",
+      "fallback_heat_if_gate_off": "steamy",
+      "guidelines_block": "M3"
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Zephyr",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "zephyr-quill-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on and the explicit-text gate is ON.",
+      "text": "Under the observatory dome, Zephyr draws close and stops. \"Tell me to stop and I'm gone,\" they say. If you pull them near, their kiss is slow and sure. Fade to black as the stars turn overhead."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The cushion-strewn astronomer's tower glows under a meteor shower. Zephyr sets aside their star-mapped cape and looks at you, unguarded at last. \"Tell me to stop and I'm gone,\" they say. When you draw them close, they kiss you with playful warmth that deepens into something tender. They undress you slowly, pausing whenever you pause, smiling when you reach for them in turn. They draw you down among the cushions and take their time, lips and hands tracing your skin, learning what makes you breathe their name. When you move together it is heated and joyful, tender and sure. Afterward they lie against you, fingers tracing idle lines along your arm as meteors streak overhead. \"Stay,\" they murmur. \"The sky can map itself tonight.\""
+      }
+    ],
+    "afterglow": "Zephyr traces a new constellation on your palm. \"I named it for tonight,\" they say softly. \"Only we know what it means.\"",
+    "geo_block": [
+      "SD",
+      "OH",
+      "IA"
+    ],
+    "fallback_when_geo_blocked": "steamy",
+    "m3_conformance": "Adults 21+ (Zephyr 29 per cast-roster.md), player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow. Cushion-strewn astronomer's tower under a meteor shower; Zephyr is 29. Single earned milestone; occasional beat inside the 10% cap."
+  },
+  {
+    "id": "corvus-ash-greeting-stranger",
+    "npc_id": "corvus-ash",
+    "context": "greeting",
+    "conditions": {
+      "stage": "stranger"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Before the vault doors, a towering man in an obsidian coat looks down at you, charcoal-gold eyes unreadable. \"The vaults are not open to the curious,\" he says. \"I am Dr. Corvus Sterling. I keep them.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "His voice is deep and measured. \"State your business, and I'll decide whether you stay.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "corvus-ash-greeting-acquaintance",
+    "npc_id": "corvus-ash",
+    "context": "greeting",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You return,\" Corvus says. \"Few do, after meeting me. Interesting.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "corvus-ash-greeting-friend",
+    "npc_id": "corvus-ash",
+    "context": "greeting",
+    "conditions": {
+      "stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "He inclines his head. \"Walk with me. I'd value your thoughts on the vault wards.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "corvus-ash-greeting-spark",
+    "npc_id": "corvus-ash",
+    "context": "greeting",
+    "conditions": {
+      "stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Corvus turns, and the restraint in his face eases. \"I was hoping you'd come,\" he says quietly. \"That is... unusual for me.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "corvus-ash-greeting-confidant",
+    "npc_id": "corvus-ash",
+    "context": "greeting",
+    "conditions": {
+      "stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"There you are,\" he says, voice low. \"Stay close. The vaults are quieter when you're here.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "corvus-ash-greeting-beloved",
+    "npc_id": "corvus-ash",
+    "context": "greeting",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Corvus crosses the terrace to meet you, and his guarded eyes warm. \"Come here,\" he says. \"I've been waiting for you.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "corvus-ash-dialogue-options",
+    "npc_id": "corvus-ash",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "(Options offered when the beat is quiet or rising; free typing always works.)",
+        "choices": [
+          {
+            "text": "wit: Ask Corvus what the vault wards protect",
+            "intent": "ask"
+          },
+          {
+            "text": "Ask Corvus about his dragon nature",
+            "intent": "ask"
+          },
+          {
+            "text": "heart: Tell Corvus something true about yourself",
+            "intent": "confide"
+          },
+          {
+            "text": "heart: Tell Corvus his restraint is admirable",
+            "intent": "flirt"
+          },
+          {
+            "text": "wit: Challenge Corvus to match wards with you",
+            "intent": "challenge"
+          },
+          {
+            "text": "risk: Offer to help Corvus guard the vaults",
+            "intent": "protect"
+          },
+          {
+            "text": "heart: Ask Corvus what he fears hoarding",
+            "intent": "comfort"
+          },
+          {
+            "text": "heart: Offer Corvus a gift from your satchel",
+            "intent": "give_gift"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      "ask",
+      "confide",
+      "flirt",
+      "challenge",
+      "protect",
+      "comfort",
+      "give_gift"
+    ],
+    "gift_taste": {
+      "loved": [
+        "i-sg-vault-prism"
+      ],
+      "liked": [
+        "i-brass-star-chart",
+        "i-ink-and-quill"
+      ],
+      "disliked": [
+        "i-ferry-rope-bracelet"
+      ],
+      "hated": [
+        "i-forged-seal-rubbing"
+      ]
+    },
+    "rating": "pg13",
+    "lead_profile": {
+      "repo_id": "corvus_ash",
+      "name": "Dr. Corvus Sterling",
+      "gender": "man",
+      "pronouns": "he/him",
+      "age": 36,
+      "species": "Dragon-Shifter",
+      "role": "Elder fellow and vault warden of the Starfall conclave",
+      "archetype": "Brooding Elder-Fellow / Reluctant Mentor (adult research conclave, never school)",
+      "look": "Towering, charcoal-gold eyes with faint slit pupils, obsidian coat with bronze embroidery, silver-streaked beard, subtle scale-sheen at throat.",
+      "personality": "Commanding, protective, fiercely restrained",
+      "want": "Guards the Memory-Vaults against his own draconic hoard-instincts.",
+      "romanceable": true,
+      "romance_quest_ids": [
+        "q-sg-corvus-hoard-memory"
+      ],
+      "arc_stages": [
+        "stranger",
+        "acquaintance",
+        "friend",
+        "spark",
+        "confidant",
+        "beloved"
+      ],
+      "bond_gates": {
+        "stranger": {
+          "affection": 0
+        },
+        "acquaintance": {
+          "affection_min": 1,
+          "turns_min": 2
+        },
+        "friend": {
+          "affection_min": 3,
+          "trust_min": 2
+        },
+        "spark": {
+          "affection_min": 5,
+          "trust_min": 3,
+          "tension_max": 3,
+          "unlocks": "duet_magic"
+        },
+        "confidant": {
+          "affection_min": 6,
+          "trust_min": 5,
+          "secret_shared": true,
+          "mature_eligible": true
+        },
+        "beloved": {
+          "affection_min": 8,
+          "trust_min": 5,
+          "tension_below": 3,
+          "vow_accepted": true
+        }
+      },
+      "stage_greetings": 6,
+      "milestone_scenes": [
+        "corvus-ash-milestone-acquaintance",
+        "corvus-ash-milestone-friend",
+        "corvus-ash-milestone-spark",
+        "corvus-ash-milestone-confidant",
+        "corvus-ash-milestone-beloved"
+      ],
+      "keepsake_item_id": "i-corvus-bronze-memory-box",
+      "gift_taste": {
+        "loved": [
+          "i-sg-vault-prism"
+        ],
+        "liked": [
+          "i-brass-star-chart",
+          "i-ink-and-quill"
+        ],
+        "disliked": [
+          "i-ferry-rope-bracelet"
+        ],
+        "hated": [
+          "i-forged-seal-rubbing"
+        ]
+      },
+      "schedule": {
+        "dawn": "loc-silvergale-memory-vault",
+        "morning": "loc-silvergale-memory-vault",
+        "afternoon": "loc-starfall-academy",
+        "dusk": "loc-starfall-academy",
+        "night": "loc-silvergale-memory-vault"
+      },
+      "schedule_note": "Dawn–Night Starfall Vaults & Upper Conclave Terrace.",
+      "schedule_rooms": {
+        "afternoon": "upper-conclave-terrace",
+        "dusk": "upper-conclave-terrace"
+      },
+      "portrait_brief": "Dr. Corvus Sterling, man, 36, dragon-shifter elder fellow of the Starfall conclave. Towering, charcoal-gold eyes with faint slit pupils, obsidian coat with bronze embroidery, silver-streaked beard, subtle scale-sheen at throat. Commanding, protective, restrained; unmistakably adult. Set: Memory-Vault doors, upper conclave terrace, moonlit cliffside. Portraits: neutral, warm, guarded, hurt. Locked cartoon style per art-direction.md; suggestive at most in the steamy tier.",
+      "relationship_model_preference": "exclusive",
+      "relationship_model_note": "Prefers exclusivity; declines polyamory cleanly with zero hostility, staying Close Friend.",
+      "home_invite": {
+        "eligible_from_stage": "beloved",
+        "requires": "bonded (tide-vow, leaf-vow or chosen ceremony) and a PlayerHome",
+        "note": "open-actions.md 2.5: bonded partners can be invited as PlayerHome residents."
+      },
+      "mature_beats": {
+        "steamy": "spark/confidant, non-explicit",
+        "explicit": "single earned milestone at confidant/beloved, behind LEGAL_GATE_EXPLICIT_ENABLED, geo check and the 10% cap"
+      },
+      "canon_source": "cast-roster.md",
+      "gift_taste_pending": {
+        "loved": [
+          "i-ef-star-obsidian"
+        ],
+        "note": "Roster gift ids from later-region batches not yet in 01-04; add when those items ship."
+      }
+    }
+  },
+  {
+    "id": "corvus-ash-gift-loved",
+    "npc_id": "corvus-ash",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "loved"
+    },
+    "bond_event": "gift_loved",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "He holds it carefully, and something warm stirs behind his guarded eyes. \"You understand what this is,\" he says quietly. \"Few do. Thank you.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "corvus-ash-gift-liked",
+    "npc_id": "corvus-ash",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "liked"
+    },
+    "bond_event": "gift_liked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "He examines it with scholarly care. \"Well made,\" he says. \"And thoughtfully given. I'll keep it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "corvus-ash-gift-disliked",
+    "npc_id": "corvus-ash",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "disliked"
+    },
+    "bond_event": "gift_disliked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "He turns it over once. \"Rope,\" he says. \"Practical, but not for me. Keep it for the road.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "corvus-ash-gift-hated",
+    "npc_id": "corvus-ash",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "hated"
+    },
+    "bond_event": "gift_hated",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "His eyes narrow, pupils thinning. \"A forgery,\" he says. \"The vaults have lost enough to those. Take it away.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "corvus-ash-memory-corvus-lean-in",
+    "npc_id": "corvus-ash",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "corvus_lean_in"
+    },
+    "memory": {
+      "text": "You leaned in when Corvus made his vow on the moonlit cliffside.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The cliffside,\" he says quietly. \"I remember the wind, and your answer.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "corvus-ash-memory-corvus-not-yet",
+    "npc_id": "corvus-ash",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "corvus_not_yet"
+    },
+    "memory": {
+      "text": "You told Corvus 'not yet' on the moonlit cliffside.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Not yet,\" he repeats. \"I have guarded patience for centuries. I can wait.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "corvus-ash-memory-corvus-romance-declined",
+    "npc_id": "corvus-ash",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "corvus_romance_declined"
+    },
+    "memory": {
+      "text": "You chose to keep things a friendship with Corvus.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Friends,\" he says. \"A treasure I won't hoard.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "corvus-ash-memory-hoarded-memory",
+    "npc_id": "corvus-ash",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "corvus_hoarded_memory"
+    },
+    "memory": {
+      "text": "Corvus told you he hoarded one memory of you.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"I kept one memory of you,\" he says quietly. \"I'm sorry I didn't tell you sooner.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "corvus-ash-quest-corvus-hoard-memory",
+    "npc_id": "corvus-ash",
+    "context": "quest:q-sg-corvus-hoard-memory",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The vault wards are old,\" Corvus says. \"Few can match them. I'd like to see if you can.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Try, if you're willing.\"",
+        "choices": [
+          {
+            "text": "wit: Show me the first ward.",
+            "bond_delta": 1
+          },
+          {
+            "text": "heart: I'll try, if you guide me.",
+            "bond_delta": 1
+          }
+        ]
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "corvus-ash-milestone-acquaintance",
+    "npc_id": "corvus-ash",
+    "context": "romance:acquaintance",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "milestone": {
+      "stage": "acquaintance",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "At the vault doors, Corvus tests your knowledge of old wards. \"Adequate,\" he says, then, grudgingly, \"Better than adequate.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "corvus-ash-milestone-friend",
+    "npc_id": "corvus-ash",
+    "context": "romance:friend",
+    "conditions": {
+      "stage": "friend"
+    },
+    "milestone": {
+      "stage": "friend",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "On the upper conclave terrace, Corvus shares a cup of tea and a rare smile. \"You ask good questions,\" he says. \"I find I like answering them.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "corvus-ash-milestone-spark",
+    "npc_id": "corvus-ash",
+    "context": "romance:spark",
+    "conditions": {
+      "stage": "spark"
+    },
+    "milestone": {
+      "stage": "spark",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the cold vault, Corvus stands behind you, radiating furnace warmth. \"You're shivering,\" he says quietly. \"Come closer, if you wish.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "corvus-ash-milestone-confidant",
+    "npc_id": "corvus-ash",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "milestone": {
+      "stage": "confidant",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Corvus admits he hoarded one memory of you. \"Dragons keep what they fear to lose,\" he says. \"I was afraid of losing this.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "corvus-ash-milestone-beloved",
+    "npc_id": "corvus-ash",
+    "context": "romance:beloved",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "milestone": {
+      "stage": "beloved",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "On the moonlit cliffside, Corvus takes your hand. \"Dragons vow rarely,\" he says. \"I won't ask unless you want it. But I want you to know mine.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "corvus-ash-beat-competence",
+    "npc_id": "corvus-ash",
+    "context": "idle",
+    "fantasy_beats": [
+      "competence",
+      "power"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "A vault ward resists every fellow who tries it. You read its pattern and open it cleanly. Corvus watches, then inclines his head. \"Well done,\" he says. \"Few match these wards. You did.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "corvus-ash-beat-chosen",
+    "npc_id": "corvus-ash",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "fantasy_beats": [
+      "being_chosen",
+      "\"The Concord offered me a seat on its high council,\" Corvus says. \"Power, and distance from everyone.\" He looks at you steadily. \"I declined. I'd rather guard the vaults beside you.\""
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc"
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "corvus-ash-beat-tenderness",
+    "npc_id": "corvus-ash",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "fantasy_beats": [
+      "tenderness_after_danger",
+      "\"Sit,\" Corvus says, furnace-warm hands careful as he binds your arm. \"You shielded me from the falling stone. Let me look after you now.\""
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc"
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "corvus-ash-beat-protection",
+    "npc_id": "corvus-ash",
+    "context": "idle",
+    "fantasy_beats": [
+      "protection_both_ways",
+      "loyal_companion"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Stone falls from the vault ceiling. Corvus spreads his arms and shields you, scales glinting at his throat. When the danger turns toward him, you are already there."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "corvus-ash-romance-closed-door",
+    "npc_id": "corvus-ash",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the cold vault, Corvus stands close, radiating warmth. \"May I?\" he asks quietly. If you lean in, he meets you halfway, and his kiss is slow and warm. Fade to black as the vault hums softly."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "corvus-ash-romance-confidant-closed-door",
+    "npc_id": "corvus-ash",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In his private stone spire chamber, Corvus draws close and stops. \"Tell me to stop and I'm gone,\" he says. If you pull him near, his kiss is slow and sure. Fade to black as the fire burns low."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "corvus-ash-mature-slow-burn",
+    "npc_id": "corvus-ash",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "slow-burn",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Corvus",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "corvus-ash-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on.",
+      "text": "In his private stone spire chamber, Corvus draws close and stops. \"Tell me to stop and I'm gone,\" he says. If you pull him near, his kiss is slow and sure. Fade to black as the fire burns low."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Firelight warms the stone spire chamber. Corvus stands close, restraint softening. \"If you'd rather not,\" he says quietly, \"say so, and I'll walk you back to the terrace.\" If you stay, he lifts a warm hand to your cheek and waits one heartbeat longer. Then he kisses you, slow and certain. Fade to black as the fire burns low."
+      }
+    ],
+    "afterglow": "Corvus tells you the memory he hoarded. \"It was the moment you first looked at me without fear,\" he says quietly. \"I kept it because it was precious.\""
+  },
+  {
+    "id": "corvus-ash-mature-steamy",
+    "npc_id": "corvus-ash",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "steamy",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Corvus",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "corvus-ash-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on.",
+      "text": "In his private stone spire chamber, Corvus draws close and stops. \"Tell me to stop and I'm gone,\" he says. If you pull him near, his kiss is slow and sure. Fade to black as the fire burns low."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the cold vault, Corvus stands behind you, radiating furnace warmth, a deep rumble in his chest. \"Tell me you want this,\" he says quietly. When you do, his restraint gives way to warmth. His kiss deepens; his hands settle at your waist, patient and sure. Heat, breath and firelit stone carry the scene until the chamber door closes softly behind you both."
+      }
+    ],
+    "afterglow": "Corvus tells you the memory he hoarded. \"It was the moment you first looked at me without fear,\" he says quietly. \"I kept it because it was precious.\""
+  },
+  {
+    "id": "corvus-ash-mature-explicit",
+    "npc_id": "corvus-ash",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "explicit",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false,
+      "explicit_text_gate": "LEGAL_GATE_EXPLICIT_ENABLED",
+      "fallback_heat_if_gate_off": "steamy",
+      "guidelines_block": "M3"
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Corvus",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "corvus-ash-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on and the explicit-text gate is ON.",
+      "text": "In his private stone spire chamber, Corvus draws close and stops. \"Tell me to stop and I'm gone,\" he says. If you pull him near, his kiss is slow and sure. Fade to black as the fire burns low."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The door of Corvus's private stone spire chamber closes, firelight warm on the walls. He sets aside his obsidian coat and looks at you, restraint finally eased. \"Tell me to stop and I'm gone,\" he says. When you draw him close, he kisses you with a warmth held back for years. He undresses you slowly, pausing whenever you pause, smiling when you reach for him in turn. He draws you down onto warm furs and takes his time, lips and hands tracing your skin, learning what makes you breathe his name. When you move together it is heated and tender, powerful and sure. Afterward he lies against you, warm fingers tracing idle lines along your arm. \"Stay,\" he murmurs. \"The vaults can guard themselves tonight.\""
+      }
+    ],
+    "afterglow": "Corvus tells you the memory he hoarded. \"It was the moment you first looked at me without fear,\" he says quietly. \"I kept it because it was precious.\"",
+    "geo_block": [
+      "SD",
+      "OH",
+      "IA"
+    ],
+    "fallback_when_geo_blocked": "steamy",
+    "m3_conformance": "Adults 21+ (Corvus 36 per cast-roster.md), player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow. His private stone spire chamber, firelit; Corvus is 36. Single earned milestone; occasional beat inside the 10% cap."
   }
 ]

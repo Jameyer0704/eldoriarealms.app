@@ -161,7 +161,114 @@
       "protect",
       "give_gift"
     ],
-    "rating": "pg13"
+    "rating": "pg13",
+    "gift_taste": {
+      "loved": [
+        "i-ll-masquerade-ribbon",
+        "i-court-perfume"
+      ],
+      "liked": [
+        "i-ll-silver-hairpin",
+        "i-ink-and-quill"
+      ],
+      "disliked": [
+        "i-ferry-rope-bracelet"
+      ],
+      "hated": [
+        "i-honey-cakes"
+      ]
+    },
+    "lead_profile": {
+      "repo_id": "sera_llerivalen",
+      "name": "Seraphine DuMont",
+      "gender": "woman",
+      "pronouns": "she/her",
+      "age": 27,
+      "species": "Human",
+      "archetype": "Razor-Tongued Courtier / Schemer",
+      "romanceable": true,
+      "arc_stages": [
+        "stranger",
+        "acquaintance",
+        "friend",
+        "spark",
+        "confidant",
+        "beloved"
+      ],
+      "bond_gates": {
+        "stranger": {
+          "affection": 0
+        },
+        "acquaintance": {
+          "affection_min": 1,
+          "turns_min": 2
+        },
+        "friend": {
+          "affection_min": 3,
+          "trust_min": 2
+        },
+        "spark": {
+          "affection_min": 5,
+          "trust_min": 3,
+          "tension_max": 3,
+          "unlocks": "duet_magic"
+        },
+        "confidant": {
+          "affection_min": 6,
+          "trust_min": 5,
+          "secret_shared": true,
+          "mature_eligible": true
+        },
+        "beloved": {
+          "affection_min": 8,
+          "trust_min": 5,
+          "tension_below": 3,
+          "vow_accepted": true
+        }
+      },
+      "gift_taste": {
+        "loved": [
+          "i-ll-masquerade-ribbon",
+          "i-court-perfume"
+        ],
+        "liked": [
+          "i-ll-silver-hairpin",
+          "i-ink-and-quill"
+        ],
+        "disliked": [
+          "i-ferry-rope-bracelet"
+        ],
+        "hated": [
+          "i-honey-cakes"
+        ]
+      },
+      "schedule": {
+        "morning": "loc-marble-spires",
+        "afternoon": "loc-marble-spires",
+        "dusk": "loc-sunken-court",
+        "night": "loc-glass-masquerade-balcony"
+      },
+      "schedule_note": "Morning/Afternoon Marble Spires; Dusk/Night The Sunken Court & Masquerade Balcony.",
+      "roster_arc": [
+        "Reach friend",
+        "Wear favor ribbon at ball",
+        "Infiltrate Privy Gallery (Stealth DC 14)",
+        "Survive Malcor's trap",
+        "Masquerade Balcony confidant confession"
+      ],
+      "romance_quest_ids": [
+        "q-ll-sera-catalogue"
+      ],
+      "relationship_model_preference": "conditional",
+      "relationship_model_note": "Conditional: needs trust >= 6 and reassurance.",
+      "home_invite": {
+        "eligible_from_stage": "beloved",
+        "requires": "bonded (tide-vow, leaf-vow or chosen ceremony) and a PlayerHome",
+        "note": "open-actions.md 2.5: bonded partners can be invited as PlayerHome residents."
+      },
+      "canon_source": "cast-roster.md",
+      "keepsake_item_id": "i-ll-silver-hairpin"
+    }
   },
   {
     "id": "seraphine-dumont-gift-loved",
@@ -781,5 +888,1601 @@
     ],
     "rating": "pg13",
     "canon_status": "canon: confirmed NPC"
+  },
+  {
+    "id": "voss-valen-greeting-stranger",
+    "npc_id": "voss-valen",
+    "context": "greeting",
+    "conditions": {
+      "stage": "stranger"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the candlelit ballroom, a tall pale lord watches you over the rim of a glass he never drinks from. \"You're new,\" he says, velvet-voiced. \"And unmasked in every way that matters.\" He inclines his head. \"Lord Cassian Valen. Do try not to bore me.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "His burgundy eyes linger. \"Everyone at this court wants something. Tell me what you want, and I'll decide whether you're worth the trouble.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "voss-valen-greeting-acquaintance",
+    "npc_id": "voss-valen",
+    "context": "greeting",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Back to trade barbs?\" Cassian smiles. \"Good. The courtiers here only know how to flatter.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "voss-valen-greeting-friend",
+    "npc_id": "voss-valen",
+    "context": "greeting",
+    "conditions": {
+      "stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"There you are,\" he says, and the edge in his voice softens. \"Walk with me. I'd rather talk to you than to anyone in this room.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "voss-valen-greeting-spark",
+    "npc_id": "voss-valen",
+    "context": "greeting",
+    "conditions": {
+      "stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Cassian turns as you approach, and something unguarded flickers in his eyes. \"I told myself I wouldn't look for you,\" he says. \"I'm a poor liar, it seems.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "voss-valen-greeting-confidant",
+    "npc_id": "voss-valen",
+    "context": "greeting",
+    "conditions": {
+      "stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Come closer,\" he says quietly. \"The court is watching, and for once I don't care. I've missed you.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "voss-valen-greeting-beloved",
+    "npc_id": "voss-valen",
+    "context": "greeting",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Cassian crosses the gallery to meet you, and his smile is real. \"There you are,\" he murmurs. \"The night is better when you're in it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "voss-valen-dialogue-options",
+    "npc_id": "voss-valen",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "(Options offered when the beat is quiet or rising; free typing always works.)",
+        "choices": [
+          {
+            "text": "wit: Ask Cassian what he thinks of the Queen",
+            "intent": "ask"
+          },
+          {
+            "text": "Ask Cassian why he serves the Court",
+            "intent": "ask"
+          },
+          {
+            "text": "heart: Tell Cassian something true about yourself",
+            "intent": "confide"
+          },
+          {
+            "text": "heart: Tell Cassian his smile is dangerous",
+            "intent": "flirt"
+          },
+          {
+            "text": "wit: Trade a sharper barb than his last one",
+            "intent": "challenge"
+          },
+          {
+            "text": "risk: Offer Cassian an alliance against the Queen",
+            "intent": "protect"
+          },
+          {
+            "text": "heart: Ask Cassian what it costs him to stay here",
+            "intent": "comfort"
+          },
+          {
+            "text": "heart: Offer Cassian a gift from your satchel",
+            "intent": "give_gift"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      "ask",
+      "confide",
+      "flirt",
+      "challenge",
+      "protect",
+      "comfort",
+      "give_gift"
+    ],
+    "gift_taste": {
+      "loved": [
+        "i-court-perfume",
+        "i-ll-masquerade-ribbon"
+      ],
+      "liked": [
+        "i-ink-and-quill",
+        "i-rv-veiled-signet"
+      ],
+      "disliked": [
+        "i-honey-cakes"
+      ],
+      "hated": [
+        "i-harbor-lantern"
+      ]
+    },
+    "rating": "pg13",
+    "lead_profile": {
+      "repo_id": "voss_valen",
+      "name": "Lord Cassian Valen",
+      "gender": "man",
+      "pronouns": "he/him",
+      "age": 34,
+      "species": "Vampire",
+      "role": "Court aristocrat bound to the Sunken Court",
+      "archetype": "Enemies-to-Lovers Aristocrat",
+      "look": "Tall, pale ivory skin, swept-back black hair, crimson-lined black evening coat, sharp aristocratic smile, hypnotic burgundy eyes.",
+      "personality": "Velvet-voiced, possessive (always consensual), razor-clever",
+      "want": "Serves the Court by necessity while secretly plotting Queen Vespera's fall.",
+      "romanceable": true,
+      "romance_quest_ids": [
+        "q-ll-cassian-blood-velvet"
+      ],
+      "arc_stages": [
+        "stranger",
+        "acquaintance",
+        "friend",
+        "spark",
+        "confidant",
+        "beloved"
+      ],
+      "bond_gates": {
+        "stranger": {
+          "affection": 0
+        },
+        "acquaintance": {
+          "affection_min": 1,
+          "turns_min": 2
+        },
+        "friend": {
+          "affection_min": 3,
+          "trust_min": 2
+        },
+        "spark": {
+          "affection_min": 5,
+          "trust_min": 3,
+          "tension_max": 3,
+          "unlocks": "duet_magic"
+        },
+        "confidant": {
+          "affection_min": 6,
+          "trust_min": 5,
+          "secret_shared": true,
+          "mature_eligible": true
+        },
+        "beloved": {
+          "affection_min": 8,
+          "trust_min": 5,
+          "tension_below": 3,
+          "vow_accepted": true
+        }
+      },
+      "stage_greetings": 6,
+      "milestone_scenes": [
+        "voss-valen-milestone-acquaintance",
+        "voss-valen-milestone-friend",
+        "voss-valen-milestone-spark",
+        "voss-valen-milestone-confidant",
+        "voss-valen-milestone-beloved"
+      ],
+      "keepsake_item_id": "i-cassian-crimson-signet",
+      "gift_taste": {
+        "loved": [
+          "i-court-perfume",
+          "i-ll-masquerade-ribbon"
+        ],
+        "liked": [
+          "i-ink-and-quill",
+          "i-rv-veiled-signet"
+        ],
+        "disliked": [
+          "i-honey-cakes"
+        ],
+        "hated": [
+          "i-harbor-lantern"
+        ]
+      },
+      "schedule": {
+        "dusk": "loc-sunken-court",
+        "night": "loc-llerivalen-masked-gallery"
+      },
+      "schedule_note": "Dusk/Night Sunken Court, Masked Gallery, Privy Balcony (never outdoors at midday).",
+      "schedule_rooms": {
+        "dusk": "ballroom"
+      },
+      "portrait_brief": "Lord Cassian Valen, man, 34 (immortal, adult-presenting 34), vampire aristocrat. Tall, pale ivory skin, swept-back black hair, crimson-lined black evening coat, sharp aristocratic smile, hypnotic burgundy eyes. Velvet menace with hidden weariness; unmistakably adult. Set: candlelit Sunken Court ballroom, shadowed masked gallery, night balcony. Portraits: neutral, warm, guarded, hurt. Locked cartoon style per art-direction.md; suggestive at most in the steamy tier.",
+      "relationship_model_preference": "exclusive",
+      "relationship_model_note": "Prefers exclusivity; declines polyamory cleanly with zero hostility, staying Close Friend.",
+      "home_invite": {
+        "eligible_from_stage": "beloved",
+        "requires": "bonded (tide-vow, leaf-vow or chosen ceremony) and a PlayerHome",
+        "note": "open-actions.md 2.5: bonded partners can be invited as PlayerHome residents."
+      },
+      "mature_beats": {
+        "steamy": "spark/confidant, non-explicit",
+        "explicit": "single earned milestone at confidant/beloved, behind LEGAL_GATE_EXPLICIT_ENABLED, geo check and the 10% cap"
+      },
+      "canon_source": "cast-roster.md",
+      "age_note": "34 (immortal, adult-presenting 34)"
+    }
+  },
+  {
+    "id": "voss-valen-gift-loved",
+    "npc_id": "voss-valen",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "loved"
+    },
+    "bond_event": "gift_loved",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "He lifts it to his face and smiles, slow and dangerous. \"You know exactly what you're doing,\" he murmurs. \"How refreshing.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "voss-valen-gift-liked",
+    "npc_id": "voss-valen",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "liked"
+    },
+    "bond_event": "gift_liked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "He turns it over in pale fingers. \"Useful,\" he says. \"And given freely. That is rarer at this court than you know.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "voss-valen-gift-disliked",
+    "npc_id": "voss-valen",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "disliked"
+    },
+    "bond_event": "gift_disliked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "He looks at the honey cakes with polite distaste. \"Sweet things,\" he says. \"I lost my taste for them long ago. Keep them, with my thanks.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "voss-valen-gift-hated",
+    "npc_id": "voss-valen",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "hated"
+    },
+    "bond_event": "gift_hated",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "His eyes narrow against the light. \"A harbor lantern,\" he says coolly. \"Bright, honest, and unbearable. Take it away, please.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "voss-valen-memory-cassian-lean-in",
+    "npc_id": "voss-valen",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "cassian_lean_in"
+    },
+    "memory": {
+      "text": "You leaned in when Cassian made his vow on the rooftop at midnight.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The rooftop,\" he says softly. \"I've replayed it more often than pride allows.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "voss-valen-memory-cassian-not-yet",
+    "npc_id": "voss-valen",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "cassian_not_yet"
+    },
+    "memory": {
+      "text": "You told Cassian 'not yet' on the rooftop.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Not yet,\" he repeats, smiling faintly. \"I have waited longer for less.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "voss-valen-memory-cassian-romance-declined",
+    "npc_id": "voss-valen",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "cassian_romance_declined"
+    },
+    "memory": {
+      "text": "You chose to keep things a friendship with Cassian.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Friends,\" he says. \"A rare thing at this court. I'll guard it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "voss-valen-memory-sire-bond-broken",
+    "npc_id": "voss-valen",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "cassian_sire_bond_broken"
+    },
+    "memory": {
+      "text": "You helped Cassian break Vespera's hold over his sire-bond.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The bond is broken,\" he says quietly. \"For the first time in a century, my choices are my own.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "voss-valen-quest-cassian-blood-velvet",
+    "npc_id": "voss-valen",
+    "context": "quest:q-ll-cassian-blood-velvet",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You and I want the same thing,\" Cassian says. \"The Queen gone, and her hold broken.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"An alliance, then? I promise to be insufferable about it.\"",
+        "choices": [
+          {
+            "text": "wit: Insufferable I can manage.",
+            "bond_delta": 1
+          },
+          {
+            "text": "risk: Betray me and you'll regret it.",
+            "bond_delta": 0
+          }
+        ]
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "voss-valen-milestone-acquaintance",
+    "npc_id": "voss-valen",
+    "context": "romance:acquaintance",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "milestone": {
+      "stage": "acquaintance",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the masked gallery, Cassian matches your wit with a sharper line, then laughs despite himself. \"Oh, you're dangerous,\" he says. \"Good.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "voss-valen-milestone-friend",
+    "npc_id": "voss-valen",
+    "context": "romance:friend",
+    "conditions": {
+      "stage": "friend"
+    },
+    "milestone": {
+      "stage": "friend",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "At the masquerade, Cassian offers you his arm as guards pass. \"An alliance,\" he murmurs. \"Temporary, of course.\" His eyes say otherwise."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "voss-valen-milestone-spark",
+    "npc_id": "voss-valen",
+    "context": "romance:spark",
+    "conditions": {
+      "stage": "spark"
+    },
+    "milestone": {
+      "stage": "spark",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In a shadowed gallery, Cassian stops close, cool breath at your cheek. \"May I?\" he asks softly, and waits. \"Only if you want it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "voss-valen-milestone-confidant",
+    "npc_id": "voss-valen",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "milestone": {
+      "stage": "confidant",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Cassian tells you of the sire-bond that ties him to Vespera's will. \"I have obeyed her for longer than you've been alive,\" he says. \"I want to stop.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "voss-valen-milestone-beloved",
+    "npc_id": "voss-valen",
+    "context": "romance:beloved",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "milestone": {
+      "stage": "beloved",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "On the rooftop at midnight, Cassian takes your hand. \"I have made vows before, and broken them,\" he says. \"This one I would keep. Only if you want it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "voss-valen-beat-competence",
+    "npc_id": "voss-valen",
+    "context": "idle",
+    "fantasy_beats": [
+      "competence",
+      "power"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Cassian lays a trap of words in front of the court, and you turn it back on him with a single answer. The courtiers fall silent. He inclines his head, smiling. \"Well played,\" he says. \"I underestimated you. I won't again.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "voss-valen-beat-chosen",
+    "npc_id": "voss-valen",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "fantasy_beats": [
+      "being_chosen",
+      "\"The Queen offered me freedom if I delivered you to her,\" Cassian says. He looks at you steadily. \"I refused. I would rather be bound and beside you than free and without you.\""
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc"
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "voss-valen-beat-tenderness",
+    "npc_id": "voss-valen",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "fantasy_beats": [
+      "tenderness_after_danger",
+      "\"Sit,\" Cassian says, and his cool hands are careful with the cut on your arm. \"You threw yourself in front of me. Foolish. Brave.\" His voice drops. \"Let me look after you.\""
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc"
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "voss-valen-beat-protection",
+    "npc_id": "voss-valen",
+    "context": "idle",
+    "fantasy_beats": [
+      "protection_both_ways",
+      "loyal_companion"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Court blades flash in the gallery. Cassian moves like shadow, placing himself between you and the steel. When the danger turns toward him, you are already there."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "voss-valen-romance-closed-door",
+    "npc_id": "voss-valen",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In a shadowed gallery, candlelight moves across Cassian's face. He stands close and waits. \"May I?\" he asks softly. If you lean in, he meets you halfway, and his kiss is cool and slow. Fade to black as the music fades below."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "voss-valen-romance-confidant-closed-door",
+    "npc_id": "voss-valen",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "On the night balcony, Cassian draws close and stops. \"Tell me to stop and I'm gone,\" he says. If you pull him near, his kiss is slow and sure. Fade to black as the river moves below."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "voss-valen-mature-slow-burn",
+    "npc_id": "voss-valen",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "slow-burn",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Cassian",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "voss-valen-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on.",
+      "text": "On the night balcony, Cassian draws close and stops. \"Tell me to stop and I'm gone,\" he says. If you pull him near, his kiss is slow and sure. Fade to black as the river moves below."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Candlelight flickers in the shadowed gallery. Cassian stands close, velvet voice low. \"If you'd rather not,\" he says softly, \"say so, and I'll see you safely to your door.\" If you stay, he lifts cool fingers to your cheek and waits one heartbeat longer. Then he kisses you, slow and certain. Fade to black as the candles gutter."
+      }
+    ],
+    "afterglow": "Cassian tells you the sire-bond is broken. \"I chose you freely,\" he says quietly. \"Remember that, when the court says otherwise.\""
+  },
+  {
+    "id": "voss-valen-mature-steamy",
+    "npc_id": "voss-valen",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "steamy",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Cassian",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "voss-valen-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on.",
+      "text": "On the night balcony, Cassian draws close and stops. \"Tell me to stop and I'm gone,\" he says. If you pull him near, his kiss is slow and sure. Fade to black as the river moves below."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In a shadowed gallery, Cassian's cool lips brush your cheek, and he stops there. \"May I?\" he asks softly. \"Tell me you want this.\" When you do, his restraint gives way to something warmer. His kiss deepens; his hands settle at your waist, patient and sure. Heat, breath and candlelit shadow carry the scene until the gallery door closes softly behind you both."
+      }
+    ],
+    "afterglow": "Cassian tells you the sire-bond is broken. \"I chose you freely,\" he says quietly. \"Remember that, when the court says otherwise.\""
+  },
+  {
+    "id": "voss-valen-mature-explicit",
+    "npc_id": "voss-valen",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "explicit",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false,
+      "explicit_text_gate": "LEGAL_GATE_EXPLICIT_ENABLED",
+      "fallback_heat_if_gate_off": "steamy",
+      "guidelines_block": "M3"
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Cassian",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "voss-valen-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on and the explicit-text gate is ON.",
+      "text": "On the night balcony, Cassian draws close and stops. \"Tell me to stop and I'm gone,\" he says. If you pull him near, his kiss is slow and sure. Fade to black as the river moves below."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The door of Cassian's candlelit crimson suite closes behind you. He sets aside his evening coat and looks at you, unguarded at last. \"Tell me to stop and I'm gone,\" he says. When you draw him close, he kisses you with a hunger held back for years. He undresses you slowly, pausing whenever you pause, smiling when you reach for him in turn. He draws you down onto crimson silk and takes his time, lips and hands tracing your skin, learning what makes you breathe his name. When you move together it is heated and tender, possessive only in the way you welcome. Afterward he lies against you, cool fingers tracing idle lines along your arm. \"Stay,\" he murmurs. \"The night is long, and I would spend it with you.\""
+      }
+    ],
+    "afterglow": "Cassian tells you the sire-bond is broken. \"I chose you freely,\" he says quietly. \"Remember that, when the court says otherwise.\"",
+    "geo_block": [
+      "SD",
+      "OH",
+      "IA"
+    ],
+    "fallback_when_geo_blocked": "steamy",
+    "m3_conformance": "Adults 21+ (Cassian 34 per cast-roster.md), player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow. Candlelit crimson suite in the Sunken Court, at night; Cassian is 34. Single earned milestone; occasional beat inside the 10% cap."
+  },
+  {
+    "id": "calista-vane-greeting-stranger",
+    "npc_id": "calista-vane",
+    "context": "greeting",
+    "conditions": {
+      "stage": "stranger"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "On the Marble Spires terrace, a duchess with gold-tipped horns looks you over as if pricing a rival's jewels. \"So you're the one the court is whispering about,\" she says. \"Duchess Calista Moreau. Do try to be interesting.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "Her smile is languid and sharp. \"Everyone here wants a favor. What do you want?\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "calista-vane-greeting-acquaintance",
+    "npc_id": "calista-vane",
+    "context": "greeting",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"My rival returns,\" Calista says, amused. \"Good. I was getting bored of winning.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "calista-vane-greeting-friend",
+    "npc_id": "calista-vane",
+    "context": "greeting",
+    "conditions": {
+      "stage": "friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "She gestures to the seat beside her. \"Sit. I've decided you're the only honest person in this city, and I'd like to study you.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "calista-vane-greeting-spark",
+    "npc_id": "calista-vane",
+    "context": "greeting",
+    "conditions": {
+      "stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Calista looks up, and her smile turns warm despite herself. \"I was hoping you'd come,\" she says. \"Don't let it go to your head.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "calista-vane-greeting-confidant",
+    "npc_id": "calista-vane",
+    "context": "greeting",
+    "conditions": {
+      "stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"There you are,\" she says quietly. \"I've been waiting. Don't make me admit how long.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "calista-vane-greeting-beloved",
+    "npc_id": "calista-vane",
+    "context": "greeting",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Calista rises to meet you, and the court mask is gone. \"Come here,\" she says softly. \"I've missed you.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "calista-vane-dialogue-options",
+    "npc_id": "calista-vane",
+    "context": "idle",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "(Options offered when the beat is quiet or rising; free typing always works.)",
+        "choices": [
+          {
+            "text": "wit: Ask Calista what the court says about you",
+            "intent": "ask"
+          },
+          {
+            "text": "Ask Calista why she serves Vespera",
+            "intent": "ask"
+          },
+          {
+            "text": "heart: Tell Calista something true about yourself",
+            "intent": "confide"
+          },
+          {
+            "text": "heart: Tell Calista she looks dangerous tonight",
+            "intent": "flirt"
+          },
+          {
+            "text": "wit: Challenge Calista to a contest of court wit",
+            "intent": "challenge"
+          },
+          {
+            "text": "risk: Offer Calista a way out of the Queen's service",
+            "intent": "protect"
+          },
+          {
+            "text": "heart: Ask Calista what tires her about the court",
+            "intent": "comfort"
+          },
+          {
+            "text": "heart: Offer Calista a gift from your satchel",
+            "intent": "give_gift"
+          }
+        ]
+      }
+    ],
+    "intents": [
+      "ask",
+      "confide",
+      "flirt",
+      "challenge",
+      "protect",
+      "comfort",
+      "give_gift"
+    ],
+    "gift_taste": {
+      "loved": [
+        "i-ll-masquerade-ribbon",
+        "i-court-perfume"
+      ],
+      "liked": [
+        "i-sg-star-pendant",
+        "i-lark-song-box"
+      ],
+      "disliked": [
+        "i-ferry-rope-bracelet"
+      ],
+      "hated": []
+    },
+    "rating": "pg13",
+    "lead_profile": {
+      "repo_id": "calista_vane",
+      "name": "Duchess Calista Moreau",
+      "gender": "woman",
+      "pronouns": "she/her",
+      "age": 32,
+      "species": "Tiefling (Demon-Blooded)",
+      "role": "Duchess of the Sunken Court",
+      "archetype": "Decadent Royal / Redeemable Villain",
+      "look": "Regal bronze-red skin, swept gold-tipped horns, plunging emerald-and-gold court gown, languid smile, sharp jeweled fingers.",
+      "personality": "Imperious, witty, secretly exhausted by court cruelty",
+      "want": "Starts as your political rival before realizing you're the only honest person in Llerivalen.",
+      "romanceable": true,
+      "romance_quest_ids": [
+        "q-ll-calista-thorns-wine"
+      ],
+      "arc_stages": [
+        "stranger",
+        "acquaintance",
+        "friend",
+        "spark",
+        "confidant",
+        "beloved"
+      ],
+      "bond_gates": {
+        "stranger": {
+          "affection": 0
+        },
+        "acquaintance": {
+          "affection_min": 1,
+          "turns_min": 2
+        },
+        "friend": {
+          "affection_min": 3,
+          "trust_min": 2
+        },
+        "spark": {
+          "affection_min": 5,
+          "trust_min": 3,
+          "tension_max": 3,
+          "unlocks": "duet_magic"
+        },
+        "confidant": {
+          "affection_min": 6,
+          "trust_min": 5,
+          "secret_shared": true,
+          "mature_eligible": true
+        },
+        "beloved": {
+          "affection_min": 8,
+          "trust_min": 5,
+          "tension_below": 3,
+          "vow_accepted": true
+        }
+      },
+      "stage_greetings": 6,
+      "milestone_scenes": [
+        "calista-vane-milestone-acquaintance",
+        "calista-vane-milestone-friend",
+        "calista-vane-milestone-spark",
+        "calista-vane-milestone-confidant",
+        "calista-vane-milestone-beloved"
+      ],
+      "keepsake_item_id": "i-calista-emerald-hair-comb",
+      "gift_taste": {
+        "loved": [
+          "i-ll-masquerade-ribbon",
+          "i-court-perfume"
+        ],
+        "liked": [
+          "i-sg-star-pendant",
+          "i-lark-song-box"
+        ],
+        "disliked": [
+          "i-ferry-rope-bracelet"
+        ],
+        "hated": []
+      },
+      "schedule": {
+        "morning": "loc-marble-spires",
+        "afternoon": "loc-marble-spires",
+        "dusk": "loc-sunken-court",
+        "night": "loc-sunken-court"
+      },
+      "schedule_note": "Morning/Afternoon Marble Spires; Dusk/Night Sunken Court Salon.",
+      "schedule_rooms": {
+        "dusk": "champagne-gallery",
+        "night": "champagne-gallery"
+      },
+      "portrait_brief": "Duchess Calista Moreau, woman, 32, tiefling duchess. Regal bronze-red skin, swept gold-tipped horns, plunging emerald-and-gold court gown, languid smile, sharp jeweled fingers. Imperious, witty, secretly weary; unmistakably adult. Set: Marble Spires terrace, Sunken Court salon, candlelit wine cellar. Portraits: neutral, warm, guarded, hurt. Locked cartoon style per art-direction.md; suggestive at most in the steamy tier.",
+      "relationship_model_preference": "open",
+      "relationship_model_note": "Open to polyamory (enthusiastic if honest).",
+      "home_invite": {
+        "eligible_from_stage": "beloved",
+        "requires": "bonded (tide-vow, leaf-vow or chosen ceremony) and a PlayerHome",
+        "note": "open-actions.md 2.5: bonded partners can be invited as PlayerHome residents."
+      },
+      "mature_beats": {
+        "steamy": "spark/confidant, non-explicit",
+        "explicit": "single earned milestone at confidant/beloved, behind LEGAL_GATE_EXPLICIT_ENABLED, geo check and the 10% cap"
+      },
+      "canon_source": "cast-roster.md",
+      "gift_taste_pending": {
+        "hated": [
+          "i-am-war-draught"
+        ],
+        "note": "Roster gift ids from later-region batches not yet in 01-04; add when those items ship."
+      }
+    }
+  },
+  {
+    "id": "calista-vane-gift-loved",
+    "npc_id": "calista-vane",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "loved"
+    },
+    "bond_event": "gift_loved",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "She winds it around one jeweled finger and smiles, slow and pleased. \"Oh, you do know how to play,\" she says. \"And you meant it. That's rarer.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "calista-vane-gift-liked",
+    "npc_id": "calista-vane",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "liked"
+    },
+    "bond_event": "gift_liked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "She examines it with lazy interest, then tucks it away. \"Charming,\" she says. \"I'll allow it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "calista-vane-gift-disliked",
+    "npc_id": "calista-vane",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "disliked"
+    },
+    "bond_event": "gift_disliked",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "She laughs, not unkindly. \"Rope? Darling, I haven't hauled anything since I was handed a title.\" She hands it back with a jeweled flick."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "calista-vane-gift-hated",
+    "npc_id": "calista-vane",
+    "context": "gift",
+    "conditions": {
+      "gift_taste": "hated"
+    },
+    "bond_event": "gift_hated",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Her smile cools. \"War brew,\" she says. \"I've signed enough orders that smelled of it. Take it away.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "calista-vane-memory-calista-lean-in",
+    "npc_id": "calista-vane",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "calista_lean_in"
+    },
+    "memory": {
+      "text": "You leaned in when Calista made her vow in the palace garden.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The garden,\" she says softly. \"I never thought I'd mean something I said there.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "calista-vane-memory-calista-not-yet",
+    "npc_id": "calista-vane",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "calista_not_yet"
+    },
+    "memory": {
+      "text": "You told Calista 'not yet' in the palace garden.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Not yet,\" she repeats, smiling. \"Very well. I enjoy a long game.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "calista-vane-memory-calista-romance-declined",
+    "npc_id": "calista-vane",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "calista_romance_declined"
+    },
+    "memory": {
+      "text": "You chose to keep things a friendship with Calista.",
+      "weight": 2
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Friends,\" she says. \"How novel. I'll take it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "calista-vane-memory-calista-defected",
+    "npc_id": "calista-vane",
+    "context": "idle",
+    "conditions": {
+      "memory_flag": "calista_defected"
+    },
+    "memory": {
+      "text": "Calista defected from Vespera to save you.",
+      "weight": 3
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"I burned my decree for you,\" she says quietly. \"I'd do it again.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "calista-vane-quest-calista-thorns-wine",
+    "npc_id": "calista-vane",
+    "context": "quest:q-ll-calista-thorns-wine",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You beat me today,\" Calista says. \"In front of everyone. I should hate you for it.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Instead, I propose a truce. A wicked one. Interested?\"",
+        "choices": [
+          {
+            "text": "wit: Define wicked.",
+            "bond_delta": 1
+          },
+          {
+            "text": "risk: Truces with duchesses have prices.",
+            "bond_delta": 0
+          }
+        ]
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "calista-vane-milestone-acquaintance",
+    "npc_id": "calista-vane",
+    "context": "romance:acquaintance",
+    "conditions": {
+      "stage": "acquaintance"
+    },
+    "milestone": {
+      "stage": "acquaintance",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the favor market, Calista outbids you for a ribbon, then laughs. \"Keep up,\" she says. \"I'd hate to win too easily.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "calista-vane-milestone-friend",
+    "npc_id": "calista-vane",
+    "context": "romance:friend",
+    "conditions": {
+      "stage": "friend"
+    },
+    "milestone": {
+      "stage": "friend",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the salon, Calista offers a truce over cold champagne. \"You're honest,\" she says. \"It's infuriating. Stay anyway.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "calista-vane-milestone-spark",
+    "npc_id": "calista-vane",
+    "context": "romance:spark",
+    "conditions": {
+      "stage": "spark"
+    },
+    "milestone": {
+      "stage": "spark",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the wine cellar, your debate turns quiet. Calista sets down her glass and looks at you. \"Careful,\" she murmurs. \"I might start to like you.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "calista-vane-milestone-confidant",
+    "npc_id": "calista-vane",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "milestone": {
+      "stage": "confidant",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Calista tells you she is tired of court cruelty. \"I've done terrible things to survive here,\" she says. \"I'd like to stop.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "calista-vane-milestone-beloved",
+    "npc_id": "calista-vane",
+    "context": "romance:beloved",
+    "conditions": {
+      "stage": "beloved"
+    },
+    "milestone": {
+      "stage": "beloved",
+      "buttons": [
+        "Lean in",
+        "Not yet",
+        "Keep this a friendship"
+      ]
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the palace garden, Calista takes your hand. \"I don't make promises I can't keep,\" she says. \"This one I would. Only if you want it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "calista-vane-beat-competence",
+    "npc_id": "calista-vane",
+    "context": "idle",
+    "fantasy_beats": [
+      "power",
+      "competence"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "At court, Calista lays a trap of etiquette, and you turn it aside with a single graceful answer. The salon murmurs. She raises her glass to you, smiling. \"Well played,\" she says. \"I do love a worthy rival.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "calista-vane-beat-chosen",
+    "npc_id": "calista-vane",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "fantasy_beats": [
+      "being_chosen",
+      "\"The Queen offered me your seat at court if I betrayed you,\" Calista says. She looks at you steadily. \"I chose you instead. Don't make me regret it.\""
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc"
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "calista-vane-beat-tenderness",
+    "npc_id": "calista-vane",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "fantasy_beats": [
+      "tenderness_after_danger",
+      "\"Sit,\" Calista says, jeweled fingers surprisingly gentle as she binds your hand. \"You stepped between me and the guards. No one does that for me.\" Her voice softens. \"Let me return the favor.\""
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc"
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "calista-vane-beat-protection",
+    "npc_id": "calista-vane",
+    "context": "idle",
+    "fantasy_beats": [
+      "protection_both_ways",
+      "loyal_companion"
+    ],
+    "audience": "all",
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Guards close in across the salon. Calista steps in front of you, imperious and unafraid. \"You'll have to go through me,\" she says. When the danger turns toward her, you are already there."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "calista-vane-romance-closed-door",
+    "npc_id": "calista-vane",
+    "context": "romance:spark",
+    "conditions": {
+      "min_stage": "spark"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In the wine cellar, candlelight moves across Calista's face. She stands close and waits. \"Well?\" she asks softly. If you lean in, she meets you halfway, and her kiss is slow and teasing. Fade to black as the candles burn low."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "calista-vane-romance-confidant-closed-door",
+    "npc_id": "calista-vane",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "In her marble bath-chamber, steam curls. Calista draws close and stops. \"Tell me to stop and I'm gone,\" she says. If you pull her near, her kiss is slow and sure. Fade to black as the steam softens the lamps."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "calista-vane-mature-slow-burn",
+    "npc_id": "calista-vane",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "slow-burn",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Calista",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "calista-vane-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on.",
+      "text": "In her marble bath-chamber, steam curls. Calista draws close and stops. \"Tell me to stop and I'm gone,\" she says. If you pull her near, her kiss is slow and sure. Fade to black as the steam softens the lamps."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Candlelight glows in the quiet wine cellar. Calista sets down her glass and looks at you, languid smile softening. \"If you'd rather not,\" she says softly, \"say so, and I'll walk you back to the salon.\" If you stay, she lifts a jeweled hand to your cheek and waits one heartbeat longer. Then she kisses you, slow and certain. Fade to black as the candles gutter."
+      }
+    ],
+    "afterglow": "Calista tells you she burned her court decree. \"No more orders,\" she says quietly. \"Only choices. And I choose this.\""
+  },
+  {
+    "id": "calista-vane-mature-steamy",
+    "npc_id": "calista-vane",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "steamy",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Calista",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "calista-vane-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on.",
+      "text": "In her marble bath-chamber, steam curls. Calista draws close and stops. \"Tell me to stop and I'm gone,\" she says. If you pull her near, her kiss is slow and sure. Fade to black as the steam softens the lamps."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Calista sets down her champagne glass and unties the silk ribbon from her wrist, looping it loosely around yours. \"Tell me you want this,\" she says. When you do, her teasing gives way to warmth. Her kiss deepens; her hands find your collar, patient and sure, and she laughs softly when you pull her closer. Heat, breath and candlelight carry the scene until the door closes softly behind you both."
+      }
+    ],
+    "afterglow": "Calista tells you she burned her court decree. \"No more orders,\" she says quietly. \"Only choices. And I choose this.\""
+  },
+  {
+    "id": "calista-vane-mature-explicit",
+    "npc_id": "calista-vane",
+    "context": "romance:confidant",
+    "conditions": {
+      "min_stage": "confidant",
+      "mature_mode": true,
+      "heat_level": "explicit",
+      "player_initiated_or_accepted": true,
+      "romance_declined": false,
+      "explicit_text_gate": "LEGAL_GATE_EXPLICIT_ENABLED",
+      "fallback_heat_if_gate_off": "steamy",
+      "guidelines_block": "M3"
+    },
+    "consent": {
+      "check_in": "Tell me to stop and I'm gone.",
+      "choices": [
+        "heart: Stay with Calista",
+        "Fade to black",
+        "Step back"
+      ],
+      "decline_penalty": "none"
+    },
+    "pg13_fallback_id": "calista-vane-romance-confidant-closed-door",
+    "pg13_base": {
+      "rating": "pg13",
+      "note": "Show the PG-13 closed-door beat unless Mature Mode is on and the explicit-text gate is ON.",
+      "text": "In her marble bath-chamber, steam curls. Calista draws close and stops. \"Tell me to stop and I'm gone,\" she says. If you pull her near, her kiss is slow and sure. Fade to black as the steam softens the lamps."
+    },
+    "requires_pg13_base": true,
+    "rating": "mature",
+    "text_only": true,
+    "characters_min_age": 21,
+    "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+    "explicit_cadence": {
+      "role": "occasional_beat",
+      "max_share_of_turns": 0.1,
+      "chainable": false,
+      "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "The door of Calista's private marble bath-chamber closes, steam curling through lamplight. She sets aside her court decree, burned at the edges, and looks at you, unguarded at last. \"Tell me to stop and I'm gone,\" she says. When you draw her close, she kisses you with a warmth she never shows the court. She undresses you slowly, pausing whenever you pause, smiling when you reach for her in turn. She draws you down onto warm silk and takes her time, lips and hands tracing your skin, learning what makes you breathe her name. When you move together it is heated and tender, languid and sure. Afterward she lies against you, fingers tracing idle lines along your arm. \"Stay,\" she murmurs. \"The court can wait until morning.\""
+      }
+    ],
+    "afterglow": "Calista tells you she burned her court decree. \"No more orders,\" she says quietly. \"Only choices. And I choose this.\"",
+    "geo_block": [
+      "SD",
+      "OH",
+      "IA"
+    ],
+    "fallback_when_geo_blocked": "steamy",
+    "m3_conformance": "Adults 21+ (Calista 32 per cast-roster.md), player starts or accepts, in-character check-in, fade-out/decline costs nothing, no hero thoughts narrated, afterglow. Her private marble bath-chamber after she burns her court decree; Calista is 32. Single earned milestone; occasional beat inside the 10% cap."
   }
 ]

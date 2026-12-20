@@ -1,0 +1,1868 @@
+[
+  {
+    "id": "q-fh-brenna-steel-pride",
+    "repo_id": "q_fh_brenna_steel_pride",
+    "title": "Steel & Pride",
+    "kind": "romance",
+    "region": "frosthold",
+    "chapter": "Act III, Chapter 6 (romance)",
+    "romance_npc_id": "brenna-kestrel",
+    "giver_npc_id": "brenna-kestrel",
+    "summary": "Brenna Kestrel, rival knight of Blackmere, will not trust anyone she has not tested. Beat her fairly, ride an uneasy patrol at her side, and find out who she was really fighting for.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-blackmere-training-yard"
+    },
+    "rating": "pg13",
+    "start_step_id": "fair-duel",
+    "steps": [
+      {
+        "id": "fair-duel",
+        "title": "A fair duel",
+        "objective": "Accept Brenna Kestrel's challenge and win a fair duel in the Training Yard",
+        "journal_text": "Accept Brenna Kestrel's challenge to a fair duel in the Blackmere Training Yard.",
+        "location_id": "loc-blackmere-training-yard",
+        "room_id": "sparring-ring",
+        "npc_ids": [
+          "brenna-kestrel"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Athletics/Attack",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "Brenna puts you on your back in the snow. She offers a hand anyway. \"You didn't yield until you couldn't stand. That's enough for today. Tomorrow, try again.\"",
+        "next": [
+          "patrol-alliance"
+        ],
+        "scene": "At dawn the Training Yard is empty except for Brenna Kestrel, running drills in the blue-grey light. She stops, rests her practice blade on one shoulder, and looks you over without hurry. \"So you're the one from the south. Everyone says you're dangerous.\" A dry smile. \"I'd like to see it for myself. Fair fight, blunted steel, first to yield.\" She tosses you a practice blade. \"Unless you'd rather be underestimated somewhere warmer.\""
+      },
+      {
+        "id": "patrol-alliance",
+        "title": "Uneasy patrol",
+        "objective": "Ride the wall patrol with Brenna and keep the truce between you",
+        "journal_text": "Ride the wall patrol with Brenna Kestrel. An uneasy alliance, but she asked for you.",
+        "location_id": "loc-iron-gates",
+        "room_id": "gate-walk",
+        "npc_ids": [
+          "brenna-kestrel"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Perception/Survival",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The Company scouts slip away into the pines. Brenna sighs. \"Next time, watch the treeline, not me.\" But she waits for you at the stair.",
+        "next": [
+          "after-hours-spar"
+        ],
+        "scene": "Brenna is waiting on the gate walk, cloak snapping. \"The watch captain wants two riders on the wall. I asked for you.\" She says it like an accusation. \"Don't read into it. I want to know if you fight as well when no one's keeping score.\" Below, Company scouts move between the pines, and the two of you fall into step, shoulders almost touching."
+      },
+      {
+        "id": "after-hours-spar",
+        "title": "After hours",
+        "objective": "Spar with Brenna in the Training Yard after hours",
+        "journal_text": "Spar with Brenna in the Training Yard after hours, when the yard is quiet.",
+        "location_id": "loc-blackmere-training-yard",
+        "room_id": "sparring-ring",
+        "npc_ids": [
+          "brenna-kestrel"
+        ],
+        "requires_time": [
+          "night"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "brenna-spark"
+        },
+        "next": {
+          "branch": "brenna-spark",
+          "options": {
+            "lean_in": [
+              "fought-for-you"
+            ],
+            "not_yet": [
+              "fought-for-you"
+            ],
+            "friendship": [
+              "fought-for-you"
+            ]
+          }
+        },
+        "choices": [
+          {
+            "branch": "lean_in",
+            "text": "heart: Lean in",
+            "sets_flags": [
+              "brenna_spark_lean_in"
+            ],
+            "when_romance_declined": "skip"
+          },
+          {
+            "branch": "not_yet",
+            "text": "Not yet",
+            "sets_flags": [
+              "brenna_spark_not_yet"
+            ]
+          },
+          {
+            "branch": "friendship",
+            "text": "Keep this a friendship",
+            "sets_flags": [
+              "brenna_romance_declined"
+            ]
+          }
+        ],
+        "scene": "One lantern hangs on the weapon rack. Brenna waits in the sparring ring, breath smoking. The bout is fast and close, and ends with both of you laughing, blades locked, faces a hand's width apart. Neither of you steps back. \"You're still holding something,\" she says quietly. \"So am I.\" She waits to see what you do.",
+        "scene_if_romance_declined": "Brenna lowers her blade and grins. \"Best spar I've had in years. Friends, then. I'll still beat you tomorrow.\"",
+        "milestone": {
+          "stage": "spark",
+          "label": "After-hours spar with Brenna",
+          "buttons": [
+            "Lean in",
+            "Not yet",
+            "Keep this a friendship"
+          ],
+          "skip_if_romance_declined": true
+        }
+      },
+      {
+        "id": "fought-for-you",
+        "title": "Not for the hold",
+        "objective": "Hear what Brenna confesses after the battle at the gates",
+        "journal_text": "Hear what Brenna confesses after the battle: she fought for you, not the hold.",
+        "location_id": "loc-iron-gates",
+        "room_id": "guard-brazier",
+        "npc_ids": [
+          "brenna-kestrel"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "brenna-kestrel"
+        },
+        "next": [
+          "brenna-wolf-oath"
+        ],
+        "scene": "By the guard brazier, Brenna is cleaning her blade with more care than it needs. \"My hold lost its honour when Korr bought the gates,\" she says. \"I told myself I fought to win it back.\" She looks up, amber eyes steady. \"Then I saw you go down on the wall, and I stopped thinking about the hold at all. I fought for you. Not the hold.\" She says it like a challenge, daring you to make light of it."
+      },
+      {
+        "id": "brenna-wolf-oath",
+        "title": "Palm to palm",
+        "objective": "Speak a Wolf-Oath with Brenna over the cold iron",
+        "journal_text": "Meet Brenna at the Iron Hearth and speak a Wolf-Oath together, palm to palm over cold iron.",
+        "location_id": "loc-iron-hearth",
+        "room_id": "hearthstone",
+        "npc_ids": [
+          "brenna-kestrel"
+        ],
+        "requires_time": [
+          "night"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "brenna-beloved"
+        },
+        "next": {
+          "branch": "brenna-beloved",
+          "options": {
+            "lean_in": [],
+            "not_yet": [],
+            "friendship": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "lean_in",
+            "text": "heart: Lean in",
+            "sets_flags": [
+              "brenna_beloved_lean_in"
+            ],
+            "when_romance_declined": "skip"
+          },
+          {
+            "branch": "not_yet",
+            "text": "Not yet",
+            "sets_flags": [
+              "brenna_beloved_not_yet"
+            ]
+          },
+          {
+            "branch": "friendship",
+            "text": "Keep this a friendship",
+            "sets_flags": [
+              "brenna_romance_declined"
+            ]
+          }
+        ],
+        "on_complete": [
+          {
+            "type": "grant_item",
+            "item_id": "i-fh-kestrel-pin"
+          }
+        ],
+        "scene": "Snow batters the shutters. Brenna stands at the Iron Hearth with her palm resting on the cold iron bar. \"In the north, you swear palm to palm,\" she says. \"Once sworn, a knight defends their chosen above any lord.\" She holds out her other hand, and for once there is no challenge in her face. \"I'm choosing you. Above the hold, above my pride. Will you?\"",
+        "scene_if_romance_declined": "Brenna clasps your forearm, warrior to warrior. \"Then we swear as shield-friends. That's no small thing in the north.\"",
+        "milestone": {
+          "stage": "beloved",
+          "label": "Wolf-Oath with Brenna",
+          "buttons": [
+            "Lean in",
+            "Not yet",
+            "Keep this a friendship"
+          ],
+          "skip_if_romance_declined": true
+        },
+        "mature_variant": {
+          "rating": "mature",
+          "min_stage": "confidant",
+          "requires": "Mature Mode on (signed-in 18+ account with attestation), player initiates or clearly accepts",
+          "skip_if_romance_declined": true,
+          "heat": {
+            "slow_burn": "The fire roars in the Iron Hearth, and snow hisses against the shutters. Brenna's palm is still warm against yours from the oath. \"If you'd rather I didn't,\" she says, low, \"say so, and I'll walk you to the door myself.\" If you stay, she lifts her free hand to your jaw and waits, amber eyes searching yours. Then she kisses you, fierce at first, then slow, as if conceding a match she is glad to lose. Fade to black as the fire settles.",
+            "steamy": "Brenna draws you into the pelt alcove, away from the fire's glare, and stops with her back to the stone. \"Say you want this,\" she murmurs, a wicked grin tugging at her mouth. When you answer, she pulls you in by the collar and kisses you like the last bout of the night, all heat and laughter. Her fingers work at the buckles of your cloak, unhurried, and she laughs softly against your lips when you catch her hands and finish the job yourself. Heat, breath and closeness carry the scene as the storm buries the walls outside.",
+            "explicit": "Later, in Brenna's quarters above the yard, the fire is banked and the victory toast still warms the air. She shuts the door and leans against it, watching you. \"Tell me to stop and I'm gone,\" she says, and waits for your answer with a patience she never shows in the ring. When you cross to her, she meets you halfway, kissing you hard, then slower, competitive heat loosening into something tender. She undresses you piece by piece, grinning when you tug at her laces in turn, and draws you down onto the furs. She takes her time, lips and hands learning what makes your breath catch, answering every touch with one of her own. When you move together it is heated and sure, a contest neither of you wants to win alone. Afterward she lies with her head on your shoulder, tracing idle circles on your arm. \"Rematch tomorrow,\" she murmurs. \"Loser makes breakfast.\""
+          },
+          "consent": {
+            "check_in": "Tell me to stop and I'm gone.",
+            "choices": [
+              "heart: Stay with Brenna",
+              "Fade to black",
+              "Step back"
+            ],
+            "decline_penalty": "none"
+          },
+          "afterglow": "Brenna unpins the kestrel feather from her own cloak and fixes it to yours. \"My mother gave me that,\" she says. \"She'd approve of someone who beat me fairly.\"",
+          "explicit_requires": "LEGAL_GATE_EXPLICIT_ENABLED on; otherwise explicit falls back to steamy",
+          "pg13_base": "scene",
+          "text_only": true,
+          "characters_min_age": 21,
+          "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+          "explicit_cadence": {
+            "role": "occasional_beat",
+            "max_share_of_turns": 0.1,
+            "chainable": false,
+            "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+          },
+          "explicit_geo_block": [
+            "SD",
+            "OH",
+            "IA"
+          ],
+          "explicit_fallback_when_geo_blocked": "steamy",
+          "setting_note": "Private adult setting."
+        },
+        "mature_variant_note": "Confidant or Beloved stage: PG-13 base in scene; Mature variant available."
+      }
+    ],
+    "rewards": {
+      "xp": 240,
+      "gold": 0,
+      "item_ids": [
+        "i-fh-kestrel-pin"
+      ],
+      "bond": [
+        {
+          "npc_id": "brenna-kestrel",
+          "kind": "vow"
+        }
+      ],
+      "unlocks": [
+        "brenna-beloved-gate"
+      ],
+      "text": "240 XP, the Kestrel Feather Pin keepsake from Brenna, and her Wolf-Oath."
+    },
+    "notes": "Brenna Kestrel (woman, 28, half-orc), cast-roster.md #10 arc Steel & Pride, 5 steps. Full parity with Theron. Proposed id."
+  },
+  {
+    "id": "q-fh-theron-name",
+    "repo_id": "q_fh_theron_name",
+    "title": "The Village He Spared",
+    "kind": "romance",
+    "region": "frosthold",
+    "chapter": "Act III, Chapter 6 (romance)",
+    "romance_npc_id": "theron-ashvein",
+    "giver_npc_id": "theron-ashvein",
+    "summary": "Theron Ashvein was exiled for refusing to burn a border village, then framed for treachery. Earn his trust, recover Korr's orders, stand beside him against Korr, reclaim his house banner, and hear his oath.",
+    "prereq_quest_ids": [
+      "q-fh-wolf-oath"
+    ],
+    "start_when": {
+      "type": "bond",
+      "npc_id": "theron-ashvein",
+      "stage": "friend"
+    },
+    "rating": "pg13",
+    "start_step_id": "theron-friend",
+    "steps": [
+      {
+        "id": "theron-friend",
+        "title": "The exile at the gate",
+        "objective": "Earn Theron Ashvein's trust at the Iron Gates",
+        "journal_text": "Earn Theron Ashvein's trust at the Iron Gates.",
+        "location_id": "loc-iron-gates",
+        "room_id": "guard-brazier",
+        "npc_ids": [
+          "theron-ashvein"
+        ],
+        "complete_when": {
+          "type": "bond",
+          "npc_id": "theron-ashvein",
+          "stage": "friend"
+        },
+        "next": [
+          "korrs-orders"
+        ],
+        "scene": "Theron stands at the guard brazier with his wolf-fur cloak pulled close, storm-grey eyes on the road. \"They call me exile,\" he says, without looking at you. \"They're right. I refused an order, and the order was to burn a village.\" He finally turns. \"If you're here to judge me, get in line. If you're here to help, I'll remember it.\""
+      },
+      {
+        "id": "korrs-orders",
+        "title": "Orders in the tent",
+        "objective": "Recover Korr's burned-village orders from Korr's command tent",
+        "journal_text": "Recover Korr's burned-village orders from the command tent in Korr's camp.",
+        "location_id": "loc-korrs-camp",
+        "room_id": "command-tent",
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The chest is a jumble of supply lists. A returning patrol forces you out, but you leave with one scorched sheet tucked in your sleeve.",
+        "next": [
+          "stand-beside-theron"
+        ],
+        "on_complete": [
+          {
+            "type": "grant_item",
+            "item_id": "i-fh-korrs-orders"
+          }
+        ],
+        "scene": "Korr's command tent smells of wet hide and lamp oil. A chest of sealed orders sits under the map table. Among the supply tallies, one sheet is scorched at the edges: an order to burn the border village, signed in Korr's hard black hand, with Theron's refusal scrawled across the bottom."
+      },
+      {
+        "id": "stand-beside-theron",
+        "title": "Shoulder to shoulder",
+        "objective": "Stand beside Theron on the battlements against General Korr",
+        "journal_text": "Stand beside Theron on the Blackmere battlements against General Korr.",
+        "location_id": "loc-blackmere-battlements",
+        "room_id": "parapet",
+        "npc_ids": [
+          "theron-ashvein",
+          "general-korr"
+        ],
+        "complete_when": {
+          "type": "flag",
+          "flag": "boss_korr_done"
+        },
+        "next": [
+          "reclaim-banner"
+        ],
+        "scene": "On the frozen battlements, Korr levels his halberd at Theron. \"The oath-breaker,\" Korr sneers. Theron doesn't answer. He glances at you, once, and shifts to leave room at his side. It is the closest thing to a request he has ever made."
+      },
+      {
+        "id": "reclaim-banner",
+        "title": "The house banner",
+        "objective": "Reclaim the Ashvein house banner",
+        "journal_text": "Reclaim the Ashvein house banner, taken when Theron was exiled.",
+        "location_id": "loc-korrs-camp",
+        "room_id": "command-tent",
+        "npc_ids": [
+          "theron-ashvein",
+          "spared-village-elder-hildi-brann"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Investigation/Persuasion",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The banner isn't in the tent. Elder Hildi Brann finds you at the gate and tells you where Korr's quartermaster hid it.",
+        "next": [
+          "snowstorm-wolf-oath"
+        ],
+        "on_complete": [
+          {
+            "type": "grant_item",
+            "item_id": "i-fh-ashvein-banner"
+          }
+        ],
+        "scene": "Rolled behind the orders chest, grey wool stiff with frost: the Ashvein banner, a wolf beneath falling ash. Theron takes it as if it might break. \"The village kept it hidden for a year,\" he says quietly. \"Then Korr's men found it.\" He looks at you. \"Will you help me hang it again?\""
+      },
+      {
+        "id": "snowstorm-wolf-oath",
+        "title": "Oath in the storm",
+        "objective": "Meet Theron at the Iron Hearth at night during the snowstorm",
+        "journal_text": "Meet Theron at the Iron Hearth at night, in the snowstorm, and hear his Wolf-Oath.",
+        "location_id": "loc-iron-hearth",
+        "room_id": "hearthstone",
+        "npc_ids": [
+          "theron-ashvein"
+        ],
+        "requires_time": [
+          "night"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "theron-oath"
+        },
+        "next": {
+          "branch": "theron-oath",
+          "options": {
+            "lean_in": [],
+            "not_yet": [],
+            "friendship": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "lean_in",
+            "text": "heart: Lean in",
+            "sets_flags": [
+              "theron_lean_in"
+            ],
+            "when_romance_declined": "skip"
+          },
+          {
+            "branch": "not_yet",
+            "text": "Not yet",
+            "sets_flags": [
+              "theron_not_yet"
+            ]
+          },
+          {
+            "branch": "friendship",
+            "text": "Keep this a friendship",
+            "sets_flags": [
+              "theron_romance_declined"
+            ]
+          }
+        ],
+        "on_complete": [
+          {
+            "type": "grant_item",
+            "item_id": "i-fh-iron-ring"
+          }
+        ],
+        "scene": "The blizzard howls outside the Iron Hearth. Theron lays his palm on the cold iron bar, then holds his other hand out to you. \"I swore once to a lord who didn't deserve it,\" he says. \"This time I choose.\" His voice is rough. \"Palm to palm. I will defend you above any lord, for as long as you'll have me.\"",
+        "scene_if_romance_declined": "Theron clasps your forearm instead. \"Then as shield-friends,\" he says. \"My oath holds either way.\"",
+        "milestone": {
+          "stage": "beloved",
+          "label": "Snowstorm Wolf-Oath with Theron",
+          "buttons": [
+            "Lean in",
+            "Not yet",
+            "Keep this a friendship"
+          ],
+          "skip_if_romance_declined": true
+        },
+        "mature_variant": {
+          "rating": "mature",
+          "min_stage": "confidant",
+          "requires": "Mature Mode on (signed-in 18+ account with attestation), player initiates or clearly accepts",
+          "skip_if_romance_declined": true,
+          "heat": {
+            "slow_burn": "The blizzard presses at the shutters, and the Iron Hearth burns high. Theron stands close, his rough palm still warm from yours. \"Tell me to stop and I'm gone,\" he says quietly. If you stay, he cups your face in both weathered hands, as if it were something breakable, and kisses you slowly, all his restraint finally set down. Fade to black as the fire pops and the storm roars on.",
+            "steamy": "In the firelit watchtower above the gates, Theron sets his sword aside. \"Say you want this,\" he murmurs. When you answer, he kisses you with a fierce, quiet hunger, and together you unbuckle his cold armour, piece by piece, laughing softly when a strap tangles. His rough palms frame your face, then slide to your waist, drawing you close against the cold. Heat and breath carry the scene while snow sweeps past the tower slit.",
+            "explicit": "The blizzard buries the walls, and the Iron Hearth's pelt alcove is warm and dim. Theron draws the curtain closed and turns to you. \"Tell me to stop and I'm gone,\" he says, and waits. When you pull him down beside you, he kisses you slowly, then deeply, fierce protective devotion in every touch. He undresses you with careful, weathered hands, pausing to meet your eyes, and lets you strip away his layers in turn. He takes his time, lips and hands tracing your skin, learning what makes you whisper his name. When you move together it is heated and tender, unhurried, as if the storm outside could never reach you. Afterward he draws a wolf pelt over you both and holds you close. \"Stay,\" he says against your hair. \"The storm won't break before morning.\""
+          },
+          "consent": {
+            "check_in": "Tell me to stop and I'm gone.",
+            "choices": [
+              "heart: Stay with Theron",
+              "Fade to black",
+              "Step back"
+            ],
+            "decline_penalty": "none"
+          },
+          "afterglow": "Theron presses the Cold-Iron Oath Ring into your hand. \"Forged at the gate,\" he says. \"So you'd always know the way back.\"",
+          "explicit_requires": "LEGAL_GATE_EXPLICIT_ENABLED on; otherwise explicit falls back to steamy",
+          "pg13_base": "scene",
+          "text_only": true,
+          "characters_min_age": 21,
+          "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+          "explicit_cadence": {
+            "role": "occasional_beat",
+            "max_share_of_turns": 0.1,
+            "chainable": false,
+            "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+          },
+          "explicit_geo_block": [
+            "SD",
+            "OH",
+            "IA"
+          ],
+          "explicit_fallback_when_geo_blocked": "steamy",
+          "setting_note": "Private adult setting."
+        },
+        "mature_variant_note": "Confidant or Beloved stage: PG-13 base in scene; Mature variant available."
+      }
+    ],
+    "rewards": {
+      "xp": 240,
+      "gold": 0,
+      "item_ids": [
+        "i-fh-iron-ring"
+      ],
+      "bond": [
+        {
+          "npc_id": "theron-ashvein",
+          "kind": "vow"
+        }
+      ],
+      "unlocks": [
+        "theron-confidant-gate"
+      ],
+      "text": "240 XP, the Cold-Iron Oath Ring, and Theron's bond moves to Confidant or Beloved."
+    },
+    "notes": "cast-roster.md #9 5-step arc. Prereq on the main quest is loose: step 3 waits on boss_korr_done. Quest-library lists 3 compact steps; expanded to 5 to match the roster arc."
+  },
+  {
+    "id": "q-fh-freya-songs-hearth",
+    "repo_id": "q_fh_freya_songs_hearth",
+    "title": "Songs of the Hearth",
+    "kind": "romance",
+    "region": "frosthold",
+    "chapter": "Act III, Chapter 6 (romance)",
+    "romance_npc_id": "freya-stonehelm",
+    "giver_npc_id": "freya-stonehelm",
+    "summary": "Freya Stonehelm, shieldmaiden of Blackmere, wants to rebuild her clan's frost-shattered hall and find someone who can match her laugh. Match her in the Mead Hall, hold the pass, and bring her clan's hearthstone home.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-blackmere-forge"
+    },
+    "rating": "pg13",
+    "start_step_id": "freya-friend",
+    "steps": [
+      {
+        "id": "freya-friend",
+        "title": "The shieldmaiden at the forge",
+        "objective": "Get to know Freya Stonehelm at the Blackmere Forge",
+        "journal_text": "Get to know Freya Stonehelm at the Blackmere Forge.",
+        "location_id": "loc-blackmere-forge",
+        "room_id": "anvil-floor",
+        "npc_ids": [
+          "freya-stonehelm"
+        ],
+        "complete_when": {
+          "type": "bond",
+          "npc_id": "freya-stonehelm",
+          "stage": "friend"
+        },
+        "next": [
+          "arm-wrestle"
+        ],
+        "scene": "Freya Stonehelm brings her hammer down on a bent shield rim, and the ring of it fills the forge. She looks up, red braids swinging, silver beads clicking. \"You're the one from the south! Good. Hold this.\" She grins. \"Anyone who can hold a shield steady while I hammer it is a friend of mine.\""
+      },
+      {
+        "id": "arm-wrestle",
+        "title": "The wager table",
+        "objective": "Out-drink or arm-wrestle Freya in the Mead Hall",
+        "journal_text": "Out-drink or arm-wrestle Freya Stonehelm at the wager table in the Mead Hall.",
+        "location_id": "loc-blackmere-mead-hall",
+        "room_id": "wager-table",
+        "npc_ids": [
+          "freya-stonehelm"
+        ],
+        "requires_time": [
+          "dusk",
+          "night"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Athletics/Constitution",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "Freya pins your arm and finishes her cup. She laughs, delighted. \"Nobody lasts that long. Come back tomorrow and try again.\"",
+        "next": [
+          "hold-the-pass"
+        ],
+        "scene": "The wager table is crowded and loud. Freya slams two cups down. \"Arm-wrestle or drinking match, your choice. Winner gets a song. Loser sings it.\" The hall roars its approval."
+      },
+      {
+        "id": "hold-the-pass",
+        "title": "Hold the pass",
+        "objective": "Hold the mountain pass against raiders with Freya",
+        "journal_text": "Hold the mountain pass against raiders alongside Freya Stonehelm.",
+        "location_id": "loc-frosthold-ridge",
+        "room_id": "lookout-rock",
+        "npc_ids": [
+          "freya-stonehelm"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Athletics/Attack",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The raiders break through once, but Freya's hammer turns them back. She pulls you up out of the snow, laughing breathlessly.",
+        "next": [
+          "hearthstone-trail"
+        ],
+        "scene": "Raiders from the Companies climb the pass below the ridge, torches bobbing in the dusk. Freya plants her shield beside yours. \"Back to back,\" she says. \"And if we live, you're buying the wine.\""
+      },
+      {
+        "id": "hearthstone-trail",
+        "title": "The stolen hearthstone",
+        "objective": "Track and recover the Stonehelm clan's hearthstone",
+        "journal_text": "Track and recover the Stonehelm clan's hearthstone, stolen from the forge shelf.",
+        "location_id": "loc-blackmere-forge",
+        "room_id": "hearthstone-shelf",
+        "npc_ids": [
+          "freya-stonehelm"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Survival/Investigation",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The trail goes cold at the gates, but a sled track in the snow points toward Korr's camp, and Freya follows it with you.",
+        "next": [
+          "mead-hall-vow"
+        ],
+        "on_complete": [
+          {
+            "type": "grant_item",
+            "item_id": "i-fh-stonehelm-hearthstone"
+          }
+        ],
+        "scene": "The hearthstone shelf has one empty space. Freya touches it and, for the first time, doesn't laugh. \"My clan's stone. Without it, we can't rebuild the hall.\" Tracks lead out through the forge door toward the Companies' camp."
+      },
+      {
+        "id": "mead-hall-vow",
+        "title": "Firelit vow",
+        "objective": "Share a firelit vow with Freya in the Mead Hall",
+        "journal_text": "Share a firelit vow with Freya Stonehelm in the Mead Hall.",
+        "location_id": "loc-blackmere-mead-hall",
+        "room_id": "fire-pit",
+        "npc_ids": [
+          "freya-stonehelm"
+        ],
+        "requires_time": [
+          "night"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "freya-vow"
+        },
+        "next": {
+          "branch": "freya-vow",
+          "options": {
+            "lean_in": [],
+            "not_yet": [],
+            "friendship": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "lean_in",
+            "text": "heart: Lean in",
+            "sets_flags": [
+              "freya_lean_in"
+            ],
+            "when_romance_declined": "skip"
+          },
+          {
+            "branch": "not_yet",
+            "text": "Not yet",
+            "sets_flags": [
+              "freya_not_yet"
+            ]
+          },
+          {
+            "branch": "friendship",
+            "text": "Keep this a friendship",
+            "sets_flags": [
+              "freya_romance_declined"
+            ]
+          }
+        ],
+        "on_complete": [
+          {
+            "type": "grant_item",
+            "item_id": "i-fh-hearthstone-bead"
+          }
+        ],
+        "scene": "The hall has emptied, and the fire pit burns low. Freya sets the hearthstone on the bench between you. \"When the hall is rebuilt, there'll be a fire in it again,\" she says. \"I'd like you there. Not as a guest.\" She smiles, softer than you've seen. \"Someone who can match my laugh. That's all I ever wanted.\"",
+        "scene_if_romance_declined": "Freya bumps your shoulder. \"Then come as my dearest friend. You'll still get the best seat by the fire.\"",
+        "milestone": {
+          "stage": "beloved",
+          "label": "Firelit vow with Freya",
+          "buttons": [
+            "Lean in",
+            "Not yet",
+            "Keep this a friendship"
+          ],
+          "skip_if_romance_declined": true
+        },
+        "mature_variant": {
+          "rating": "mature",
+          "min_stage": "confidant",
+          "requires": "Mature Mode on (signed-in 18+ account with attestation), player initiates or clearly accepts",
+          "skip_if_romance_declined": true,
+          "heat": {
+            "slow_burn": "The Mead Hall is quiet, the fire sinking to embers. Freya turns on the bench to face you, her smile gone gentle. \"If you'd rather I didn't,\" she says, \"tell me, and I'll sing you a terrible song instead.\" If you stay, she brushes a strand of hair from your face with surprising gentleness and kisses you, warm and smiling. Fade to black as the embers glow.",
+            "steamy": "After the victory toast, Freya lifts you effortlessly onto the warm oak table and stands between your knees, laughing. \"Say you want this,\" she says, eyes bright. When you answer, she kisses you fiercely, her laugh softening against your mouth, strong arms drawing you close. Heat, breath and closeness carry the scene as the hall's last candles gutter.",
+            "explicit": "Steam curls through the cedar hot-spring lodge outside Blackmere, and snow falls past the windows. Freya sets down two cups of spiced wine and turns to you. \"Tell me to stop and I'm gone,\" she says warmly, and waits. When you step into her arms, she kisses you with joyful heat, lifts you easily, and carries you to the warm cedar bench. She undresses you slowly, laughing softly when you tug her braids loose, silver beads clicking on the wood. She takes her time, lips and hands tracing your skin, delighting in every sigh. When you move together in the steam it is heated, tender and glad. Afterward she floats beside you in the hot pool, fingers laced with yours. \"Stay till the snow stops,\" she murmurs. \"Or till spring. I'm not fussy.\""
+          },
+          "consent": {
+            "check_in": "Tell me to stop and I'm gone.",
+            "choices": [
+              "heart: Stay with Freya",
+              "Fade to black",
+              "Step back"
+            ],
+            "decline_penalty": "none"
+          },
+          "afterglow": "Freya gives you the Stonehelm Hearthstone Bead. \"A chip of home,\" she says. \"Now it's yours too.\"",
+          "explicit_requires": "LEGAL_GATE_EXPLICIT_ENABLED on; otherwise explicit falls back to steamy",
+          "pg13_base": "scene",
+          "text_only": true,
+          "characters_min_age": 21,
+          "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+          "explicit_cadence": {
+            "role": "occasional_beat",
+            "max_share_of_turns": 0.1,
+            "chainable": false,
+            "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+          },
+          "explicit_geo_block": [
+            "SD",
+            "OH",
+            "IA"
+          ],
+          "explicit_fallback_when_geo_blocked": "steamy",
+          "setting_note": "Private adult setting."
+        },
+        "mature_variant_note": "Confidant or Beloved stage: PG-13 base in scene; Mature variant available."
+      }
+    ],
+    "rewards": {
+      "xp": 230,
+      "gold": 0,
+      "item_ids": [
+        "i-fh-hearthstone-bead"
+      ],
+      "bond": [
+        {
+          "npc_id": "freya-stonehelm",
+          "kind": "vow"
+        }
+      ],
+      "text": "230 XP, the Stonehelm Hearthstone Bead keepsake, and Freya's vow."
+    },
+    "notes": "Freya Stonehelm (woman, 30, dwarf), cast-roster.md #19 arc Songs of the Hearth. Proposed id."
+  },
+  {
+    "id": "q-fh-torin-skald-blade",
+    "repo_id": "q_fh_torin_skald_blade",
+    "title": "The Skald's Blade",
+    "kind": "romance",
+    "region": "frosthold",
+    "chapter": "Act III, Chapter 6 (romance)",
+    "romance_npc_id": "torin-skaldsson",
+    "giver_npc_id": "torin-skaldsson",
+    "summary": "Torin Skaldsson, war-chief and skald, wants peace for the northern clans without bowing to Llerivalen. Hear his forbidden ballad, broker peace between rival holds, and stand back-to-back with him in a blizzard.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-frosthold-ridge"
+    },
+    "rating": "pg13",
+    "start_step_id": "torin-friend",
+    "steps": [
+      {
+        "id": "torin-friend",
+        "title": "The war-chief on the ridge",
+        "objective": "Get to know Torin Skaldsson on the Frosthold Ridge",
+        "journal_text": "Get to know Torin Skaldsson on the Frosthold Ridge.",
+        "location_id": "loc-frosthold-ridge",
+        "room_id": "lookout-rock",
+        "npc_ids": [
+          "torin-skaldsson"
+        ],
+        "complete_when": {
+          "type": "bond",
+          "npc_id": "torin-skaldsson",
+          "stage": "friend"
+        },
+        "next": [
+          "clan-ballad"
+        ],
+        "scene": "Torin Skaldsson stands on the lookout rock, greatsword on his back, a lute case beside him. He watches the border fires for a long moment before he speaks. \"You're far from the south,\" he says softly. \"Most who come north want something. What do you want?\" He waits for the answer as if it matters."
+      },
+      {
+        "id": "clan-ballad",
+        "title": "The forbidden ballad",
+        "objective": "Hear Torin's forbidden clan ballad at the border cairn",
+        "journal_text": "Hear Torin's forbidden clan ballad at the border cairn on the Frosthold Ridge.",
+        "location_id": "loc-frosthold-ridge",
+        "room_id": "cairn",
+        "npc_ids": [
+          "torin-skaldsson"
+        ],
+        "requires_time": [
+          "dawn",
+          "morning"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "torin-skaldsson"
+        },
+        "next": [
+          "rival-holds"
+        ],
+        "scene": "The cairn has been knocked down, its stones scattered toward the border. Torin kneels and sets them back one by one. Then, quietly, he sings: a ballad of the clans before the Crown's taxes, before the wars. \"My clan forbade this song,\" he says. \"They said it would make us dream of peace.\" He looks at you. \"I think that was the point.\""
+      },
+      {
+        "id": "rival-holds",
+        "title": "Two holds, one fire",
+        "objective": "Broker peace between rival holds in the Banner Hall",
+        "journal_text": "Broker peace between rival holds in the Banner Hall of Blackmere.",
+        "location_id": "loc-blackmere-castle",
+        "room_id": "banner-hall",
+        "npc_ids": [
+          "torin-skaldsson"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Persuasion",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The chiefs storm out. Torin sighs. \"They'll come back tomorrow. Pride needs a night to cool.\" He helps you plan a second hearing.",
+        "next": [
+          "blizzard-stand"
+        ],
+        "scene": "Two hold chiefs face each other across the Banner Hall, old grudges loud between them. Torin stands between them, patient as granite. \"They'll listen to an outsider before they listen to each other,\" he murmurs to you. \"Speak, and I'll stand behind you.\""
+      },
+      {
+        "id": "blizzard-stand",
+        "title": "Back to back",
+        "objective": "Fight back-to-back with Torin in the blizzard",
+        "journal_text": "Fight back-to-back with Torin Skaldsson in the blizzard on the Frosthold Ridge.",
+        "location_id": "loc-frosthold-ridge",
+        "npc_ids": [
+          "torin-skaldsson"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Attack/Survival",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The blizzard blinds you, and a Company raider slips past. Torin takes the blow on his pauldron and pulls you close behind his shield.",
+        "next": [
+          "verse-wolf-oath"
+        ],
+        "scene": "The blizzard comes down off the ridge without warning, and with it a band of Company raiders. Torin draws his greatsword and sets his back against yours. \"Stay close,\" he says. \"I'll hold my side. I trust you to hold yours.\""
+      },
+      {
+        "id": "verse-wolf-oath",
+        "title": "A spoken verse",
+        "objective": "Hear Torin's spoken-verse Wolf-Oath at the Iron Hearth",
+        "journal_text": "Hear Torin's spoken-verse Wolf-Oath at the Iron Hearth at night.",
+        "location_id": "loc-iron-hearth",
+        "room_id": "hearthstone",
+        "npc_ids": [
+          "torin-skaldsson"
+        ],
+        "requires_time": [
+          "night"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "torin-oath"
+        },
+        "next": {
+          "branch": "torin-oath",
+          "options": {
+            "lean_in": [],
+            "not_yet": [],
+            "friendship": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "lean_in",
+            "text": "heart: Lean in",
+            "sets_flags": [
+              "torin_lean_in"
+            ],
+            "when_romance_declined": "skip"
+          },
+          {
+            "branch": "not_yet",
+            "text": "Not yet",
+            "sets_flags": [
+              "torin_not_yet"
+            ]
+          },
+          {
+            "branch": "friendship",
+            "text": "Keep this a friendship",
+            "sets_flags": [
+              "torin_romance_declined"
+            ]
+          }
+        ],
+        "on_complete": [
+          {
+            "type": "grant_item",
+            "item_id": "i-fh-skald-verse-ring"
+          }
+        ],
+        "scene": "Snow buries the shutters. Torin lays his great palm on the cold iron and speaks, not sings, a verse meant only for you: of a fire kept through winter, and a hand held through storm. Then he offers his other hand, palm up. \"Palm to palm,\" he says. \"If you want it.\"",
+        "scene_if_romance_declined": "Torin smiles gently. \"Then let the verse be for a friend. It is no less true.\"",
+        "milestone": {
+          "stage": "beloved",
+          "label": "Spoken-verse Wolf-Oath with Torin",
+          "buttons": [
+            "Lean in",
+            "Not yet",
+            "Keep this a friendship"
+          ],
+          "skip_if_romance_declined": true
+        },
+        "mature_variant": {
+          "rating": "mature",
+          "min_stage": "confidant",
+          "requires": "Mature Mode on (signed-in 18+ account with attestation), player initiates or clearly accepts",
+          "skip_if_romance_declined": true,
+          "heat": {
+            "slow_burn": "The firelight softens the Iron Hearth, and Torin stands close, his verse still hanging in the warm air. \"If you'd rather I didn't,\" he says gently, \"say so, and I'll play you the rest of the ballad instead.\" If you stay, he cradles your face in his huge warm hands and kisses you slowly, tenderly. Fade to black as the fire settles.",
+            "steamy": "Torin draws you close by the fire, one great hand at your back. \"Say you want this,\" he murmurs. When you answer, he kisses you deeply, reciting a quiet northern love-verse against your skin between kisses. His hands are gentle despite their strength. Heat, breath and closeness carry the scene as snow muffles the world outside.",
+            "explicit": "In a candlelit timber lodge, snow buries the shutters and the fire burns low. Torin closes the door and turns to you. \"Tell me to stop and I'm gone,\" he says softly, and waits. When you reach for him, he kisses you slowly, then with growing hunger, reciting quiet verse against your skin. He undresses you with gentle hands, pausing to meet your eyes, and lets you loosen his layers in turn. He takes his time, lips and hands tracing your skin, devoted and unhurried. When you move together it is heated and tender, steady as granite. Afterward he holds you against his chest and finishes the verse he began at the hearth. \"Sleep,\" he murmurs. \"I'll keep the fire.\""
+          },
+          "consent": {
+            "check_in": "Tell me to stop and I'm gone.",
+            "choices": [
+              "heart: Stay with Torin",
+              "Fade to black",
+              "Step back"
+            ],
+            "decline_penalty": "none"
+          },
+          "afterglow": "Torin gives you the Skald's Verse Ring. \"The first line of the ballad,\" he says. \"Now it belongs to someone who kept it safe.\"",
+          "explicit_requires": "LEGAL_GATE_EXPLICIT_ENABLED on; otherwise explicit falls back to steamy",
+          "pg13_base": "scene",
+          "text_only": true,
+          "characters_min_age": 21,
+          "image_guidance": "Any image for this beat stays suggestive: no nudity, no sexual acts.",
+          "explicit_cadence": {
+            "role": "occasional_beat",
+            "max_share_of_turns": 0.1,
+            "chainable": false,
+            "rule": "Explicit scenes are occasional beats, at most 10% of turns, and never chained back to back."
+          },
+          "explicit_geo_block": [
+            "SD",
+            "OH",
+            "IA"
+          ],
+          "explicit_fallback_when_geo_blocked": "steamy",
+          "setting_note": "Private adult setting."
+        },
+        "mature_variant_note": "Confidant or Beloved stage: PG-13 base in scene; Mature variant available."
+      }
+    ],
+    "rewards": {
+      "xp": 230,
+      "gold": 0,
+      "item_ids": [
+        "i-fh-skald-verse-ring"
+      ],
+      "bond": [
+        {
+          "npc_id": "torin-skaldsson",
+          "kind": "vow"
+        }
+      ],
+      "text": "230 XP, the Skald's Verse Ring keepsake, and Torin's Wolf-Oath."
+    },
+    "notes": "Torin Skaldsson (man, 34, orc), cast-roster.md #20 arc The Skald's Blade. Proposed id."
+  },
+  {
+    "id": "q-fh-wolf-oath",
+    "repo_id": "q_fh_wolf_oath",
+    "title": "Wolf-Oaths in the Snow",
+    "kind": "main",
+    "region": "frosthold",
+    "chapter": "Act III, Chapter 6",
+    "chapter_index": 6,
+    "giver_npc_id": "theron-ashvein",
+    "summary": "Ride north to Blackmere Castle. Stand beside Theron Ashvein, rally the northern holds, hold the Iron Gates, defeat General Korr on the frozen battlements, and choose Frosthold's future.",
+    "prereq_quest_ids": [
+      "q-sg-vault-shard"
+    ],
+    "start_when": {
+      "type": "flag",
+      "flag": "frosthold_raven"
+    },
+    "rating": "pg13",
+    "start_step_id": "road-to-blackmere",
+    "steps": [
+      {
+        "id": "road-to-blackmere",
+        "title": "North on the oath-road",
+        "objective": "Follow the Frosthold Road north toward Blackmere Castle",
+        "journal_text": "Follow the Frosthold Road north toward Blackmere Castle.",
+        "location_id": "frosthold-road",
+        "room_id": "wolf-way-stone",
+        "complete_when": {
+          "type": "visit",
+          "location_id": "frosthold-road"
+        },
+        "next": [
+          "rally-theron"
+        ],
+        "on_complete": [
+          {
+            "type": "grant_item",
+            "item_id": "i-fh-raven-summons"
+          }
+        ],
+        "scene": "The silver cedars thin behind you, and the road climbs into pines heavy with snow. At a way-stone carved with a wolf's head, an ash-black feather is frozen to the ice beside a scrap of vellum. The seal is a wolf pressed in black wax. Blackmere burns. Come north. Ahead, a smear of smoke hangs over the walls."
+      },
+      {
+        "id": "rally-theron",
+        "title": "The exile knight",
+        "objective": "Reach Blackmere Castle and rally Theron Ashvein",
+        "journal_text": "Reach Blackmere Castle and rally Theron Ashvein against General Korr.",
+        "location_id": "loc-blackmere-castle",
+        "room_id": "courtyard",
+        "npc_ids": [
+          "theron-ashvein"
+        ],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-blackmere-castle"
+        },
+        "next": [
+          "rally-holds"
+        ],
+        "scene": "Blackmere's courtyard is full of smoke and shouting. Theron Ashvein stands by a cold iron anvil, wolf-fur cloak stiff with frost, arguing with a knot of hold captains who won't meet his eyes. \"An exile can't lead the holds,\" one says. Theron sees you and goes still. \"You came,\" he says. \"Then maybe there's someone here they'll listen to.\""
+      },
+      {
+        "id": "rally-holds",
+        "title": "The bare banner pole",
+        "objective": "Rally the northern holds in the Banner Hall",
+        "journal_text": "Rally the northern holds in the Banner Hall. Some doubt an exile, and some doubt you.",
+        "location_id": "loc-blackmere-castle",
+        "room_id": "banner-hall",
+        "npc_ids": [
+          "theron-ashvein",
+          "brenna-kestrel",
+          "torin-skaldsson",
+          "freya-stonehelm"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Persuasion/Intimidation",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The captains waver. Brenna steps forward, arms folded. \"They held the line beside us on the road. That's more than Korr ever did.\" Slowly, the holds nod.",
+        "next": [
+          "hold-iron-gate"
+        ],
+        "scene": "Hold banners hang from the beams, and one hook stands empty. Captains argue beneath them: some want to fight, some want to pay Korr to leave, some want the Crown's envoy to settle it. Torin waits by the hearth. Freya leans on her hammer. The room turns to you."
+      },
+      {
+        "id": "hold-iron-gate",
+        "title": "Hold the Iron Gates",
+        "objective": "Hold the Iron Gates against the Companies' assault",
+        "journal_text": "Hold the Iron Gates against the Ashbound Companies' assault.",
+        "location_id": "loc-iron-gates",
+        "room_id": "gate-arch",
+        "npc_ids": [
+          "theron-ashvein",
+          "brenna-kestrel"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Athletics/Persuasion",
+          "dc": 15
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The gates buckle inward and the bar splinters. You hold long enough for the garrison to brace them with carts and timber, at the cost of a hard-won wound.",
+        "next": [
+          "snowstorm-shelter"
+        ],
+        "scene": "The Companies hit the Iron Gates at dusk with a ram and fire. The left gate groans off true. Theron braces the bar with his shoulder. \"Hold it!\" he shouts over the hammering. \"If the gates fall, the castle falls.\""
+      },
+      {
+        "id": "snowstorm-shelter",
+        "title": "Shelter from the storm",
+        "objective": "Take shelter from the snowstorm before the assault on the battlements",
+        "journal_text": "Take shelter from the snowstorm before the assault on the battlements.",
+        "location_id": "loc-iron-hearth",
+        "room_id": "pelt-alcove",
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-iron-hearth"
+        },
+        "next": [
+          "boss-korr"
+        ],
+        "scene": "The storm closes over Blackmere, and the assault pauses with it. In the Iron Hearth, the fire burns steady while snow buries the world outside.",
+        "scene_variants": {
+          "spark_partner_present": "Your companion sits close by the fire, tending a scrape on your knuckles, and stays there long after it is clean.",
+          "beloved_eligible_partner": "By the fire, your companion lays a palm on the cold iron and looks at you. If your bond is deep enough (affection 8 or more, trust 5 or more, tension below 3), they offer a first beloved vow.",
+          "two_spark_partners": "Across the hearth, someone you care for watches you with someone else, and looks away a heartbeat too late. (Jealousy cue: fires only if you are juggling two spark+ love interests.)",
+          "no_partner": "You sit alone by the fire and listen to the storm. Tomorrow, the battlements."
+        },
+        "notes": "Romance intersection from main-story.md ch 6: firelit snowstorm shelter scene; first beloved vow opportunity."
+      },
+      {
+        "id": "boss-korr",
+        "title": "The Frost-Hound Regent",
+        "objective": "Defeat General Korr on the frozen battlements",
+        "journal_text": "Defeat General Korr, the Frost-Hound Regent, on the frozen battlements of Blackmere.",
+        "location_id": "loc-blackmere-battlements",
+        "room_id": "parapet",
+        "npc_ids": [
+          "general-korr",
+          "theron-ashvein"
+        ],
+        "complete_when": {
+          "type": "flag",
+          "flag": "boss_korr_done"
+        },
+        "next": [
+          "frosthold-oath"
+        ],
+        "on_complete": [
+          {
+            "type": "set_flag",
+            "flag": "boss_korr_done"
+          }
+        ],
+        "scene": "General Korr waits on the parapet, frost-bitten halberd in hand, two armoured war-hounds at his heels. \"The north belongs to whoever pays for it,\" he says. He sweeps the halberd low. Behind him, the braziers gutter in the snow.",
+        "boss": {
+          "boss_id": "boss-general-korr",
+          "name": "General Korr, the Frost-Hound Regent",
+          "ac": 16,
+          "hp": 90,
+          "phases": [
+            "Phase 1 Iron Shieldwall: halberd sweep, DC 14 Str/Dex or 2d8+3 damage and knocked prone.",
+            "Phase 2 Wolf-Winter Fury (<= 45 HP): two armoured war-hounds; braziers smashed; snowstorm gives -1 to ranged rolls unless countered by Emberforging or DC 15 Athletics to knock him off the parapet."
+          ],
+          "romance_tie": "Letting Theron strike the disarming blow or standing shoulder-to-shoulder unlocks Theron's confidant/beloved oath.",
+          "drops": [
+            "i-boss-wolf-mantle",
+            "i-boss-korr-halberd"
+          ]
+        }
+      },
+      {
+        "id": "frosthold-oath",
+        "title": "Frosthold's future",
+        "objective": "Choose: swear a Wolf-Oath for Frosthold's independence, or broker a truce with Llerivalen's loyalists",
+        "journal_text": "Choose: swear a Wolf-Oath for Frosthold's independence, or broker a truce with the Crown's loyalists.",
+        "location_id": "loc-iron-hearth",
+        "room_id": "hearthstone",
+        "npc_ids": [
+          "theron-ashvein",
+          "crown-envoy-isolde-varr",
+          "torin-skaldsson"
+        ],
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "frosthold_oath"
+        },
+        "next": {
+          "branch": "frosthold_oath",
+          "options": {
+            "independence": [
+              "korr-dying-words"
+            ],
+            "crown_truce": [
+              "korr-dying-words"
+            ]
+          }
+        },
+        "choices": [
+          {
+            "branch": "independence",
+            "text": "heart: Swear a northern Wolf-Oath to protect Frosthold's independence",
+            "sets_flags": [
+              "frosthold_oath:independence"
+            ],
+            "reputation": {
+              "crown": -1,
+              "ashbound_companies": -1
+            }
+          },
+          {
+            "branch": "crown_truce",
+            "text": "wit: Broker a temporary truce with Llerivalen's loyalists",
+            "sets_flags": [
+              "frosthold_oath:crown_truce"
+            ],
+            "reputation": {
+              "crown": 1
+            }
+          }
+        ],
+        "scene": "The holds gather at the Iron Hearth around the cold iron bar. Theron stands at one side. At the other, Crown envoy Isolde Varr holds a sealed offer of truce. \"The north can stand alone,\" Theron says. \"Or it can buy time.\" Both of them wait for you.",
+        "sets_world_flag": "frosthold_oath",
+        "notes": "Branch values independence and crown_truce are proposed; main-story.md names the flag but not its values."
+      },
+      {
+        "id": "korr-dying-words",
+        "title": "Korr's last words",
+        "objective": "Hear what General Korr reveals",
+        "journal_text": "Hear what General Korr reveals about the Ember Pact and Ironspire.",
+        "location_id": "loc-blackmere-battlements",
+        "room_id": "parapet",
+        "npc_ids": [
+          "general-korr"
+        ],
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-blackmere-battlements"
+        },
+        "next": [],
+        "on_complete": [
+          {
+            "type": "grant_item",
+            "item_id": "i-fh-ember-pact-sketch"
+          }
+        ],
+        "scene": "Korr lies against the frozen parapet, breath rattling. \"You think this ends here,\" he rasps. \"The Ember Pact is forging a weapon that can shatter the Hollow Crown. And the Crown's assassins are already inside Ironspire.\" His hand falls open on a charcoal sketch of a long, rune-lit blade."
+      }
+    ],
+    "rewards": {
+      "xp": 420,
+      "gold": 150,
+      "item_ids": [
+        "i-boss-wolf-mantle"
+      ],
+      "bond": [
+        {
+          "npc_id": "theron-ashvein",
+          "kind": "helped_goal"
+        }
+      ],
+      "unlocks": [
+        "emberforge-road"
+      ],
+      "grants_legendary": [
+        "i-leg-wolf-oath-iron"
+      ],
+      "sets_flags": [
+        "chapter_6_complete"
+      ],
+      "text": "420 XP, 150 gp, the Wolf Mantle of Blackmere, and the road to Emberforge."
+    },
+    "cliffhanger": "Korr's dying words reveal the Ember Pact is forging a weapon that can shatter the Hollow Crown, and the Crown's assassins are already inside Ironspire.",
+    "notes": "Main Ch 6 from quest-library.md and main-story.md. Steps expanded to the 5-6+ main band. emberforge-road is a placeholder unlock for batch-06."
+  },
+  {
+    "id": "q-fh-spared-village-witnesses",
+    "repo_id": "q_fh_spared_village_witnesses",
+    "title": "Witnesses of the Spared Village",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "frosthold",
+    "giver_npc_id": "spared-village-elder-hildi-brann",
+    "summary": "The villagers Theron spared are willing to speak for him, but Company riders have warned them to stay silent. Gather their testimony.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-spared-village"
+    },
+    "rating": "pg13",
+    "start_step_id": "elder-asks",
+    "steps": [
+      {
+        "id": "elder-asks",
+        "title": "The elder's warning",
+        "objective": "Speak with Elder Hildi Brann in the Spared Village",
+        "journal_text": "Speak with Elder Hildi Brann in the Spared Village about testifying for Theron.",
+        "location_id": "loc-spared-village",
+        "room_id": "village-square",
+        "npc_ids": [
+          "spared-village-elder-hildi-brann"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "spared-village-elder-hildi-brann"
+        },
+        "next": [
+          "gather-testimony"
+        ],
+        "scene": "Elder Hildi Brann splits wood beside the charred beam in the square. \"We'd speak for the exile,\" she says. \"Every one of us. But Korr's riders said the next fire wouldn't stop.\" She sets down the axe. \"Find a way to keep us safe, and you'll have our words.\""
+      },
+      {
+        "id": "gather-testimony",
+        "title": "Words by the fire",
+        "objective": "Gather the villagers' testimony",
+        "journal_text": "Gather the villagers' testimony about the night Theron refused to burn the village.",
+        "location_id": "loc-spared-village",
+        "room_id": "village-hall",
+        "npc_ids": [
+          "spared-village-elder-hildi-brann"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Persuasion/Insight",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The villagers hesitate. Hildi speaks for them, and slowly others add their voices.",
+        "next": [
+          "testimony-choice"
+        ],
+        "scene": "In the village hall, a bare wall shows where a banner once hung. Villagers gather by the hearth, quiet and watchful."
+      },
+      {
+        "id": "testimony-choice",
+        "title": "How the words travel",
+        "objective": "Choose how to carry the villagers' testimony to Blackmere",
+        "journal_text": "Choose how to carry the villagers' testimony to Blackmere.",
+        "location_id": "loc-spared-village",
+        "room_id": "village-hall",
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "testimony-choice"
+        },
+        "next": {
+          "branch": "testimony-choice",
+          "options": {
+            "escort": [],
+            "written": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "escort",
+            "text": "heart: Escort the elders to Blackmere yourself",
+            "sets_flags": [
+              "testimony_escorted"
+            ],
+            "bond": [
+              {
+                "npc_id": "theron-ashvein",
+                "kind": "helped_goal"
+              }
+            ]
+          },
+          {
+            "branch": "written",
+            "text": "wit: Carry their written testimony and keep the villagers safely unnamed",
+            "sets_flags": [
+              "testimony_written"
+            ]
+          }
+        ],
+        "scene": "Hildi holds out a folded page. \"Carry our words, or carry us. Either way, let the holds hear them.\""
+      }
+    ],
+    "rewards": {
+      "xp": 140,
+      "gold": 40,
+      "item_ids": [
+        "i-fh-wolf-fur-cloak"
+      ],
+      "text": "140 XP, 40 gp, and a Northern Wolf-Fur Cloak."
+    },
+    "notes": "Proposed side quest."
+  },
+  {
+    "id": "q-fh-hound-lines",
+    "repo_id": "q_fh_hound_lines",
+    "title": "The Hound Lines",
+    "kind": "side",
+    "repo_kind": "world",
+    "region": "frosthold",
+    "giver_npc_id": "freya-stonehelm",
+    "summary": "Korr's armoured war-hounds are chained at the edge of his camp, half-starved and dangerous. Freya wants them freed before the next assault.",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-korrs-camp"
+    },
+    "rating": "pg13",
+    "start_step_id": "freya-hounds",
+    "steps": [
+      {
+        "id": "freya-hounds",
+        "title": "Freya's request",
+        "objective": "Hear Freya's request about the war-hounds",
+        "journal_text": "Hear Freya Stonehelm's request about Korr's war-hounds.",
+        "location_id": "loc-blackmere-forge",
+        "npc_ids": [
+          "freya-stonehelm"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "freya-stonehelm"
+        },
+        "next": [
+          "free-hounds"
+        ],
+        "scene": "Freya scowls toward the camp. \"Those hounds were northern dogs once. Korr starves them and armours them. Free them, and they'll never fight for him again.\""
+      },
+      {
+        "id": "free-hounds",
+        "title": "Chains in the snow",
+        "objective": "Free the war-hounds from the hound lines",
+        "journal_text": "Free the war-hounds from the hound lines at Korr's camp.",
+        "location_id": "loc-korrs-camp",
+        "room_id": "hound-lines",
+        "complete_when": {
+          "type": "check",
+          "skill": "Stealth/Animal Handling",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "A hound barks and a sentry turns. You free two of the hounds before you have to slip away.",
+        "next": [],
+        "scene": "The hounds watch you from the ends of their chains, ribs showing under iron plates. One lowers its head, uncertain."
+      }
+    ],
+    "rewards": {
+      "xp": 110,
+      "gold": 30,
+      "item_ids": [
+        "i-fh-spiced-wine"
+      ],
+      "bond": [
+        {
+          "npc_id": "freya-stonehelm",
+          "kind": "helped_goal"
+        }
+      ],
+      "text": "110 XP, 30 gp, and Blackmere Spiced Wine."
+    },
+    "notes": "Proposed side quest."
+  },
+  {
+    "id": "q-fh-ashbound-company-coin",
+    "repo_id": "q_fh_ashbound_company_coin",
+    "title": "Coin for the Iron Gates",
+    "kind": "faction",
+    "region": "frosthold",
+    "faction_id": "ashbound-companies",
+    "giver_npc_id": "theron-ashvein",
+    "summary": "Theron believes Crown gold paid the Companies to hold the Iron Gates. Find the proof in the pay chest at Korr's camp.",
+    "prereq_quest_ids": [
+      "q-fh-wolf-oath"
+    ],
+    "start_when": {
+      "type": "flag",
+      "flag": "boss_korr_done"
+    },
+    "rating": "pg13",
+    "start_step_id": "theron-suspects",
+    "steps": [
+      {
+        "id": "theron-suspects",
+        "title": "Who paid Korr",
+        "objective": "Hear Theron's suspicion about Crown coin",
+        "journal_text": "Hear Theron's suspicion that Crown coin paid the Companies to hold the Iron Gates.",
+        "location_id": "loc-iron-gates",
+        "npc_ids": [
+          "theron-ashvein"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "theron-ashvein"
+        },
+        "next": [
+          "pay-chest"
+        ],
+        "scene": "Theron holds up a gold coin stamped with a hollow circlet. \"Company pay,\" he says. \"Crown mint. Find me the writ, and the holds will know who bought our gates.\""
+      },
+      {
+        "id": "pay-chest",
+        "title": "The pay chest",
+        "objective": "Open the pay chest at Korr's camp and find the Crown pay writ",
+        "journal_text": "Open the pay chest at Korr's camp and find the Crown pay writ.",
+        "location_id": "loc-korrs-camp",
+        "room_id": "pay-chest",
+        "complete_when": {
+          "type": "check",
+          "skill": "Sleight of Hand/Investigation",
+          "dc": 13
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The lock holds, but the chest's lid is split. You pry out a folded writ.",
+        "next": [
+          "writ-choice"
+        ],
+        "on_complete": [
+          {
+            "type": "grant_item",
+            "item_id": "i-fh-ashbound-pay-writ"
+          }
+        ],
+        "scene": "The pay chest sits under a scorched wolf banner, stamped with a gold hollow circlet."
+      },
+      {
+        "id": "writ-choice",
+        "title": "What to do with the writ",
+        "objective": "Decide what to do with the Crown pay writ",
+        "journal_text": "Decide what to do with the Crown pay writ.",
+        "location_id": "loc-korrs-camp",
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "writ-choice"
+        },
+        "next": {
+          "branch": "writ-choice",
+          "options": {
+            "expose": [],
+            "bargain": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "expose",
+            "text": "heart: Give the writ to Theron and expose the Crown's payment",
+            "sets_flags": [
+              "pay_writ_exposed"
+            ],
+            "reputation": {
+              "crown": -1
+            }
+          },
+          {
+            "branch": "bargain",
+            "text": "risk: Trade the writ to the Companies' survivors for their loyalty",
+            "sets_flags": [
+              "pay_writ_bargained"
+            ],
+            "reputation": {
+              "ashbound_companies": 1
+            }
+          }
+        ],
+        "scene": "The writ is clear: Crown gold, paid to the Companies, to hold the Iron Gates."
+      }
+    ],
+    "rewards": {
+      "xp": 180,
+      "gold": 80,
+      "item_ids": [
+        "i-fh-gate-iron-shield"
+      ],
+      "text": "180 XP, 80 gp, and an Iron Gate Shield."
+    },
+    "notes": "Proposed faction quest."
+  },
+  {
+    "id": "q-fh-crown-envoy-terms",
+    "repo_id": "q_fh_crown_envoy_terms",
+    "title": "The Envoy's Terms",
+    "kind": "faction",
+    "region": "frosthold",
+    "faction_id": "crown",
+    "giver_npc_id": "crown-envoy-isolde-varr",
+    "summary": "Crown envoy Isolde Varr offers the northern holds terms of peace, with conditions that would put Crown officers on Blackmere's walls.",
+    "prereq_quest_ids": [
+      "q-fh-wolf-oath"
+    ],
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-blackmere-castle"
+    },
+    "rating": "pg13",
+    "start_step_id": "envoy-terms",
+    "steps": [
+      {
+        "id": "envoy-terms",
+        "title": "Terms of truce",
+        "objective": "Hear Crown envoy Isolde Varr's terms",
+        "journal_text": "Hear Crown envoy Isolde Varr's terms of truce in the Banner Hall.",
+        "location_id": "loc-blackmere-castle",
+        "room_id": "banner-hall",
+        "npc_ids": [
+          "crown-envoy-isolde-varr"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "crown-envoy-isolde-varr"
+        },
+        "next": [
+          "terms-check"
+        ],
+        "scene": "Isolde Varr waits beneath the hold banners, immaculate in Crown blue. \"The Crown regrets the Companies' excesses,\" she says smoothly. \"We offer peace. In return, a Crown garrison on your walls. For your protection.\""
+      },
+      {
+        "id": "terms-check",
+        "title": "Reading the fine print",
+        "objective": "Examine the envoy's terms for hidden conditions",
+        "journal_text": "Examine the envoy's terms for hidden conditions.",
+        "location_id": "loc-blackmere-castle",
+        "room_id": "banner-hall",
+        "npc_ids": [
+          "crown-envoy-isolde-varr"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Insight/Investigation",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The terms seem fair, until Torin points out a clause about 'records of the holds'.",
+        "next": [
+          "terms-choice"
+        ],
+        "scene": "The terms are written in elegant court script. Near the bottom, a clause mentions the holds' records and registers."
+      },
+      {
+        "id": "terms-choice",
+        "title": "Answer the envoy",
+        "objective": "Accept, amend or refuse the envoy's terms",
+        "journal_text": "Accept, amend or refuse the envoy's terms.",
+        "location_id": "loc-blackmere-castle",
+        "room_id": "banner-hall",
+        "complete_when": {
+          "type": "choice",
+          "decision_id": "terms-choice"
+        },
+        "next": {
+          "branch": "terms-choice",
+          "options": {
+            "amend": [],
+            "refuse": []
+          }
+        },
+        "choices": [
+          {
+            "branch": "amend",
+            "text": "wit: Strike the records clause and offer amended terms",
+            "sets_flags": [
+              "envoy_terms_amended"
+            ],
+            "reputation": {
+              "crown": 1
+            }
+          },
+          {
+            "branch": "refuse",
+            "text": "heart: Refuse the terms and stand with the holds",
+            "sets_flags": [
+              "envoy_terms_refused"
+            ],
+            "reputation": {
+              "crown": -1
+            },
+            "bond": [
+              {
+                "npc_id": "torin-skaldsson",
+                "kind": "helped_goal"
+              }
+            ]
+          }
+        ],
+        "scene": "Isolde folds her hands. \"Well? The Crown is patient, but not infinitely.\""
+      }
+    ],
+    "rewards": {
+      "xp": 170,
+      "gold": 70,
+      "item_ids": [
+        "i-fh-spiced-wine"
+      ],
+      "text": "170 XP, 70 gp."
+    },
+    "notes": "Proposed faction quest. Does not override the frosthold_oath branch."
+  },
+  {
+    "id": "q-fh-ember-blade-sketch",
+    "repo_id": "q_fh_ember_blade_sketch",
+    "title": "The Blade in the Margins",
+    "kind": "faction",
+    "region": "frosthold",
+    "faction_id": "ember-pact",
+    "giver_npc_id": "freya-stonehelm",
+    "summary": "Freya recognises Ember Pact shorthand in the margins of the blade sketch found after Korr's fall. Piece together what the Ember Pact is forging.",
+    "prereq_quest_ids": [
+      "q-fh-wolf-oath"
+    ],
+    "start_when": {
+      "type": "have_item",
+      "item_id": "i-fh-ember-pact-sketch"
+    },
+    "rating": "pg13",
+    "start_step_id": "freya-reads",
+    "steps": [
+      {
+        "id": "freya-reads",
+        "title": "Smith's shorthand",
+        "objective": "Show the blade sketch to Freya at the Blackmere Forge",
+        "journal_text": "Show the blade sketch to Freya Stonehelm at the Blackmere Forge.",
+        "location_id": "loc-blackmere-forge",
+        "room_id": "anvil-floor",
+        "npc_ids": [
+          "freya-stonehelm"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "freya-stonehelm"
+        },
+        "next": [
+          "decode-sketch"
+        ],
+        "scene": "Freya squints at the charcoal sketch. \"Ember Pact shorthand. I learned a little of it trading iron south.\" She taps the margins. \"This says star-silver. And this says Crown.\""
+      },
+      {
+        "id": "decode-sketch",
+        "title": "Decode the margins",
+        "objective": "Decode the Ember Pact notes in the sketch's margins",
+        "journal_text": "Decode the Ember Pact notes in the sketch's margins.",
+        "location_id": "loc-blackmere-forge",
+        "room_id": "anvil-floor",
+        "npc_ids": [
+          "freya-stonehelm"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Arcana/Investigation",
+          "dc": 14
+        },
+        "fail_forward": true,
+        "fail_forward_text": "The shorthand resists you. Freya pieces together enough: a blade, Ironspire, and danger.",
+        "next": [],
+        "scene": "By forge light, the cramped notes resolve: a blade tempered with star-silver, meant to wound the Hollow Crown, and a warning that the Crown knows."
+      }
+    ],
+    "rewards": {
+      "xp": 160,
+      "gold": 50,
+      "item_ids": [],
+      "faction_rep": [
+        {
+          "faction_id": "ember-pact",
+          "delta": 1
+        }
+      ],
+      "unlocks": [
+        "emberforge-road"
+      ],
+      "text": "160 XP, 50 gp, +1 Ember Pact reputation."
+    },
+    "notes": "Proposed faction quest; bridges to Emberforge (Ch 7)."
+  },
+  {
+    "id": "q-fh-daily-letters",
+    "repo_id": "q_fh_daily_letters",
+    "title": "Rumours by the Fire Pit",
+    "kind": "daily",
+    "repo_kind": "repeatable",
+    "region": "frosthold",
+    "template_id": "q_daily_letters",
+    "giver_npc_id": "freya-stonehelm",
+    "summary": "Frosthold version of Whispers at Dusk: pick up a rumour or delivery in the Blackmere Mead Hall and carry it where it needs to go.",
+    "repeatable": {
+      "cadence": "daily_utc"
+    },
+    "cooldown": "once per day (UTC)",
+    "variants": [
+      "A rider left a sealed note under a cup of spiced wine.",
+      "A sled from the ridge arrived with no name on its cargo.",
+      "Someone asked after the exile at the gate."
+    ],
+    "start_when": {
+      "type": "talk",
+      "npc_id": "freya-stonehelm"
+    },
+    "rating": "pg13",
+    "start_step_id": "hall-rumor",
+    "steps": [
+      {
+        "id": "hall-rumor",
+        "title": "A rumour in the hall",
+        "objective": "Pick up a rumour or delivery in the Mead Hall",
+        "journal_text": "Pick up a rumour or delivery in the Blackmere Mead Hall.",
+        "location_id": "loc-blackmere-mead-hall",
+        "npc_ids": [
+          "freya-stonehelm"
+        ],
+        "complete_when": {
+          "type": "check",
+          "skill": "Persuasion/Insight",
+          "dc": 12
+        },
+        "fail_forward": true,
+        "fail_forward_text": "No one talks, but Freya slides a note across the table anyway.",
+        "next": [
+          "deliver-north"
+        ],
+        "scene": "Freya waves you over to the fire pit. \"Someone left this for you. Or for someone like you.\""
+      },
+      {
+        "id": "deliver-north",
+        "title": "Carry it on",
+        "objective": "Deliver the note or cargo to the Iron Gates",
+        "journal_text": "Deliver the note or cargo to the Iron Gates.",
+        "location_id": "loc-iron-gates",
+        "complete_when": {
+          "type": "visit",
+          "location_id": "loc-iron-gates"
+        },
+        "next": []
+      }
+    ],
+    "rewards": {
+      "xp": 50,
+      "gold": 25,
+      "item_ids": [
+        "i-fh-spiced-wine"
+      ],
+      "text": "50 XP, 25 gp, and a regional gift."
+    }
+  },
+  {
+    "id": "q-fh-daily-hearth",
+    "repo_id": "q_fh_daily_hearth",
+    "title": "A Quiet Hour by the Iron Hearth",
+    "kind": "daily",
+    "repo_kind": "repeatable",
+    "region": "frosthold",
+    "template_id": "q_daily_hearth",
+    "giver_npc_id": "companion",
+    "summary": "Frosthold version of A Quiet Hour: share a warm drink, a spar or a watch on the ridge with a present friend-or-closer companion.",
+    "repeatable": {
+      "cadence": "in_game_day"
+    },
+    "cooldown": "once per in-game day",
+    "start_when": {
+      "type": "visit",
+      "location_id": "loc-iron-hearth"
+    },
+    "rating": "pg13",
+    "start_step_id": "quiet-hour",
+    "steps": [
+      {
+        "id": "quiet-hour",
+        "title": "By the fire",
+        "objective": "Share a quiet hour with a companion at the Iron Hearth",
+        "journal_text": "Share a quiet hour with a companion at the Iron Hearth.",
+        "location_id": "loc-iron-hearth",
+        "npc_ids": [
+          "companion"
+        ],
+        "complete_when": {
+          "type": "talk",
+          "npc_id": "companion"
+        },
+        "next": []
+      }
+    ],
+    "rewards": {
+      "xp": 40,
+      "bond": [
+        {
+          "npc_id": "companion",
+          "kind": "shared_moment"
+        }
+      ],
+      "text": "40 XP and a shared moment (+1 affinity, +1 trust, -1 tension)."
+    }
+  }
+]

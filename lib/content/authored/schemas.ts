@@ -178,7 +178,8 @@ const dialogueChoiceSchema = z
 const dialogueLineSchema = z
   .object({
     speaker: z.enum(["npc", "player"]),
-    text: z.string(),
+    /** Beat copy may live on `fantasy_beats` instead (Sage romance trees). */
+    text: z.string().optional(),
     choices: z.array(dialogueChoiceSchema).optional(),
   })
   .passthrough()
@@ -213,7 +214,7 @@ export const dialogueRecordSchema = z
     lines: z.array(dialogueLineSchema).min(1),
     rating: contentRatingSchema,
     /** PG-13 fallback copy when mature gating is off (Sage harbor mature trees). */
-    pg13_base: pg13BaseSchema.optional(),
+    pg13_base: z.union([pg13BaseSchema, kebabIdSchema]).optional(),
     /** Rivervale mature trees: id of a separate pg13 dialogue record. */
     pg13_fallback_id: kebabIdSchema.optional(),
     requires_pg13_base: z.boolean().optional(),

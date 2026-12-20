@@ -106,12 +106,18 @@ export const npcSpawnSchema = z.object({
   hotspotId: z.string(),
 })
 
+const sceneExitTurnsSchema = z.preprocess(
+  (value) => (value === 0 ? 1 : value),
+  z.union([z.literal(1), z.literal(2), z.literal(3)]).default(1),
+)
+
 export const sceneExitSchema = z.object({
   hotspotId: z.string(),
   to: z.string(),
   exitKey: z.string(),
   label: z.string().max(22),
-  turns: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
+  /** In-game travel-clock turns; defaults to 1 (Wren amendments §Amendments). */
+  turns: sceneExitTurnsSchema,
   arriveAt: pointSchema,
   hidden: z.boolean().optional(),
   revealFlag: z.string().optional(),
@@ -170,6 +176,49 @@ export const exploreSceneSchema = z.object({
 export type ExploreScene = z.infer<typeof exploreSceneSchema>
 export type ExploreHotspot = z.infer<typeof exploreHotspotSchema>
 
+const timeOfDayOpenSchema = z.enum(["dawn", "morning", "afternoon", "dusk", "night"])
+
+export const exploreShopStockEntrySchema = z.object({
+  itemId: z.string().min(1),
+  qty: z.union([z.number().int().positive(), z.literal("unlimited")]),
+  restockDays: z.number().int().positive().optional(),
+})
+
+export const exploreShopDefSchema = z.object({
+  id: z.string().min(1),
+  locationId: z.string().min(1),
+  merchantNpcId: z.string().nullable(),
+  stock: z.array(exploreShopStockEntrySchema).min(1),
+  buyMultiplier: z.number().positive(),
+  sellMultiplier: z.number().positive(),
+  openTimes: z.array(timeOfDayOpenSchema).min(1),
+})
+
+export const exploreShopsFileSchema = z
+  .object({
+    schema: z.literal(1),
+    shops: z.array(exploreShopDefSchema),
+  })
+  .passthrough()
+
+export type ExploreShopDef = z.infer<typeof exploreShopDefSchema>
+
+export const exploreTemplateDefSchema = z.object({
+  sceneKey: z.string().min(1),
+  walkable: z.array(z.string().length(EXPLORE_WALK_COLS)).length(EXPLORE_WALK_ROWS),
+  spawns: z.object({ default: pointSchema }).catchall(pointSchema),
+  defaultHotspots: z.array(z.string()).optional(),
+})
+
+export const exploreTemplatesFileSchema = z
+  .object({
+    schema: z.literal(1),
+    templates: z.record(exploreTemplateDefSchema),
+  })
+  .passthrough()
+
+export type ExploreTemplatesFile = z.infer<typeof exploreTemplatesFileSchema>
+
 export type PlayerAction = {
   id: string
   sessionId: string
@@ -198,6 +247,68 @@ export function isWalkableCell(walkable: string[], row: number, col: number): bo
   return walkable[row]?.[col] === "."
 }
 
+const ART_TIMES = ["day", "dusk", "night"] as const
+
+function artLocationSlug(locationId: string): string {
+  return locationId.replace(/^loc-/, "")
+}
+
+function isPlaceholderArtKey(key: string): boolean {
+  return key.startsWith("TODO:")
+}
+
+/** Wren amendments: scene/sky and mid/fg keys resolve to Lyra layer manifest ids. */
+export function validateExploreLayerArtKeys(
+  locationId: string,
+  layers: ExploreScene["layers"],
+): string[] {
+  const errors: string[] = []
+  const slug = artLocationSlug(locationId)
+
+  if (layers.background) {
+    for (const time of ART_TIMES) {
+      const key = layers.background[time]
+      if (!key || isPlaceholderArtKey(key)) continue
+      const skyMid = `^location-${slug}-${time}-(?:sky|mid)$`
+      const sceneSky = `^scene-${slug}-sky-${time}$`
+      if (!new RegExp(skyMid).test(key) && !new RegExp(sceneSky).test(key)) {
+        errors.push(`art_key_background:${time}:${key}`)
+      }
+    }
+  }
+
+  for (const time of ART_TIMES) {
+    const key = layers.midground[time]
+    if (!key) continue
+    if (isPlaceholderArtKey(key)) continue
+    const midResolved = `^location-${slug}-${time}-mid$`
+    const midShorthand = `^location-${slug}-${time}$`
+    const sceneMid = `^scene-${slug}-${time}$`
+    if (
+      !new RegExp(midResolved).test(key) &&
+      !new RegExp(midShorthand).test(key) &&
+      !new RegExp(sceneMid).test(key)
+    ) {
+      errors.push(`art_key_midground:${time}:${key}`)
+    }
+  }
+
+  if (layers.foreground && !isPlaceholderArtKey(layers.foreground)) {
+    const fg = layers.foreground
+    const fgTime = new RegExp(`^location-${slug}-(?:day|dusk|night)-fg$`)
+    const fgScene = new RegExp(`^scene-${slug}-fg$`)
+    if (!fgTime.test(fg) && !fgScene.test(fg)) {
+      errors.push(`art_key_foreground:${fg}`)
+    }
+  }
+
+  return errors
+}
+
+function hotspotAnchor(h: z.infer<typeof exploreHotspotSchema>): { x: number; y: number } {
+  return { x: h.shape.x, y: h.shape.y }
+}
+
 export function validateExploreScene(scene: ExploreScene): string[] {
   const errors: string[] = []
   const hotspotIds = new Set(scene.hotspots.map((h) => h.id))
@@ -215,12 +326,30 @@ export function validateExploreScene(scene: ExploreScene): string[] {
     }
   }
 
+  errors.push(...validateExploreLayerArtKeys(scene.locationId, scene.layers))
+
   checkPoint(scene.spawns.default, "spawn_default")
   for (const [key, pt] of Object.entries(scene.spawns)) {
     if (key === "default") continue
     checkPoint(pt, `spawn_${key}`)
   }
-  for (const h of scene.hotspots) checkPoint(h.standAt, `standAt_${h.id}`)
+  for (const h of scene.hotspots) {
+    checkPoint(hotspotAnchor(h), `hotspot_${h.id}`)
+    checkPoint(h.standAt, `standAt_${h.id}`)
+  }
+  for (const spawn of scene.npcSpawns) {
+    checkPoint(spawn.at, `npcSpawn_${spawn.npcId}`)
+    if (spawn.schedule) {
+      for (const [time, pt] of Object.entries(spawn.schedule)) {
+        if (pt) checkPoint(pt, `npcSchedule_${spawn.npcId}_${time}`)
+      }
+    }
+  }
+  if (scene.combat?.enemySpawns) {
+    for (const enemy of scene.combat.enemySpawns) {
+      checkPoint(enemy.at, `enemySpawn_${enemy.enemyId}`)
+    }
+  }
   for (const e of scene.exits) checkPoint(e.arriveAt, `arriveAt_${e.exitKey}`)
 
   if (!reachableFromDefault(scene)) {

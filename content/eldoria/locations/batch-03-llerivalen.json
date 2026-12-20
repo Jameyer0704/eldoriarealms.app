@@ -42,7 +42,106 @@
       "night": "The court is at its brightest and most dangerous. Tidewater climbs the lower steps, and every window holds a watcher."
     },
     "rooms": [],
-    "rating": "pg13"
+    "rating": "pg13",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-llerivalen",
+      "region": "llerivalen",
+      "template": "street",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-llerivalen-day"
+        },
+        "foreground": "TODO:scene-llerivalen-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-lantern-bridge": {
+          "x": 0.0781,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-lantern-bridge",
+          "type": "door",
+          "label": "Lantern Bridge",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-llerivalen->loc-lantern-bridge",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        }
+      ],
+      "npcSpawns": [],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-lantern-bridge",
+          "to": "loc-lantern-bridge",
+          "exitKey": "loc-llerivalen->loc-lantern-bridge",
+          "label": "Lantern Bridge",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
   },
   {
     "id": "loc-sunken-court",
@@ -65,7 +164,9 @@
       "court-herald-aurelien-moreau",
       "tide-clerk-celeste-renard",
       "cael-maren",
-      "companion"
+      "companion",
+      "voss-valen",
+      "calista-vane"
     ],
     "connection_ids": [
       "loc-llerivalen-queens-stair",
@@ -73,7 +174,8 @@
       "loc-marble-spires",
       "loc-glass-masquerade-balcony",
       "loc-llerivalen-tide-ledger",
-      "loc-lantern-bridge"
+      "loc-lantern-bridge",
+      "silvergale-road"
     ],
     "connections": [
       {
@@ -99,6 +201,11 @@
       {
         "to": "loc-lantern-bridge",
         "turns": 1
+      },
+      {
+        "to": "silvergale-road",
+        "turns": 3,
+        "unlock_note": "Opens when the main quest q-ll-glass-masquerade unlocks silvergale-road."
       }
     ],
     "faction_id": "crown",
@@ -114,7 +221,8 @@
       "ballroom",
       "drowned-stairs",
       "tide-gate",
-      "champagne-gallery"
+      "champagne-gallery",
+      "wine-cellar"
     ],
     "room_details": [
       {
@@ -162,9 +270,899 @@
           "night": "Courtiers linger here to trade rumors. A laugh too loud draws every mask in the room."
         },
         "actions": []
+      },
+      {
+        "id": "wine-cellar",
+        "name": "The Wine Cellar",
+        "atmosphere": {
+          "night": "Cool stone, dusty bottles and low candles beneath the salon."
+        }
       }
     ],
-    "rating": "pg13"
+    "rating": "pg13",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-sunken-court",
+      "region": "llerivalen",
+      "template": "room",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-sunken-court-day"
+        },
+        "foreground": "TODO:scene-sunken-court-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "#####......................#####",
+        "####........................####",
+        "####........................####",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "####........................####",
+        "####........................####",
+        "#####......................#####",
+        "######....................######",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-llerivalen-queens-stair": {
+          "x": 0.1094,
+          "y": 0.5833
+        },
+        "from:loc-llerivalen-masked-gallery": {
+          "x": 0.8906,
+          "y": 0.5833
+        },
+        "from:loc-marble-spires": {
+          "x": 0.5156,
+          "y": 0.3056
+        },
+        "from:loc-glass-masquerade-balcony": {
+          "x": 0.5156,
+          "y": 0.8611
+        },
+        "from:loc-llerivalen-tide-ledger": {
+          "x": 0.2656,
+          "y": 0.3056
+        },
+        "from:loc-lantern-bridge": {
+          "x": 0.7656,
+          "y": 0.3056
+        },
+        "from:silvergale-road": {
+          "x": 0.2656,
+          "y": 0.8611
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-llerivalen-queens-stair",
+          "type": "door",
+          "label": "Queen's Stair",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          },
+          "refId": "loc-sunken-court->loc-llerivalen-queens-stair",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-llerivalen-masked-gallery",
+          "type": "door",
+          "label": "Masked Gallery",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.8906,
+            "y": 0.5833
+          },
+          "refId": "loc-sunken-court->loc-llerivalen-masked-gallery",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-marble-spires",
+          "type": "door",
+          "label": "Marble Spires",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-sunken-court->loc-marble-spires",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-glass-masquerade-balcony",
+          "type": "door",
+          "label": "Masquerade Balcony",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.7356,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          },
+          "refId": "loc-sunken-court->loc-glass-masquerade-balcony",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-llerivalen-tide-ledger",
+          "type": "door",
+          "label": "Tide Ledger",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2256,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.2656,
+            "y": 0.3056
+          },
+          "refId": "loc-sunken-court->loc-llerivalen-tide-ledger",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-lantern-bridge",
+          "type": "door",
+          "label": "Lantern Bridge",
+          "shape": {
+            "kind": "rect",
+            "x": 0.7256,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.7656,
+            "y": 0.3056
+          },
+          "refId": "loc-sunken-court->loc-lantern-bridge",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-silvergale-road",
+          "type": "door",
+          "label": "Silvergale Road",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2256,
+            "y": 0.7356,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.2656,
+            "y": 0.8611
+          },
+          "refId": "loc-sunken-court->silvergale-road",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-seraphine-dumont",
+          "type": "npc",
+          "label": "Seraphine DuMont",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3556,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.3906,
+            "y": 0.5833
+          },
+          "refId": "seraphine-dumont",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dusk"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-high-queen-vespera",
+          "type": "npc",
+          "label": "High Queen Vespera",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.1511,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.4167
+          },
+          "refId": "high-queen-vespera",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-lord-inquisitor-malcor",
+          "type": "enemy",
+          "label": "Lord-Inquisitor Malcor",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6681,
+            "y": 0.2067,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.7031,
+            "y": 0.4722
+          },
+          "refId": "lord-inquisitor-malcor",
+          "defaultAction": "attack",
+          "actions": [
+            "attack",
+            "cast",
+            "talk",
+            "inspect"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dusk"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-court-herald-aurelien-moreau",
+          "type": "npc",
+          "label": "Aurélien Moreau",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2306,
+            "y": 0.2067,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.2656,
+            "y": 0.4722
+          },
+          "refId": "court-herald-aurelien-moreau",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dusk",
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-tide-clerk-celeste-renard",
+          "type": "npc",
+          "label": "Celeste Renard",
+          "shape": {
+            "kind": "rect",
+            "x": 0.7619,
+            "y": 0.3733,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.7969,
+            "y": 0.6389
+          },
+          "refId": "tide-clerk-celeste-renard",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dusk",
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-cael-maren",
+          "type": "npc",
+          "label": "Lord Cael Maren",
+          "shape": {
+            "kind": "rect",
+            "x": 0.5744,
+            "y": 0.4289,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.6094,
+            "y": 0.6944
+          },
+          "refId": "cael-maren",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-voss-valen",
+          "type": "npc",
+          "label": "Lord Cassian Valen",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4181,
+            "y": 0.4289,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.4531,
+            "y": 0.6944
+          },
+          "refId": "voss-valen",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dusk",
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-calista-vane",
+          "type": "npc",
+          "label": "Duchess Calista Moreau",
+          "shape": {
+            "kind": "rect",
+            "x": 0.1681,
+            "y": 0.4289,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.2031,
+            "y": 0.6944
+          },
+          "refId": "calista-vane",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dusk",
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-drowned-stairs",
+          "type": "object",
+          "label": "Drowned marble stairs",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.705,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.8056
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Broad marble steps descend toward the river. Lamps stand on whichever steps are still dry."
+        },
+        {
+          "id": "hs-tide-gate",
+          "type": "object",
+          "label": "Tide gate",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8244,
+            "y": 0.4272,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.8594,
+            "y": 0.5278
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "The door the river uses. It is never quite shut, and a ribbon caught on the hinge flutters."
+        },
+        {
+          "id": "hs-champagne-gallery",
+          "type": "shop",
+          "label": "Champagne gallery",
+          "shape": {
+            "kind": "rect",
+            "x": 0.1581,
+            "y": 0.4122,
+            "w": 0.09,
+            "h": 0.12
+          },
+          "standAt": {
+            "x": 0.2031,
+            "y": 0.5278
+          },
+          "refId": "shop-sunken-court-champagne",
+          "defaultAction": "buy",
+          "actions": [
+            "buy",
+            "talk",
+            "inspect",
+            "steal"
+          ],
+          "inspectText": "Silver trays and cold bottles sweat in ice. Courtiers linger here to trade rumors behind fans."
+        },
+        {
+          "id": "hs-blue-ribbon",
+          "type": "loot",
+          "label": "Queen's blue ribbon",
+          "shape": {
+            "kind": "circle",
+            "x": 0.6406,
+            "y": 0.6944,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.6406,
+            "y": 0.75
+          },
+          "refId": "i-ll-queens-blue-ribbon",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-ll-queens-blue-ribbon",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A navy ribbon lies on the ballroom floor, dropped in the dance. It is the Queen's own color.",
+          "once": true
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "seraphine-dumont",
+          "at": {
+            "x": 0.3906,
+            "y": 0.5278
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": {
+              "x": 0.3906,
+              "y": 0.5278
+            },
+            "night": null
+          },
+          "hotspotId": "hs-npc-seraphine-dumont"
+        },
+        {
+          "npcId": "high-queen-vespera",
+          "at": {
+            "x": 0.5156,
+            "y": 0.3611
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": null,
+            "night": {
+              "x": 0.5156,
+              "y": 0.3611
+            }
+          },
+          "hotspotId": "hs-npc-high-queen-vespera"
+        },
+        {
+          "npcId": "lord-inquisitor-malcor",
+          "at": {
+            "x": 0.7031,
+            "y": 0.4167
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": {
+              "x": 0.7031,
+              "y": 0.4167
+            },
+            "night": null
+          },
+          "hotspotId": "hs-npc-lord-inquisitor-malcor"
+        },
+        {
+          "npcId": "court-herald-aurelien-moreau",
+          "at": {
+            "x": 0.2656,
+            "y": 0.4167
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": {
+              "x": 0.2656,
+              "y": 0.4167
+            },
+            "night": {
+              "x": 0.2656,
+              "y": 0.4167
+            }
+          },
+          "hotspotId": "hs-npc-court-herald-aurelien-moreau"
+        },
+        {
+          "npcId": "tide-clerk-celeste-renard",
+          "at": {
+            "x": 0.7969,
+            "y": 0.5833
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": {
+              "x": 0.7969,
+              "y": 0.5833
+            },
+            "night": {
+              "x": 0.7969,
+              "y": 0.5833
+            }
+          },
+          "hotspotId": "hs-npc-tide-clerk-celeste-renard"
+        },
+        {
+          "npcId": "cael-maren",
+          "at": {
+            "x": 0.6094,
+            "y": 0.6389
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": null,
+            "night": {
+              "x": 0.6094,
+              "y": 0.6389
+            }
+          },
+          "hotspotId": "hs-npc-cael-maren"
+        },
+        {
+          "npcId": "voss-valen",
+          "at": {
+            "x": 0.4531,
+            "y": 0.6389
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": {
+              "x": 0.4531,
+              "y": 0.6389
+            },
+            "night": {
+              "x": 0.4531,
+              "y": 0.6389
+            }
+          },
+          "hotspotId": "hs-npc-voss-valen"
+        },
+        {
+          "npcId": "calista-vane",
+          "at": {
+            "x": 0.2031,
+            "y": 0.6389
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": {
+              "x": 0.2031,
+              "y": 0.6389
+            },
+            "night": {
+              "x": 0.2031,
+              "y": 0.6389
+            }
+          },
+          "hotspotId": "hs-npc-calista-vane"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-llerivalen-queens-stair",
+          "to": "loc-llerivalen-queens-stair",
+          "exitKey": "loc-sunken-court->loc-llerivalen-queens-stair",
+          "label": "Queen's Stair",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-llerivalen-masked-gallery",
+          "to": "loc-llerivalen-masked-gallery",
+          "exitKey": "loc-sunken-court->loc-llerivalen-masked-gallery",
+          "label": "Masked Gallery",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.8906,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-marble-spires",
+          "to": "loc-marble-spires",
+          "exitKey": "loc-sunken-court->loc-marble-spires",
+          "label": "Marble Spires",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        },
+        {
+          "hotspotId": "hs-exit-glass-masquerade-balcony",
+          "to": "loc-glass-masquerade-balcony",
+          "exitKey": "loc-sunken-court->loc-glass-masquerade-balcony",
+          "label": "Masquerade Balcony",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          }
+        },
+        {
+          "hotspotId": "hs-exit-llerivalen-tide-ledger",
+          "to": "loc-llerivalen-tide-ledger",
+          "exitKey": "loc-sunken-court->loc-llerivalen-tide-ledger",
+          "label": "Tide Ledger",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.2656,
+            "y": 0.3056
+          }
+        },
+        {
+          "hotspotId": "hs-exit-lantern-bridge",
+          "to": "loc-lantern-bridge",
+          "exitKey": "loc-sunken-court->loc-lantern-bridge",
+          "label": "Lantern Bridge",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.7656,
+            "y": 0.3056
+          }
+        },
+        {
+          "hotspotId": "hs-exit-silvergale-road",
+          "to": "silvergale-road",
+          "exitKey": "loc-sunken-court->silvergale-road",
+          "label": "Silvergale Road",
+          "turns": 3,
+          "arriveAt": {
+            "x": 0.2656,
+            "y": 0.8611
+          }
+        }
+      ],
+      "shops": [
+        "shop-sunken-court-champagne"
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    },
+    "npc_presence": [
+      {
+        "npc_id": "voss-valen",
+        "times": [
+          "dusk",
+          "night"
+        ],
+        "room_id": "ballroom"
+      },
+      {
+        "npc_id": "calista-vane",
+        "times": [
+          "dusk",
+          "night"
+        ],
+        "room_id": "champagne-gallery"
+      },
+      {
+        "npc_id": "seraphine-dumont",
+        "times": [
+          "dusk"
+        ]
+      }
+    ],
+    "open_action_hooks": {
+      "factions": [
+        "crown"
+      ],
+      "jobs": [
+        {
+          "id": "job-ll-court-musician",
+          "title": "Court musician",
+          "pay_gp": 25,
+          "skill": "Performance",
+          "dc": 14
+        }
+      ],
+      "rules": "open-actions.md: hooks only; engine owns costs, caps (1 job shift and 1 craft per in-game day, craft rarity <= rare, +2 max) and dice."
+    },
+    "emergent_npc_hooks": {
+      "allowed": true,
+      "suggested_roles": [
+        "Court musician",
+        "Visiting envoy"
+      ],
+      "rules": "emergent-romance.md: adults 21+ only, no youthful or school framing, names must not collide with the 25 canon leads; romanceable only after friend + player-led consent beat."
+    }
   },
   {
     "id": "loc-marble-spires",
@@ -183,7 +1181,8 @@
     "npc_ids": [
       "seraphine-dumont",
       "court-herald-aurelien-moreau",
-      "dame-ilsa-brennick"
+      "dame-ilsa-brennick",
+      "calista-vane"
     ],
     "connection_ids": [
       "loc-sunken-court",
@@ -208,7 +1207,8 @@
     },
     "rooms": [
       "spire-bridge",
-      "favor-market"
+      "favor-market",
+      "palace-garden"
     ],
     "room_details": [
       {
@@ -228,9 +1228,490 @@
           "dusk": "Lanterns light the ribbon stalls. Buyers haggle in whispers over colors that mean something."
         },
         "actions": []
+      },
+      {
+        "id": "palace-garden",
+        "name": "The Palace Garden",
+        "atmosphere": {
+          "night": "Night-blooming flowers along marble paths, a fountain murmuring."
+        }
       }
     ],
-    "rating": "pg13"
+    "rating": "pg13",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-marble-spires",
+      "region": "llerivalen",
+      "template": "street",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-marble-spires-day"
+        },
+        "foreground": "TODO:scene-marble-spires-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-sunken-court": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-llerivalen-masked-gallery": {
+          "x": 0.9219,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-sunken-court",
+          "type": "door",
+          "label": "Sunken Court",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-marble-spires->loc-sunken-court",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-llerivalen-masked-gallery",
+          "type": "door",
+          "label": "Masked Gallery",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-marble-spires->loc-llerivalen-masked-gallery",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-seraphine-dumont",
+          "type": "npc",
+          "label": "Seraphine DuMont",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4494,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.4844,
+            "y": 0.5278
+          },
+          "refId": "seraphine-dumont",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "morning",
+              "afternoon"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-court-herald-aurelien-moreau",
+          "type": "npc",
+          "label": "Aurélien Moreau",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2619,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.2969,
+            "y": 0.5833
+          },
+          "refId": "court-herald-aurelien-moreau",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "morning",
+              "afternoon"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-dame-ilsa-brennick",
+          "type": "npc",
+          "label": "Dame Ilsa Brennick",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6681,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.7031,
+            "y": 0.5833
+          },
+          "refId": "dame-ilsa-brennick",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "morning",
+              "afternoon"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-calista-vane",
+          "type": "npc",
+          "label": "Duchess Calista Moreau",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3556,
+            "y": 0.4289,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.3906,
+            "y": 0.6944
+          },
+          "refId": "calista-vane",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "morning",
+              "afternoon"
+            ]
+          }
+        },
+        {
+          "id": "hs-favor-market",
+          "type": "shop",
+          "label": "Favor market stalls",
+          "shape": {
+            "kind": "rect",
+            "x": 0.5956,
+            "y": 0.4122,
+            "w": 0.09,
+            "h": 0.12
+          },
+          "standAt": {
+            "x": 0.6406,
+            "y": 0.5278
+          },
+          "refId": "shop-marble-spires-favor",
+          "defaultAction": "buy",
+          "actions": [
+            "buy",
+            "talk",
+            "inspect",
+            "steal"
+          ],
+          "inspectText": "Stalls of ribbons, masks, gloves and perfume, where court favors are bought before they are given."
+        },
+        {
+          "id": "hs-gallery-fan",
+          "type": "loot",
+          "label": "Painted gallery fan",
+          "shape": {
+            "kind": "circle",
+            "x": 0.4531,
+            "y": 0.6389,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.4531,
+            "y": 0.6944
+          },
+          "refId": "i-ll-gallery-fan",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-ll-gallery-fan",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A painted fan lies on the marble where a folded note fell from the bridge above. Its ribs are silvered.",
+          "once": true
+        },
+        {
+          "id": "hs-spire-bridge",
+          "type": "object",
+          "label": "High bridge",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2931,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.3281,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A narrow marble bridge between two towers, the palace far below. Whoever meets you here chose it for the quiet."
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "seraphine-dumont",
+          "at": {
+            "x": 0.4844,
+            "y": 0.4722
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": {
+              "x": 0.4844,
+              "y": 0.4722
+            },
+            "afternoon": {
+              "x": 0.4844,
+              "y": 0.4722
+            },
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-seraphine-dumont"
+        },
+        {
+          "npcId": "court-herald-aurelien-moreau",
+          "at": {
+            "x": 0.2969,
+            "y": 0.5278
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": {
+              "x": 0.2969,
+              "y": 0.5278
+            },
+            "afternoon": {
+              "x": 0.2969,
+              "y": 0.5278
+            },
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-court-herald-aurelien-moreau"
+        },
+        {
+          "npcId": "dame-ilsa-brennick",
+          "at": {
+            "x": 0.7031,
+            "y": 0.5278
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": {
+              "x": 0.7031,
+              "y": 0.5278
+            },
+            "afternoon": {
+              "x": 0.7031,
+              "y": 0.5278
+            },
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-dame-ilsa-brennick"
+        },
+        {
+          "npcId": "calista-vane",
+          "at": {
+            "x": 0.3906,
+            "y": 0.6389
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": {
+              "x": 0.3906,
+              "y": 0.6389
+            },
+            "afternoon": {
+              "x": 0.3906,
+              "y": 0.6389
+            },
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-calista-vane"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-sunken-court",
+          "to": "loc-sunken-court",
+          "exitKey": "loc-marble-spires->loc-sunken-court",
+          "label": "Sunken Court",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-llerivalen-masked-gallery",
+          "to": "loc-llerivalen-masked-gallery",
+          "exitKey": "loc-marble-spires->loc-llerivalen-masked-gallery",
+          "label": "Masked Gallery",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        }
+      ],
+      "shops": [
+        "shop-marble-spires-favor"
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    },
+    "npc_presence": [
+      {
+        "npc_id": "calista-vane",
+        "times": [
+          "morning",
+          "afternoon"
+        ]
+      },
+      {
+        "npc_id": "seraphine-dumont",
+        "times": [
+          "morning",
+          "afternoon"
+        ]
+      }
+    ],
+    "open_action_hooks": {
+      "homes": [
+        {
+          "tier": "townhouse",
+          "cost_gp": 280,
+          "note": "A narrow townhouse on the spire terraces."
+        }
+      ],
+      "jobs": [
+        {
+          "id": "job-ll-favor-runner",
+          "title": "Favor-market runner",
+          "pay_gp": 16,
+          "skill": "Persuasion",
+          "dc": 11
+        }
+      ],
+      "rules": "open-actions.md: hooks only; engine owns costs, caps (1 job shift and 1 craft per in-game day, craft rarity <= rare, +2 max) and dice."
+    },
+    "emergent_npc_hooks": {
+      "allowed": true,
+      "suggested_roles": [
+        "Masked jeweler",
+        "Rival courtier"
+      ],
+      "rules": "emergent-romance.md: adults 21+ only, no youthful or school framing, names must not collide with the 25 canon leads; romanceable only after friend + player-led consent beat."
+    }
   },
   {
     "id": "loc-llerivalen-masked-gallery",
@@ -247,7 +1728,8 @@
     "hook": "A mask left on a chair is already a message.",
     "encounter": "Someone laughs two beats late, and the room allows it.",
     "npc_ids": [
-      "seraphine-dumont"
+      "seraphine-dumont",
+      "voss-valen"
     ],
     "connection_ids": [
       "loc-sunken-court",
@@ -311,7 +1793,405 @@
         "actions": []
       }
     ],
-    "rating": "pg13"
+    "rating": "pg13",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-llerivalen-masked-gallery",
+      "region": "llerivalen",
+      "template": "room",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-llerivalen-masked-gallery-day"
+        },
+        "foreground": "TODO:scene-llerivalen-masked-gallery-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "#####......................#####",
+        "####........................####",
+        "####........................####",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "####........................####",
+        "####........................####",
+        "#####......................#####",
+        "######....................######",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-sunken-court": {
+          "x": 0.1094,
+          "y": 0.5833
+        },
+        "from:loc-llerivalen-queens-stair": {
+          "x": 0.8906,
+          "y": 0.5833
+        },
+        "from:loc-marble-spires": {
+          "x": 0.5156,
+          "y": 0.3056
+        },
+        "from:loc-privy-gallery": {
+          "x": 0.5156,
+          "y": 0.8611
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-sunken-court",
+          "type": "door",
+          "label": "Sunken Court",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          },
+          "refId": "loc-llerivalen-masked-gallery->loc-sunken-court",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-llerivalen-queens-stair",
+          "type": "door",
+          "label": "Queen's Stair",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.8906,
+            "y": 0.5833
+          },
+          "refId": "loc-llerivalen-masked-gallery->loc-llerivalen-queens-stair",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-marble-spires",
+          "type": "door",
+          "label": "Marble Spires",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-llerivalen-masked-gallery->loc-marble-spires",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-privy-gallery",
+          "type": "door",
+          "label": "Privy Gallery",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.7356,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          },
+          "refId": "loc-llerivalen-masked-gallery->loc-privy-gallery",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-seraphine-dumont",
+          "type": "npc",
+          "label": "Seraphine DuMont",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.5278
+          },
+          "refId": "seraphine-dumont",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dusk",
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-voss-valen",
+          "type": "npc",
+          "label": "Lord Cassian Valen",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6681,
+            "y": 0.3733,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.7031,
+            "y": 0.6389
+          },
+          "refId": "voss-valen",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-mirrors",
+          "type": "object",
+          "label": "Gallery mirrors",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.3161,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.4167
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Mirrors line both walls. Masked faces repeat into the distance, and none of them quite meet your eyes."
+        },
+        {
+          "id": "hs-mask-chair",
+          "type": "object",
+          "label": "Mask on a chair",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2931,
+            "y": 0.5383,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.3281,
+            "y": 0.6389
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A mask left on a chair is a message. This one sits facing the left door, where favors change hands."
+        },
+        {
+          "id": "hs-gilded-mask",
+          "type": "loot",
+          "label": "Gilded masquerade mask",
+          "shape": {
+            "kind": "circle",
+            "x": 0.7344,
+            "y": 0.5833,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.7344,
+            "y": 0.6389
+          },
+          "refId": "i-ll-gilded-mask",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-ll-gilded-mask",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A gilded mask rests on the sill by the right door, where debts are collected.",
+          "once": true
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "seraphine-dumont",
+          "at": {
+            "x": 0.5156,
+            "y": 0.4722
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": {
+              "x": 0.5156,
+              "y": 0.4722
+            },
+            "night": {
+              "x": 0.5156,
+              "y": 0.4722
+            }
+          },
+          "hotspotId": "hs-npc-seraphine-dumont"
+        },
+        {
+          "npcId": "voss-valen",
+          "at": {
+            "x": 0.7031,
+            "y": 0.5833
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": null,
+            "night": {
+              "x": 0.7031,
+              "y": 0.5833
+            }
+          },
+          "hotspotId": "hs-npc-voss-valen"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-sunken-court",
+          "to": "loc-sunken-court",
+          "exitKey": "loc-llerivalen-masked-gallery->loc-sunken-court",
+          "label": "Sunken Court",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-llerivalen-queens-stair",
+          "to": "loc-llerivalen-queens-stair",
+          "exitKey": "loc-llerivalen-masked-gallery->loc-llerivalen-queens-stair",
+          "label": "Queen's Stair",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.8906,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-marble-spires",
+          "to": "loc-marble-spires",
+          "exitKey": "loc-llerivalen-masked-gallery->loc-marble-spires",
+          "label": "Marble Spires",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        },
+        {
+          "hotspotId": "hs-exit-privy-gallery",
+          "to": "loc-privy-gallery",
+          "exitKey": "loc-llerivalen-masked-gallery->loc-privy-gallery",
+          "label": "Privy Gallery",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    },
+    "npc_presence": [
+      {
+        "npc_id": "voss-valen",
+        "times": [
+          "night"
+        ]
+      }
+    ]
   },
   {
     "id": "loc-llerivalen-queens-stair",
@@ -371,7 +2251,330 @@
         "actions": []
       }
     ],
-    "rating": "pg13"
+    "rating": "pg13",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-llerivalen-queens-stair",
+      "region": "llerivalen",
+      "template": "room",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-llerivalen-queens-stair-day"
+        },
+        "foreground": "TODO:scene-llerivalen-queens-stair-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "#####......................#####",
+        "####........................####",
+        "####........................####",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "####........................####",
+        "####........................####",
+        "#####......................#####",
+        "######....................######",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-sunken-court": {
+          "x": 0.1094,
+          "y": 0.5833
+        },
+        "from:loc-llerivalen-masked-gallery": {
+          "x": 0.8906,
+          "y": 0.5833
+        },
+        "from:loc-privy-gallery": {
+          "x": 0.5156,
+          "y": 0.3056
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-sunken-court",
+          "type": "door",
+          "label": "Sunken Court",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          },
+          "refId": "loc-llerivalen-queens-stair->loc-sunken-court",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-llerivalen-masked-gallery",
+          "type": "door",
+          "label": "Masked Gallery",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.8906,
+            "y": 0.5833
+          },
+          "refId": "loc-llerivalen-queens-stair->loc-llerivalen-masked-gallery",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-privy-gallery",
+          "type": "door",
+          "label": "Privy Gallery",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-llerivalen-queens-stair->loc-privy-gallery",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-seraphine-dumont",
+          "type": "npc",
+          "label": "Seraphine DuMont",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3869,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.4219,
+            "y": 0.5278
+          },
+          "refId": "seraphine-dumont",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dusk",
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-high-queen-vespera",
+          "type": "npc",
+          "label": "High Queen Vespera",
+          "shape": {
+            "kind": "rect",
+            "x": 0.5431,
+            "y": 0.1511,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.5781,
+            "y": 0.4167
+          },
+          "refId": "high-queen-vespera",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-dropped-glove",
+          "type": "object",
+          "label": "Dropped glove",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.4828,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.5833
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A glove on the landing is addressed to one guest. A dropped glove is rarely an accident."
+        },
+        {
+          "id": "hs-landing-view",
+          "type": "object",
+          "label": "Stair landing",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6681,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.7031,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "From the landing you can see the masked gallery's doors and the first glint of tidewater below."
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "seraphine-dumont",
+          "at": {
+            "x": 0.4219,
+            "y": 0.4722
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": {
+              "x": 0.4219,
+              "y": 0.4722
+            },
+            "night": {
+              "x": 0.4219,
+              "y": 0.4722
+            }
+          },
+          "hotspotId": "hs-npc-seraphine-dumont"
+        },
+        {
+          "npcId": "high-queen-vespera",
+          "at": {
+            "x": 0.5781,
+            "y": 0.3611
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": null,
+            "night": {
+              "x": 0.5781,
+              "y": 0.3611
+            }
+          },
+          "hotspotId": "hs-npc-high-queen-vespera"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-sunken-court",
+          "to": "loc-sunken-court",
+          "exitKey": "loc-llerivalen-queens-stair->loc-sunken-court",
+          "label": "Sunken Court",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-llerivalen-masked-gallery",
+          "to": "loc-llerivalen-masked-gallery",
+          "exitKey": "loc-llerivalen-queens-stair->loc-llerivalen-masked-gallery",
+          "label": "Masked Gallery",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.8906,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-privy-gallery",
+          "to": "loc-privy-gallery",
+          "exitKey": "loc-llerivalen-queens-stair->loc-privy-gallery",
+          "label": "Privy Gallery",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
   },
   {
     "id": "loc-llerivalen-tide-ledger",
@@ -445,7 +2648,342 @@
         "actions": []
       }
     ],
-    "rating": "pg13"
+    "rating": "pg13",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-llerivalen-tide-ledger",
+      "region": "llerivalen",
+      "template": "room",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-llerivalen-tide-ledger-day"
+        },
+        "foreground": "TODO:scene-llerivalen-tide-ledger-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "#####......................#####",
+        "####........................####",
+        "####........................####",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "####........................####",
+        "####........................####",
+        "#####......................#####",
+        "######....................######",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-sunken-court": {
+          "x": 0.1094,
+          "y": 0.5833
+        },
+        "from:loc-privy-vault": {
+          "x": 0.8906,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-sunken-court",
+          "type": "door",
+          "label": "Sunken Court",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          },
+          "refId": "loc-llerivalen-tide-ledger->loc-sunken-court",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-privy-vault",
+          "type": "door",
+          "label": "Privy Vault",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.8906,
+            "y": 0.5833
+          },
+          "refId": "loc-llerivalen-tide-ledger->loc-privy-vault",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-tide-clerk-celeste-renard",
+          "type": "npc",
+          "label": "Celeste Renard",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4494,
+            "y": 0.2067,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.4844,
+            "y": 0.4722
+          },
+          "refId": "tide-clerk-celeste-renard",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ]
+        },
+        {
+          "id": "hs-npc-seraphine-dumont",
+          "type": "npc",
+          "label": "Seraphine DuMont",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6369,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.6719,
+            "y": 0.5833
+          },
+          "refId": "seraphine-dumont",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "afternoon"
+            ]
+          }
+        },
+        {
+          "id": "hs-newest-page",
+          "type": "object",
+          "label": "Newest ledger page",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4494,
+            "y": 0.3161,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.4844,
+            "y": 0.4167
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "The newest page lies open. One line holds a sum and no name, and the sum is the cost of a person."
+        },
+        {
+          "id": "hs-lower-shelf",
+          "type": "container",
+          "label": "Lower shelf",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2569,
+            "y": 0.5889,
+            "w": 0.08,
+            "h": 0.1
+          },
+          "standAt": {
+            "x": 0.2969,
+            "y": 0.6944
+          },
+          "defaultAction": "open",
+          "actions": [
+            "open",
+            "inspect",
+            "pick_lock",
+            "steal"
+          ],
+          "loot": [
+            {
+              "itemId": "i-ll-ledger-slip",
+              "qty": 1
+            }
+          ],
+          "inspectText": "The lowest shelf stands in a film of tidewater. Old ledgers swell and curl, and one slip floats free.",
+          "once": true
+        },
+        {
+          "id": "hs-river-bell",
+          "type": "object",
+          "label": "River-bell",
+          "shape": {
+            "kind": "rect",
+            "x": 0.7306,
+            "y": 0.4272,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.7656,
+            "y": 0.5278
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A bell on the river wall rings when the water touches it, and the clerks stop talking until it stops."
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "tide-clerk-celeste-renard",
+          "at": {
+            "x": 0.4844,
+            "y": 0.4167
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.4844,
+              "y": 0.4167
+            },
+            "morning": {
+              "x": 0.4844,
+              "y": 0.4167
+            },
+            "afternoon": {
+              "x": 0.4844,
+              "y": 0.4167
+            },
+            "dusk": {
+              "x": 0.4844,
+              "y": 0.4167
+            },
+            "night": {
+              "x": 0.4844,
+              "y": 0.4167
+            }
+          },
+          "hotspotId": "hs-npc-tide-clerk-celeste-renard"
+        },
+        {
+          "npcId": "seraphine-dumont",
+          "at": {
+            "x": 0.6719,
+            "y": 0.5278
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": {
+              "x": 0.6719,
+              "y": 0.5278
+            },
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-seraphine-dumont"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-sunken-court",
+          "to": "loc-sunken-court",
+          "exitKey": "loc-llerivalen-tide-ledger->loc-sunken-court",
+          "label": "Sunken Court",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-privy-vault",
+          "to": "loc-privy-vault",
+          "exitKey": "loc-llerivalen-tide-ledger->loc-privy-vault",
+          "label": "Privy Vault",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.8906,
+            "y": 0.5833
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    },
+    "open_action_hooks": {
+      "jobs": [
+        {
+          "id": "job-ll-ledger-copyist",
+          "title": "Tide ledger copyist",
+          "pay_gp": 22,
+          "skill": "History",
+          "dc": 11
+        }
+      ],
+      "factions": [
+        "crown"
+      ],
+      "rules": "open-actions.md: hooks only; engine owns costs, caps (1 job shift and 1 craft per in-game day, craft rarity <= rare, +2 max) and dice."
+    }
   },
   {
     "id": "loc-privy-gallery",
@@ -523,7 +3061,320 @@
         ]
       }
     ],
-    "rating": "pg13"
+    "rating": "pg13",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-privy-gallery",
+      "region": "llerivalen",
+      "template": "room",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-privy-gallery-day"
+        },
+        "foreground": "TODO:scene-privy-gallery-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "#####......................#####",
+        "####........................####",
+        "####........................####",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "####........................####",
+        "####........................####",
+        "#####......................#####",
+        "######....................######",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-llerivalen-queens-stair": {
+          "x": 0.1094,
+          "y": 0.5833
+        },
+        "from:loc-llerivalen-masked-gallery": {
+          "x": 0.8906,
+          "y": 0.5833
+        },
+        "from:loc-privy-vault": {
+          "x": 0.5156,
+          "y": 0.3056
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-llerivalen-queens-stair",
+          "type": "door",
+          "label": "Queen's Stair",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          },
+          "refId": "loc-privy-gallery->loc-llerivalen-queens-stair",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-llerivalen-masked-gallery",
+          "type": "door",
+          "label": "Masked Gallery",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.8906,
+            "y": 0.5833
+          },
+          "refId": "loc-privy-gallery->loc-llerivalen-masked-gallery",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-privy-vault",
+          "type": "door",
+          "label": "Privy Vault",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-privy-gallery->loc-privy-vault",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-seraphine-dumont",
+          "type": "npc",
+          "label": "Seraphine DuMont",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.5278
+          },
+          "refId": "seraphine-dumont",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dusk"
+            ]
+          }
+        },
+        {
+          "id": "hs-turned-portrait",
+          "type": "object",
+          "label": "Turned portrait",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3244,
+            "y": 0.3161,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.3594,
+            "y": 0.4167
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "One frame is turned to the stone, its plaque scraped blank. The painted back is dark with age."
+        },
+        {
+          "id": "hs-locked-cabinets",
+          "type": "container",
+          "label": "Locked cabinets",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6631,
+            "y": 0.3667,
+            "w": 0.08,
+            "h": 0.1
+          },
+          "standAt": {
+            "x": 0.7031,
+            "y": 0.4722
+          },
+          "defaultAction": "open",
+          "actions": [
+            "open",
+            "inspect",
+            "pick_lock",
+            "steal"
+          ],
+          "loot": [
+            {
+              "itemId": "i-ll-unmade-list",
+              "qty": 1
+            }
+          ],
+          "inspectText": "Glass-fronted cabinets hold tied bundles of paper. One lock is newer than the rest.",
+          "once": true,
+          "lockedWhen": {
+            "flag": "privy_gallery_lock_opened",
+            "flagValue": false,
+            "reason": "The cabinet is sealed with a secret lock."
+          }
+        },
+        {
+          "id": "hs-glass-rose",
+          "type": "loot",
+          "label": "Spire Glass Rose",
+          "shape": {
+            "kind": "circle",
+            "x": 0.5156,
+            "y": 0.6389,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.6944
+          },
+          "refId": "i-ll-spire-glass-rose",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-ll-spire-glass-rose",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A rose of clear glass lies among the turned portraits, catching candlelight like water.",
+          "once": true,
+          "questRelevant": true
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "seraphine-dumont",
+          "at": {
+            "x": 0.5156,
+            "y": 0.4722
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": {
+              "x": 0.5156,
+              "y": 0.4722
+            },
+            "night": null
+          },
+          "hotspotId": "hs-npc-seraphine-dumont"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-llerivalen-queens-stair",
+          "to": "loc-llerivalen-queens-stair",
+          "exitKey": "loc-privy-gallery->loc-llerivalen-queens-stair",
+          "label": "Queen's Stair",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-llerivalen-masked-gallery",
+          "to": "loc-llerivalen-masked-gallery",
+          "exitKey": "loc-privy-gallery->loc-llerivalen-masked-gallery",
+          "label": "Masked Gallery",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.8906,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-privy-vault",
+          "to": "loc-privy-vault",
+          "exitKey": "loc-privy-gallery->loc-privy-vault",
+          "label": "Privy Vault",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
   },
   {
     "id": "loc-privy-vault",
@@ -587,7 +3438,333 @@
         "actions": []
       }
     ],
-    "rating": "pg13"
+    "rating": "pg13",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-privy-vault",
+      "region": "llerivalen",
+      "template": "cave",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-privy-vault-day"
+        },
+        "foreground": "TODO:scene-privy-vault-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "##########............##########",
+        "#########..............#########",
+        "########................########",
+        "#######..................#######",
+        "######....................######",
+        "######....................######",
+        "#####......................#####",
+        "#####......................#####",
+        "######....................######",
+        "#######..................#######",
+        "########................########",
+        "#########....######.....########",
+        "##########...######....#########",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-privy-gallery": {
+          "x": 0.5156,
+          "y": 0.3056
+        },
+        "from:loc-llerivalen-tide-ledger": {
+          "x": 0.2969,
+          "y": 0.8056
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-privy-gallery",
+          "type": "door",
+          "label": "Privy Gallery",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-privy-vault->loc-privy-gallery",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-llerivalen-tide-ledger",
+          "type": "door",
+          "label": "Tide Ledger stair",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2256,
+            "y": 0.7356,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.2969,
+            "y": 0.8056
+          },
+          "refId": "loc-privy-vault->loc-llerivalen-tide-ledger",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-lord-inquisitor-malcor",
+          "type": "enemy",
+          "label": "Lord-Inquisitor Malcor",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.5833
+          },
+          "refId": "lord-inquisitor-malcor",
+          "defaultAction": "attack",
+          "actions": [
+            "attack",
+            "cast",
+            "talk",
+            "inspect"
+          ],
+          "visibleWhen": {
+            "not": {
+              "flag": "boss_malcor_done"
+            }
+          }
+        },
+        {
+          "id": "hs-ink-wells",
+          "type": "object",
+          "label": "Ink wells",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2931,
+            "y": 0.4828,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.3281,
+            "y": 0.5833
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Stone wells of black-gold ink, sealed with wax. Each lid carries a date."
+        },
+        {
+          "id": "hs-vial-shelf",
+          "type": "container",
+          "label": "Shelf of dated vials",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6631,
+            "y": 0.4222,
+            "w": 0.08,
+            "h": 0.1
+          },
+          "standAt": {
+            "x": 0.7031,
+            "y": 0.5278
+          },
+          "defaultAction": "open",
+          "actions": [
+            "open",
+            "inspect",
+            "pick_lock",
+            "steal"
+          ],
+          "loot": [
+            {
+              "itemId": "i-ll-ledger-slip",
+              "qty": 1
+            }
+          ],
+          "inspectText": "Shelves of sealed vials, each labeled with a date instead of a name. One date looks familiar.",
+          "once": true,
+          "lockedWhen": {
+            "flag": "vault_shelf_unlocked",
+            "flagValue": false,
+            "reason": "The shelf is sealed with court wax."
+          }
+        },
+        {
+          "id": "hs-wet-quill",
+          "type": "object",
+          "label": "Wet quill",
+          "shape": {
+            "kind": "rect",
+            "x": 0.5431,
+            "y": 0.5383,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.5781,
+            "y": 0.6389
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A quill lies wet with black-gold ink on the desk, though no one is here to hold it."
+        },
+        {
+          "id": "hs-ink-signet",
+          "type": "loot",
+          "label": "Ink-Warden's Signet",
+          "shape": {
+            "kind": "circle",
+            "x": 0.5156,
+            "y": 0.6389,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.6944
+          },
+          "refId": "i-boss-ink-signet",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-boss-ink-signet",
+              "qty": 1
+            }
+          ],
+          "inspectText": "The Ink-Warden's signet lies where Malcor fell, still stained black-gold at the edges.",
+          "once": true,
+          "visibleWhen": {
+            "flag": "boss_malcor_done"
+          }
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "lord-inquisitor-malcor",
+          "at": {
+            "x": 0.5156,
+            "y": 0.5278
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.5156,
+              "y": 0.5278
+            },
+            "morning": {
+              "x": 0.5156,
+              "y": 0.5278
+            },
+            "afternoon": {
+              "x": 0.5156,
+              "y": 0.5278
+            },
+            "dusk": {
+              "x": 0.5156,
+              "y": 0.5278
+            },
+            "night": {
+              "x": 0.5156,
+              "y": 0.5278
+            }
+          },
+          "hotspotId": "hs-npc-lord-inquisitor-malcor",
+          "visibleWhen": {
+            "not": {
+              "flag": "boss_malcor_done"
+            }
+          }
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-privy-gallery",
+          "to": "loc-privy-gallery",
+          "exitKey": "loc-privy-vault->loc-privy-gallery",
+          "label": "Privy Gallery",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        },
+        {
+          "hotspotId": "hs-exit-llerivalen-tide-ledger",
+          "to": "loc-llerivalen-tide-ledger",
+          "exitKey": "loc-privy-vault->loc-llerivalen-tide-ledger",
+          "label": "Tide Ledger stair",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.2969,
+            "y": 0.8056
+          }
+        }
+      ],
+      "combat": {
+        "enabled": true,
+        "bossId": "boss-malcor",
+        "enemySpawns": [
+          {
+            "enemyId": "boss-malcor",
+            "at": {
+              "x": 0.5156,
+              "y": 0.5278
+            }
+          }
+        ]
+      },
+      "rating": "pg13"
+    }
   },
   {
     "id": "loc-glass-masquerade-balcony",
@@ -605,7 +3782,8 @@
     "encounter": "A couple inside the doors stops talking the moment you step outside.",
     "npc_ids": [
       "seraphine-dumont",
-      "companion"
+      "companion",
+      "voss-valen"
     ],
     "connection_ids": [
       "loc-sunken-court"
@@ -637,6 +3815,272 @@
         "actions": []
       }
     ],
-    "rating": "pg13"
+    "rating": "pg13",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-glass-masquerade-balcony",
+      "region": "llerivalen",
+      "template": "room",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-glass-masquerade-balcony-day"
+        },
+        "foreground": "TODO:scene-glass-masquerade-balcony-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "#####......................#####",
+        "####........................####",
+        "####........................####",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "####........................####",
+        "####........................####",
+        "#####......................#####",
+        "######....................######",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-sunken-court": {
+          "x": 0.1094,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-sunken-court",
+          "type": "door",
+          "label": "Sunken Court",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          },
+          "refId": "loc-glass-masquerade-balcony->loc-sunken-court",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-seraphine-dumont",
+          "type": "npc",
+          "label": "Seraphine DuMont",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.5278
+          },
+          "refId": "seraphine-dumont",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-voss-valen",
+          "type": "npc",
+          "label": "Lord Cassian Valen",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3244,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.3594,
+            "y": 0.5833
+          },
+          "refId": "voss-valen",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-balcony-rail",
+          "type": "object",
+          "label": "Balcony rail",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Cool marble under your hands. Below, the chandeliers blaze; beyond, the sea is dark."
+        },
+        {
+          "id": "hs-wrist-ribbon",
+          "type": "loot",
+          "label": "Crimson favor ribbon",
+          "shape": {
+            "kind": "circle",
+            "x": 0.7031,
+            "y": 0.5833,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.7031,
+            "y": 0.6389
+          },
+          "refId": "i-ll-masquerade-ribbon",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-ll-masquerade-ribbon",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A crimson ribbon is tied around the rail, the kind worn on a wrist to signal an open claim.",
+          "once": true
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "seraphine-dumont",
+          "at": {
+            "x": 0.5156,
+            "y": 0.4722
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": null,
+            "night": {
+              "x": 0.5156,
+              "y": 0.4722
+            }
+          },
+          "hotspotId": "hs-npc-seraphine-dumont"
+        },
+        {
+          "npcId": "voss-valen",
+          "at": {
+            "x": 0.3594,
+            "y": 0.5278
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": null,
+            "night": {
+              "x": 0.3594,
+              "y": 0.5278
+            }
+          },
+          "hotspotId": "hs-npc-voss-valen"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-sunken-court",
+          "to": "loc-sunken-court",
+          "exitKey": "loc-glass-masquerade-balcony->loc-sunken-court",
+          "label": "Sunken Court",
+          "turns": 0,
+          "arriveAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    },
+    "npc_presence": [
+      {
+        "npc_id": "voss-valen",
+        "times": [
+          "night"
+        ]
+      },
+      {
+        "npc_id": "seraphine-dumont",
+        "times": [
+          "night"
+        ]
+      }
+    ]
   }
 ]
