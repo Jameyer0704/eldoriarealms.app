@@ -1,0 +1,56 @@
+import {
+  asObjectList,
+  objectFeetLogical,
+  objectProps,
+  objectType,
+  parsePathTiles,
+  propNumber,
+  propString,
+  type TilePoint,
+  type TiledObjectLike,
+} from "@/lib/world2d/npc/tiled"
+import type { NpcBehaviorKind } from "@/lib/world2d/npc/behavior"
+
+export type ParsedNpcSpawn = {
+  npcId: string
+  sprite: string
+  behavior: NpcBehaviorKind
+  radiusTiles: number
+  path: TilePoint[]
+  x: number
+  y: number
+  questId?: string
+  questGiver: boolean
+}
+
+function behaviorOf(raw: string): NpcBehaviorKind {
+  const v = raw.trim().toLowerCase()
+  if (v === "wander" || v === "patrol" || v === "idle") return v
+  return "idle"
+}
+
+export function parseNpcSpawns(map: unknown, objects: unknown): ParsedNpcSpawn[] {
+  const out: ParsedNpcSpawn[] = []
+  for (const obj of asObjectList(objects) as TiledObjectLike[]) {
+    const type = objectType(obj)
+    if (type !== "npc" && type !== "quest_giver") continue
+    const props = objectProps(obj)
+    const npcId = propString(props, "npc_id") || obj.name || ""
+    if (!npcId) continue
+    const feet = objectFeetLogical(map, obj)
+    const path = parsePathTiles(propString(props, "path"), map)
+    const behavior = type === "quest_giver" ? "idle" : behaviorOf(propString(props, "behavior", "idle"))
+    out.push({
+      npcId,
+      sprite: propString(props, "sprite"),
+      behavior: behavior === "patrol" && path.length === 0 ? "idle" : behavior,
+      radiusTiles: propNumber(props, "radius_tiles", behavior === "wander" ? 3 : 0),
+      path,
+      x: feet.x,
+      y: feet.y,
+      questId: propString(props, "quest_id") || undefined,
+      questGiver: type === "quest_giver",
+    })
+  }
+  return out
+}

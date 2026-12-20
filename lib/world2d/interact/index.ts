@@ -1,123 +1,334 @@
-import { parseMapObjects, type TiledMapObject } from "@/lib/world2d/player/transitions"
+import type Phaser from "phaser"
+import { ART_SPRITE_SCALE, MIN_UI_TAP_TARGET_CSS_PX } from "@/lib/world2d/constants"
+import { questMarkerKindForNpc } from "@/lib/world2d/quest-markers"
+import { buildNpcTalkContext, type NpcTalkContext } from "@/lib/world2d/npc/context"
+import { nearestInRange } from "@/lib/world2d/npc/proximity"
+import { isChestOpened, takenLootFromMemory } from "@/lib/world2d/interact/chests"
+import {
+  markerFrameFor,
+  parseInteractables,
+  promptVerbFor,
+  type Interactable,
+  type PromptVerb,
+} from "@/lib/world2d/interact/objects"
+
+export type { Interactable, PromptVerb }
+export { parseInteractables, promptVerbFor, markerFrameFor }
+export {
+  createWorld2dDmHandlers,
+  submitWorld2dDmTurn,
+  buildTalkHandoff,
+  buildHotspotHandoff,
+  buildSignHandoff,
+  buildChestHandoff,
+} from "@/lib/world2d/interact/handoff"
+export { isChestOpened, markChestOpened, takenLootFromMemory } from "@/lib/world2d/interact/chests"
+
+export const INTERACT_RANGE_PX = 48
+export const SLICE_MARKERS_ATLAS_KEY = "slice-markers"
+export const SLICE_MARKERS_ATLAS_PNG = "/world/markers/slice-markers-atlas.png"
+export const SLICE_MARKERS_ATLAS_JSON = "/world/markers/slice-markers-atlas.json"
+
+export type ChestLoot = {
+  loot_id: string
+  once: boolean
+  chestId?: string
+}
+
+export type DoorPayload = {
+  target_map: string
+  target_spawn: string
+  locked: boolean
+  label: string
+}
+
+export type TravelPayload = {
+  target_map: string
+  target_spawn: string
+  label: string
+}
 
 export type InteractHandlers = {
-  onTalk?: (npcCtx: { npcId: string; hotspotId?: string }) => void
-  onDoor?: (door: unknown) => void
-  onTravel?: (travel: unknown) => void
-  onSign?: (text: string) => void
-  onChest?: (loot: unknown) => void
-  onHotspot?: (id: string) => void
+  onTalk: (npcCtx: NpcTalkContext) => void | Promise<void>
+  onDoor: (door: DoorPayload) => void | Promise<void>
+  onTravel: (t: TravelPayload) => void | Promise<void>
+  onSign: (text: string) => void | Promise<void>
+  onChest: (loot: ChestLoot | string) => void | Promise<void>
+  onHotspot: (id: string) => void | Promise<void>
+  takenLoot?: string[]
+  storyMemory?: unknown
+  mapId?: string
+  locationId?: string
+  mobile?: boolean
+  night?: boolean
 }
 
-type PromptLike = {
-  visible?: boolean
-  setVisible?: (value: boolean) => unknown
-  setPosition?: (x: number, y: number) => unknown
-  setDepth?: (depth: number) => unknown
-  destroy?: () => void
+export type InteractPromptState = {
+  visible: boolean
+  verb: PromptVerb
+  desktopKey: "E"
+  mobile: boolean
+  x: number
+  y: number
+  kind: Interactable["kind"] | null
+  markerFrame: string | null
 }
 
-type InteractSceneLike = {
-  add?: {
-    text?: (x: number, y: number, text: string, style?: Record<string, unknown>) => PromptLike
+export type CreateInteractionsHandle = {
+  update: (player: { x: number; y: number }) => void
+  trigger: () => Promise<void>
+  prompt: () => InteractPromptState
+  nearest: () => Interactable | null
+}
+
+type SceneLike = Phaser.Scene & {
+  add: Phaser.GameObjects.GameObjectFactory
+  textures: Phaser.Textures.TextureManager
+}
+
+function mapFromScene(scene: SceneLike, objects: unknown): unknown {
+  const rec = scene as SceneLike & {
+    map?: unknown
+    tilemap?: unknown
+    cache?: { tilemap?: { get?: (key: string) => { data?: unknown } | undefined } }
   }
+  if (rec.map) return rec.map
+  if (rec.tilemap) return rec.tilemap
+  const cached = rec.cache?.tilemap?.get?.("region-map")
+  if (cached?.data) return cached.data
+  if (cached) return cached
+  const list = Array.isArray(objects) ? objects : []
+  const max = list.reduce((m, obj) => {
+    const o = obj as { x?: number; y?: number }
+    return Math.max(m, o.x ?? 0, o.y ?? 0)
+  }, 0)
+  // 96×54 logical map is 3072×1728; larger coords are 64px Tiled art space.
+  if (max > 3200) return { tileWidth: 64, width: 96, height: 54 }
+  return { tileWidth: 32, width: 96, height: 54 }
 }
 
-function propValue(obj: TiledMapObject, name: string): unknown {
-  const props = obj.properties
-  if (!props) return undefined
-  if (Array.isArray(props)) return props.find((p) => p.name === name)?.value
-  return props[name]
+function detectMobile(scene: SceneLike, override?: boolean): boolean {
+  if (typeof override === "boolean") return override
+  const device = scene.sys?.game?.device
+  if (device?.input?.touch && !device.os?.desktop) return true
+  if (typeof window !== "undefined" && window.matchMedia) {
+    return window.matchMedia("(pointer: coarse)").matches
+  }
+  return false
 }
 
-export function createInteractions(scene: unknown, objects: unknown, handlers: InteractHandlers) {
-  const interactScene = (scene ?? {}) as InteractSceneLike
-  const raw = Array.isArray(objects) ? (objects as TiledMapObject[]) : []
-  const artObjects = raw.some((obj) => (obj.width ?? 0) >= 64 || obj.x >= 96 * 32)
-  const parsed = parseMapObjects(raw, artObjects ? { tilewidth: 64, scale: 0.5 } : { tilewidth: 32, scale: 1 })
-  const prompt = interactScene.add?.text?.(0, 0, "Talk", {
-    fontSize: "12px",
-    color: "#f4e8c1",
-    backgroundColor: "#1a1f28",
+function atlasKey(scene: SceneLike): string | null {
+  if (scene.textures?.exists(SLICE_MARKERS_ATLAS_KEY)) return SLICE_MARKERS_ATLAS_KEY
+  if (scene.textures?.exists("world-ui")) return "world-ui"
+  return null
+}
+
+/**
+ * Proximity interactions for npc, quest_giver, door, travel, sign, chest, hotspot.
+ * Contract: createInteractions(scene, objects, handlers) -> { update(player), trigger() }
+ */
+export function createInteractions(
+  scene: SceneLike,
+  objects: unknown,
+  handlers: InteractHandlers,
+): CreateInteractionsHandle {
+  const mapGuess = mapFromScene(scene, objects)
+  const items = parseInteractables(mapGuess, objects).filter((item) => {
+    if (item.kind !== "chest" || item.once === false) return true
+    const taken = handlers.takenLoot ?? takenLootFromMemory(handlers.storyMemory)
+    return !isChestOpened(taken, item.lootId ?? item.id, item.id)
   })
-  prompt?.setVisible?.(false)
-  prompt?.setDepth?.(100_001)
+  const openedOnce = new Set<string>()
 
-  let player = { x: 0, y: 0 }
-  let nearest:
-    | { kind: "npc"; npcId: string; hotspotId: string; x: number; y: number }
-    | { kind: "door"; door: (typeof parsed.doors)[number] }
-    | { kind: "hotspot"; hotspotId: string }
-    | { kind: "sign"; text: string }
-    | { kind: "chest"; loot: unknown }
-    | null = null
+  const mobile = detectMobile(scene, handlers.mobile)
+  const night = Boolean(handlers.night)
+  const key = atlasKey(scene)
+  const markers = new Map<string, Phaser.GameObjects.Image>()
 
-  return {
-    update(nextPlayer: { x: number; y: number }) {
-      player = nextPlayer
-      nearest = null
-      let best = 56
-      for (const npc of parsed.npcs) {
-        const d = Math.hypot(player.x - npc.x, player.y - npc.y)
-        if (d <= best) {
-          best = d
-          nearest = { kind: "npc", npcId: npc.npcId, hotspotId: npc.hotspotId, x: npc.x, y: npc.y }
-        }
+  if (scene.add && key) {
+    for (const item of items) {
+      const questKind =
+        item.kind === "quest_giver" && item.npcId
+          ? questMarkerKindForNpc(handlers.storyMemory, item.npcId)
+          : item.kind === "quest_giver"
+            ? "available"
+            : null
+      const frame = markerFrameFor(item, { night, questKind })
+      try {
+        const img = scene.add.image(item.x, item.y - 20, key, frame)
+        img.setScale(ART_SPRITE_SCALE)
+        img.setOrigin(0.5, 1)
+        img.setDepth(item.y + 2)
+        markers.set(item.id, img)
+      } catch {
+        // Atlas frame missing: proximity still works without art.
       }
-      for (const door of parsed.doors) {
-        const standX = door.standTileX ?? door.tileX
-        const standY = door.standTileY ?? door.tileY
-        const cx = typeof standX === "number" ? standX * 32 + 16 : door.x + door.width / 2
-        const cy = typeof standY === "number" ? standY * 32 + 16 : door.y + door.height
-        const d = Math.hypot(player.x - cx, player.y - cy)
-        if (d <= best) {
-          best = d
-          nearest = { kind: "door", door }
-        }
+    }
+  }
+
+  let promptSprite: Phaser.GameObjects.Text | Phaser.GameObjects.Image | null = null
+  let chip: Phaser.GameObjects.Container | null = null
+  if (scene.add?.text) {
+    promptSprite = scene.add
+      .text(0, 0, "E", {
+        fontFamily: "Plus Jakarta Sans, system-ui, sans-serif",
+        fontSize: "14px",
+        color: "#ffe7b8",
+        backgroundColor: "#1a1410",
+        padding: { x: 6, y: 2 },
+      })
+      .setOrigin(0.5, 1)
+      .setDepth(10_000)
+      .setVisible(false)
+  }
+
+  let current: Interactable | null = null
+  let promptState: InteractPromptState = {
+    visible: false,
+    verb: "Talk",
+    desktopKey: "E",
+    mobile,
+    x: 0,
+    y: 0,
+    kind: null,
+    markerFrame: null,
+  }
+
+  const fire = async (item: Interactable) => {
+    if (item.kind === "npc" || item.kind === "quest_giver") {
+      const ctx = buildNpcTalkContext({
+        npcId: item.npcId ?? item.id,
+        mapId: handlers.mapId ?? "",
+        locationId: handlers.locationId ?? "",
+        memory: handlers.storyMemory,
+        hotspotId: item.hotspotId,
+      })
+      await handlers.onTalk(ctx)
+      return
+    }
+    if (item.kind === "door") {
+      await handlers.onDoor({
+        target_map: item.targetMap ?? "",
+        target_spawn: item.targetSpawn ?? "",
+        locked: Boolean(item.locked),
+        label: item.label,
+      })
+      return
+    }
+    if (item.kind === "travel") {
+      await handlers.onTravel({
+        target_map: item.targetMap ?? "",
+        target_spawn: item.targetSpawn ?? "",
+        label: item.label,
+      })
+      return
+    }
+    if (item.kind === "sign") {
+      await handlers.onSign(item.text ?? item.label)
+      return
+    }
+    if (item.kind === "chest") {
+      await handlers.onChest({
+        loot_id: item.lootId ?? item.id,
+        once: item.once !== false,
+        chestId: item.id,
+      })
+      if (item.once !== false) {
+        openedOnce.add(item.id)
+        const idx = items.findIndex((row) => row.id === item.id)
+        if (idx >= 0) items.splice(idx, 1)
+        markers.get(item.id)?.setVisible(false)
+        current = null
       }
-      for (const hotspot of parsed.hotspots) {
-        const d = Math.hypot(player.x - hotspot.tileX * 32 - 16, player.y - hotspot.tileY * 32 - 16)
-        if (d <= best) {
-          best = d
-          nearest = { kind: "hotspot", hotspotId: hotspot.hotspotId }
-        }
+      return
+    }
+    await handlers.onHotspot(item.hotspotId ?? item.id)
+  }
+
+  const ensureChip = (verb: PromptVerb, x: number, y: number) => {
+    if (!mobile || !scene.add) return
+    const tap = Math.max(MIN_UI_TAP_TARGET_CSS_PX, 44)
+    if (!chip && scene.add.container) {
+      const bg = scene.add.rectangle(0, 0, Math.max(tap, 72), tap, 0x1a1410, 0.92)
+      bg.setStrokeStyle(2, 0xf2be72)
+      const label = scene.add
+        .text(0, 0, verb, {
+          fontFamily: "Plus Jakarta Sans, system-ui, sans-serif",
+          fontSize: "15px",
+          color: "#f6ecdc",
+        })
+        .setOrigin(0.5)
+      chip = scene.add.container(x, y, [bg, label])
+      chip.setDepth(10_001)
+      chip.setSize(Math.max(tap, 72), tap)
+      chip.setInteractive({ useHandCursor: true })
+      chip.on("pointerup", () => {
+        void handle.trigger()
+      })
+    }
+    if (chip) {
+      chip.setPosition(x, y - 36)
+      chip.setVisible(true)
+      const text = chip.list?.find((c) => (c as Phaser.GameObjects.Text).setText) as
+        | Phaser.GameObjects.Text
+        | undefined
+      text?.setText?.(verb)
+    }
+  }
+
+  const handle: CreateInteractionsHandle = {
+    update(player) {
+      const live = items.filter((item) => !openedOnce.has(item.id))
+      const hit = nearestInRange(live, player, INTERACT_RANGE_PX)
+      current = hit?.actor ?? null
+      if (!current) {
+        promptState = { ...promptState, visible: false, kind: null, markerFrame: null }
+        promptSprite?.setVisible(false)
+        chip?.setVisible(false)
+        return
       }
-      for (const obj of raw) {
-        const kind = String(obj.type || obj.class || "").toLowerCase()
-        if (kind === "sign") {
-          const d = Math.hypot(player.x - obj.x, player.y - obj.y)
-          if (d <= best) {
-            best = d
-            nearest = { kind: "sign", text: String(propValue(obj, "text") ?? "") }
-          }
-        }
-        if (kind === "chest") {
-          const d = Math.hypot(player.x - obj.x, player.y - obj.y)
-          if (d <= best) {
-            best = d
-            nearest = { kind: "chest", loot: propValue(obj, "loot_id") }
-          }
-        }
+      const verb = promptVerbFor(current.kind, current.locked)
+      const frame = markerFrameFor(current, {
+        night,
+        questKind:
+          current.kind === "quest_giver" && current.npcId
+            ? questMarkerKindForNpc(handlers.storyMemory, current.npcId)
+            : null,
+      })
+      promptState = {
+        visible: true,
+        verb,
+        desktopKey: "E",
+        mobile,
+        x: current.x,
+        y: current.y,
+        kind: current.kind,
+        markerFrame: frame,
       }
-      if (nearest?.kind === "npc") {
-        prompt?.setVisible?.(true)
-        prompt?.setPosition?.(nearest.x, nearest.y - 36)
-      } else {
-        prompt?.setVisible?.(false)
+      if (mobile) {
+        promptSprite?.setVisible(false)
+        ensureChip(verb, current.x, current.y)
+      } else if (promptSprite) {
+        chip?.setVisible(false)
+        promptSprite.setPosition(current.x, current.y - 52)
+        promptSprite.setVisible(true)
       }
     },
-    trigger() {
-      if (!nearest) return
-      if (nearest.kind === "npc") handlers.onTalk?.({ npcId: nearest.npcId, hotspotId: nearest.hotspotId })
-      else if (nearest.kind === "door") {
-        if (nearest.door.kind === "travel") handlers.onTravel?.(nearest.door)
-        else handlers.onDoor?.(nearest.door)
-      } else if (nearest.kind === "hotspot") handlers.onHotspot?.(nearest.hotspotId)
-      else if (nearest.kind === "sign") handlers.onSign?.(nearest.text)
-      else if (nearest.kind === "chest") handlers.onChest?.(nearest.loot)
+    async trigger() {
+      if (!current) return
+      await fire(current)
     },
-    destroy() {
-      prompt?.destroy?.()
+    prompt() {
+      return promptState
+    },
+    nearest() {
+      return current
     },
   }
+
+  return handle
+}
+
+export function queueMarkerLoads(load: Phaser.Loader.LoaderPlugin): void {
+  load.atlas(SLICE_MARKERS_ATLAS_KEY, SLICE_MARKERS_ATLAS_PNG, SLICE_MARKERS_ATLAS_JSON)
 }

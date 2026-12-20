@@ -1,0 +1,58 @@
+"use client"
+
+import { DialogueNameplate } from "@/components/world2d/dialogue-nameplate"
+import type { NpcTalkContext } from "@/lib/world2d/npc/context"
+
+export type DialoguePanelProps = {
+  open: boolean
+  context: NpcTalkContext | null
+  body?: string
+  portraitSrc?: string | null
+  onClose?: () => void
+}
+
+/** In-world dialogue frame after an NPC talk handoff. Does not call any AI API. */
+export function DialoguePanel({ open, context, body, portraitSrc, onClose }: DialoguePanelProps) {
+  if (!open || !context) return null
+  return (
+    <section
+      data-testid="dialogue-panel"
+      className="absolute inset-x-3 bottom-3 z-30 rounded-lg border-2 border-[#2a1b33] bg-[#161e2c]/95 p-3 text-[#f6ecdc] shadow-xl"
+      style={{ minHeight: 120 }}
+    >
+      <div className="flex items-start gap-3">
+        <div
+          className="flex h-[84px] w-[84px] shrink-0 items-center justify-center overflow-hidden rounded border border-[#c68a45] bg-[#26324a]"
+          aria-hidden
+        >
+          {portraitSrc ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={portraitSrc} alt="" className="h-full w-full object-cover object-top" />
+          ) : (
+            <span className="text-xs text-[#b9c4d2]">{context.name.slice(0, 1)}</span>
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <DialogueNameplate name={context.name} role={context.role} />
+          <p className="mt-1 text-[15px] leading-snug">
+            {body ??
+              `${context.name} is here at ${context.locationName}.${
+                context.activeQuest ? ` ${context.activeQuest.title} is underway.` : ""
+              }`}
+          </p>
+          {context.lore ? <p className="mt-1 text-xs text-[#b9c4d2]">{context.lore}</p> : null}
+        </div>
+        {onClose ? (
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded px-2 text-sm text-[#f2be72]"
+            style={{ minHeight: 44, minWidth: 44 }}
+          >
+            Close
+          </button>
+        ) : null}
+      </div>
+    </section>
+  )
+}
