@@ -1,6 +1,8 @@
 /**
  * Canonical location ids are hyphenated (`loc-lantern-lark`).
  * Underscore ids (`loc_lantern_lark`) are accepted as aliases.
+ * Recap, header, and other streams should call `toCanonical`, `toLegacy`,
+ * or `sameLocationId` instead of rewriting hyphens and underscores themselves.
  */
 
 const LOC_PREFIX = /^loc[-_]/i

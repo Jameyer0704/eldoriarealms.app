@@ -1,6 +1,7 @@
 import type { NpcEventKind, RomanceStage } from "@/lib/game/bonds/types"
 import type { ExploreCondition } from "@/lib/game/explore/schema"
 import type { TimeOfDay } from "@/lib/game/world-clock"
+import { toLegacy } from "@/lib/game/location-id"
 
 export type LocationId =
   | "loc_harbor_docks"
@@ -752,7 +753,7 @@ export const GRAPH_LOCATIONS: readonly LocationDef[] = [...LOCATIONS, ...RIVERVA
 const byId = new Map(GRAPH_LOCATIONS.map((loc) => [loc.id, loc]))
 
 export function locationById(id: LocationId): LocationDef {
-  const loc = byId.get(id)
+  const loc = byId.get(id) ?? byId.get((toLegacy(id) ?? "") as LocationId)
   if (!loc) throw new Error(`Unknown location: ${id}`)
   return loc
 }
@@ -764,7 +765,8 @@ const locationKey = (value: string) =>
 export function exactLocation(raw: string): LocationDef | undefined {
   const key = locationKey(raw)
   if (key.startsWith("loc_") || key.startsWith("loc-")) {
-    return GRAPH_LOCATIONS.find((loc) => loc.id === key.replaceAll("-", "_"))
+    const legacy = toLegacy(key)
+    return legacy ? GRAPH_LOCATIONS.find((loc) => loc.id === legacy) : undefined
   }
   return GRAPH_LOCATIONS.find((loc) =>
     locationKey(loc.name) === key ||

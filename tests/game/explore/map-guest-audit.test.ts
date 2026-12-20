@@ -4,6 +4,7 @@ import * as React from "react"
 import { createRoot } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { RegionMapView } from "@/components/explore/map/region-map-view"
+import { WorldRegionsMap } from "@/components/explore/map/world-regions-map"
 import { mapNodeDisplayLabel, mapNodeLabelPlacement, mapNodeStateLabel } from "@/lib/game/explore/map-node-label"
 import { buildRegionMapModel } from "@/lib/game/explore/travel-graph"
 import { readExploreTravelWorldState } from "@/lib/game/explore/travel-resolve"
@@ -77,8 +78,12 @@ describe("region map enter and legend", () => {
     const labels = Array.from(document.querySelectorAll("button span")).map((node) => node.textContent)
     expect(labels).toContain("Lantern & Lark")
     expect(labels).not.toContain("?")
-    expect(document.querySelector('[aria-label="Map legend"]')?.textContent).toMatch(/Current location/)
-    expect(document.querySelector('[aria-label="Map legend"]')?.textContent).toMatch(/Undiscovered/)
+    const legend = document.querySelector('[aria-label="Map legend"]')
+    expect(legend?.textContent).toMatch(/Current location/)
+    expect(legend?.textContent).toMatch(/Open/)
+    expect(legend?.textContent).toMatch(/Locked/)
+    expect(legend?.textContent).toMatch(/Undiscovered/)
+    expect(legend?.querySelectorAll("[data-legend-swatch]")).toHaveLength(4)
     const enter = Array.from(document.querySelectorAll("button")).find((button) =>
       button.textContent?.startsWith("Enter "),
     )
@@ -88,6 +93,24 @@ describe("region map enter and legend", () => {
     })
     expect(onEnter).toHaveBeenCalledWith(docks)
     expect(document.body.textContent).toContain("Entering Harbor Docks.")
+  })
+
+  it("shows the same small legend on the world map", async () => {
+    const state = readExploreTravelWorldState({}, docks)
+    await React.act(async () => {
+      root.render(
+        React.createElement(WorldRegionsMap, {
+          state,
+          gate: { questFlags: [], reachedRegions: ["harbor_estuary"] },
+        }),
+      )
+    })
+    const legend = document.querySelector('[aria-label="Map legend"]')
+    expect(legend?.textContent).toContain("Current location")
+    expect(legend?.textContent).toContain("Open")
+    expect(legend?.textContent).toContain("Locked")
+    expect(legend?.textContent).toContain("Undiscovered")
+    expect(legend?.querySelectorAll("[data-legend-swatch]")).toHaveLength(4)
   })
 })
 

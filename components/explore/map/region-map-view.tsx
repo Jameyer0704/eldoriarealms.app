@@ -12,6 +12,7 @@ import {
   travelCostLabel,
 } from "@/lib/game/explore/travel-index"
 import { regionIdForGameLocation } from "@/lib/world/regions/location-bridge"
+import { MapLegend } from "@/components/explore/map/map-legend"
 import { MapNodeMarker } from "@/components/explore/map/map-node-marker"
 import styles from "@/components/explore/map/region-map.module.css"
 import { cn } from "@/lib/utils"
@@ -152,12 +153,7 @@ export function RegionMapView({
         <p className={styles.mapTitle}>Map</p>
         <h2 className={styles.regionTitle}>{model.title}</h2>
       </header>
-      <ul className={styles.legend} aria-label="Map legend">
-        <li>Current location</li>
-        <li>Open</li>
-        <li>Locked</li>
-        <li>Undiscovered</li>
-      </ul>
+      <MapLegend />
       <div className={styles.chart} role="group" aria-label="Region map">
         <div className={styles.atlas} aria-hidden />
         <div className={styles.vignette} aria-hidden />

@@ -151,6 +151,36 @@
   line-height: 1.3;
 }
 
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legendSwatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 2px solid var(--map-ivory);
+  background: rgba(22, 30, 44, 0.92);
+}
+
+.legendSwatch[data-legend-swatch="current"] {
+  border-color: var(--map-gold-bright);
+  background: rgba(198, 138, 69, 0.92);
+}
+
+.legendSwatch[data-legend-swatch="locked"] {
+  border-color: rgba(185, 196, 210, 0.35);
+  opacity: 0.75;
+}
+
+.legendSwatch[data-legend-swatch="undiscovered"] {
+  border-style: dashed;
+  border-color: rgba(185, 196, 210, 0.45);
+  background: transparent;
+}
+
 .markerLabel {
   position: absolute;
   top: calc(100% - 4px);

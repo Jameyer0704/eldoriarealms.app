@@ -20,9 +20,10 @@ import {
   canonicalLocationId,
   toCanonical,
   toLegacy,
+  sameLocationId,
   lookupByLocationId,
 } from "@/lib/game/location-id"
-import { resolveLocationId } from "@/lib/game/locations"
+import { locationById, resolveLocationId } from "@/lib/game/locations"
 import { regionIdForGameLocation } from "@/lib/world/regions/location-bridge"
 import { loadAuthoredLocations } from "@/lib/content/authored"
 import type { LocationId } from "@/lib/game/locations"
@@ -89,6 +90,13 @@ describe("P0-2 location id aliases", () => {
     expect(aliasLocationId("loc_harbor_docks")).toBe("loc_harbor_docks")
     expect(toCanonical("loc_lantern_lark")).toBe("loc-lantern-lark")
     expect(toLegacy("loc-lantern-lark")).toBe("loc_lantern_lark")
+    expect(sameLocationId("loc-lantern-lark", "loc_lantern_lark")).toBe(true)
+  })
+
+  it("resolves either id spelling through the location catalog", () => {
+    expect(resolveLocationId("loc-lantern-lark")).toBe("loc_lantern_lark")
+    expect(resolveLocationId("loc_lantern_lark")).toBe("loc_lantern_lark")
+    expect(locationById(toLegacy("loc-harbor-docks") as "loc_harbor_docks").name).toMatch(/Harbor Docks/)
   })
 
   it("looks up a real pack scene from a hyphenated exit id", () => {
