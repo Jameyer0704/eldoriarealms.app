@@ -49,6 +49,32 @@ import { cn } from "@/lib/utils"
 
 export type ExploreViewMode = "explore" | "read"
 
+function eventElement(target: EventTarget | null): Element | null {
+  if (!target) return null
+  if (target instanceof Element) return target
+  if (target instanceof Node) return target.parentElement
+  return null
+}
+
+function isExploreTypingTarget(target: EventTarget | null): boolean {
+  const el = eventElement(target)
+  if (!el) return false
+  const tag = el.tagName
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true
+  if (el instanceof HTMLElement && el.isContentEditable) return true
+  if (el.closest("[contenteditable]:not([contenteditable='false'])")) return true
+  if (el.closest("[data-no-world-keys]")) return true
+  return false
+}
+
+/** Skip classic-board movement keys while typing, composing, or holding a modifier. */
+export function shouldIgnoreExploreWorldKeys(event: KeyboardEvent): boolean {
+  if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return true
+  if (event.isComposing || event.keyCode === 229) return true
+  if (typeof document !== "undefined" && isExploreTypingTarget(document.activeElement)) return true
+  return isExploreTypingTarget(event.target)
+}
+
 export type ExploreStageProps = {
   scene: ExploreScene
   timeOfDay?: string
@@ -321,10 +347,9 @@ export function ExploreStage({
   )
 
   useEffect(() => {
-    if (composerFocused || viewMode === "read") return
+    if (viewMode === "read") return
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.metaKey || event.ctrlKey || event.altKey) return
-      if (event.isComposing) return
+      if (composerFocused || shouldIgnoreExploreWorldKeys(event)) return
       const run = event.shiftKey ? 2 : 1
       switch (event.key) {
         case "ArrowUp":
