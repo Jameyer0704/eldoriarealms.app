@@ -241,7 +241,7 @@ describe("explore combat resolution", () => {
         source: "spawn",
         enemyIds: ["dock-thug"],
         playerCell: defaultPlayerCellForScene(scene),
-        seed: "end-turn",
+        seed: "end-turn-player",
         clientTurn: 1,
       },
       scene,
