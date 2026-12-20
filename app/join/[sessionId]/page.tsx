@@ -61,6 +61,22 @@ export default async function JoinGamePage({ params }: JoinPageProps) {
     redirect(`/game/${sessionId}`)
   }
 
+  if ((dbSession.max_players ?? 1) <= 1) {
+    return (
+      <div className="min-h-dvh overflow-x-hidden safe-area-body bg-background flex items-center justify-center px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+        <div className="text-center space-y-4 max-w-sm min-w-0">
+          <h1 className="text-xl font-bold">Game Not Found</h1>
+          <p className="text-sm text-muted-foreground">
+            This game session doesn&apos;t exist or has been deleted.
+          </p>
+          <Link href="/" className="inline-flex items-center min-h-[44px] text-base text-primary underline">
+            Return to lobby
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
   const sessionPlayers = await db.select().from(players).where(eq(players.session_id, sessionId))
   const maxPlayers = dbSession.max_players || 4
 

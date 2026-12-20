@@ -48,9 +48,11 @@ export async function attestGuestPlay(input: {
       checkboxText: GUEST_LEGAL_CHECKBOX_TEXT,
     })
   } catch (err) {
-    if (postgresErrorCode(err) !== "42P01") {
-      logger.error("guest_consent_log_failed", { err: String(err) })
-    }
+    logger.error("guest_consent_log_failed", {
+      err: String(err),
+      missingTable: postgresErrorCode(err) === "42P01",
+    })
+    throw err
   }
 
   revalidatePath("/")

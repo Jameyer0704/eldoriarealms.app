@@ -35,7 +35,7 @@ interface AuthFormProps {
 // "Admin" resolves to the seeded administrator account.
 function resolveIdentifier(raw: string): string {
   const v = raw.trim()
-  if (v.includes("@")) return v
+  if (v.includes("@")) return v.toLowerCase()
   return `${v.toLowerCase()}@users.eldoria.app`
 }
 
@@ -164,8 +164,13 @@ export function AuthForm({
             name: name.trim() || identifier.split("@")[0],
             email: identifier,
             password,
+            callbackURL: returnPath,
           })
-        : await authClient.signIn.email({ email: identifier, password })
+        : await authClient.signIn.email({
+            email: identifier,
+            password,
+            callbackURL: returnPath,
+          })
 
       if (result.error) {
         setError(
