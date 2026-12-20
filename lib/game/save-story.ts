@@ -18,8 +18,11 @@ export function shouldShowGuestSavePrompt(input: {
   isGuest: boolean
   guestTurnsUsed: number
   dismissed: boolean
+  capRefused?: boolean
 }): boolean {
-  if (!input.isGuest || input.guestTurnsUsed < GUEST_SAVE_PROMPT_TURN) return false
+  if (!input.isGuest) return false
+  if (input.capRefused) return true
+  if (input.guestTurnsUsed < GUEST_SAVE_PROMPT_TURN) return false
   if (input.dismissed && input.guestTurnsUsed < GUEST_TURN_CAP) return false
   return true
 }

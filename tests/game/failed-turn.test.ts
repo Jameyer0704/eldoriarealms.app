@@ -68,6 +68,8 @@ describe("failed turn persistence", () => {
     expect(board).toMatch(/loadFailedTurn/)
     expect(board).toMatch(/saveFailedTurn/)
     expect(board).toMatch(/clearFailedTurn/)
+    expect(board).toMatch(/useState<\{[\s\S]*?\} \| null>\(null\)/)
+    expect(board).toMatch(/setFailedAction\(loadFailedTurn\(draftStorage\(\), nextId\)\)/)
     expect(board).not.toMatch(/setFailedAction\(null\)\s*\n\s*\}, \[initialSession\.id, soloCourt, harborDraft\]\)/)
     expect(board).not.toMatch(/narrator stopped[\s\S]{0,80}event_type:\s*"system"/)
     expect(board).toMatch(/releaseFailedDraft\(restore, message !== "DM_UNAVAILABLE"\)/)

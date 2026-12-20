@@ -51,6 +51,7 @@ export function GameRoom({
   const [screen, setScreen] = useState<{ session: string; quest: boolean; save: TideSave; draft?: string }>()
   const [guestTurnsUsed, setGuestTurnsUsed] = useState(0)
   const [guestPromptDismissed, setGuestPromptDismissed] = useState(false)
+  const [guestCapRefused, setGuestCapRefused] = useState(false)
 
   const refreshGuestTurns = useCallback(() => {
     if (!isGuest) return
@@ -162,7 +163,7 @@ export function GameRoom({
       onGuestTurnLimit={
         isGuest
           ? () => {
-              setGuestTurnsUsed(GUEST_TURN_CAP)
+              setGuestCapRefused(true)
               setGuestPromptDismissed(false)
               refreshGuestTurns()
             }
@@ -176,6 +177,7 @@ export function GameRoom({
         sessionId={session.id}
         guestTurnsUsed={guestTurnsUsed}
         dismissed={guestPromptDismissed}
+        capRefused={guestCapRefused}
         onDismiss={() => setGuestPromptDismissed(true)}
       />
     ) : null}

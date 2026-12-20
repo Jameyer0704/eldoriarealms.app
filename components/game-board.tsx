@@ -305,10 +305,7 @@ export function GameBoard({
     uncertain: boolean
     narrationCount?: number
     refresh?: "checking" | "checked" | "failed"
-  } | null>(() => {
-    if (typeof window === "undefined") return null
-    return loadFailedTurn(draftStorage(), initialSession.id)
-  })
+  } | null>(null)
   const skipFailedTurnSaveRef = useRef(false)
   const [toolsOpen, setToolsOpen] = useState(false)
   const [reading, setReading] = useState(true)

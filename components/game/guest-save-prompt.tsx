@@ -13,14 +13,15 @@ type Props = {
   sessionId: string
   guestTurnsUsed: number
   dismissed: boolean
+  capRefused?: boolean
   onDismiss?: () => void
 }
 
 const BODY = guestSavePromptLimitCopy()
 
-export function GuestSavePrompt({ sessionId, guestTurnsUsed, dismissed, onDismiss }: Props) {
-  const atLimit = guestTurnsUsed >= GUEST_TURN_CAP
-  if (!shouldShowGuestSavePrompt({ isGuest: true, guestTurnsUsed, dismissed })) return null
+export function GuestSavePrompt({ sessionId, guestTurnsUsed, dismissed, capRefused = false, onDismiss }: Props) {
+  const atLimit = capRefused || guestTurnsUsed >= GUEST_TURN_CAP
+  if (!shouldShowGuestSavePrompt({ isGuest: true, guestTurnsUsed, dismissed, capRefused })) return null
 
   const signupHref = saveStorySignupHref(sessionId)
   const loginHref = saveStoryLoginHref(sessionId)
