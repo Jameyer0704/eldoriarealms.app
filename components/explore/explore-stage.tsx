@@ -67,9 +67,9 @@ function isExploreTypingTarget(target: EventTarget | null): boolean {
   return false
 }
 
-/** Skip classic-board movement keys while typing, composing, or holding a modifier. */
+/** Skip classic-board movement keys while typing, composing, or holding Meta/Ctrl/Alt. Shift is the run modifier. */
 export function shouldIgnoreExploreWorldKeys(event: KeyboardEvent): boolean {
-  if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return true
+  if (event.metaKey || event.ctrlKey || event.altKey) return true
   if (event.isComposing || event.keyCode === 229) return true
   if (typeof document !== "undefined" && isExploreTypingTarget(document.activeElement)) return true
   return isExploreTypingTarget(event.target)

@@ -120,7 +120,6 @@ describe("classic explore board world keys", () => {
       { key: "a", metaKey: true },
       { key: "a", ctrlKey: true },
       { key: "a", altKey: true },
-      { key: "A", shiftKey: true },
       { key: "a", isComposing: true },
     ] satisfies KeyboardEventInit[]) {
       const event = dispatchKey(window, init)
@@ -130,6 +129,31 @@ describe("classic explore board world keys", () => {
       vi.advanceTimersByTime(2000)
     })
     expect(avatarPos()).toEqual(start)
+  })
+
+  it("runs two cells with Shift held and no field focused", () => {
+    const start = avatarPos()
+    document.body.focus()
+    const event = dispatchKey(window, { key: "D", shiftKey: true })
+    expect(event.defaultPrevented).toBe(true)
+    act(() => {
+      vi.advanceTimersByTime(2000)
+    })
+    expect(avatarPos()).not.toEqual(start)
+  })
+
+  it("ignores Shift+letter while a field is focused", () => {
+    const start = avatarPos()
+    const input = document.createElement("input")
+    document.body.appendChild(input)
+    input.focus()
+    const event = dispatchKey(input, { key: "D", shiftKey: true })
+    expect(event.defaultPrevented).toBe(false)
+    act(() => {
+      vi.advanceTimersByTime(2000)
+    })
+    expect(avatarPos()).toEqual(start)
+    input.remove()
   })
 
   it("still walks on WASD when no field is focused", () => {
