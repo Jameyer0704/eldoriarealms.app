@@ -32,7 +32,7 @@ function LinkList({ title, links }: { title: string; links: readonly { href: str
           <li key={link.href}>
             <Link
               href={link.href}
-              className="inline-flex min-h-11 items-center text-base text-muted-foreground hover:text-foreground"
+              className="inline-flex min-h-11 min-w-11 items-center text-base text-muted-foreground hover:text-foreground"
             >
               {link.label}
             </Link>

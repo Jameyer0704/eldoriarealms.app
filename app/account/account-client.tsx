@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
@@ -69,22 +69,6 @@ interface DeviceSession {
   createdAt: Date | string
 }
 
-const VERIFY_RESEND_COOLDOWN_SEC = 60
-const VERIFY_RESEND_UNTIL_KEY = "eldoria-verify-resend-until"
-
-function remainingVerifyCooldownSec(): number {
-  if (typeof window === "undefined") return 0
-  const until = Number(window.sessionStorage.getItem(VERIFY_RESEND_UNTIL_KEY) ?? "0")
-  if (!Number.isFinite(until) || until <= 0) return 0
-  return Math.max(0, Math.ceil((until - Date.now()) / 1000))
-}
-
-function startVerifyCooldown(): number {
-  const until = Date.now() + VERIFY_RESEND_COOLDOWN_SEC * 1000
-  window.sessionStorage.setItem(VERIFY_RESEND_UNTIL_KEY, String(until))
-  return VERIFY_RESEND_COOLDOWN_SEC
-}
-
 export function AccountClient({
   talePrimaryHref,
   talePrimaryLabel,
@@ -109,10 +93,6 @@ export function AccountClient({
   const [newPassword, setNewPassword] = useState("")
   const [newEmail, setNewEmail] = useState("")
   const [showEmailForm, setShowEmailForm] = useState(false)
-  const [verifyCooldown, setVerifyCooldown] = useState(0)
-  const [verifyMessage, setVerifyMessage] = useState<{ kind: "success" | "error"; text: string } | null>(
-    null,
-  )
   const [dob, setDob] = useState("")
   const [deleteConfirm, setDeleteConfirm] = useState("")
   const [devices, setDevices] = useState<DeviceSession[] | null>(null)
@@ -120,16 +100,6 @@ export function AccountClient({
 
   const pct =
     quota.limit && quota.limit > 0 ? Math.min(100, Math.round((quota.used / quota.limit) * 100)) : 0
-
-  useEffect(() => {
-    setVerifyCooldown(remainingVerifyCooldownSec())
-  }, [])
-
-  useEffect(() => {
-    if (verifyCooldown <= 0) return
-    const timer = window.setTimeout(() => setVerifyCooldown(remainingVerifyCooldownSec()), 1000)
-    return () => window.clearTimeout(timer)
-  }, [verifyCooldown])
 
   const handleCancelSubscription = async () => {
     setBusy("cancel")
@@ -172,38 +142,6 @@ export function AccountClient({
       await authClient.signOut()
       router.push("/")
       router.refresh()
-    } finally {
-      setBusy(null)
-    }
-  }
-
-  const handleResendVerification = async () => {
-    if (emailVerified || verifyCooldown > 0 || busy !== null) return
-    setBusy("verify")
-    setVerifyMessage(null)
-    try {
-      const { error } = await authClient.sendVerificationEmail({
-        email,
-        callbackURL: "/account",
-      })
-      if (error) {
-        setVerifyMessage({
-          kind: "error",
-          text: error.message ?? "Could not send the verification email. Try again in a minute.",
-        })
-        if (error.status === 429) setVerifyCooldown(startVerifyCooldown())
-        return
-      }
-      setVerifyMessage({
-        kind: "success",
-        text: "Verification email sent. Check your inbox.",
-      })
-      setVerifyCooldown(startVerifyCooldown())
-    } catch (err) {
-      setVerifyMessage({
-        kind: "error",
-        text: err instanceof Error ? err.message : "Could not send the verification email. Try again in a minute.",
-      })
     } finally {
       setBusy(null)
     }
@@ -529,34 +467,6 @@ export function AccountClient({
             <span className="text-muted-foreground/70 text-xs italic">unverified</span>
           )}
         </p>
-
-        {!emailVerified ? (
-          <div className="space-y-2 pt-3">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="min-h-11 btn-rune border-0"
-              disabled={busy !== null || verifyCooldown > 0}
-              onClick={() => void handleResendVerification()}
-            >
-              {busy === "verify" ? <Loader2 className="size-3.5 animate-spin" /> : null}
-              {verifyCooldown > 0
-                ? `Resend available in ${verifyCooldown}s`
-                : "Resend verification email"}
-            </Button>
-            {verifyMessage ? (
-              <p
-                className={
-                  verifyMessage.kind === "error" ? "text-sm text-destructive" : "text-sm text-accent"
-                }
-                role={verifyMessage.kind === "error" ? "alert" : "status"}
-              >
-                {verifyMessage.text}
-              </p>
-            ) : null}
-          </div>
-        ) : null}
 
         {showEmailForm && (
           <form onSubmit={handleChangeEmail} className="space-y-3 pt-3">

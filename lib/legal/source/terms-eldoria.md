@@ -121,7 +121,7 @@ Jaden Meyer, a sole proprietor doing business as ValidatedHire. Our mailing addr
 Eldoria: Living Realms is an AI-powered tabletop role-playing game. An AI Dungeon Master narrates your story in turns. Some plans include scene illustrations, portrait previews and voice narration.
 
 ### 2. Plans and prices (from the product catalog, Dec 14, 2026)
-Free play: guests get 4 turns in total. Paid plans refill every calendar month.
+Free play: guests get 4 turns in total, and signed-in free accounts get 12 turns each day. Paid plans refill every calendar month.
 | Plan | Per month | Per year (10 months billed) | AI turns per month | Scenes | Portraits | Unused-turn rollover |
 |---|---|---|---|---|---|---|
 | Adventurer | $22 | $220 | 200 | 0 | 0 | 0% |

@@ -49,16 +49,7 @@ describe("pricing and paywall display", () => {
   it("adds the ValidatedHire product line to the site footer", () => {
     const footer = read("components/legal/site-footer.tsx")
     expect(footer).toContain("A ValidatedHire product")
-  })
-
-  it("lets an unverified account resend the verification email", () => {
-    const client = read("app/account/account-client.tsx")
-    expect(client).toMatch(/Resend verification email/)
-    expect(client).toMatch(/authClient\.sendVerificationEmail/)
-    expect(client).toMatch(/VERIFY_RESEND_COOLDOWN_SEC = 60/)
-    expect(client).toMatch(/sessionStorage/)
-    expect(client).toMatch(/Verification email sent/)
-    expect(client).toMatch(/!emailVerified/)
+    expect(footer).toMatch(/min-h-11 min-w-11/)
   })
 
   it("shows the annual billed price on Account for yearly plans", () => {
