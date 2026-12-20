@@ -10,8 +10,15 @@ import { buildExplorePromptBlock } from "@/lib/game/explore/explore-prompt-block
 import { sceneForRenderer } from "@/lib/game/explore/hotspot-overlays"
 import { getExploreSceneByLocationId } from "@/lib/game/explore/load-scenes"
 import { mergeExploreIntoStoryMemory } from "@/lib/game/explore/merge-explore-memory"
-import { commitHarborDoorArrivalInMemory, confirmMapArrivalInMemory } from "@/lib/game/explore/travel-resolve"
+import {
+  commitHarborDoorArrivalInMemory,
+  commitResolvedExploreArrival,
+  confirmMapArrivalInMemory,
+  type ResolvedExploreArrival,
+} from "@/lib/game/explore/travel-resolve"
+import { completeOpeningScene } from "@/lib/game/quests/opening-complete"
 import { locationById, resolveLocationId } from "@/lib/game/locations"
+import { sameLocationId } from "@/lib/game/location-id"
 import { settleAuthoredTurnOnSave } from "@/lib/game/quests/settle-turn"
 import { creditQuestCompletions } from "@/lib/game/quests/completion-credit"
 import { readQuestFlags } from "@/lib/game/quests/progress"
@@ -1159,6 +1166,51 @@ async function settleHarborDoorHere(sessionId: string, playerId: string, userId:
   })
 }
 
+async function persistOpeningCompletion(sessionId: string): Promise<void> {
+  const [row] = await db
+    .select({ story_memory: gameSessions.story_memory })
+    .from(gameSessions)
+    .where(eq(gameSessions.id, sessionId))
+    .limit(1)
+  if (!row) return
+  const fallback = createEmptyStoryMemory({ pronouns: "they/them", loveInterest: "anyone" })
+  const memory = storyMemoryFromDb(row.story_memory, fallback)
+  const next = completeOpeningScene(memory)
+  await db
+    .update(gameSessions)
+    .set({ story_memory: next as unknown as Record<string, unknown>, updated_at: new Date() })
+    .where(eq(gameSessions.id, sessionId))
+}
+
+async function commitExploreArrivalForTurn(
+  sessionId: string,
+  playerId: string,
+  arrival: ResolvedExploreArrival,
+): Promise<string | undefined> {
+  const [session] = await db
+    .select({ story_memory: gameSessions.story_memory })
+    .from(gameSessions)
+    .where(eq(gameSessions.id, sessionId))
+    .limit(1)
+  if (!session) return undefined
+  const before = (session.story_memory ?? {}) as Record<string, unknown>
+  const next = commitResolvedExploreArrival(before, arrival)
+  const label = typeof next.location === "string" ? next.location : undefined
+  const beforeWorld = before.world && typeof before.world === "object" ? (before.world as Record<string, unknown>) : {}
+  const nextWorld = next.world && typeof next.world === "object" ? (next.world as Record<string, unknown>) : {}
+  if (beforeWorld.currentLocationId === nextWorld.currentLocationId && before.location === next.location) {
+    return label
+  }
+  await db
+    .update(gameSessions)
+    .set({ story_memory: next, updated_at: new Date() })
+    .where(eq(gameSessions.id, sessionId))
+  if (label) {
+    await db.update(players).set({ location: label, updated_at: new Date() }).where(eq(players.id, playerId))
+  }
+  return label
+}
+
 async function processPlayerAction(
   session_id: string,
   action: string,
@@ -1273,6 +1325,7 @@ async function processPlayerAction(
   })
   const effectiveNsfw = narrationContent.contentMode === "mature"
 
+  let pendingArrival: ResolvedExploreArrival | undefined
   if (opts.exploreTurn && !isDiceResult) {
     const parsed = exploreActionRequestSchema.safeParse(opts.exploreTurn)
     if (!parsed.success) throw new Error("EXPLORE_REFUSED")
@@ -1284,6 +1337,21 @@ async function processPlayerAction(
       allowMature: effectiveNsfw,
     })
     if (!validation.ok) throw new Error("EXPLORE_REFUSED")
+    if (parsed.data.action.verb === "travel" && parsed.data.action.target?.kind === "location") {
+      pendingArrival = {
+        verb: "travel",
+        fromLocationId: parsed.data.locationId,
+        toLocationId: parsed.data.action.target.id,
+        mode: parsed.data.action.choiceId === "fast" ? "fast" : "walk",
+      }
+    } else if (parsed.data.action.verb === "go_through" && parsed.data.action.target?.id) {
+      pendingArrival = {
+        verb: "go_through",
+        fromLocationId: parsed.data.locationId,
+        hotspotId: parsed.data.action.target.id,
+        scene,
+      }
+    }
     dmAction = buildExploreCanonicalSentence(scene, parsed.data.action, validation.hotspot)
     exploreVolatile = buildExplorePromptBlock({
       scene,
@@ -1388,6 +1456,16 @@ async function processPlayerAction(
   const choice =
     staked?.text && staked.stake != null ? { stake: staked.stake, text: staked.text } : undefined
   const actionForDm = choice?.text ?? dmAction
+  if (pendingArrival && !isDiceResult) {
+    const arrived = await commitExploreArrivalForTurn(session_id, player.id, pendingArrival)
+    if (arrived) player.location = arrived
+    const [moved] = await db
+      .select({ story_memory: gameSessions.story_memory })
+      .from(gameSessions)
+      .where(eq(gameSessions.id, session_id))
+      .limit(1)
+    if (moved) session.story_memory = moved.story_memory
+  }
   const turnStamp = isDiceResult ? undefined : await captureTurnSnapshot(session_id, player.id, choice, tide)
 
   // Record the action in audit log (token usage + actual model filled in
@@ -2027,6 +2105,8 @@ async function processPlayerAction(
         ],
       },
     )
+  } else if (isDiceResult) {
+    await settleQuestAfterDiceTurn(session_id, player.id, actionForDm, parsed.canonTags.quests)
   }
 
   // Context budget: fold older events into the rolling summary when enough
@@ -2069,6 +2149,7 @@ export async function prepareGameStoryOpening(
     .where(and(eq(gameEvents.session_id, session_id), eq(gameEvents.event_type, "narration")))
     .limit(1)
   if (existingNarration && storedNarrationHasContent(existingNarration.message)) {
+    await persistOpeningCompletion(session_id)
     const [p] = await db.select({ character_name: players.character_name }).from(players).where(eq(players.session_id, session_id)).limit(1)
     return { heroName: p?.character_name ?? "Hero", hasOpening: true }
   }
@@ -2369,6 +2450,45 @@ async function insertCatalogGrants(
   }
 }
 
+/** Dice follow-ups have no turn snapshot, so quest checks settle here instead. */
+async function settleQuestAfterDiceTurn(
+  sessionId: string,
+  playerId: string,
+  playerAction: string,
+  questTags: { questId: string; stepId: string }[],
+): Promise<void> {
+  const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, sessionId)).limit(1)
+  const [actor] = await db
+    .select()
+    .from(players)
+    .where(and(eq(players.session_id, sessionId), eq(players.id, playerId)))
+    .limit(1)
+  if (!session || !actor) return
+  const fallback = createEmptyStoryMemory({ pronouns: "they/them", loveInterest: "anyone" })
+  const memory = storyMemoryFromDb(session.story_memory, fallback)
+  const settled = settleAuthoredTurnOnSave(memory, {
+    locationId:
+      resolveLocationId(memory.world?.currentLocationId) ??
+      resolveLocationId(memory.scene?.where) ??
+      resolveLocationId(actor.location) ??
+      "loc_harbor_docks",
+    turn: memory.facts?.length ?? 0,
+    presentNpcIds: presentNpcIdsFromMemory(memory),
+    storyItemIds: memory.heldItemIds ?? [],
+    flags: readQuestFlags(memory),
+    lastChoiceText: playerAction,
+    questTags,
+  })
+  const credited = creditQuestCompletions(settled.memory, settled.completions)
+  await db
+    .update(gameSessions)
+    .set({
+      story_memory: credited.memory as unknown as Record<string, unknown>,
+      updated_at: new Date(),
+    })
+    .where(eq(gameSessions.id, sessionId))
+}
+
 async function persistStoryMemoryAfterTurn(
   session_id: string,
   playerAction: string,
@@ -2575,6 +2695,11 @@ async function persistStoryMemoryAfterTurn(
         timeOfDay: updated.scene?.timeOfDay,
         regionId: undefined,
         roomId: updated.world?.currentRoomId,
+        lastChoiceText: playerAction,
+        questTags: canonValidation.accepted.quests.map((tag) => ({
+          questId: tag.questId,
+          stepId: tag.stepId,
+        })),
       })
       updated = withCanon(settled.memory)
       const questItemIds = settled.itemGrants
@@ -2589,7 +2714,12 @@ async function persistStoryMemoryAfterTurn(
         ...(freshRow.story_memory as Record<string, unknown>),
         ...(updated as unknown as Record<string, unknown>),
       }
+      const heldLocation = resolveLocationId(freshMemory.world?.currentLocationId)
+      const sceneLocation = resolveLocationId(freshMemory.scene?.where)
       if (arrivalLocId) storyPayload = confirmMapArrivalInMemory(storyPayload, arrivalLocId)
+      else if (heldLocation && (!sceneLocation || !sameLocationId(heldLocation, sceneLocation))) {
+        storyPayload = confirmMapArrivalInMemory(storyPayload, heldLocation)
+      }
       await tx.update(gameSessions)
         .set({ story_memory: storyPayload, updated_at: new Date() })
         .where(eq(gameSessions.id, session_id))
@@ -2688,7 +2818,10 @@ async function ensureGameStoryInitialized(
     .where(and(eq(gameEvents.session_id, session_id), eq(gameEvents.event_type, "narration")))
     .limit(1)
   if (existingNarration) {
-    if (storedNarrationHasContent(existingNarration.message)) return
+    if (storedNarrationHasContent(existingNarration.message)) {
+      await persistOpeningCompletion(session_id)
+      return
+    }
     await db.delete(gameEvents).where(eq(gameEvents.id, existingNarration.id))
   }
 
@@ -2803,11 +2936,13 @@ async function ensureGameStoryInitialized(
         "narration",
         encodeNarrationMessage(authored.sceneAndDialogue, authored.choices),
       )
+      await persistOpeningCompletion(session_id)
       streamOpts?.onNarrationReady?.()
       return
     } catch (err) {
       logger.warn("harbor_opening_persist_failed", { sessionId: session_id, err: String(err) })
       await addGameEvent(session_id, "narration", harborOpeningFallback(harborPort))
+      await persistOpeningCompletion(session_id)
       streamOpts?.onNarrationReady?.()
       return
     }
@@ -2896,6 +3031,7 @@ ${sceneLine}${loveHint} ${
         "narration",
         encodeNarrationMessage(recoveredOpening.narration, recoveredOpening.choices),
       )
+      await persistOpeningCompletion(session_id)
       await addGameEvent(
         session_id,
         "system",
@@ -2913,6 +3049,7 @@ ${sceneLine}${loveHint} ${
           "narration",
           encodeNarrationMessage(recoveredOpening.narration, recoveredOpening.choices),
         )
+        await persistOpeningCompletion(session_id)
         return
       }
     }
@@ -2928,6 +3065,7 @@ ${sceneLine}${loveHint} ${
         "narration",
         encodeNarrationMessage(recoveredOpening.narration, recoveredOpening.choices),
       )
+      await persistOpeningCompletion(session_id)
       await addGameEvent(
         session_id,
         "system",
@@ -3011,6 +3149,7 @@ ${sceneLine}${loveHint} ${
       "narration",
       encodeNarrationMessage(recoveredOpening.narration, recoveredOpening.choices),
     )
+    await persistOpeningCompletion(session_id)
     streamOpts?.onNarrationReady?.()
     if (aiUnconfigured) {
       await addGameEvent(

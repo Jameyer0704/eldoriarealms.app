@@ -1,3 +1,4 @@
+import type { ExploreScene } from "@/lib/game/explore/schema"
 import type { LocationId } from "@/lib/game/locations"
 import { locationById, resolveLocationId } from "@/lib/game/locations"
 import { aliasLocationId, sameLocationId } from "@/lib/game/location-id"
@@ -78,8 +79,13 @@ export function readExploreTravelWorldState(
   }
 
   const questFlags = new Set<string>()
-  if (isRecord(memory?.questFlags)) {
-    for (const [key, value] of Object.entries(memory.questFlags)) {
+  const rawFlags = memory?.questFlags
+  if (Array.isArray(rawFlags)) {
+    for (const flag of rawFlags) {
+      if (typeof flag === "string" && flag) questFlags.add(flag)
+    }
+  } else if (isRecord(rawFlags)) {
+    for (const [key, value] of Object.entries(rawFlags)) {
       if (value) questFlags.add(key)
     }
   }
@@ -322,6 +328,85 @@ export function commitHarborDoorArrivalInMemory(
     return { ...memory, scene, location: destination }
   }
   return confirmMapArrivalInMemory(memory, resolved)
+}
+
+export interface ResolvedExploreArrival {
+  verb: "travel" | "go_through"
+  fromLocationId: string
+  toLocationId?: string
+  hotspotId?: string
+  mode?: "walk" | "fast"
+  scene?: ExploreScene
+}
+
+function currentTravelId(memory: Record<string, unknown>, fallback: string): LocationId {
+  const world = isRecord(memory.world) ? memory.world : {}
+  const raw =
+    (typeof world.currentLocationId === "string" && world.currentLocationId) ||
+    (typeof memory.location === "string" && memory.location) ||
+    fallback
+  return (resolveLocationId(raw) ?? raw) as LocationId
+}
+
+function commitTravelNow(
+  memory: Record<string, unknown>,
+  result: Extract<TravelResult, { ok: true }>,
+): Record<string, unknown> {
+  const applied = applyTravelToMemory(memory, { ...result, storyTurns: 0, skippedTravelEvent: true })
+  return confirmMapArrivalInMemory(applied, result.to)
+}
+
+/**
+ * Commit a validated map Travel or Go through as soon as the move resolves.
+ * Narration happens afterwards, so a failed narrator cannot leave the hero behind.
+ */
+export function commitResolvedExploreArrival(
+  memory: Record<string, unknown>,
+  input: ResolvedExploreArrival,
+): Record<string, unknown> {
+  const from = currentTravelId(memory, input.fromLocationId)
+  if (input.verb === "travel") {
+    const to = (resolveLocationId(input.toLocationId) ?? input.toLocationId) as LocationId | undefined
+    if (!to) return memory
+    if (from === to || sameLocationId(from, to)) return confirmMapArrivalInMemory(memory, to)
+    const state = readExploreTravelWorldState(memory, from)
+    const result = resolveTravel({ from, to, mode: input.mode ?? "walk" }, state, memory)
+    if (!result.ok) return memory
+    return commitTravelNow(memory, result)
+  }
+
+  const exit = input.scene?.exits.find((row) => row.hotspotId === input.hotspotId)
+  if (!exit) return memory
+  if (exit.lockedUntil && !hasQuestFlag(memory, exit.lockedUntil)) return memory
+  if (exit.hidden && exit.revealFlag && !hasQuestFlag(memory, exit.revealFlag)) return memory
+  const to = (resolveLocationId(exit.to) ?? exit.to) as LocationId
+  if (from === to || sameLocationId(from, to)) return confirmMapArrivalInMemory(memory, to)
+  const state = readExploreTravelWorldState(memory, from)
+  const walked = resolveTravel({ from, to, mode: "walk" }, state, memory)
+  if (walked.ok) return commitTravelNow(memory, walked)
+  try {
+    return confirmMapArrivalInMemory(memory, to)
+  } catch {
+    return memory
+  }
+}
+
+/** A failed narration restores the turn snapshot, except a travel arrival already committed. */
+export function preserveArrivalAfterNarrationFailure(
+  snapshot: Record<string, unknown>,
+  committed: Record<string, unknown>,
+): Record<string, unknown> {
+  const before = currentTravelId(snapshot, "")
+  const after = currentTravelId(committed, "")
+  if (!after || after === before || sameLocationId(before, after)) return snapshot
+  const kept = confirmMapArrivalInMemory(snapshot, after)
+  return {
+    ...kept,
+    ...(isRecord(committed.world) ? { world: committed.world } : {}),
+    ...(isRecord(committed.explore) ? { explore: committed.explore } : {}),
+    ...(committed.placeVisits !== undefined ? { placeVisits: committed.placeVisits } : {}),
+    ...(committed.clock !== undefined ? { clock: committed.clock } : {}),
+  }
 }
 
 export function edgeStoryTurnCost(from: LocationId, to: LocationId, memory: Record<string, unknown> | null): 0 | 1 {

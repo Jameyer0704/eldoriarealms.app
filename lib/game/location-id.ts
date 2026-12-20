@@ -7,6 +7,20 @@
 
 const LOC_PREFIX = /^loc[-_]/i
 
+/** Content-batch road ids have no loc- prefix. Hyphenated form is canonical. */
+const CONTENT_ROAD_IDS = new Set([
+  "silvergale-road",
+  "frosthold-road",
+  "emberforge-road",
+  "silkwood-road",
+  "ashbound-road",
+])
+
+function contentRoadId(raw: string): string | undefined {
+  const hyphenated = raw.trim().toLowerCase().replaceAll("_", "-")
+  return CONTENT_ROAD_IDS.has(hyphenated) ? hyphenated : undefined
+}
+
 /** Content-pack hotspot ids. Runtime sidecar ids stay on `canonicalHotspotId`. */
 const CONTENT_HOTSPOT_ID_ALIASES: Record<string, string> = {
   "hs-ysra": "hs-npc-ysra-venn",
@@ -28,7 +42,10 @@ export function toLegacy(raw: string | null | undefined): string | undefined {
 export function canonicalLocationId(raw: string | null | undefined): string | undefined {
   if (!raw) return undefined
   const trimmed = raw.trim()
-  if (!trimmed || !LOC_PREFIX.test(trimmed)) return undefined
+  if (!trimmed) return undefined
+  const road = contentRoadId(trimmed)
+  if (road) return road
+  if (!LOC_PREFIX.test(trimmed)) return undefined
   return trimmed.toLowerCase().replaceAll("_", "-")
 }
 

@@ -1,7 +1,7 @@
 import type { NpcEventKind, RomanceStage } from "@/lib/game/bonds/types"
 import type { ExploreCondition } from "@/lib/game/explore/schema"
 import type { TimeOfDay } from "@/lib/game/world-clock"
-import { toLegacy } from "@/lib/game/location-id"
+import { toCanonical, toLegacy } from "@/lib/game/location-id"
 
 export type LocationId =
   | "loc_harbor_docks"
@@ -791,6 +791,8 @@ export function resolveLocationId(raw: string | null | undefined): LocationId | 
   if (!raw) return undefined
   const legacy = toLegacy(raw)
   if (legacy && byId.has(legacy as LocationId)) return legacy as LocationId
+  const road = toCanonical(raw)
+  if (road && road.endsWith("-road") && !road.startsWith("loc-")) return road as LocationId
   const exact = exactLocation(raw)
   if (exact) return exact.id
   const hub = regionHubLocationId(raw)
