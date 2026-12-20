@@ -17,11 +17,12 @@ import { estimateAiCallCostMicrocents } from "@/lib/billing/ai-cost-rates"
 import { recordAiCall } from "@/lib/billing/quota"
 import { evaluateSpendBreaker } from "@/lib/billing/spend-breaker"
 import { dayStartUtc } from "@/lib/billing/quota-math"
-import { getAuthSession } from "@/lib/auth"
+import { getAuthSession, isAdultUserId } from "@/lib/auth"
 import { rejectCrossOrigin } from "@/lib/security/origin"
 import { db } from "@/lib/db/index"
 import { aiAuditLog } from "@/lib/db/schema"
 import { and, eq, gte, isNull, sql } from "drizzle-orm"
+import { readStaticArtForKey } from "@/lib/art/static-art"
 
 export const maxDuration = 120
 
@@ -49,6 +50,36 @@ function ifNoneMatchMatches(req: Request, etag: string): boolean {
   const header = req.headers.get("if-none-match")
   if (!header) return false
   return header.split(",").some((part) => part.trim() === etag)
+}
+
+async function serveArtBytes(
+  req: Request,
+  payload: { bytes: Buffer; contentType: string },
+  immutable: boolean,
+): Promise<Response> {
+  const headers = artImageCacheHeaders(payload.contentType, payload.bytes, immutable)
+  if (immutable && ifNoneMatchMatches(req, artEntityTag(payload.bytes))) {
+    return new Response(null, { status: 304, headers })
+  }
+  return new Response(new Uint8Array(payload.bytes), { status: 200, headers })
+}
+
+/** Cached, generated, or static library art as image bytes. */
+async function serveStaticLibraryArt(req: Request, key: string): Promise<Response> {
+  const source = await readStaticArtForKey(key)
+  if (!source) {
+    return Response.json({ error: "Art unavailable" }, { status: 503 })
+  }
+  const payload = await optimizeArtBytesForDelivery(source.bytes, source.contentType)
+  return serveArtBytes(req, payload, true)
+}
+
+async function signedInAdultMayGenerate(userId: string): Promise<boolean> {
+  try {
+    return await isAdultUserId(userId)
+  } catch {
+    return false
+  }
 }
 
 export async function GET(req: Request, ctx: { params: Promise<{ assetKey: string }> }) {
@@ -91,6 +122,10 @@ export async function GET(req: Request, ctx: { params: Promise<{ assetKey: strin
       return Response.json({ error: "Sign in required", code: "AUTH_REQUIRED" }, { status: 401 })
     }
     userId = authSession.user.id
+    // Under-18 and unknown-age accounts get static/cached art only.
+    if (!(await signedInAdultMayGenerate(userId))) {
+      return serveStaticLibraryArt(req, key)
+    }
     const used = await countLibraryArtToday(userId)
     const cap = LIBRARY_ART_DAILY_CAP
     if (!libraryArtGenerationAllowed({ used, cap })) {
@@ -142,10 +177,5 @@ export async function GET(req: Request, ctx: { params: Promise<{ assetKey: strin
     return Response.json({ error: "Art unavailable" }, { status: 503 })
   }
 
-  const headers = artImageCacheHeaders(payload.contentType, payload.bytes, payload.immutable)
-  if (payload.immutable && ifNoneMatchMatches(req, artEntityTag(payload.bytes))) {
-    return new Response(null, { status: 304, headers })
-  }
-
-  return new Response(new Uint8Array(payload.bytes), { status: 200, headers })
+  return serveArtBytes(req, payload, payload.immutable)
 }
