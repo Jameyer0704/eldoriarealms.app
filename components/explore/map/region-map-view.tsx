@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import type { LocationId } from "@/lib/game/locations"
+import { sameLocationId } from "@/lib/game/location-id"
 import { hasQuestFlag } from "@/lib/game/location-presence"
 import type { ExploreTravelWorldState, RegionMapModel } from "@/lib/game/explore/travel-types"
 import {
@@ -60,10 +61,23 @@ export function RegionMapView({
     [model.nodes],
   )
 
+  const nodeFor = (id: string | null | undefined) => {
+    if (!id) return null
+    return (
+      nodesById.get(id) ??
+      model.nodes.find((node) => sameLocationId(String(node.id), id)) ??
+      null
+    )
+  }
+
   const selection =
-    (selectedId && nodesById.get(selectedId)) ??
-    nodesById.get(state.currentLocationId) ??
+    nodeFor(selectedId) ??
+    nodeFor(state.currentLocationId) ??
     null
+  const selectionIsCurrent = Boolean(
+    selection && sameLocationId(String(selection.id), state.currentLocationId),
+  )
+  const [enterNotice, setEnterNotice] = React.useState<string | null>(null)
 
   const width = 360
   const height = 240
@@ -102,7 +116,7 @@ export function RegionMapView({
 
   const canWalk =
     Boolean(selection) &&
-    selection!.id !== state.currentLocationId &&
+    !selectionIsCurrent &&
     selection!.kind === "location" &&
     Boolean(walkEdge) &&
     !walkLocked &&
@@ -115,7 +129,7 @@ export function RegionMapView({
 
   const canFast =
     Boolean(selection) &&
-    selection!.id !== state.currentLocationId &&
+    !selectionIsCurrent &&
     selection!.kind === "location" &&
     visits >= 1 &&
     state.discoveredLocationIds.has(selection!.id as LocationId) &&
@@ -138,6 +152,12 @@ export function RegionMapView({
         <p className={styles.mapTitle}>Map</p>
         <h2 className={styles.regionTitle}>{model.title}</h2>
       </header>
+      <ul className={styles.legend} aria-label="Map legend">
+        <li>Current location</li>
+        <li>Open</li>
+        <li>Locked</li>
+        <li>Undiscovered</li>
+      </ul>
       <div className={styles.chart} role="group" aria-label="Region map">
         <div className={styles.atlas} aria-hidden />
         <div className={styles.vignette} aria-hidden />
@@ -154,7 +174,7 @@ export function RegionMapView({
               name={node.name}
               kind={node.kind}
               state={node.state}
-              selected={selection?.id === node.id}
+              selected={Boolean(selection && sameLocationId(String(selection.id), String(node.id)))}
               tracked={decor?.tracked}
               romancePresent={decor?.romancePresent}
               style={{
@@ -170,15 +190,19 @@ export function RegionMapView({
         <div className={styles.card} aria-label={`Destination: ${selection.name}`}>
           <p className={styles.cardHint} aria-live="polite">
             <strong>{selection.name}</strong>{hint && ` · ${hint}`}
+            {enterNotice ? ` · ${enterNotice}` : ""}
           </p>
           <div className={styles.actions}>
-            {selection.id === state.currentLocationId ? (
+            {selectionIsCurrent ? (
               <button
                 type="button"
                 className={`${styles.actionButton} ${styles.actionPrimary}`}
-                onClick={() => onEnter?.(selection.id as LocationId)}
+                onClick={() => {
+                  setEnterNotice(`Entering ${selection.name}.`)
+                  onEnter?.(selection.id as LocationId)
+                }}
               >
-                Enter
+                Enter {selection.name}
               </button>
             ) : null}
             <button

@@ -138,12 +138,25 @@
   color: var(--map-ivory);
 }
 
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: 0;
+  padding: 0 16px 8px;
+  list-style: none;
+  color: var(--map-muted);
+  font-family: var(--font-outfit, Outfit, system-ui), sans-serif;
+  font-size: 12px;
+  line-height: 1.3;
+}
+
 .markerLabel {
   position: absolute;
   top: calc(100% - 4px);
   width: max-content;
   pointer-events: none;
-  max-width: 14ch;
+  max-width: 18ch;
   padding: 3px 6px;
   border-radius: 999px;
   background: var(--map-glass);
@@ -251,8 +264,18 @@
 
 /* The board already reserves space for the sheet header and home indicator. */
 @media (max-width: 767px) {
-  .shell:not(.sheet) { min-height: min(60dvh, 32rem); }
-  .shell:not(.sheet) .card { padding-bottom: 12px; }
+  .shell:not(.sheet) { min-height: 0; }
+  .shell:not(.sheet) .chart {
+    flex: 0 0 auto;
+    min-height: 140px;
+    height: 148px;
+  }
+  .shell:not(.sheet) .card {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    padding-bottom: 12px;
+  }
 }
 
 .actions {

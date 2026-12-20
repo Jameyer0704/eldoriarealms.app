@@ -19,6 +19,8 @@ describe("explore stage markup", () => {
     expect(stage).toMatch(/ExploreStage/)
     expect(stage).toMatch(/ExploreAvatar/)
     expect(stage).toMatch(/Explore\s*\/\s*Read|Explore[\s\S]*Read/)
+    expect(stage).toMatch(/Reading \$\{placeTitle\}/)
+    expect(stage).toMatch(/Exploring \$\{placeTitle\}/)
     expect(stage).toMatch(/composerFocused/)
 
     const avatar = read("components/explore/explore-avatar.tsx")

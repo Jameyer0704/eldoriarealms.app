@@ -5,6 +5,16 @@
 
 const LOC_PREFIX = /^loc[-_]/i
 
+/** Hyphenated id used by explore scenes and content packs. */
+export function toCanonical(raw: string | null | undefined): string | undefined {
+  return canonicalLocationId(raw)
+}
+
+/** Underscore id used by the location graph and saved world state. */
+export function toLegacy(raw: string | null | undefined): string | undefined {
+  return aliasLocationId(raw)
+}
+
 export function canonicalLocationId(raw: string | null | undefined): string | undefined {
   if (!raw) return undefined
   const trimmed = raw.trim()

@@ -18,6 +18,8 @@ import { buildReaderJournal } from "@/lib/game/adventure-journal"
 import {
   aliasLocationId,
   canonicalLocationId,
+  toCanonical,
+  toLegacy,
   lookupByLocationId,
 } from "@/lib/game/location-id"
 import { resolveLocationId } from "@/lib/game/locations"
@@ -85,6 +87,8 @@ describe("P0-2 location id aliases", () => {
     expect(canonicalLocationId("loc-lantern-lark")).toBe("loc-lantern-lark")
     expect(aliasLocationId("loc-lantern-lark")).toBe("loc_lantern_lark")
     expect(aliasLocationId("loc_harbor_docks")).toBe("loc_harbor_docks")
+    expect(toCanonical("loc_lantern_lark")).toBe("loc-lantern-lark")
+    expect(toLegacy("loc-lantern-lark")).toBe("loc_lantern_lark")
   })
 
   it("looks up a real pack scene from a hyphenated exit id", () => {

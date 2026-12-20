@@ -107,9 +107,20 @@ export function ToolPanelBody({
         />
       )}
       {content === "map" && (
-        <div className="min-h-0 flex-1 overflow-y-auto bg-[#0b2031] p-3">
+        <div className="min-h-0 flex-1 overflow-y-auto bg-[#0b2031] p-3" data-testid="world-map-panel">
+          <TravelGuide
+            key={`${currentLocation}-destinations`}
+            part="destinations"
+            hero={currentPlayer.character_name || "Hero"}
+            location={currentLocation}
+            look={character?.harborLook}
+            ancestry={character?.appearance?.lineage}
+            inventory={playerItems}
+            blocked={travelDisabled}
+            travel={onTravel}
+          />
           {exploreRegionMap ? (
-            <div className="mb-4">
+            <div className="mt-3">
               <RegionMapView
                 state={readExploreTravelWorldState(
                   storyMemory,
@@ -126,16 +137,19 @@ export function ToolPanelBody({
               />
             </div>
           ) : null}
-          <TravelGuide
-            key={currentLocation}
-            hero={currentPlayer.character_name || "Hero"}
-            location={currentLocation}
-            look={character?.harborLook}
-            ancestry={character?.appearance?.lineage}
-            inventory={playerItems}
-            blocked={travelDisabled}
-            travel={onTravel}
-          />
+          <div className="mt-3">
+            <TravelGuide
+              key={`${currentLocation}-details`}
+              part="details"
+              hero={currentPlayer.character_name || "Hero"}
+              location={currentLocation}
+              look={character?.harborLook}
+              ancestry={character?.appearance?.lineage}
+              inventory={playerItems}
+              blocked={travelDisabled}
+              travel={onTravel}
+            />
+          </div>
           <details className="mt-2 border-t border-amber-200/30">
             <summary className="min-h-11 cursor-pointer py-3 text-amber-100">Landmarks & discovered places</summary>
             <WorldMap

@@ -39,22 +39,21 @@ export function readExploreTravelWorldState(
         }
       : { day: 1, time: "dusk" as const }
 
+  const currentId = resolveLocationId(currentLocationId) ?? currentLocationId
   const discovered = new Set<LocationId>()
-  discovered.add(currentLocationId)
+  discovered.add(currentId)
+  const rememberPlace = (raw: string) => {
+    const resolved = resolveLocationId(raw)
+    if (resolved) discovered.add(resolved)
+  }
   if (isRecord(memory?.world) && Array.isArray(memory.world.discoveredLocationIds)) {
     for (const id of memory.world.discoveredLocationIds) {
-      if (typeof id === "string") {
-        const resolved = id as LocationId
-        discovered.add(resolved)
-      }
+      if (typeof id === "string") rememberPlace(id)
     }
   }
   if (Array.isArray(memory?.places)) {
     for (const place of memory.places) {
-      if (typeof place === "string") {
-        const id = place as LocationId
-        discovered.add(id)
-      }
+      if (typeof place === "string") rememberPlace(place)
     }
   }
 
@@ -63,11 +62,17 @@ export function readExploreTravelWorldState(
   if (isRecord(visitsRaw)) {
     for (const [key, value] of Object.entries(visitsRaw)) {
       if (!isRecord(value)) continue
+      const resolved = resolveLocationId(key)
+      if (!resolved) continue
       const visits = typeof value.visits === "number" ? value.visits : 0
-      placeVisits.set(key as LocationId, {
-        visits,
-        lastTurn: typeof value.lastTurn === "number" ? value.lastTurn : undefined,
-        memory: typeof value.memory === "string" ? value.memory : undefined,
+      const previous = placeVisits.get(resolved)
+      placeVisits.set(resolved, {
+        visits: Math.max(previous?.visits ?? 0, visits),
+        lastTurn:
+          typeof value.lastTurn === "number"
+            ? value.lastTurn
+            : previous?.lastTurn,
+        memory: typeof value.memory === "string" ? value.memory : previous?.memory,
       })
     }
   }
@@ -90,10 +95,10 @@ export function readExploreTravelWorldState(
       if (typeof r === "string") reached.add(r as never)
     }
   }
-  reached.add(regionIdForGameLocation(currentLocationId))
+  reached.add(regionIdForGameLocation(currentId))
 
   return {
-    currentLocationId,
+    currentLocationId: currentId,
     discoveredLocationIds: discovered,
     placeVisits,
     questFlags,

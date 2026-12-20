@@ -41,6 +41,7 @@ import {
   type NormPoint,
 } from "@/lib/game/explore/path"
 import { normalizeTimeOfDay } from "@/lib/art/eldoria-plates"
+import { locationById, resolveLocationId } from "@/lib/game/locations"
 import type { ExploreScene, PlayerAction } from "@/lib/game/explore/schema"
 import { ExploreCombatOverlay } from "@/components/explore/combat/explore-combat-overlay"
 import type { ExploreCombatPhase } from "@/lib/game/explore/combat-types"
@@ -298,7 +299,10 @@ export function ExploreStage({
     [avatar.x, avatar.y, scene, walkTo],
   )
 
-  const placeTitle = scene.locationId.replace(/^loc[-_]/, "").replace(/_/g, "-").replace(/-/g, " ")
+  const resolvedPlace = resolveLocationId(scene.locationId)
+  const placeTitle = resolvedPlace
+    ? locationById(resolvedPlace).name
+    : scene.locationId.replace(/^loc[-_]/, "").replace(/_/g, "-").replace(/-/g, " ")
 
   const handlePlateClick = (event: ReactPointerEvent<HTMLButtonElement>) => {
     if (viewMode === "read" || combat?.status === "active") return
@@ -379,7 +383,7 @@ export function ExploreStage({
         <h2 id={headingId} style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0,0,0,0)" }}>
           {placeTitle}
         </h2>
-        <p className={styles.scenePlace} aria-hidden={viewMode !== "explore"}>
+        <p className={styles.scenePlace}>
           {placeTitle}
         </p>
         <div className={styles.viewToggle} role="tablist" aria-label="Scene view">
@@ -403,6 +407,9 @@ export function ExploreStage({
           </button>
         </div>
       </header>
+      <p className={styles.viewStatus} role="status">
+        {viewMode === "read" ? `Reading ${placeTitle}` : `Exploring ${placeTitle}`}
+      </p>
 
       {banner ? <ExploreActionBanner message={banner.text} tone={banner.tone} /> : null}
       <ExploreInventoryBar goldGp={economy.inventory.goldGp} stacks={economy.inventory.stacks} />
@@ -427,7 +434,12 @@ export function ExploreStage({
         }}
         style={{ "--explore-visible-fraction": MOBILE_VISIBLE_PLATE_WIDTH } as CSSProperties}
       >
-        <div className={styles.plateViewport} data-mobile={mobileLayout}>
+        <div
+          className={styles.plateViewport}
+          data-mobile={mobileLayout}
+          hidden={viewMode === "read"}
+          aria-hidden={viewMode === "read"}
+        >
           <div className={styles.plateInner} style={{ transform: cameraTransform }}>
             <ExplorePlate scene={scene} timeOfDay={ctx.time} parallax={parallax} />
             <button type="button" className={styles.walkPlane} aria-label="Walk in scene" onClick={handlePlateClick} />
@@ -520,8 +532,9 @@ export function ExploreStage({
 
         <div
           className={styles.dpad}
-          data-visible={dpadVisible && combat?.status !== "active" ? "true" : "false"}
+          data-visible={viewMode === "explore" && dpadVisible && combat?.status !== "active" ? "true" : "false"}
           aria-label="Movement pad"
+          hidden={viewMode === "read"}
         >
           <span />
           <button type="button" className={styles.dpadButton} aria-label="Walk up" onClick={() => stepByCell(0, -1)}>
@@ -538,29 +551,30 @@ export function ExploreStage({
             →
           </button>
         </div>
+        {viewMode === "read" ? (
+          <div className={styles.readPanel} role="list" aria-label={`Actions in ${placeTitle}`}>
+            <p className={styles.readHeading}>Places and people in {placeTitle}</p>
+            {hotspots.map((hotspot) => {
+              const verbs = radialActionsForHotspot(hotspot.actions as RadialActionVerb[])
+              const verb = verbs[0]
+              if (!verb) return null
+              return (
+                <button
+                  key={hotspot.id}
+                  type="button"
+                  role="listitem"
+                  disabled={actionBlocked}
+                  onClick={() => void runHotspotAction(hotspot, verb, "tap")}
+                >
+                  <span>{hotspot.label}</span>
+                  <span>{radialActionLabel(verb)}</span>
+                </button>
+              )
+            })}
+            {hotspots.length === 0 ? <p>Nothing here to read yet.</p> : null}
+          </div>
+        ) : null}
       </div>
-
-      {viewMode === "read" ? (
-        <div className={styles.readPanel} role="list" aria-label={`Actions in ${placeTitle}`}>
-          {hotspots.map((hotspot) => {
-            const verbs = radialActionsForHotspot(hotspot.actions as RadialActionVerb[])
-            const verb = verbs[0]
-            if (!verb) return null
-            return (
-              <button
-                key={hotspot.id}
-                type="button"
-                role="listitem"
-                disabled={actionBlocked}
-                onClick={() => void runHotspotAction(hotspot, verb, "tap")}
-              >
-                <span>{hotspot.label}</span>
-                <span>{radialActionLabel(verb)}</span>
-              </button>
-            )
-          })}
-        </div>
-      ) : null}
     </section>
   )
 }

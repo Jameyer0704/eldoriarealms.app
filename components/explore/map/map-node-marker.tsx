@@ -3,6 +3,7 @@
 import { MapMarkerIcon } from "@/components/explore/map/map-marker-icon"
 import { markerKindForLocation } from "@/components/explore/map/place-marker-kind"
 import type { MapNodeState } from "@/lib/game/explore/travel-types"
+import { mapNodeDisplayLabel, mapNodeStateLabel } from "@/lib/game/explore/map-node-label"
 import { MapLockIcon } from "@/components/explore/map/map-lock-icon"
 import styles from "@/components/explore/map/region-map.module.css"
 import { cn } from "@/lib/utils"
@@ -33,8 +34,8 @@ export function MapNodeMarker({
   onClick,
 }: MapNodeMarkerProps) {
   const markerKind = markerKindForLocation(id, kind)
-  const showLabel = state !== "undiscovered"
-  const displayLabel = state === "rumored" ? "?" : label.slice(0, 22)
+  const displayLabel = mapNodeDisplayLabel(state, label)
+  const stateLabel = mapNodeStateLabel(state)
 
   return (
     <button
@@ -45,7 +46,7 @@ export function MapNodeMarker({
         selected && styles.markerSelected,
       )}
       style={style}
-      aria-label={`${name}${state === "current" ? ", you are here" : ""}`}
+      aria-label={`${name}, ${stateLabel}`}
       aria-pressed={selected}
       onClick={onClick}
     >
@@ -59,7 +60,7 @@ export function MapNodeMarker({
         {tracked ? <span className={styles.markerQuestPin} aria-hidden /> : null}
         {romancePresent ? <span className={styles.markerRomanceDot} aria-hidden /> : null}
       </span>
-      {showLabel ? <span className={styles.markerLabel}>{displayLabel}</span> : null}
+      <span className={styles.markerLabel}>{displayLabel}</span>
     </button>
   )
 }
