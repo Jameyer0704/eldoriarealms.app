@@ -6,7 +6,8 @@ import { isGuest, requirePlayUser, AuthRequiredError, type RequirePlayUserOption
 import { GUEST_PLAY_COOKIE } from "@/lib/auth/guest-play-cookie"
 import { verifyGuestPlayTicket } from "@/lib/auth/guest-play-ticket"
 import { runWithPlayUserBootstrap } from "@/lib/auth/play-user-store"
-import { redirect } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
+import { isGameSessionAccessDenied } from "@/lib/auth/game-session-access"
 import { GameRoom } from "@/components/game-room"
 import { serializeExploreScenesPack } from "@/lib/game/explore/explore-scenes-pack"
 import { Suspense } from "react"
@@ -36,22 +37,37 @@ function LoadingFallback() {
 
 async function GameContent({ sessionId, playUserId }: { sessionId: string; playUserId: string }) {
   const usPurchasesAllowed = usPurchasesAllowedFromHeaders(await headers())
-  const [session, player, guest, playStreak] = await Promise.all([
-    getGameSession(sessionId, playUserId),
-    getMyPlayer(sessionId, playUserId),
-    isGuest(),
-    readPlayStreakDays(),
-  ])
+  let session: Awaited<ReturnType<typeof getGameSession>>
+  let player: Awaited<ReturnType<typeof getMyPlayer>>
+  let guest: Awaited<ReturnType<typeof isGuest>>
+  let playStreak: Awaited<ReturnType<typeof readPlayStreakDays>>
+  try {
+    ;[session, player, guest, playStreak] = await Promise.all([
+      getGameSession(sessionId, playUserId),
+      getMyPlayer(sessionId, playUserId),
+      isGuest(),
+      readPlayStreakDays(),
+    ])
+  } catch (err) {
+    if (isGameSessionAccessDenied(err)) notFound()
+    throw err
+  }
 
   if (!session) {
-    redirect("/")
+    notFound()
   }
 
   if (!player) {
     redirect(`/join/${sessionId}`)
   }
 
-  const players = await getSessionPlayers(sessionId, playUserId)
+  let players: Awaited<ReturnType<typeof getSessionPlayers>>
+  try {
+    players = await getSessionPlayers(sessionId, playUserId)
+  } catch (err) {
+    if (isGameSessionAccessDenied(err)) notFound()
+    throw err
+  }
 
   const exploreScenesByLocationId = serializeExploreScenesPack()
 
@@ -92,6 +108,16 @@ export default async function GamePage({ params, searchParams }: GamePageProps) 
   return runWithPlayUserBootstrap(playOpts, () => gamePageWithPlayGate(sessionId, playOpts))
 }
 
+async function assertGamePageSessionAccess(sessionId: string, playUserId: string) {
+  try {
+    const session = await getGameSession(sessionId, playUserId)
+    if (!session) notFound()
+  } catch (err) {
+    if (isGameSessionAccessDenied(err)) notFound()
+    throw err
+  }
+}
+
 async function gamePageWithPlayGate(sessionId: string, playOpts: RequirePlayUserOptions | undefined) {
   let playUserId: string
   try {
@@ -100,6 +126,9 @@ async function gamePageWithPlayGate(sessionId: string, playOpts: RequirePlayUser
     if (err instanceof AuthRequiredError) redirect("/")
     throw err
   }
+
+  // Membership is checked before Suspense so a denied session responds 404.
+  await assertGamePageSessionAccess(sessionId, playUserId)
 
   return (
     <Suspense fallback={<LoadingFallback />}>
