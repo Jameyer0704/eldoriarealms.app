@@ -235,6 +235,34 @@
   margin: 0 0 0.5rem;
 }
 
+.actionBanner {
+  margin: 0 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  background: color-mix(in srgb, var(--foreground, #f6ecdc) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--foreground, #f6ecdc) 16%, transparent);
+}
+
+.actionBanner[data-tone="refused"] {
+  border-color: color-mix(in srgb, #f08a80 55%, transparent);
+}
+
+.hotspotMore {
+  position: absolute;
+  z-index: 4;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, #f2be72 70%, transparent);
+  background: rgba(22, 30, 44, 0.78);
+  color: #f6ecdc;
+  font-size: 1.25rem;
+  line-height: 1;
+  transform: translate(-50%, -120%);
+  cursor: pointer;
+}
+
 @media (min-width: 640px) {
   .sceneBand {
     height: 42dvh;

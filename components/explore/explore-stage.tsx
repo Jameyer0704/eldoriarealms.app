@@ -13,8 +13,15 @@ import {
 import { defaultHarborLook } from "@/components/character/harbor-sprite"
 import { ExploreAvatar } from "@/components/explore/explore-avatar"
 import { ExploreNpcActor } from "@/components/explore/explore-npc-actor"
+import { ExploreActionBanner } from "@/components/explore/explore-action-banner"
 import { ExplorePlate } from "@/components/explore/explore-plate"
+import { ExploreRadialMenu } from "@/components/explore/explore-radial-menu"
 import styles from "@/components/explore/explore.module.css"
+import { makeHotspotPlayerAction, submitExplorePlayerAction } from "@/lib/game/explore/action-client"
+import type { ActionResult } from "@/lib/game/explore/action-types"
+import { hotspotTargetKind, isStandAtWalkable } from "@/lib/game/explore/hotspot-target"
+import type { RadialActionVerb } from "@/lib/game/explore/radial-actions"
+import type { ExploreHotspot } from "@/lib/game/explore/schema"
 import { filterHotspotsForView, type ConditionContext } from "@/lib/game/explore/conditions"
 import { mobileCameraOffset } from "@/lib/game/explore/explore-camera"
 import { MOBILE_VISIBLE_PLATE_WIDTH } from "@/lib/game/explore/plate-space"
@@ -26,8 +33,8 @@ import {
   snapToNearestWalkable,
   type NormPoint,
 } from "@/lib/game/explore/path"
-import type { ExploreScene } from "@/lib/game/explore/schema"
 import { normalizeTimeOfDay } from "@/lib/art/eldoria-plates"
+import type { ExploreScene } from "@/lib/game/explore/schema"
 import { useReducedMotion } from "@/hooks/useReducedMotion"
 import { cn } from "@/lib/utils"
 
@@ -42,7 +49,9 @@ export type ExploreStageProps = {
   composerFocused?: boolean
   conditionContext?: Partial<ConditionContext>
   className?: string
+  sessionId?: string
   onArriveAtHotspot?: (hotspotId: string) => void
+  onActionResult?: (result: ActionResult) => void
 }
 
 function defaultContext(partial?: Partial<ConditionContext>): ConditionContext {
@@ -65,7 +74,9 @@ export function ExploreStage({
   composerFocused = false,
   conditionContext,
   className,
+  sessionId = "explore-dev-preview",
   onArriveAtHotspot,
+  onActionResult,
 }: ExploreStageProps) {
   const reducedMotion = useReducedMotion()
   const spawn = initialPosition ?? scene.spawns.default
@@ -78,6 +89,13 @@ export function ExploreStage({
   const [pointer, setPointer] = useState<NormPoint | null>(null)
   const bandRef = useRef<HTMLDivElement>(null)
   const walkToken = useRef(0)
+  const actionInFlight = useRef(false)
+  const lastActionId = useRef<string | null>(null)
+  const [clientTurn, setClientTurn] = useState(0)
+  const [takenLoot, setTakenLoot] = useState<string[]>([])
+  const [radialHotspot, setRadialHotspot] = useState<ExploreHotspot | null>(null)
+  const [banner, setBanner] = useState<{ text: string; tone: "refused" | "hint" | "ok" } | null>(null)
+  const [bandSize, setBandSize] = useState<{ width: number; height: number } | null>(null)
   const headingId = useId()
 
   const isMobile =
@@ -92,7 +110,14 @@ export function ExploreStage({
   }, [])
 
   const ctx = useMemo(() => defaultContext(conditionContext), [conditionContext])
-  const hotspots = useMemo(() => filterHotspotsForView(scene, ctx), [scene, ctx])
+  const hotspots = useMemo(
+    () =>
+      filterHotspotsForView(scene, ctx).filter((h) => {
+        if (h.once && takenLoot.includes(h.id) && (h.type === "loot" || h.type === "container")) return false
+        return isStandAtWalkable(scene, h)
+      }),
+    [scene, ctx, takenLoot],
+  )
 
   const visibleNpcSpawns = useMemo(() => {
     const time = normalizeTimeOfDay(timeOfDay)
@@ -138,12 +163,85 @@ export function ExploreStage({
           window.setTimeout(advance, stepMs)
         } else {
           setWalking(false)
-          if (hotspotId) onArriveAtHotspot?.(hotspotId)
+          if (hotspotId) {
+            onArriveAtHotspot?.(hotspotId)
+            const hs = hotspots.find((h) => h.id === hotspotId)
+            if (hs && bandRef.current) {
+              setBandSize({ width: bandRef.current.clientWidth, height: bandRef.current.clientHeight })
+              setRadialHotspot(hs)
+            }
+          }
         }
       }
       advance()
     },
-    [avatar, mobileLayout, onArriveAtHotspot, reducedMotion, scene.walkable],
+    [hotspots, mobileLayout, onArriveAtHotspot, reducedMotion, scene.walkable],
+  )
+
+  const runHotspotAction = useCallback(
+    async (hotspot: ExploreHotspot, verb: RadialActionVerb, source: "tap" | "radial" = "radial") => {
+      if (actionInFlight.current) return
+      const actionId = crypto.randomUUID()
+      if (lastActionId.current === actionId) return
+      actionInFlight.current = true
+      lastActionId.current = actionId
+      setRadialHotspot(null)
+
+      const action = makeHotspotPlayerAction({
+        sessionId,
+        source,
+        verb,
+        hotspotId: hotspot.id,
+        kind: hotspotTargetKind(hotspot),
+        clientTurn,
+      })
+      action.id = actionId
+
+      try {
+        const result = await submitExplorePlayerAction({
+          action,
+          locationId: scene.locationId,
+          exploreState: { takenLoot, pos: { [scene.locationId]: { x: avatar.x, y: avatar.y } } },
+          conditionContext: {
+            time: ctx.time,
+            allowMature: ctx.allowMature,
+            questFlags: ctx.questFlags,
+          },
+        })
+        onActionResult?.(result)
+        if (result.refused) {
+          setBanner({ text: result.refused.reason, tone: "refused" })
+        } else {
+          setBanner({ text: result.narrationHint, tone: "hint" })
+          for (const effect of result.applied) {
+            if (effect.type === "mark_loot_taken") {
+              setTakenLoot((prev) => (prev.includes(effect.hotspotId) ? prev : [...prev, effect.hotspotId]))
+            }
+            if (effect.type === "move_avatar") {
+              setAvatar({ x: effect.x, y: effect.y })
+            }
+          }
+          setClientTurn((t) => t + 1)
+        }
+      } catch {
+        setBanner({ text: "Something interrupted that action. Try again.", tone: "refused" })
+      } finally {
+        actionInFlight.current = false
+      }
+    },
+    [avatar.x, avatar.y, clientTurn, ctx, onActionResult, scene.locationId, sessionId, takenLoot],
+  )
+
+  const engageHotspot = useCallback(
+    (hotspot: ExploreHotspot) => {
+      if (!isStandAtWalkable(scene, hotspot)) {
+        setBanner({ text: "You cannot reach that from here.", tone: "refused" })
+        return
+      }
+      setRadialHotspot(null)
+      walkTo(hotspot.standAt, hotspot.id)
+    },
+    [scene, walkTo],
   )
 
   const handlePlateClick = (event: ReactPointerEvent<HTMLButtonElement>) => {
@@ -247,6 +345,8 @@ export function ExploreStage({
         </div>
       </header>
 
+      {banner ? <ExploreActionBanner message={banner.text} tone={banner.tone} /> : null}
+
       <div
         ref={bandRef}
         className={styles.sceneBand}
@@ -289,7 +389,14 @@ export function ExploreStage({
                 aria-label={`${hotspot.label}, ${hotspot.type}`}
                 onClick={(e) => {
                   e.stopPropagation()
-                  walkTo(hotspot.standAt, hotspot.id)
+                  engageHotspot(hotspot)
+                }}
+                onContextMenu={(e) => {
+                  e.preventDefault()
+                  if (bandRef.current) {
+                    setBandSize({ width: bandRef.current.clientWidth, height: bandRef.current.clientHeight })
+                    setRadialHotspot(hotspot)
+                  }
                 }}
               />
             ))}
@@ -304,6 +411,16 @@ export function ExploreStage({
             />
           </div>
         </div>
+
+        {radialHotspot && bandSize ? (
+          <ExploreRadialMenu
+            hotspot={radialHotspot}
+            anchorNorm={radialHotspot.standAt}
+            bandSize={bandSize}
+            onSelect={(verb) => void runHotspotAction(radialHotspot, verb)}
+            onClose={() => setRadialHotspot(null)}
+          />
+        ) : null}
 
         <div className={styles.dpad} data-visible={dpadVisible ? "true" : "false"} aria-label="Movement pad">
           <span />
