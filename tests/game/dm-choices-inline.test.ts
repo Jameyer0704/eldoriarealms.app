@@ -41,7 +41,12 @@ describe("inline You could choice fallback", () => {
 
   it("wires latest-beat choice cards to the play action handler", async () => {
     const fs = await import("node:fs")
-    expect(fs.readFileSync("components/game-board.tsx", "utf8")).toMatch(/onChoiceSelect=/)
+    const board = fs.readFileSync("components/game-board.tsx", "utf8")
+    expect(board).toMatch(/onChoiceSelect=/)
+    expect(board).toMatch(/choices=\{\[\.\.\.suggestions\]\}/)
+    const panel = fs.readFileSync("components/hud/narration-panel.tsx", "utf8")
+    expect(panel).toMatch(/choices=\{isLatest \? choices : \[\]\}/)
+    expect(panel).toMatch(/onChoiceSelect=\{isLatest \? onChoiceSelect : undefined\}/)
   })
 
   it("renders scene action buttons outside the closed Options tray", async () => {

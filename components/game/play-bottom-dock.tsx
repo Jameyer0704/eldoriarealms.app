@@ -72,14 +72,6 @@ const items: {
  * Persistent mobile navigation for the play screen. Replaces the header hamburger
  * as the primary way to open character, quests, bag, and map surfaces.
  */
-function scrollQuestJournalIntoView(): void {
-  window.setTimeout(() => {
-    document
-      .getElementById("journal-quests")
-      ?.scrollIntoView({ block: "start", behavior: "smooth" })
-  }, 220)
-}
-
 export function PlayBottomDock(props: PlayBottomDockProps) {
   const { disabled, onAction } = props
 
@@ -90,7 +82,6 @@ export function PlayBottomDock(props: PlayBottomDockProps) {
         return
       }
       onAction({ kind: "drawer", tab: "story", journalTab: "quests" })
-      scrollQuestJournalIntoView()
     }
     registerPlayChromeMobileNav(handler)
     return () => registerPlayChromeMobileNav(null)
@@ -119,7 +110,6 @@ export function PlayBottomDock(props: PlayBottomDockProps) {
             aria-current={active ? "page" : undefined}
             onClick={() => {
               onAction(item.action)
-              if (item.id === "quests") scrollQuestJournalIntoView()
             }}
           >
             <span

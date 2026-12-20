@@ -10,6 +10,8 @@ describe("chapter recap markup", () => {
   it("is an in-flow card with a session dismiss key", () => {
     const src = read("components/game/chapter-recap-card.tsx")
     expect(src).toMatch(/Previously on Eldoria/)
+    expect(src).toMatch(/Previously · /)
+    expect(src).toMatch(/max-h-14/)
     expect(src).toMatch(/Dismiss chapter recap/)
     expect(src).toMatch(/min-h-11/)
     expect(src).toMatch(/min-w-11/)

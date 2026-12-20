@@ -23,6 +23,7 @@
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
   padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: var(--eldoria-cookie-banner-height, 0px);
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-outfit), system-ui, sans-serif;
@@ -247,13 +248,17 @@
 }
 .moves {
   display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: .4rem;
   margin-inline: auto;
   max-width: 48rem;
-  max-height: 15dvh;
-  overflow: auto;
+  overflow: visible;
   padding: .2rem;
+}
+@media (min-width: 48rem) {
+  .moves {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 .moves button {
   min-height: 44px;
@@ -539,6 +544,25 @@
 .narrationSheetPeek {
   flex: 0 0 auto;
 }
+.narrationSheetPeekLog {
+  max-height: 6.5rem;
+  opacity: 1;
+  overflow: hidden;
+  pointer-events: auto;
+}
+.narrationSheetPeekLog :global([data-story-date]),
+.narrationSheetPeekLog :global([data-story-byline]),
+.narrationSheetPeekLog details,
+.narrationSheetPeekLog :global(.story-prose ul) {
+  display: none !important;
+}
+.narrationSheetPeekLog :global([data-story-event="narration"] .story-prose) {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  max-height: 4.8rem;
+}
 .narrationSheetOpen {
   flex: 0 1 min(56dvh, 30rem);
   min-height: min(40dvh, 18rem);
@@ -552,6 +576,11 @@
   border-top: 1px solid #395467;
   background: #0b2031;
   padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (min-width: 48rem) {
+  .bottomDock {
+    display: none;
+  }
 }
 .turnStrip {
   display: flex;
@@ -570,6 +599,14 @@
 }
 .composerWithDock {
   padding-bottom: max(0.35rem, env(safe-area-inset-bottom, 0px));
+}
+.ink .composer .write,
+.composer .write {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background-color: #0e2536;
+  padding-top: 0.35rem;
 }
 @media (min-width: 48rem) {
   .worldChrome {

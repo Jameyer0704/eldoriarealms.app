@@ -51,9 +51,8 @@ export function PlayNarrationSheet({
         id="adventure-log"
         className={cn(
           "min-h-0 min-w-0 flex-1 overflow-hidden",
-          !expanded && "max-h-0 opacity-0 pointer-events-none",
+          !expanded && play.narrationSheetPeekLog,
         )}
-        aria-hidden={!expanded}
       >
         {children}
       </div>

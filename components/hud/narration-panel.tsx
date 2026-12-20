@@ -26,7 +26,6 @@ import { useTTS } from "@/hooks/useTTS"
 import { LootReveal } from "@/components/motion/loot-reveal"
 import { NarrationLayout } from "@/components/hud/narration-layout"
 import { NarrationSkeleton } from "@/components/hud/narration-skeleton"
-import { StoryChoiceCards } from "@/components/story/story-choice-cards"
 import { CelebrationBurst } from "@/components/motion/celebration-burst"
 import { AffectionPulse } from "@/components/motion/affection-pulse"
 import { CaptureKeepsakeButton } from "@/components/game/capture-keepsake-button"
@@ -60,6 +59,7 @@ interface NarrationPanelProps {
   bookmarks?: StoryBookmark[]
   onBookmarksChange?: (bookmarks: StoryBookmark[]) => void
   onChoiceSelect?: (choice: string) => void
+  choices?: string[]
   highlightedMessageId?: string | null
   canReact?: boolean
   turnReactions?: TurnReactions
@@ -131,6 +131,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
     bookmarks = [],
     onBookmarksChange,
     onChoiceSelect,
+    choices,
     highlightedMessageId = null,
     canReact = false,
     turnReactions,
@@ -275,6 +276,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
                   readerFontSize={prefs.fontSize}
                   readerLineComfort={prefs.lineComfort}
                   onChoiceSelect={onChoiceSelect}
+                  panelChoices={choices}
                   highlighted={highlightedMessageId === event.id}
                   canReact={canReact}
                   turnReactions={turnReactions}
@@ -332,6 +334,7 @@ function EventMessage({
   readerFontSize,
   readerLineComfort,
   onChoiceSelect,
+  panelChoices,
   highlighted = false,
   canReact = false,
   turnReactions,
@@ -355,6 +358,7 @@ function EventMessage({
   readerFontSize: ReaderFontSize
   readerLineComfort: ReaderLineComfort
   onChoiceSelect?: (choice: string) => void
+  panelChoices?: string[]
   highlighted?: boolean
   canReact?: boolean
   turnReactions?: TurnReactions
@@ -368,10 +372,11 @@ function EventMessage({
   const heroMeta = currentPlayer ? characterMetaFromConditions(currentPlayer.conditions) : null
   const heroLookLine =
     heroMeta ? formatAppearanceSummary(heroMeta).slice(0, 120) : characterLook ?? null
-  const { narration: displayMessage, choices } = useMemo(
+  const { narration: displayMessage, choices: derivedChoices } = useMemo(
     () => event.event_type === "narration" ? playableNarration(event.message) : decodeNarrationMessage(event.message),
     [event.message, event.event_type],
   )
+  const choices = isLatest && panelChoices && panelChoices.length > 0 ? panelChoices : derivedChoices
   const config = EVENT_CONFIG[event.event_type] || EVENT_CONFIG.system
   const Icon = config.icon
   const isNarration = event.event_type === "narration"
@@ -579,6 +584,8 @@ function EventMessage({
               readerFontSize={readerFontSize}
               readerLineComfort={readerLineComfort}
               useLegacyChoiceCards={false}
+              choices={isLatest ? choices : []}
+              onChoiceSelect={isLatest ? onChoiceSelect : undefined}
             />
           </div>
 
@@ -595,9 +602,6 @@ function EventMessage({
             >
               {bondLine}
             </p>
-          )}
-          {isLatest && choices.length > 0 && onChoiceSelect && (
-            <StoryChoiceCards choices={choices} onSelect={onChoiceSelect} />
           )}
           <details className="mt-2 border-t border-primary/20">
             <summary className="min-h-11 cursor-pointer py-3 text-sm text-muted-foreground hover:text-primary focus-visible:outline-2 focus-visible:outline-primary">

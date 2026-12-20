@@ -289,6 +289,7 @@ export function GameBoard({
   } | null>(null)
   const [toolsOpen, setToolsOpen] = useState(false)
   const [reading, setReading] = useState(false)
+  const storyPeekRef = useRef(false)
   const [journey, setJourney] = useState(destination)
   useEffect(() => {
     if (!destination) return
@@ -775,6 +776,10 @@ export function GameBoard({
       setPinnedToEnd(atEnd)
     })
     const observer = new ResizeObserver(() => {
+      if (storyPeekRef.current) {
+        showLatestScene(logRoot)
+        return
+      }
       if (stickToEndRef.current && !isStoryLogNearEnd(logRoot, 1)) scrollStoryLogToEnd(logRoot)
     })
     observer.observe(viewport)
@@ -1692,6 +1697,9 @@ export function GameBoard({
   const prize = scene.loot ? inventory.find(item => item.player_id === currentPlayer.id &&
     item.quantity > 0 && scene.loot?.includes(item.item_name))?.item_name : undefined
   const canvas = !isInitializing && (hasOpeningNarration || harbor) && (!scene.enemy || scene.enemy.current_hp <= 0) && position
+  useEffect(() => {
+    storyPeekRef.current = Boolean(canvas && !reading)
+  }, [canvas, reading])
   const hasWorld2dMap = Boolean(world2dRegionId && regionMapUrl(world2dRegionId))
   const useWorld2D = Boolean(
     world2dKillSwitchOn && canvas && world2dRegionId && exploreScene && hasWorld2dMap,
@@ -1762,13 +1770,19 @@ export function GameBoard({
     if (canvas && streamingNarration) setReading(true)
   }, [canvas, streamingNarration])
 
-  const scrollQuestJournal = useCallback(() => {
-    window.setTimeout(() => {
-      document
-        .getElementById("journal-quests")
-        ?.scrollIntoView({ block: "start", behavior: "smooth" })
-    }, 220)
-  }, [])
+  useEffect(() => {
+    if (!canvas || reading || !logRoot) return
+    const frame = window.requestAnimationFrame(() => {
+      showLatestScene(logRoot)
+      const viewport = logRoot.querySelector<HTMLElement>('[data-slot="scroll-area-viewport"]') ?? logRoot
+      const proses = viewport.querySelectorAll<HTMLElement>('[data-story-event="narration"] .story-prose')
+      const prose = proses[proses.length - 1]
+      if (prose) {
+        viewport.scrollTop += prose.getBoundingClientRect().top - viewport.getBoundingClientRect().top
+      }
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [canvas, reading, logRoot, events, streamingNarration])
 
   const openQuestJournal = useCallback(() => {
     setJournalTabRequest("quests")
@@ -1778,9 +1792,11 @@ export function GameBoard({
       setMobileDrawerOpen(true)
     } else {
       setLeftSidebarOpen(true)
+      window.setTimeout(() => {
+        document.getElementById("play-journal")?.scrollIntoView({ block: "start", behavior: "smooth" })
+      }, 320)
     }
-    scrollQuestJournal()
-  }, [scrollQuestJournal])
+  }, [])
 
   const handlePlayDock = useCallback(
     (action: PlayDockAction) => {
@@ -1796,13 +1812,12 @@ export function GameBoard({
         setJournalTabRequest(action.journalTab ?? null)
         if (action.journalTab) setJournalTabNonce((n) => n + 1)
         setMobileDrawerOpen(true)
-        if (action.journalTab === "quests") scrollQuestJournal()
         return
       }
       setMobileDrawerOpen(false)
       handleSelectPanel(action.panel === "inventory" ? "inventory" : action.panel)
     },
-    [handleSelectPanel, scrollQuestJournal],
+    [handleSelectPanel],
   )
 
   const exploreBoardMount =
@@ -1934,6 +1949,7 @@ export function GameBoard({
               bookmarks={storyMemory?.bookmarks ?? []}
               onBookmarksChange={handleBookmarksChange}
               onChoiceSelect={(choice) => void handleSendAction(parseStakedChoice(choice, 0).text)}
+              choices={[...suggestions]}
               highlightedMessageId={transcriptJump?.id ?? null}
               canReact={canReact}
               turnReactions={storyMemory?.turnReactions}
@@ -2123,6 +2139,7 @@ export function GameBoard({
             setStoryMemory((prev) => (prev ? applyFreshDmLength(prev, dmLength) : prev))
           }}
           onOpenGuide={() => setGuideOpen(true)}
+          onOpenMap={() => handleSelectPanel("map")}
           onOpenQuests={openQuestJournal}
         />
         <QuickReferenceModal open={guideOpen} onOpenChange={setGuideOpen} />

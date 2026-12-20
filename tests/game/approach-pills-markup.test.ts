@@ -21,6 +21,7 @@ describe("approach pills and d20 banner markup", () => {
     expect(banner).toMatch(/aria-live="polite"/)
     expect(banner).toMatch(/Dismiss/)
     expect(banner).toMatch(/min-h-11/)
+    expect(banner).not.toMatch(/AUTO_DISMISS|14_000|setTimeout/)
     expect(banner).not.toMatch(/playSfx|playDiceSfx/)
     expect(banner).not.toMatch(/mature|nsfw|21\+/i)
   })

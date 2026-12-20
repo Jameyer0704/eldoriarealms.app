@@ -146,6 +146,7 @@ export function GameSidebar({
                 onDropItem={onDropItem}
                 onOpenStorybook={onOpenStorybook}
               />
+              <div id="play-journal">
               <JournalPanel
                 memory={storyMemory}
                 recap={recap}
@@ -166,6 +167,7 @@ export function GameSidebar({
                 journalTabRequest={journalTabRequest}
                 journalTabNonce={journalTabNonce}
               />
+              </div>
               <CompanionsPanel memory={storyMemory} deltas={bondDeltas} />
               <CompanionCodex memory={storyMemory} onSpeak={onSpeakCompanion} />
 
