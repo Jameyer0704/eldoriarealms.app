@@ -5,7 +5,6 @@
 import type { CharacterAppearance } from "@/lib/game/appearance"
 import {
   SHIPPED_CREATOR_ASSETS,
-  colorsFromLegacyLook,
   layersForMeta,
   resolveCreatorLayers,
   type CartoonCreatorColors,
@@ -57,12 +56,20 @@ export function resolveCreatorPreview(input: CreatorPreviewInput): {
     preset && CREATOR_PREVIEW_MANIFEST.archetypeDefaults[preset]?.accessoryId !== undefined
       ? CREATOR_PREVIEW_MANIFEST.archetypeDefaults[preset]?.accessoryId
       : undefined
-  const accessoryId = input.accessoryId ?? defaultAccessory ?? null
+  const accessoryId = input.accessoryId === undefined ? (defaultAccessory ?? null) : input.accessoryId
   return layersForMeta(
     input.appearance,
     { hair: input.hair, eyes: input.eyes, skinTone: input.skinTone },
     accessoryId,
   )
+}
+
+export function defaultAccessoryForArchetype(archetypeId?: string): string | null {
+  const preset = archetypeId as CreatorArchetypePresetId | undefined
+  if (preset && CREATOR_PREVIEW_MANIFEST.archetypeDefaults[preset]?.accessoryId !== undefined) {
+    return CREATOR_PREVIEW_MANIFEST.archetypeDefaults[preset]?.accessoryId ?? null
+  }
+  return null
 }
 
 export function listShippedCreatorLayerIds(): string[] {

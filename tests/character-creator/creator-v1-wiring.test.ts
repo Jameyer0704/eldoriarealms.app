@@ -18,5 +18,8 @@ describe("creator v1 art wiring", () => {
     expect(flow).toMatch(/variant="bust"/)
     expect(flow).toMatch(/LivePortraitPreview/)
     expect(flow).not.toMatch(/Paint portrait|Paint your portrait/i)
+    expect(read("components/character/cartoon-paper-doll.tsx")).toMatch(/creatorV1PortraitPlaceholderSrc/)
+    expect(read("components/character-creator/creator-flow.tsx")).toMatch(/Ability scores/)
+    expect(read("components/character-creator/creator-flow.tsx")).toMatch(/label: "Class"/)
   })
 })

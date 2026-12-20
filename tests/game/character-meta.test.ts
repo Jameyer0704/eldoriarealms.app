@@ -28,6 +28,21 @@ describe("character meta encoding", () => {
     expect(formatAppearanceForPrompt(meta)).toContain("court gown")
   })
 
+  it("round-trips accessoryId including None", () => {
+    const none = {
+      gender: "woman" as const,
+      pronouns: "she/her",
+      hair: "Auburn",
+      eyes: "Green",
+      style: "Court gown",
+      archetypeTitle: "The Enchantress",
+      accessoryId: null,
+    }
+    expect(characterMetaFromConditions(encodeCharacterMeta([], none))?.accessoryId).toBeNull()
+    const scarf = { ...none, accessoryId: "acc-scarf" }
+    expect(characterMetaFromConditions(encodeCharacterMeta([], scarf))?.accessoryId).toBe("acc-scarf")
+  })
+
   it("maps gender to default pronouns", () => {
     expect(defaultPronounsForGender("man")).toBe("he/him")
     expect(defaultPronounsForGender("nonbinary")).toBe("they/them")

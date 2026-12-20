@@ -46,7 +46,12 @@ import {
   heroAppearance,
   type HeroArchetype,
 } from "@/lib/game/hero-archetypes"
-import { presetAppearance, presetLegacyLook } from "@/lib/game/appearance"
+import {
+  lineageForCharacterRace,
+  presetAppearance,
+  presetLegacyLook,
+  type CharacterAppearance,
+} from "@/lib/game/appearance"
 import { presetIdForArchetype, selectionForPreset } from "@/lib/content/hero"
 import { LivePortraitPreview } from "@/components/character-creator/live-portrait-preview"
 import { CreatorSaveErrorCard } from "@/components/character-creator/creator-save-error-card"
@@ -357,28 +362,34 @@ export function AdvancedCharacterFlow({ sessionId, onBackToGuided, onComplete }:
     setStep(1)
   }
 
-  const previewInput = useMemo(() => {
+  const presentationFromGender =
+    gender === "man" ? "masculine" : gender === "nonbinary" ? "androgynous" : "feminine"
+
+  const previewAppearance = useMemo((): CharacterAppearance => {
     const hero = appliedHeroId ? heroArchetypeById(appliedHeroId) : undefined
     const bundle = hero ? heroAppearance(hero) : null
-    if (bundle && selectedRace === bundle.race) {
-      return {
-        appearance: bundle.appearance,
-        hair,
-        eyes,
-        skinTone,
-        archetypeId: hero!.appearancePresetId,
-      }
+    const presetId = hero?.appearancePresetId ?? "enchantress"
+    const base =
+      bundle && selectedRace === bundle.race ? bundle.appearance : presetAppearance(presetId)
+    return {
+      ...base,
+      lineage: lineageForCharacterRace(selectedRace ?? "Half-Elf"),
+      presentation: presentationFromGender,
     }
+  }, [appliedHeroId, presentationFromGender, selectedRace])
+
+  const previewInput = useMemo(() => {
+    const hero = appliedHeroId ? heroArchetypeById(appliedHeroId) : undefined
     const presetId = hero?.appearancePresetId ?? "enchantress"
     const legacy = presetLegacyLook(presetId)
     return {
-      appearance: presetAppearance(presetId),
-      hair: hero ? hair : legacy.hair,
-      eyes: hero ? eyes : legacy.eyes,
-      skinTone: hero ? skinTone : legacy.skinTone,
+      appearance: previewAppearance,
+      hair: hair || legacy.hair,
+      eyes: eyes || legacy.eyes,
+      skinTone: skinTone || legacy.skinTone,
       archetypeId: presetId,
     }
-  }, [appliedHeroId, selectedRace, hair, eyes, skinTone])
+  }, [appliedHeroId, previewAppearance, hair, eyes, skinTone])
 
   const effectiveStats = useMemo(
     () => effectiveAbilityScores(stats, selectedRace, selectedClass),
@@ -404,7 +415,6 @@ export function AdvancedCharacterFlow({ sessionId, onBackToGuided, onComplete }:
     const bg = getStoryBackground(storyBackground)
     const heart = getStoryHeart(storyHeart)
     const appliedHero = appliedHeroId ? heroArchetypeById(appliedHeroId) : undefined
-    const appliedLook = appliedHero ? heroAppearance(appliedHero) : null
     setSaveFailed(false)
     setIsCreating(true)
     try {
@@ -431,20 +441,21 @@ export function AdvancedCharacterFlow({ sessionId, onBackToGuided, onComplete }:
               storyBackground,
               storyHeart,
               hero: selectionForPreset(presetIdForArchetype(appliedHeroId ?? "enchantress")),
-              ...(appliedLook && selectedRace === appliedLook.race
-                ? { appearance: appliedLook.appearance }
-                : {}),
+              appearance: previewAppearance,
             }
           : {
-              gender: "woman",
-              pronouns: "she/her",
-              hair: "Auburn",
-              eyes: "Green",
-              style: "Simple and elegant",
+              gender,
+              pronouns,
+              hair,
+              eyes,
+              skinTone,
+              palette,
+              style: style || "Simple and elegant",
               archetypeTitle: "Custom hero",
               storyBackground,
               storyHeart,
               hero: selectionForPreset(presetIdForArchetype(appliedHeroId ?? "enchantress")),
+              appearance: previewAppearance,
             },
         ...stats,
       })
@@ -464,7 +475,7 @@ export function AdvancedCharacterFlow({ sessionId, onBackToGuided, onComplete }:
     return "Continue"
   }
 
-  const reviewAside = <LivePortraitPreview input={previewInput} breathe={false} />
+  const reviewAside = <LivePortraitPreview input={previewInput} breathe={false} variant="bust" className="w-full" />
 
   const footer = (
     <div className="flex w-full gap-2">
@@ -808,7 +819,7 @@ export function AdvancedCharacterFlow({ sessionId, onBackToGuided, onComplete }:
                 input={previewInput}
                 breathe={false}
                 variant="bust"
-                className="w-28 shrink-0 lg:hidden"
+                className="w-52 shrink-0 lg:hidden"
               />
               <h2 className="min-w-0 flex-1 font-display text-lg font-semibold text-primary pt-1 lg:pt-0">
                 Review
