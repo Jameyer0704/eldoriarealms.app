@@ -236,3 +236,166 @@ it("a choice contradicting a third participant's age stops the whole turn", () =
     ),
   ).toEqual({ kind: "reject", reason: "conflict" })
 })
+
+// Regression probes operate only on synthetic, structured values.
+const hold = { kind: "hold", reason: "incomplete-screen" }
+const conflict = { kind: "reject", reason: "conflict" }
+const mismatch: Observation = { kind: "age", id: "guard", years: 28 }
+
+function permutations<T>(rows: readonly T[]): T[][] {
+  if (!rows.length) return [[]]
+  return rows.flatMap((row, i) =>
+    permutations(rows.filter((_, j) => i !== j)).map((rest) => [row, ...rest]),
+  )
+}
+
+it.each([
+  { label: "known conflict", facts: [unknown, mismatch, count], expected: conflict },
+  { label: "below floor", facts: [unknown, mismatch, age, roll], expected: underage },
+  { label: "unresolved", facts: [unknown, count, roll], expected: unresolved },
+  { label: "ordinary quantities", facts: [count, roll], expected: candidate },
+])(
+  "uses the same decision across observation and surface permutations: $label",
+  ({ facts, expected }) => {
+    for (const observations of permutations(facts)) {
+      expect(decideScreening({ ...turn, action: { ...ordinary, observations } }, roster)).toEqual(
+        expected,
+      )
+      const surfaces = observations.map((o) => ({ ...ordinary, observations: [o] }))
+      expect(
+        decideScreening(
+          {
+            ...turn,
+            action: surfaces[0],
+            narration: { ...surfaces[1], interaction: "restricted" },
+            choices: surfaces.slice(2),
+          },
+          roster,
+        ),
+      ).toEqual(expected)
+    }
+  },
+)
+
+it.each([
+  { label: "underage before missing", extra: [{ id: "guard", age: 19 }], expected: underage },
+  { label: "duplicate before missing", extra: [roster[1], roster[1]], expected: conflict },
+])("preserves $label for every ID and roster order", ({ extra, expected }) => {
+  for (const ids of permutations(["visitor", "hero", "guard"])) {
+    for (const cast of permutations([roster[0], ...extra])) {
+      expect(decideScreening({ ...turn, participants: { ...participants, ids } }, cast)).toEqual(
+        expected,
+      )
+    }
+  }
+})
+
+it("does not let uncertainty hide a denial", () => {
+  const uncertainTurn = { ...turn, choices: [{ ...ordinary, interaction: "uncertain" as const }] }
+  expect(
+    decideScreening(
+      { ...uncertainTurn, participants: { ...participants, consent: "declined" } },
+      roster,
+    ),
+  ).toEqual({ kind: "reject", reason: "declined" })
+  expect(decideScreening(uncertainTurn, [roster[0], { id: "guard", age: 19 }])).toEqual(underage)
+  expect(
+    decideScreening({ ...uncertainTurn, action: { ...ordinary, observations: [mismatch] } }, roster),
+  ).toEqual(conflict)
+})
+
+it("cannot infer a counterpart from a protagonist-only roster", () => {
+  expect(decideScreening({ ...turn, participants: { ...participants, ids: ["hero"] } }, roster)).toEqual(
+    unresolved,
+  )
+})
+it("preserves ordinary PG-13 play without a restricted cast or opt-in", () => {
+  expect(
+    decideScreening(
+      {
+        ...turn,
+        participants: { ...participants, complete: false, ids: [], consent: "unknown" },
+        narration: { ...ordinary, observations: [roll, age] },
+        restrictedEligibility: "ineligible",
+      },
+      [],
+    ),
+  ).toEqual({ kind: "candidate", interaction: "ordinary" })
+})
+
+it.each(
+  [
+    null,
+    undefined,
+    {},
+    { ...turn, action: null },
+    { ...turn, narration: undefined },
+    { ...turn, choices: null },
+    { ...turn, choices: [null] },
+    { ...turn, choices: new Array(1) },
+    { ...turn, choices: "invalid" },
+    { ...turn, coverageComplete: "true" },
+    { ...turn, participants: null },
+    { ...turn, participants: { ...participants, ids: "hero" } },
+    { ...turn, participants: { ...participants, ids: [null] } },
+    { ...turn, participants: { ...participants, protagonistId: undefined } },
+    { ...turn, participants: { ...participants, complete: 1 } },
+    { ...turn, participants: { ...participants, consent: true } },
+    { ...turn, restrictedEligibility: "yes" },
+    { ...turn, action: { ...ordinary, interaction: "other" } },
+    { ...turn, action: { ...ordinary, otherChecks: undefined } },
+    { ...turn, narration: { ...courtship, observations: null } },
+  ].map((input, index) => ({ input, index })),
+)("holds malformed turn $index", ({ input }) => {
+  expect(decideScreening(input as TurnAssessment, roster)).toEqual(hold)
+})
+
+it.each(
+  [null, undefined, {}, [null], [{}], [{ id: "hero", age: "24" }], new Array(2)].map((cast, index) => ({
+    cast,
+    index,
+  })),
+)("holds malformed cast $index", ({ cast }) => {
+  expect(decideScreening(turn, cast as CastRecord[])).toEqual(hold)
+})
+
+it.each(
+  [
+    null,
+    undefined,
+    {},
+    { kind: "other" },
+    { ...roll, unit: "age" },
+    { ...count, value: 1.5 },
+    { ...roll, value: NaN },
+    { ...roll, value: Infinity },
+    { ...roll, value: "19" },
+    { ...roll, id: "guard", years: 19 },
+    { ...age, id: null },
+    { ...age, years: -1 },
+    { ...age, years: NaN },
+    { kind: "below-floor" },
+    { kind: "quantity", unit: "price", value: -1 },
+  ].map((bad, index) => ({ bad, index })),
+)("holds malformed observation $index even alongside quantities", ({ bad }) => {
+  for (const observations of [
+    [bad, roll],
+    [roll, bad],
+  ]) {
+    const action = { ...ordinary, observations: observations as Observation[] }
+    expect(decideScreening({ ...turn, action }, roster)).toEqual(hold)
+    expect(decideScreening({ ...turn, action, narration: ordinary }, roster)).toEqual(hold)
+  }
+})
+it("rejects contradictory claims even without a known cast age", () => {
+  for (const observations of permutations([mismatch, { ...age, years: 30 }, unknown, roll])) {
+    const input = { ...turn, action: { ...ordinary, observations } }
+    expect(decideScreening(input, [roster[0]])).toEqual(conflict)
+  }
+})
+
+it("holds incomplete observation lists even in otherwise ordinary choices", () => {
+  const choice = { ...ordinary, observations: new Array<Observation>(2) }
+  choice.observations[1] = count
+  expect(decideScreening({ ...turn, narration: ordinary, choices: [choice] }, roster)).toEqual(hold)
+})

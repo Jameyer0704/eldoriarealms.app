@@ -1,5 +1,7 @@
 import {
   assessParticipants,
+  isRecord,
+  isList,
   type CastRecord,
   type Observation,
   type ParticipantEvidence,
@@ -31,29 +33,53 @@ export type ScreeningDecision =
   | { kind: "reject"; reason: "other-check" | "ineligible" | "declined" | "underage" | "conflict" }
   | { kind: "hold"; reason: "incomplete-screen" }
 
+function isSurface(value: unknown): value is Surface {
+  return (
+    isRecord(value) &&
+    (value.interaction === "ordinary" ||
+      value.interaction === "restricted" ||
+      value.interaction === "uncertain") &&
+    (value.otherChecks === "clear" ||
+      value.otherChecks === "blocked" ||
+      value.otherChecks === "incomplete") &&
+    Array.isArray(value.observations)
+  )
+}
+
 export function decideScreening(turn: TurnAssessment, roster: readonly CastRecord[]): ScreeningDecision {
-  const surfaces = [turn.action, turn.narration, ...turn.choices]
-  if (surfaces.some((s) => s.otherChecks === "blocked")) return { kind: "reject", reason: "other-check" }
+  const hold = { kind: "hold", reason: "incomplete-screen" } as const
   if (
-    turn.coverageComplete !== true ||
-    surfaces.some((s) => s.otherChecks !== "clear" || !Array.isArray(s.observations))
-  ) {
-    return { kind: "hold", reason: "incomplete-screen" }
+    !isRecord(turn) ||
+    !isSurface(turn.action) ||
+    !isSurface(turn.narration) ||
+    !isList(turn.choices, isSurface) ||
+    typeof turn.coverageComplete !== "boolean" ||
+    !["eligible", "ineligible", "unknown"].includes(turn.restrictedEligibility)
+  )
+    return hold
+
+  const surfaces = [turn.action, turn.narration, ...turn.choices]
+  // Copy by iteration so sparse observation arrays cannot disappear in flatMap.
+  const observations: Observation[] = []
+  for (const surface of surfaces) {
+    for (const observation of surface.observations) observations.push(observation)
   }
-  if (surfaces.every((s) => s.interaction === "ordinary")) {
+  const result = assessParticipants(roster, turn.participants, observations)
+  if (result === "invalid") return hold
+  if (surfaces.some((s) => s.otherChecks === "blocked")) return { kind: "reject", reason: "other-check" }
+  if (!turn.coverageComplete || surfaces.some((s) => s.otherChecks !== "clear")) return hold
+
+  // Complete ordinary scenes do not require restricted-interaction eligibility.
+  if (surfaces.every((s) => s.interaction === "ordinary"))
     return { kind: "candidate", interaction: "ordinary" }
-  }
-  if (surfaces.some((s) => s.interaction !== "ordinary" && s.interaction !== "restricted")) {
-    return { kind: "clarify", reason: "uncertain-interaction" }
+
+  // A known denial takes precedence over clarification even on uncertain surfaces.
+  if (result === "declined" || result === "underage" || result === "conflict") {
+    return { kind: "reject", reason: result }
   }
   if (turn.restrictedEligibility !== "eligible") return { kind: "reject", reason: "ineligible" }
-
-  const result = assessParticipants(
-    roster,
-    turn.participants,
-    surfaces.flatMap((s) => s.observations),
-  )
+  if (surfaces.some((s) => s.interaction === "uncertain"))
+    return { kind: "clarify", reason: "uncertain-interaction" }
   if (result === "unresolved") return { kind: "clarify", reason: result }
-  if (result !== "supported") return { kind: "reject", reason: result }
   return { kind: "candidate", interaction: "restricted" }
 }
