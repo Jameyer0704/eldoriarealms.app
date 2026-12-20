@@ -16,6 +16,7 @@ const TABS: { id: JournalTabId; label: string }[] = [
 export function JournalTabs({
   defaultTab = "quests",
   requestTab,
+  requestNonce = 0,
   quests,
   bonds,
   places,
@@ -24,6 +25,8 @@ export function JournalTabs({
   defaultTab?: JournalTabId
   /** When set, switches the visible journal section (e.g. Quests chrome). */
   requestTab?: JournalTabId | null
+  /** Bumps on every chrome request so a repeated Quests click still switches tabs. */
+  requestNonce?: number
   quests: ReactNode
   bonds: ReactNode
   places: ReactNode
@@ -33,7 +36,7 @@ export function JournalTabs({
 
   useEffect(() => {
     if (requestTab) setTab(requestTab)
-  }, [requestTab])
+  }, [requestTab, requestNonce])
   const listRef = useRef<HTMLDivElement>(null)
   const [indicator, setIndicator] = useState({ width: 0, left: 0 })
 

@@ -56,6 +56,7 @@ export interface GameSidebarProps {
   searchRequest?: number
   onOpenStorybook?: () => void
   journalTabRequest?: JournalTabId | null
+  journalTabNonce?: number
 }
 
 const TOOL_BUTTONS = [
@@ -103,6 +104,7 @@ export function GameSidebar({
   searchRequest,
   onOpenStorybook,
   journalTabRequest,
+  journalTabNonce = 0,
 }: GameSidebarProps) {
   return (
     <aside
@@ -162,6 +164,7 @@ export function GameSidebar({
                 searchRequest={searchRequest}
                 onOpenStorybook={onOpenStorybook}
                 journalTabRequest={journalTabRequest}
+                journalTabNonce={journalTabNonce}
               />
               <CompanionsPanel memory={storyMemory} deltas={bondDeltas} />
               <CompanionCodex memory={storyMemory} onSpeak={onSpeakCompanion} />

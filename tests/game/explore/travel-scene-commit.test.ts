@@ -6,7 +6,8 @@ import { requireExploreSceneByLocationId } from "@/lib/game/explore/load-scenes"
 import { confirmMapArrivalInMemory } from "@/lib/game/explore/travel-resolve"
 import { resolveExploreBoardLocationId } from "@/lib/game/explore/board-location"
 import { harborDoorJourney } from "@/lib/game/harbor-door"
-import { requestedStop } from "@/lib/game/world-view"
+import { narrationRefusesTravel, requestedStop } from "@/lib/game/world-view"
+import fs from "node:fs"
 
 describe("explore door arrival commit", () => {
   it("resolves Lantern & Lark from Harbor Docks door travel", () => {
@@ -44,5 +45,17 @@ describe("explore door arrival commit", () => {
     expect(resolveExploreBoardLocationId(stale, "The Lantern & Lark")).toBe("loc_harbor_docks")
     const arrived = confirmMapArrivalInMemory(stale, "loc_lantern_lark")
     expect(resolveExploreBoardLocationId(arrived, "The Lantern & Lark")).toBe("loc_lantern_lark")
+  })
+
+  it("does not treat a successful entry as refused travel", () => {
+    expect(narrationRefusesTravel("You cannot enter; the guard turns you back.")).toBe(true)
+    expect(narrationRefusesTravel("You push through the door of the Lantern & Lark.")).toBe(false)
+    expect(narrationRefusesTravel("You cannot help but smile as you step inside.")).toBe(false)
+  })
+
+  it("keeps a catalog-reward write on the post-arrival memory snapshot", () => {
+    const engine = fs.readFileSync("app/actions/game-engine-actions.ts", "utf8")
+    expect(engine).toMatch(/await saveArrival\(tx\)[\s\S]*arrivedMemory/)
+    expect(engine).toMatch(/narrationRefusesTravel/)
   })
 })

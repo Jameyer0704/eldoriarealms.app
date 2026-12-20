@@ -63,6 +63,7 @@ export interface MobileDrawerContentProps {
   onOpenStorybook?: () => void
   onComposeAction?: (text: string) => void
   journalTabRequest?: JournalTabId | null
+  journalTabNonce?: number
 }
 
 /**
@@ -105,6 +106,7 @@ export function MobileDrawerContent({
   onOpenStorybook,
   onComposeAction,
   journalTabRequest,
+  journalTabNonce = 0,
 }: MobileDrawerContentProps) {
   const seenIds = useRef<Set<string> | null>(null)
   const [arriveItemIds, setArriveItemIds] = useState<readonly string[]>([])
@@ -184,6 +186,7 @@ export function MobileDrawerContent({
             searchRequest={searchRequest}
             onOpenStorybook={onOpenStorybook}
             journalTabRequest={journalTabRequest}
+            journalTabNonce={journalTabNonce}
           />
         </TabsContent>
         <TabsContent value="bonds" className="m-0 space-y-3 p-3">

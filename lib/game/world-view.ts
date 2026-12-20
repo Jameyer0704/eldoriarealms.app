@@ -143,6 +143,13 @@ export function travelGuidance(action: string) {
  * reached the requested, authored place. Mentions and planned trips are not
  * movement. Keep structured tags authoritative and do not skip a roll.
  */
+/** True when narration keeps the hero outside after a requested trip. */
+export function narrationRefusesTravel(narration: string): boolean {
+  return /\b(?:turned you back|turns you back|turned back|cannot enter|can't enter|cannot go(?: through)?|can't go(?: through)?|way is blocked|door is locked|bars the way)\b/i.test(
+    narration,
+  )
+}
+
 export function resolveMapArrival(
   action: string,
   narration: string,

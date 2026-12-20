@@ -128,7 +128,7 @@ import {
 } from "@/lib/game/world-clock"
 import { STORY_ITEMS, storyItemById } from "@/lib/content/story-items"
 import { buildStoryInventoryProperties } from "@/lib/game/story-item-inventory"
-import { resolveMapArrival, travelGuidance, worldView } from "@/lib/game/world-view"
+import { narrationRefusesTravel, resolveMapArrival, travelGuidance, worldView } from "@/lib/game/world-view"
 import {
   parseDifficultyMode,
   recoverFromDefeat,
@@ -1544,7 +1544,7 @@ async function processPlayerAction(
   const memoryArrivalId: LocationId | undefined = !awaitingRoll
     ? (resolveLocationId(parsed.newLocation)
         ?? (arrival ? resolveLocationId(arrival) : undefined)
-        ?? exploreDoorDest)
+        ?? (narrationRefusesTravel(recovered.narration) ? undefined : exploreDoorDest))
     : undefined
   let arrivalLabel = arrival
   if (!arrivalLabel && memoryArrivalId) {
@@ -1605,6 +1605,11 @@ async function processPlayerAction(
       if (!current) throw new Error("TURN_UNCONFIRMED")
       const currentMemory = campaignMemoryFromSession(current)
       await saveArrival(tx)
+      const [arrived] = await tx.select({ story_memory: gameSessions.story_memory })
+        .from(gameSessions)
+        .where(eq(gameSessions.id, session_id))
+        .for("update")
+      const arrivedMemory = (arrived?.story_memory ?? current.story_memory) as Record<string, unknown>
       const { tideglass, courtRecord } = currentMemory
       if (tide && JSON.stringify(tide) !== JSON.stringify(tideglass)) throw new Error("TURN_UNCONFIRMED")
       if (atCourt && (!tideglass || !courtRecord)) throw new Error("TURN_UNCONFIRMED")
@@ -1617,7 +1622,7 @@ async function processPlayerAction(
       if (additions.length || (progress && progress !== courtRecord)) {
         await tx.update(gameSessions).set({
           story_memory: {
-            ...current.story_memory,
+            ...arrivedMemory,
             ...(additions.length ? { heldItemIds: [...held].slice(-24) } : {}),
             ...(progress ? { courtRecord: progress } : {}),
           },

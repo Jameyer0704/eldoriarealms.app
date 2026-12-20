@@ -340,6 +340,7 @@ export function GameBoard({
   const transcriptJumpRef = useRef<{ id: string; token: number } | null>(null)
   const [mobileDrawerTab, setMobileDrawerTab] = useState<DrawerTab>("character")
   const [journalTabRequest, setJournalTabRequest] = useState<JournalTabId | null>(null)
+  const [journalTabNonce, setJournalTabNonce] = useState(0)
   const [storySearchRequest, setStorySearchRequest] = useState(0)
 
   // Game / interaction state
@@ -1739,6 +1740,7 @@ export function GameBoard({
 
   const openQuestJournal = useCallback(() => {
     setJournalTabRequest("quests")
+    setJournalTabNonce((n) => n + 1)
     if (typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches) {
       setMobileDrawerTab("story")
       setMobileDrawerOpen(true)
@@ -1760,6 +1762,7 @@ export function GameBoard({
       if (action.kind === "drawer") {
         setMobileDrawerTab(action.tab)
         setJournalTabRequest(action.journalTab ?? null)
+        if (action.journalTab) setJournalTabNonce((n) => n + 1)
         setMobileDrawerOpen(true)
         if (action.journalTab === "quests") scrollQuestJournal()
         return
@@ -2015,6 +2018,7 @@ export function GameBoard({
         searchRequest={storySearchRequest}
         onOpenStorybook={() => setStorybookOpen(true)}
         journalTabRequest={journalTabRequest}
+        journalTabNonce={journalTabNonce}
       />
 
       {/* ══════════════════════════════════════
@@ -2622,6 +2626,7 @@ export function GameBoard({
             onOpenGuide={() => setGuideOpen(true)}
             onOpenStorybook={() => setStorybookOpen(true)}
             journalTabRequest={journalTabRequest}
+            journalTabNonce={journalTabNonce}
           />
         </DrawerContent>
       </Drawer>
