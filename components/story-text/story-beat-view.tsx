@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useReducedMotion } from "@/hooks/useReducedMotion"
 import { parseStoryBeat, visiblePaceCount } from "@/lib/game/story-text"
 import { STORY_STEP_MS } from "@/lib/game/story-text/pace"
@@ -25,11 +25,23 @@ export function StoryBeatView({
 }) {
   const blocks = useMemo(() => parseStoryBeat(narration), [narration])
   const [elapsedMs, setElapsedMs] = useState(0)
+  const [expandLatestDetail, setExpandLatestDetail] = useState(false)
+  const beatRef = useRef<HTMLDivElement>(null)
   const reducedMotion = useReducedMotion()
 
   useEffect(() => {
     setElapsedMs(0)
   }, [narration, streaming])
+
+  useEffect(() => {
+    const page = beatRef.current?.closest(".story-narration-page")
+    if (!page?.parentElement) {
+      setExpandLatestDetail(false)
+      return
+    }
+    const pages = page.parentElement.querySelectorAll(".story-narration-page")
+    setExpandLatestDetail(page === pages[pages.length - 1])
+  }, [narration])
 
   const visibleCount = visiblePaceCount({
     blockCount: blocks.length,
@@ -45,12 +57,16 @@ export function StoryBeatView({
   }, [blocks.length, narration, visibleCount])
 
   return (
-    <div className={styles.beat}>
+    <div ref={beatRef} className={styles.beat}>
       <div className={styles.blocks}>
         {blocks.map((block, index) => {
           const show = index < visibleCount
           const enterClass = show ? styles.blockVisible : styles.blockEnter
           const key = `${block.kind}-${index}`
+          const lastDetailIndex = blocks.reduce(
+            (last, row, i) => (row.kind === "detail" ? i : last),
+            -1,
+          )
           if (block.kind === "paragraph") {
             return (
               <div key={key} className={enterClass}>
@@ -67,7 +83,11 @@ export function StoryBeatView({
           }
           return (
             <div key={key} className={enterClass}>
-              <StoryDetail summary={block.summary} body={block.body} />
+              <StoryDetail
+                summary={block.summary}
+                body={block.body}
+                defaultOpen={expandLatestDetail && index === lastDetailIndex}
+              />
             </div>
           )
         })}

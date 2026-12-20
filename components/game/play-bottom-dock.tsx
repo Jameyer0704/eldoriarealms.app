@@ -1,7 +1,9 @@
 "use client"
 
+import { useEffect } from "react"
 import { BookOpen, Map, Package, Sparkles, User } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { registerPlayChromeMobileNav, type PlayChromeNavTarget } from "@/lib/game/play-chrome-nav"
 import type { DrawerTab } from "./mobile-drawer-content"
 import play from "./play.module.css"
 
@@ -69,8 +71,31 @@ const items: {
  * Persistent mobile navigation for the play screen. Replaces the header hamburger
  * as the primary way to open character, quests, bag, and map surfaces.
  */
+function scrollQuestSheetIntoView(): void {
+  window.setTimeout(() => {
+    const target =
+      document.getElementById("library-quests") ??
+      [...document.querySelectorAll("h3")].find((node) => /quest/i.test(node.textContent ?? ""))
+    target?.scrollIntoView({ block: "start", behavior: "smooth" })
+  }, 220)
+}
+
 export function PlayBottomDock(props: PlayBottomDockProps) {
   const { disabled, onAction } = props
+
+  useEffect(() => {
+    const handler = (target: PlayChromeNavTarget) => {
+      if (target === "map") {
+        onAction({ kind: "panel", panel: "map" })
+        return
+      }
+      onAction({ kind: "drawer", tab: "tools" })
+      scrollQuestSheetIntoView()
+    }
+    registerPlayChromeMobileNav(handler)
+    return () => registerPlayChromeMobileNav(null)
+  }, [onAction])
+
   return (
     <nav
       className={cn(play.bottomDock, "md:hidden")}
@@ -92,7 +117,10 @@ export function PlayBottomDock(props: PlayBottomDockProps) {
               pulse && !active && "text-primary",
             )}
             aria-current={active ? "page" : undefined}
-            onClick={() => onAction(item.action)}
+            onClick={() => {
+              onAction(item.action)
+              if (item.id === "quests") scrollQuestSheetIntoView()
+            }}
           >
             <span
               className={cn(

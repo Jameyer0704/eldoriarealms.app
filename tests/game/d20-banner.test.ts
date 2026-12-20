@@ -25,6 +25,7 @@ describe("d20 banner model", () => {
       mode: "straight",
       outcome: "success",
     })
+    expect(model).toMatchObject({ skill: null })
     expect(model?.aria).toBe("Natural 14, plus 3, total 17, versus DC 15, success.")
   })
 

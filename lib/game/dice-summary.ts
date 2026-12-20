@@ -5,6 +5,7 @@ export interface D20BannerModel {
   modifier: number
   total: number
   dc: number | null
+  skill: string | null
   mode: "advantage" | "disadvantage" | "straight"
   outcome: "success" | "fail" | "open"
   aria: string
@@ -27,18 +28,20 @@ export function d20BannerModel(roll: DiceRoll): D20BannerModel | null {
           ? "disadvantage"
           : "straight"
   const outcome = roll.success === true ? "success" : roll.success === false ? "fail" : "open"
+  const skill = friendlySkill(roll.purpose)
 
   let aria = `Natural ${natural}`
   aria += modifier >= 0 ? `, plus ${modifier}` : `, minus ${Math.abs(modifier)}`
   aria += `, total ${total}`
   if (dc !== null) aria += `, versus DC ${dc}`
+  if (skill) aria += `, ${skill}`
   if (mode === "advantage") aria += ", advantage"
   if (mode === "disadvantage") aria += ", disadvantage"
   if (outcome === "success") aria += ", success."
   else if (outcome === "fail") aria += ", not enough."
   else aria += "."
 
-  return { natural, modifier, total, dc, mode, outcome, aria }
+  return { natural, modifier, total, dc, skill: skill || null, mode, outcome, aria }
 }
 
 function friendlySkill(purpose?: string): string {
@@ -47,8 +50,7 @@ function friendlySkill(purpose?: string): string {
     .replace(/^(an?\s+)/i, "")
     .replace(/\s*(check|roll|saving throw)\s*$/i, "")
     .trim()
-  if (!cleaned) return ""
-  return cleaned.split(/\s+/).slice(-1)[0]!.toLowerCase()
+  return cleaned
 }
 
 export function formatDiceBreakdown(roll: DiceRoll): string {
@@ -76,22 +78,30 @@ export function formatPlainDiceSummary(roll: DiceRoll): string {
   const die = results[0] ?? roll.total
   const mod = roll.modifier ?? 0
   const skill = friendlySkill(roll.purpose)
+  const total = roll.total
+  const dc = roll.dc !== undefined && Number.isFinite(roll.dc) ? roll.dc : null
 
-  let line = `You rolled ${die}`
-  if (mod !== 0) {
-    line += ` + ${Math.abs(mod)}${skill ? ` ${skill}` : ""}`
-  } else if (skill) {
-    line += ` (${skill})`
-  }
+  let line = `🎲 Natural ${die}`
+  if (mod !== 0) line += mod >= 0 ? ` + ${mod}` : ` − ${Math.abs(mod)}`
+  line += ` = ${total}`
+  if (dc !== null) line += ` vs DC ${dc}`
+  if (skill) line += ` · ${skill}`
 
-  let tail: string
-  if (roll.success === true) tail = `${line} = success!`
-  else if (roll.success === false) tail = `${line} — not quite enough.`
-  else if (roll.dc !== undefined) tail = `${line} (need ${roll.dc}).`
-  else tail = `${line}!`
+  let outcome: string
+  if (roll.success === true) outcome = "Success"
+  else if (roll.success === false) outcome = "Failure"
+  else if (dc !== null) outcome = `Need ${dc}`
+  else outcome = ""
+
+  let tail = outcome ? `${line} · ${outcome}` : `${line}!`
 
   if (roll.advantage || roll.disadvantage || (roll.dropped?.length ?? 0) > 0) {
     tail += ` · ${formatDiceBreakdown(roll)}`
   }
   return tail
+}
+
+/** Clears a composer roll banner when narration advances without a new d20. */
+export function shouldClearD20BannerForLogEvent(eventType: string): boolean {
+  return eventType === "narration" || eventType === "player_action" || eventType === "combat"
 }
