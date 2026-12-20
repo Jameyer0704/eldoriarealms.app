@@ -32,21 +32,8 @@ export function TermsReacceptDialog({ open, onResolved }: TermsReacceptDialogPro
     }
   }
 
-  const snoozeKey = "eldoria-terms-reaccept-snooze"
-
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (next) return
-        try {
-          sessionStorage.setItem(snoozeKey, "1")
-        } catch {
-          /* private mode */
-        }
-        onResolved()
-      }}
-    >
+    <Dialog open={open} onOpenChange={() => {}}>
       <DialogContent
         className="panel-ornate border-0 sm:max-w-md max-h-[min(88dvh,640px)] overflow-y-auto"
         onPointerDownOutside={(e) => e.preventDefault()}
