@@ -174,12 +174,21 @@ export function GameLobby({
     }
   }
 
-  const playEldoria = () =>
+  const playEldoria = (taleName = "Eldoria") =>
     openTale(
-      () => createGameWithEmptyPlayer("Eldoria", true, false, difficulty, "sunken-court", undefined, true),
+      () => createGameWithEmptyPlayer(taleName, true, false, difficulty, "sunken-court", undefined, true),
       false,
       travelQuery,
     )
+
+  const startNewAdventure = () => {
+    const taleName = newGameName.trim()
+    if (!taleName) {
+      reportFailure("Name your tale before starting a new adventure.")
+      return
+    }
+    return playEldoria(taleName)
+  }
 
   const startGuestOrSignedPlay = () => {
     if (signedIn) return void playEldoria()
@@ -305,7 +314,7 @@ export function GameLobby({
             ) : signedIn && libraryFailed ? (
               <PrimaryAction onClick={() => router.refresh()}>Reload saved adventures</PrimaryAction>
             ) : signedIn ? (
-              <PrimaryAction disabled={busy || !legalResolved} onClick={() => void playEldoria()}>
+              <PrimaryAction disabled={busy || !legalResolved} onClick={() => void playEldoria(newGameName.trim() || "Eldoria")}>
                 {isCreating ? "Opening your tale…" : "Play Eldoria"}<ArrowRight size={18} aria-hidden />
               </PrimaryAction>
             ) : (
@@ -314,6 +323,46 @@ export function GameLobby({
                 <ArrowRight size={18} aria-hidden />
               </PrimaryAction>
             )}
+            {signedIn && active ? (
+              <div className="flex w-full flex-col gap-2 sm:w-auto sm:min-w-[16rem]">
+                <label htmlFor="new-adventure-name" className="text-sm text-[color:var(--ivory,#fff0cf)]">
+                  Tale name
+                </label>
+                <Input
+                  id="new-adventure-name"
+                  aria-label="Tale name"
+                  maxLength={80}
+                  placeholder="Name your tale…"
+                  value={newGameName}
+                  disabled={busy || !legalResolved}
+                  onChange={(event) => setNewGameName(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") void startNewAdventure()
+                  }}
+                  className="min-h-11 text-base"
+                />
+                <PrimaryAction disabled={busy || !legalResolved} onClick={() => void startNewAdventure()}>
+                  {isCreating ? "Opening your tale…" : "New adventure"}
+                  <ArrowRight size={18} aria-hidden />
+                </PrimaryAction>
+              </div>
+            ) : signedIn && !libraryFailed ? (
+              <div className="flex w-full flex-col gap-2 sm:w-auto sm:min-w-[16rem]">
+                <label htmlFor="new-adventure-name" className="sr-only">
+                  Tale name
+                </label>
+                <Input
+                  id="new-adventure-name"
+                  aria-label="Tale name"
+                  maxLength={80}
+                  placeholder="Name your tale…"
+                  value={newGameName}
+                  disabled={busy || !legalResolved}
+                  onChange={(event) => setNewGameName(event.target.value)}
+                  className="min-h-11 text-base"
+                />
+              </div>
+            ) : null}
             <DisclosureSheet
               trigger={<>{hasAdventures ? "Saved adventures & options" : "Options"}<ChevronDown size={16} aria-hidden /></>}
               title="More options"

@@ -54,6 +54,7 @@ import {
 } from "@/lib/game/appearance"
 import { presetIdForArchetype, selectionForPreset } from "@/lib/content/hero"
 import { LivePortraitPreview } from "@/components/character-creator/live-portrait-preview"
+import { AncestryPortrait } from "@/components/character-creator/ancestry-portrait"
 import { CreatorSaveErrorCard } from "@/components/character-creator/creator-save-error-card"
 import { CreatorMain, CreatorShell } from "@/components/character-creator/creator-shell"
 import {
@@ -475,7 +476,11 @@ export function AdvancedCharacterFlow({ sessionId, onBackToGuided, onComplete }:
     return "Continue"
   }
 
-  const reviewAside = <LivePortraitPreview input={previewInput} breathe={false} variant="bust" className="w-full" />
+  const reviewAside = selectedRace ? (
+    <AncestryPortrait race={selectedRace} className="w-full" />
+  ) : (
+    <LivePortraitPreview input={previewInput} breathe={false} variant="bust" className="w-full" />
+  )
 
   const footer = (
     <div className="flex w-full gap-2">
@@ -528,9 +533,11 @@ export function AdvancedCharacterFlow({ sessionId, onBackToGuided, onComplete }:
           <Button type="button" variant="link" className="mt-1 min-h-11 text-xs" onClick={onBackToGuided}>
             ← Back to simple story setup
           </Button>
-          <div className="mt-3">
-            <QuickArchetypePicker selectedId={appliedHeroId} disabled={isCreating} onSelect={applyHeroArchetype} />
-          </div>
+          {step === 1 ? (
+            <div className="mt-3">
+              <QuickArchetypePicker selectedId={appliedHeroId} disabled={isCreating} onSelect={applyHeroArchetype} />
+            </div>
+          ) : null}
           <div className="mt-3 flex justify-center gap-2">
             {[1, 2, 3].map((s) => (
               <div
@@ -815,12 +822,16 @@ export function AdvancedCharacterFlow({ sessionId, onBackToGuided, onComplete }:
         {step === 3 && (
           <div className="animate-in fade-in slide-in-from-right duration-300">
             <div className="mb-4 flex items-start gap-3 overflow-hidden">
-              <LivePortraitPreview
-                input={previewInput}
-                breathe={false}
-                variant="bust"
-                className="w-52 shrink-0 lg:hidden"
-              />
+              {selectedRace ? (
+                <AncestryPortrait race={selectedRace} className="w-36 shrink-0 lg:hidden" />
+              ) : (
+                <LivePortraitPreview
+                  input={previewInput}
+                  breathe={false}
+                  variant="bust"
+                  className="w-52 shrink-0 lg:hidden"
+                />
+              )}
               <h2 className="min-w-0 flex-1 font-display text-lg font-semibold text-primary pt-1 lg:pt-0">
                 Review
               </h2>

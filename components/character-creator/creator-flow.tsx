@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { PrimaryAction } from "@/components/ui/primary-action"
 import { ArchetypePresetThumb } from "@/components/character-creator/archetype-preset-thumb"
 import { LivePortraitPreview } from "@/components/character-creator/live-portrait-preview"
+import { AncestryPortrait } from "@/components/character-creator/ancestry-portrait"
 import { CreatorSaveErrorCard } from "@/components/character-creator/creator-save-error-card"
 import { CartoonCreatorPanel } from "@/components/character/cartoon-creator-panel"
 import { CreatorMain, CreatorShell } from "@/components/character-creator/creator-shell"
@@ -444,6 +445,21 @@ export function CreatorFlow<T extends CreatorArchetypeRow>({
             <SlidersHorizontal className="size-4" aria-hidden />
             Advanced hero builder
           </button>
+          <label htmlFor="hero-name-start" className="mb-1 block text-sm text-muted-foreground">
+            Hero name
+          </label>
+          <Input
+            id="hero-name-start"
+            maxLength={60}
+            autoComplete="nickname"
+            value={name}
+            disabled={submitting}
+            className="mb-4 min-h-11 text-base"
+            onChange={(event) => {
+              setName(event.target.value)
+              setNameError(null)
+            }}
+          />
           <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overflow-x-hidden pb-4">
             {archetypes.map((row) => (
               <ArchetypeCard
@@ -627,14 +643,26 @@ export function CreatorFlow<T extends CreatorArchetypeRow>({
         </>,
       )}
     >
-      <CreatorMain aside={<LivePortraitPreview input={previewInput} breathe={false} variant="bust" className="w-full" />}>
+      <CreatorMain
+        aside={
+          savedPreset ? (
+            <AncestryPortrait race={savedPreset.character_race} className="w-full" />
+          ) : (
+            <LivePortraitPreview input={previewInput} breathe={false} variant="bust" className="w-full" />
+          )
+        }
+      >
         <div className="mb-4 flex items-start gap-3 overflow-hidden">
-          <LivePortraitPreview
-            input={previewInput}
-            breathe={false}
-            variant="bust"
-            className="w-52 shrink-0 lg:hidden"
-          />
+          {savedPreset ? (
+            <AncestryPortrait race={savedPreset.character_race} className="w-36 shrink-0 lg:hidden" />
+          ) : (
+            <LivePortraitPreview
+              input={previewInput}
+              breathe={false}
+              variant="bust"
+              className="w-52 shrink-0 lg:hidden"
+            />
+          )}
           <h1
             ref={heading}
             tabIndex={-1}

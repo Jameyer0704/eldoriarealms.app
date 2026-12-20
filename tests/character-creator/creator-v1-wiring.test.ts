@@ -13,13 +13,16 @@ describe("creator v1 art wiring", () => {
     expect(read("components/character-portrait-preview.tsx")).toMatch(/creatorV1PortraitPlaceholderSrc/)
   })
 
-  it("keeps review on live paper-doll bust", () => {
+  it("shows the chosen ancestry art on review", () => {
     const flow = read("components/character-creator/creator-flow.tsx")
-    expect(flow).toMatch(/variant="bust"/)
-    expect(flow).toMatch(/LivePortraitPreview/)
+    const advanced = read("components/character-creator/advanced-flow.tsx")
+    expect(flow).toMatch(/AncestryPortrait/)
+    expect(flow).toMatch(/savedPreset\.character_race/)
+    expect(advanced).toMatch(/AncestryPortrait/)
+    expect(advanced).toMatch(/race=\{selectedRace\}/)
     expect(flow).not.toMatch(/Paint portrait|Paint your portrait/i)
     expect(read("components/character/cartoon-paper-doll.tsx")).toMatch(/creatorV1PortraitPlaceholderSrc/)
-    expect(read("components/character-creator/creator-flow.tsx")).toMatch(/Ability scores/)
-    expect(read("components/character-creator/creator-flow.tsx")).toMatch(/label: "Class"/)
+    expect(flow).toMatch(/Ability scores/)
+    expect(flow).toMatch(/label: "Class"/)
   })
 })

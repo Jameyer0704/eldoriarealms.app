@@ -86,6 +86,19 @@ it("keeps a typed hero name when Quick start saves the selected preset", async (
   expect(savedName()).toBe("Mira Vale")
 })
 
+it("saves the hero name typed on the start screen when Quick start runs", async () => {
+  await mount()
+  await click("The Knight")
+  const field = document.querySelector<HTMLInputElement>("#hero-name-start")
+  if (!field) throw new Error("Missing start hero name field")
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "Mira Vale")
+    field.dispatchEvent(new Event("input", { bubbles: true }))
+  })
+  await click("Quick start")
+  expect(savedName()).toBe("Mira Vale")
+})
+
 it("keeps a typed hero name when Play saves a preset card", async () => {
   await mount()
   await click("Continue")

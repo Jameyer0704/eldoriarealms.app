@@ -32,6 +32,8 @@ describe("homepage lobby redesign", () => {
     expect(lobby).not.toMatch(/Play Free/)
     expect(lobby).not.toMatch(/Your story stays in this browser/)
     expect(lobby).toMatch(/signedIn/)
+    expect(lobby).toMatch(/New adventure/)
+    expect(lobby).toMatch(/Tale name/)
     expect(lobby).toMatch(/guestReady/)
     expect(lobby).toMatch(/href="\/pricing"/)
     expect(lobby).toMatch(/hasAdventures[\s\S]{0,200}<CampaignLibrary/)

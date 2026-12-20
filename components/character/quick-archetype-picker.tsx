@@ -39,14 +39,14 @@ export function QuickArchetypePicker({
           Fills every field. Nothing is saved until you finish the builder.
         </p>
       </div>
-      <div className="flex gap-2 overflow-x-auto min-w-0 max-w-full pb-1 sm:grid sm:grid-cols-3 sm:gap-2 sm:overflow-visible">
+      <div className="grid grid-cols-2 gap-2 min-w-0 max-w-full sm:grid-cols-3">
         {archetypes.map((hero) => (
           <button
             key={hero.id}
             type="button"
             disabled={disabled}
             aria-pressed={selectedId === hero.id}
-            className="shrink-0 w-[9.5rem] sm:w-auto min-h-[44px] min-w-0 whitespace-normal break-words text-left rounded-xl border border-primary/25 bg-card/50 p-3 transition-colors hover:border-primary/40 disabled:opacity-50"
+            className="min-h-[44px] min-w-0 whitespace-normal break-words text-left rounded-xl border border-primary/25 bg-card/50 p-3 transition-colors hover:border-primary/40 disabled:opacity-50"
             onClick={() => onSelect(hero)}
           >
             <PaintedArchetype id={hero.id} size={40} />

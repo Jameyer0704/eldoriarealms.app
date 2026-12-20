@@ -453,9 +453,50 @@ it.each(["", "sunken-court"])("resumes the active saved hero without a recap for
   expect(document.querySelector('[role="dialog"]')).toBeNull()
   expect(f.create).not.toHaveBeenCalled()
   expect(document.querySelector("header a[href='/game/fixture-thread']")?.textContent).toBe("Resume")
+  expect(button("New adventure").disabled).toBe(false)
+  expect(document.querySelector('[aria-label="Tale name"]')).toBeTruthy()
   expect(document.querySelector("header")?.textContent).toContain("First evening in Eldoria")
   expect(document.querySelector("header")?.textContent).toContain("Harbor Docks")
   expect(document.querySelector("header")?.textContent).toContain("You stand at the Harbor Docks")
+})
+
+it("starts a signed-in new adventure with the typed tale name", async () => {
+  f.create.mockResolvedValueOnce(session)
+  const card = toCampaignCard({
+    sessionId: session.id,
+    name: session.name,
+    status: "playing",
+    ownerUserId: "u",
+    viewerUserId: "u",
+    memory: session.story_memory,
+    characterName: "Mira",
+    location: "Lantern Quay",
+    portraitUrl: null,
+    portraitAssetKey: null,
+    scenarioLabel: null,
+    turnCount: 0,
+    lastPlayedAt: null,
+    nowMs: 0,
+  })
+  await act(async () =>
+    root.render(React.createElement(GameLobby, { ...lobby, initialCampaigns: [card] })),
+  )
+  const tale = document.querySelector<HTMLInputElement>('[aria-label="Tale name"]')!
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(tale, "  QA-Full-D  ")
+    tale.dispatchEvent(new Event("input", { bubbles: true }))
+  })
+  await click("New adventure")
+  expect(f.create).toHaveBeenCalledExactlyOnceWith(
+    "QA-Full-D",
+    true,
+    false,
+    expect.any(String),
+    "sunken-court",
+    undefined,
+    true,
+  )
+  expect(f.push).toHaveBeenCalledWith("/game/" + session.id)
 })
 
 it("keeps creation failures recoverable without exposing internal messages", async () => {
