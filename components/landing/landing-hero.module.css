@@ -1,0 +1,99 @@
+.plate {
+  opacity: 0;
+}
+
+.plateReady {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .plateEnter .landmark {
+    animation: landingHeroFade 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .titleRise {
+    animation: landingTitleRise 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plateEnter .landmark {
+    animation: landingHeroFadeReduced 160ms ease-out forwards;
+  }
+
+  .titleRise {
+    animation: landingHeroFadeReduced 160ms ease-out forwards;
+    opacity: 0;
+  }
+}
+
+@keyframes landingHeroFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes landingTitleRise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes landingHeroFadeReduced {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes landingSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes landingStreakPop {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .slideUpEnter {
+    animation: landingSlideUp 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    opacity: 0;
+  }
+
+  .streakPop {
+    animation: landingStreakPop 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slideUpEnter {
+    animation: landingHeroFadeReduced 160ms ease-out forwards;
+    opacity: 0;
+  }
+}
