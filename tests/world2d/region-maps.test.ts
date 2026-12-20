@@ -271,6 +271,37 @@ describe("world2d map layer contract", () => {
     expect(prop(spawn!, "tile_y")).toBe(Math.floor(0.66 * map.height))
   })
 
+  it("keeps deep water inland and shore tiles only on land-facing edges", () => {
+    for (const file of ["harbor_estuary.tmj", "rivervale.tmj"]) {
+      const map = loadMap(file)
+      const ground = map.layers.find((layer) => layer.name === "ground")!.data
+      const water = new Set<number>()
+      for (let gid = 41; gid <= 60; gid++) water.add(gid)
+      const isWater = (col: number, row: number) => {
+        if (col < 0 || row < 0 || col >= map.width || row >= map.height) return true
+        return water.has(ground[row * map.width + col] ?? 0)
+      }
+      for (let row = 0; row < map.height; row++) {
+        for (let col = 0; col < map.width; col++) {
+          const gid = ground[row * map.width + col] ?? 0
+          if (!water.has(gid)) continue
+          const land =
+            !isWater(col, row - 1) ||
+            !isWater(col, row + 1) ||
+            !isWater(col - 1, row) ||
+            !isWater(col + 1, row)
+          if (!land) expect(gid, `${file} interior ${col},${row}`).toBe(41)
+          if (gid >= 45 && gid <= 56) expect(land, `${file} shore ${col},${row}`).toBe(true)
+        }
+      }
+    }
+    const rivervale = loadMap("rivervale.tmj")
+    const ground = rivervale.layers.find((layer) => layer.name === "ground")!.data
+    expect(ground[10 * rivervale.width + 23]).toBe(41)
+    expect(ground[10 * rivervale.width + 20]).toBe(48)
+    expect(ground[10 * rivervale.width + 27]).toBe(47)
+  })
+
   it("rejects checker and stripe fills", () => {
     for (const file of files) {
       const map = loadMap(file)
@@ -291,6 +322,47 @@ describe("world2d map layer contract", () => {
         expect(detectGroundCheckerboard(map), file).toEqual([])
       }
     }
+  })
+
+  it("uses canonical hyphenated hotspot and location ids from shipped content", () => {
+    const hotspotIds = new Set<string>()
+    const locationIds = new Set<string>()
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir, { withFileTypes: true })) {
+        const path = join(dir, name.name)
+        if (name.isDirectory()) walk(path)
+        else if (name.name.endsWith(".json")) {
+          const text = readFileSync(path, "utf8")
+          for (const match of text.matchAll(/"id":\s*"(hs-[^"]+)"/g)) hotspotIds.add(match[1]!)
+          for (const match of text.matchAll(/"id":\s*"(loc-[^"]+)"/g)) locationIds.add(match[1]!)
+        }
+      }
+    }
+    walk(join(process.cwd(), "content/eldoria/locations"))
+    expect(hotspotIds.has("hs-npc-ysra-venn")).toBe(true)
+    for (const file of files) {
+      const map = loadMap(file)
+      const objects = map.layers.find((layer) => layer.name === "objects")?.objects ?? []
+      for (const object of objects) {
+        const hotspotId = prop(object, "hotspot_id")
+        if (typeof hotspotId === "string") {
+          expect(hotspotId.includes("_"), `${file}:${hotspotId}`).toBe(false)
+          expect(hotspotIds.has(hotspotId), `${file}:${hotspotId}`).toBe(true)
+        }
+        for (const key of ["location_id", "target_location_id"]) {
+          const locationId = prop(object, key)
+          if (typeof locationId === "string") {
+            expect(locationId.startsWith("loc-"), `${file}:${locationId}`).toBe(true)
+            expect(locationIds.has(locationId), `${file}:${locationId}`).toBe(true)
+          }
+        }
+      }
+    }
+    const harbor = loadMap("harbor_estuary.tmj")
+    const harborHotspots = harbor.layers
+      .find((layer) => layer.name === "objects")
+      ?.objects?.map((object) => prop(object, "hotspot_id"))
+    expect(harborHotspots).toContain("hs-npc-ysra-venn")
   })
 
   it("uses npc ids that exist in content", () => {

@@ -189,14 +189,20 @@ function shoreGid(
   return WATER_FILL
 }
 
+function waterContinues(water: boolean[][], col: number, row: number): boolean {
+  if (row < 0 || col < 0 || row >= REGION_ROWS || col >= REGION_COLS) return true
+  return water[row]?.[col] === true
+}
+
 function paintWater(layers: Layers, water: boolean[][], quayRows: Set<number>) {
   for (let row = 0; row < REGION_ROWS; row++) {
     for (let col = 0; col < REGION_COLS; col++) {
       if (!water[row]?.[col]) continue
-      const landN = row === 0 || !water[row - 1]?.[col]
-      const landS = row === REGION_ROWS - 1 || !water[row + 1]?.[col]
-      const landE = col === REGION_COLS - 1 || !water[row]?.[col + 1]
-      const landW = col === 0 || !water[row]?.[col - 1]
+      // Map edges are open water, not land. Shore tiles belong only on land-facing sides.
+      const landN = !waterContinues(water, col, row - 1)
+      const landS = !waterContinues(water, col, row + 1)
+      const landE = !waterContinues(water, col + 1, row)
+      const landW = !waterContinues(water, col - 1, row)
       const quay = quayRows.has(row - 1) || quayRows.has(row)
       const edge = landN || landS || landE || landW
       setTile(layers, "ground", col, row, edge ? WATER_SHALLOW : WATER_FILL)
@@ -207,6 +213,17 @@ function paintWater(layers: Layers, water: boolean[][], quayRows: Set<number>) {
         row,
         edge ? shoreGid(landN, landS, landE, landW, quay && landN) : 0,
       )
+    }
+  }
+}
+
+function sprinkleGrassVariants(layers: Layers, water: boolean[][]) {
+  for (let row = 0; row < REGION_ROWS; row++) {
+    for (let col = 0; col < REGION_COLS; col++) {
+      if (water[row]?.[col]) continue
+      if (getTile(layers, "ground", col, row) !== GRASS) continue
+      if (hash2(col, row) !== 3) continue
+      setTile(layers, "ground", col, row, G.terrain(1))
     }
   }
 }
@@ -575,6 +592,7 @@ function paintHarbor(layers: Layers, walkable: boolean[][], scene: ExploreScene)
 
   paintBeach(layers, water, 1)
   paintWater(layers, water, quayRows)
+  sprinkleGrassVariants(layers, water)
 
   stampStoneHouse(layers, 26, 15)
   stampTimberHouse(layers, 34, 14, true)
@@ -688,6 +706,9 @@ function paintRivervale(layers: Layers, walkable: boolean[][], scene: ExploreSce
     water[28]![col] = false
     water[29]![col] = false
   }
+  // Bridge decks are land now, so the water beside them needs a fresh shore pass.
+  paintWater(layers, water, new Set())
+  sprinkleGrassVariants(layers, water)
 
   // Orchard and meadow stay grass. The lane and meadow tiles read as checker fills.
   for (let row = 40; row <= 46; row++) {
@@ -1292,6 +1313,7 @@ function regionObjects(
     if (kind !== "light" && kind !== "ambient") clearCollision(layers, REGION_COLS, tileX, tileY)
   }
 
+  const locationId = regionId === "harbor_estuary" ? "loc-harbor-docks" : "loc-lantern-bridge"
   if (regionId === "harbor_estuary") {
     const spawnX = Math.floor(0.42 * REGION_COLS)
     const spawnY = Math.floor(0.66 * REGION_ROWS)
@@ -1323,6 +1345,9 @@ function regionObjects(
       prop("target_spawn", "entry"),
       prop("locked", false),
       prop("label", "Lantern & Lark"),
+      prop("hotspot_id", "hs-exit-lantern-lark"),
+      prop("location_id", "loc-harbor-docks"),
+      prop("target_location_id", "loc-lantern-lark"),
     ])
     add("sign", "quay-sign", 36, 31, [prop("text", "Lantern Quay. Boats leave for Rivervale from the east slip.")])
     add("chest", "dock-crates", 38, 30, [prop("loot_id", "i-honey-cakes"), prop("once", true)])
@@ -1349,6 +1374,9 @@ function regionObjects(
       prop("target_spawn", "entry"),
       prop("locked", false),
       prop("label", "Tarnished Flagon"),
+      prop("hotspot_id", "hs-exit-tarnished-flagon"),
+      prop("location_id", "loc-lantern-bridge"),
+      prop("target_location_id", "loc-tarnished-flagon"),
     ])
     add("sign", "bridge-sign", 46, 28, [prop("text", "Lantern Bridge. Tolls are chalked on the slate by the west stair.")])
     add("chest", "coin-tray", 39, 26, [prop("loot_id", "i-rv-blank-toll-coin"), prop("once", true)])
@@ -1359,6 +1387,7 @@ function regionObjects(
     const tile = sceneTile(hs.standAt.x, hs.standAt.y)
     add("hotspot", hs.id, tile.tileX, tile.tileY, [
       prop("hotspot_id", hs.id),
+      prop("location_id", locationId),
       prop("label", hs.label ?? hs.id),
     ])
   }
@@ -1528,6 +1557,9 @@ export function generateInteriorMap(mapId: "lantern_lark" | "tarnished_flagon"):
     prop("target_spawn", exitSpawn),
     prop("locked", false),
     prop("label", mapId === "lantern_lark" ? "Harbor Docks" : "Lantern Bridge"),
+    prop("hotspot_id", mapId === "lantern_lark" ? "hs-exit-harbor-docks" : "hs-exit-lantern-bridge"),
+    prop("location_id", mapId === "lantern_lark" ? "loc-lantern-lark" : "loc-tarnished-flagon"),
+    prop("target_location_id", mapId === "lantern_lark" ? "loc-harbor-docks" : "loc-lantern-bridge"),
   ])
   if (mapId === "lantern_lark") {
     add("npc", "miri-lark", 16, 7, [
@@ -1552,12 +1584,31 @@ export function generateInteriorMap(mapId: "lantern_lark" | "tarnished_flagon"):
       prop("npc_id", "cael-maren"),
       prop("quest_id", "q-harbor-cael-garden-door"),
     ])
-    add("hotspot", "hs-guest-book", 13, 7, [prop("hotspot_id", "hs-guest-book"), prop("label", "Guest book")])
-    add("hotspot", "hs-hearth", 24, 7, [prop("hotspot_id", "hs-hearth"), prop("label", "Hearth")])
+    add("hotspot", "hs-guest-book", 13, 7, [
+      prop("hotspot_id", "hs-guest-book"),
+      prop("location_id", "loc-lantern-lark"),
+      prop("label", "Guest book"),
+    ])
+    add("hotspot", "hs-hearth", 24, 7, [
+      prop("hotspot_id", "hs-hearth"),
+      prop("location_id", "loc-lantern-lark"),
+      prop("label", "Hearth"),
+    ])
     add("chest", "hs-cellar-crates", 6, 12, [prop("loot_id", "i-honey-cakes"), prop("once", true)])
     add("hotspot", "hs-cellar-crates", 6, 12, [
       prop("hotspot_id", "hs-cellar-crates"),
+      prop("location_id", "loc-lantern-lark"),
       prop("label", "Cellar crates"),
+    ])
+    add("hotspot", "hs-npc-miri-lark", 16, 7, [
+      prop("hotspot_id", "hs-npc-miri-lark"),
+      prop("location_id", "loc-lantern-lark"),
+      prop("label", "Miri Lark"),
+    ])
+    add("hotspot", "hs-npc-cael-maren", 22, 10, [
+      prop("hotspot_id", "hs-npc-cael-maren"),
+      prop("location_id", "loc-lantern-lark"),
+      prop("label", "Cael Maren"),
     ])
     add("sign", "house-rules", 10, 6, [prop("text", "Rooms upstairs. The guest book stays on the bar.")])
     add("light", "hearth-light", 24, 6, [prop("kind", "torch")])
@@ -1594,9 +1645,36 @@ export function generateInteriorMap(mapId: "lantern_lark" | "tarnished_flagon"):
       prop("radius_tiles", 2),
       prop("path", ""),
     ])
-    add("hotspot", "hs-flagon-bar", 16, 6, [prop("hotspot_id", "hs-flagon-bar"), prop("label", "Gran's bar")])
-    add("hotspot", "hs-barrel-bungs", 7, 10, [prop("hotspot_id", "hs-barrel-bungs"), prop("label", "Cider barrels")])
-    add("hotspot", "hs-old-press", 24, 11, [prop("hotspot_id", "hs-old-press"), prop("label", "Old cider press")])
+    add("hotspot", "hs-flagon-bar", 16, 6, [
+      prop("hotspot_id", "hs-flagon-bar"),
+      prop("location_id", "loc-tarnished-flagon"),
+      prop("label", "Gran's bar"),
+    ])
+    add("hotspot", "hs-barrel-bungs", 7, 10, [
+      prop("hotspot_id", "hs-barrel-bungs"),
+      prop("location_id", "loc-tarnished-flagon"),
+      prop("label", "Cider barrels"),
+    ])
+    add("hotspot", "hs-old-press", 24, 11, [
+      prop("hotspot_id", "hs-old-press"),
+      prop("location_id", "loc-tarnished-flagon"),
+      prop("label", "Old cider press"),
+    ])
+    add("hotspot", "hs-npc-gran-hesk", 16, 6, [
+      prop("hotspot_id", "hs-npc-gran-hesk"),
+      prop("location_id", "loc-tarnished-flagon"),
+      prop("label", "Gran Hesk"),
+    ])
+    add("hotspot", "hs-npc-kael-thornmantle", 10, 10, [
+      prop("hotspot_id", "hs-npc-kael-thornmantle"),
+      prop("location_id", "loc-tarnished-flagon"),
+      prop("label", "Kael Thornmantle"),
+    ])
+    add("hotspot", "hs-npc-miri-lark", 22, 10, [
+      prop("hotspot_id", "hs-npc-miri-lark"),
+      prop("location_id", "loc-tarnished-flagon"),
+      prop("label", "Miri Lark"),
+    ])
     add("chest", "hs-barrel-bungs", 7, 11, [prop("loot_id", "i-rv-cider-note"), prop("once", true)])
     add("sign", "cider-board", 20, 6, [prop("text", "Cider by the cup. The cellar stair stays shut after dusk.")])
     add("light", "flagon-hearth", 8, 6, [prop("kind", "torch")])
