@@ -155,7 +155,7 @@ export const LOCATIONS: readonly LocationDef[] = [
     ],
     exits: [
       { to: "loc_lantern_lark", label: "The Lantern & Lark", turns: 0 },
-      { to: "loc_lantern_bridge", label: "The Lantern Bridge", turns: 1 },
+      { to: "loc_lantern_bridge", label: "The Lantern Bridge", turns: 1, lockedUntil: "chapter_2_complete" },
       { to: "loc_moon_garden", label: "Moon Garden", turns: 1 },
       { to: "loc_tide_observatory", label: "Tide Observatory", turns: 1 },
       { to: "loc_salt_market", label: "Salt Market", turns: 0 },
@@ -653,7 +653,7 @@ export const RIVERVALE_LOCATIONS: readonly LocationDef[] = [
       { to: "loc_rivervale_quays", label: "Rivervale Quays", turns: 0 },
       { to: "loc_tarnished_flagon", label: "The Tarnished Flagon", turns: 0 },
       { to: "loc_rivervale_priory", label: "Rivervale Priory", turns: 1 },
-      { to: "loc_harbor_docks", label: "Harbor Docks", turns: 1 },
+      { to: "loc_harbor_docks", label: "Harbor Docks", turns: 1, lockedUntil: "chapter_2_complete" },
     ],
     presence: {},
   },

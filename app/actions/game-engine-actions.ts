@@ -13,6 +13,7 @@ import { mergeExploreIntoStoryMemory } from "@/lib/game/explore/merge-explore-me
 import { commitHarborDoorArrivalInMemory, confirmMapArrivalInMemory } from "@/lib/game/explore/travel-resolve"
 import { resolveLocationId } from "@/lib/game/locations"
 import { settleAuthoredTurnOnSave } from "@/lib/game/quests/settle-turn"
+import { creditQuestCompletions } from "@/lib/game/quests/completion-credit"
 import { readQuestFlags } from "@/lib/game/quests/progress"
 import { savedScene } from "@/lib/game/saved-scene"
 import { db } from "@/lib/db/index"
@@ -2518,9 +2519,8 @@ async function persistStoryMemoryAfterTurn(
       if (updated.heldItemIds || freshMemory.heldItemIds || additions.length) {
         updated.heldItemIds = [...(freshMemory.heldItemIds ?? []), ...additions].slice(-24)
       }
-      if (freshMemory.trackedQuestId && !updated.trackedQuestId) {
-        updated.trackedQuestId = freshMemory.trackedQuestId
-      }
+      if (freshMemory.trackedQuestId) updated.trackedQuestId = freshMemory.trackedQuestId
+      else delete updated.trackedQuestId
       const settled = settleAuthoredTurnOnSave(updated, {
         locationId:
           resolveLocationId(updated.world?.currentLocationId) ??
@@ -2539,6 +2539,11 @@ async function persistStoryMemoryAfterTurn(
       const questItemIds = settled.itemGrants
         .map((item) => item.id)
         .filter((id) => !(updated.heldItemIds ?? []).includes(id) && !before.has(id))
+      if (questItemIds.length) {
+        updated.heldItemIds = [...new Set([...(updated.heldItemIds ?? []), ...questItemIds])].slice(-24)
+      }
+      const credited = creditQuestCompletions(updated, settled.completions)
+      updated = withCanon(credited.memory)
       let storyPayload: Record<string, unknown> = {
         ...(freshRow.story_memory as Record<string, unknown>),
         ...(updated as unknown as Record<string, unknown>),
@@ -2547,14 +2552,58 @@ async function persistStoryMemoryAfterTurn(
       await tx.update(gameSessions)
         .set({ story_memory: storyPayload, updated_at: new Date() })
         .where(eq(gameSessions.id, session_id))
+      if (credited.xp > 0 || credited.gold > 0) {
+        const [live] = await tx.select().from(players).where(eq(players.id, actor.id))
+        if (live) {
+          let level = live.level
+          const xp = live.experience_points + credited.xp
+          let hp = live.hit_points
+          let maxHp = live.max_hit_points
+          let slots = { ...((live.spell_slots ?? {}) as Record<string, number>) }
+          let slotsMax = { ...((live.spell_slots_max ?? {}) as Record<string, number>) }
+          while (shouldLevelUp(level, xp)) {
+            const newLevel = level + 1
+            const classHitDie = CANONICAL_CLASSES[live.character_class?.toLowerCase() ?? ""]?.hitDie ?? 10
+            const hpIncrease = rollHitPointIncrease(live.constitution, classHitDie)
+            const newMaxSlots = slotsForLevel(live.character_class ?? "", newLevel)
+            const nextSlots: Record<string, number> = {}
+            for (const [lvl, max] of Object.entries(newMaxSlots)) {
+              const gained = max - (slotsMax[lvl] ?? 0)
+              nextSlots[lvl] = Math.min(max, Math.max(0, (slots[lvl] ?? 0) + Math.max(0, gained)))
+            }
+            level = newLevel
+            hp += hpIncrease
+            maxHp += hpIncrease
+            slots = nextSlots
+            slotsMax = newMaxSlots
+          }
+          await tx.update(players)
+            .set({
+              experience_points: xp,
+              gold: live.gold + credited.gold,
+              level,
+              hit_points: hp,
+              max_hit_points: maxHp,
+              spell_slots: slots,
+              spell_slots_max: slotsMax,
+              updated_at: new Date(),
+            })
+            .where(eq(players.id, actor.id))
+        }
+      }
       const ownedRows = await tx.select().from(inventory).where(eq(inventory.player_id, actor.id))
       const ownedNames = new Set(ownedRows.map((row) => row.item_name))
       const catalogAdds = [...additions, ...questItemIds].filter((id) => {
         const item = lookupItem(id)
-        return item ? !ownedNames.has(item.name) : true
+        return item ? !ownedNames.has(item.name) : false
       })
       await insertCatalogGrants(tx, actor.id, catalogAdds)
-      const storyGrants = storyItemIdsForGrants(dmNarration, [...additions, ...taggedItemIds])
+      const storyGrants = [
+        ...new Set([
+          ...storyItemIdsForGrants(dmNarration, [...additions, ...taggedItemIds]),
+          ...questItemIds.filter((id) => storyItemById(id)),
+        ]),
+      ]
       if (storyGrants.length) await insertStoryItemGrants(tx, actor.id, storyGrants)
     })
 
