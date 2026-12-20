@@ -1,9 +1,31 @@
 import { withSentryConfig } from "@sentry/nextjs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { LAUNCH_SECURITY_HEADERS } from "./lib/security/launch-headers.mjs";
+
+const tmjJsonLoader = path.join(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "scripts/world2d/tmj-json-loader.cjs",
+);
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  turbopack: {
+    rules: {
+      "*.tmj": {
+        loaders: [tmjJsonLoader],
+        as: "*.js",
+      },
+    },
+  },
+  webpack: (config) => {
+    config.module.rules.push({
+      test: /\.tmj$/,
+      type: "json",
+    });
+    return config;
+  },
   async redirects() {
     // Redirect old player-facing links, not the legacy OAuth/API callbacks.
     return [

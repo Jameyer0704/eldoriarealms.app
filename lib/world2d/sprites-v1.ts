@@ -1,4 +1,4 @@
-import spritesV1Anims from "@/public/world/sprites/v1/sprites-v1-anims.json"
+import spritesV1Anims from "@/public/world/sprites/v1.1/sprites-v1.1-anims.json"
 import worldUiAtlas from "@/public/world/sprites/v1/world-ui/world-ui-atlas.json"
 import {
   ART_SPRITE_SCALE,
@@ -10,6 +10,7 @@ import {
 import type { WalkDirection } from "@/lib/world2d/constants"
 
 export const SPRITES_V1_BASE = "/world/sprites/v1"
+export const SPRITES_V11_BASE = "/world/sprites/v1.1"
 export const WORLD_UI_ATLAS_KEY = "world-ui"
 export const WORLD_UI_ATLAS_JSON = `${SPRITES_V1_BASE}/world-ui/world-ui-atlas.json`
 export const WORLD_UI_ATLAS_PNG = `${SPRITES_V1_BASE}/world-ui/world-ui-atlas.png`
@@ -17,9 +18,9 @@ export const NPC_MARKER_TEXTURE = "npc-marker"
 
 /** Lyra character sheet keys bound to shipped explore npc ids. */
 export const SPRITES_V1_NPC_BINDINGS: Record<string, readonly string[]> = {
-  mira: ["ysra-venn", "ysra_venn"],
-  doran: ["orren-vale", "orren_vale"],
-  selene: ["nerissa-tide", "nerissa_tide"],
+  "npc-gran-hesk": ["gran-hesk", "gran_hesk"],
+  "npc-prior-aldrin": ["prior-aldrin", "prior_aldrin"],
+  "npc-seraphine-dumont": ["seraphine-dumont", "seraphine_dumont"],
 }
 
 export type SpritesV1AnimsFile = {
@@ -60,7 +61,10 @@ export function getSpritesV1Textures(): SpritesV1AnimsFile["textures"] {
 }
 
 export function spritesV1SheetUrl(file: string): string {
-  return `${SPRITES_V1_BASE}/${file}`
+  if (file.startsWith("../sprites-v1/")) {
+    return `${SPRITES_V1_BASE}/${file.slice("../sprites-v1/".length)}`
+  }
+  return `${SPRITES_V11_BASE}/${file}`
 }
 
 export function normalizeNpcIdForSprite(npcId: string): string {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { serializeExploreScenesPack } from "@/lib/game/explore/explore-scenes-pack"
 import { buildCollisionForRegion, harborDefaultSpawnTiles } from "@/lib/world2d/map-builder"
+import { mapObjectPositions } from "@/lib/world2d/map-objects"
 import { buildSceneMapFromPack, getRegionJson, loadSliceRegion } from "@/lib/world2d/region-loader"
 import { isWalkableTile } from "@/lib/world2d/collision-grid"
 import { canonicalHotspotId } from "@/lib/world2d/hotspot-ids"
@@ -23,30 +24,33 @@ describe("world2d map-builder", () => {
     }
   })
 
-  it("uses designer harbor spawn (0.42, 0.66) on the hub chunk", () => {
+  it("uses the authored harbor map spawn", () => {
     const json = getRegionJson("harbor_estuary")
-    const expected = harborDefaultSpawnTiles(1, 1)
+    const expected = harborDefaultSpawnTiles()
+    expect(expected).toEqual({ tileX: 45, tileY: 28 })
     expect(json.spawns.default).toEqual(expected)
+    const loaded = loadSliceRegion("harbor_estuary", sceneMap)
+    expect(loaded.spawns.default).toEqual(expected)
   })
 
-  it("maps shipped harbor hotspot ids onto the region grid", () => {
+  it("keeps the authored Ysra map tile walkable on runtime collision", () => {
     expect(sceneMap.has("loc-harbor-docks")).toBe(true)
     const loaded = loadSliceRegion("harbor_estuary", sceneMap)
-    expect(loaded.hotspots.length).toBeGreaterThan(3)
-    const ysra = loaded.hotspots.find((h) => h.hotspotId === "hs-ysra")
+    const ysra = mapObjectPositions("harbor_estuary").npcs.find((npc) => npc.name === "ysra-venn")
     expect(ysra).toBeTruthy()
-    expect(isWalkableTile(loaded.collision, ysra!.standTileX, ysra!.standTileY)).toBe(true)
+    expect(isWalkableTile(loaded.collision, ysra!.tileX, ysra!.tileY)).toBe(true)
   })
 
   it("aliases hs-old-press to hs-cask-tap", () => {
     expect(canonicalHotspotId("hs-old-press")).toBe("hs-cask-tap")
   })
 
-  it("stamps a 32x18 chunk into the 96x54 region collision", () => {
+  it("builds runtime collision from the Tiled collision layer", () => {
     const json = getRegionJson("harbor_estuary")
     const collision = buildCollisionForRegion(json, sceneMap)
     const walkableCells = collision.walkable.flat().filter(Boolean).length
-    expect(walkableCells).toBeGreaterThan(80)
-    expect(walkableCells).toBeLessThan(400)
+    expect(collision.cols).toBe(96)
+    expect(collision.rows).toBe(54)
+    expect(walkableCells).toBeGreaterThan(2000)
   })
 })
