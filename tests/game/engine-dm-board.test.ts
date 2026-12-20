@@ -6,6 +6,7 @@ import { QUESTS } from "@/lib/content/quests"
 import { lookupItem } from "@/lib/content/items"
 import { lookupQuest } from "@/lib/content/quests"
 import { stops } from "@/lib/game/world-view"
+import { formatLibraryRow } from "@/lib/content/library"
 import { lookupNpc } from "@/lib/content/npcs"
 import {
   applyCanonTags,
@@ -131,6 +132,10 @@ describe("AI DM prompt context (mocked unit — no live models)", () => {
       expect(npc).toBeTruthy()
       expect(tail).toContain(npc!.name)
       expect(tail).toContain("### Library")
+      expect(
+        tail,
+        "library block should include the formatted row for scene-present NPCs via buildDmVolatileTail → presentNpcIdsFromMemory",
+      ).toContain(formatLibraryRow(npc!))
 
       const resolved =
         resolveLocationId(memory.scene.where) ?? resolveLocationId(location)
