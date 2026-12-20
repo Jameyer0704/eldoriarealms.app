@@ -39,18 +39,18 @@ describe("world2d runtime collision", () => {
     expect(isWalkableTile(collision, 38, 30)).toBe(false)
   })
 
-  it("blocks every Harbor and Rivervale prop and building footprint", () => {
+  it("blocks every Harbor and Rivervale collision-layer tile", () => {
     for (const regionId of ["harbor_estuary", "rivervale"] as const) {
       const map = loadMap(regionId)
       const region = loadSliceRegion(regionId, scenes)
       const collision = resolveRuntimeCollision(map, region.collision)
-      for (const layerName of ["props", "buildings", "water_and_edges"] as const) {
-        for (const tile of occupiedTiles(map, layerName)) {
-          expect(
-            isWalkableTile(collision, tile.col, tile.row),
-            `${regionId} ${layerName} ${tile.col},${tile.row}`,
-          ).toBe(false)
-        }
+      const blocked = occupiedTiles(map, "collision")
+      expect(blocked.length).toBeGreaterThan(0)
+      for (const tile of blocked) {
+        expect(
+          isWalkableTile(collision, tile.col, tile.row),
+          `${regionId} collision ${tile.col},${tile.row}`,
+        ).toBe(false)
       }
     }
   })

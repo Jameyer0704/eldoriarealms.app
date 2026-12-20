@@ -24,5 +24,6 @@ export function creatorPreviewFromPortraitLook(look: PortraitLook): CreatorPrevi
     eyes: look.eyes ?? "Green",
     skinTone: look.skinTone ?? "Warm beige",
     archetypeId: undefined,
+    ...(look.accessoryId !== undefined ? { accessoryId: look.accessoryId } : {}),
   }
 }

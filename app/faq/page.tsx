@@ -7,6 +7,7 @@ import { breadcrumbListJsonLd, faqPageJsonLd, serializeJsonLd } from "@/lib/seo/
 import { publicPageMetadata, siteOriginFromEnv } from "@/lib/seo/public-routes"
 import { signupRedirect } from "@/lib/auth-return-path"
 import Link from "next/link"
+import { ChevronDown } from "lucide-react"
 
 export const metadata = publicPageMetadata({
   title: "FAQ — Eldoria",
@@ -40,7 +41,9 @@ export default function FaqPage() {
         }}
       />
 
-      <header className="min-w-0 space-y-3">
+      <QuietLink href="/">Back to Eldoria</QuietLink>
+
+      <header className="mt-4 min-w-0 space-y-3">
         <h1 className="font-display text-2xl tracking-wide">FAQ</h1>
         <p className="text-base text-muted-foreground break-words">
           Quick answers about playing Eldoria on your phone, sharing a table, and using turns.
@@ -64,9 +67,13 @@ export default function FaqPage() {
           <section key={category.id} id={category.id} className="min-w-0 max-w-full space-y-1">
             <h2 className="font-display text-lg tracking-wide break-words">{category.title}</h2>
             {category.entries.map((entry) => (
-              <details key={entry.id} className="border-b border-border/60">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center text-base break-words [&::-webkit-details-marker]:hidden">
-                  {entry.question}
+              <details key={entry.id} className="group border-b border-border/60">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-base break-words [&::-webkit-details-marker]:hidden">
+                  <span className="min-w-0">{entry.question}</span>
+                  <ChevronDown
+                    aria-hidden
+                    className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+                  />
                 </summary>
                 <p className="break-words pb-3 text-base text-muted-foreground">{entry.answer}</p>
               </details>

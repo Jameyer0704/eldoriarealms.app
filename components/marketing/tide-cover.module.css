@@ -8,7 +8,9 @@
   --primary-foreground: var(--night);
   --foreground: var(--ivory);
   --border: var(--line);
-  --font-book: var(--font-cormorant), Georgia, serif;
+  --font-book: var(--font-cinzel);
+  --font-body: var(--font-crimson);
+  font-family: var(--font-body);
 }
 
 .page {
@@ -56,7 +58,7 @@
   content: "";
   background:
     linear-gradient(to bottom, rgb(4 17 30 / 80%), transparent 24%, transparent 67%, var(--night)),
-    linear-gradient(to right, rgb(4 16 29 / 80%), rgb(4 16 29 / 50%) 33%, transparent 68%);
+    linear-gradient(to right, rgb(4 16 29 / 92%), rgb(4 16 29 / 82%) 34%, rgb(4 16 29 / 62%) 48%, rgb(4 16 29 / 18%) 62%, transparent 74%);
 }
 
 .masthead, .navigation, .brand, .actions, .overline {
@@ -148,14 +150,22 @@
 
 .title {
   font-family: var(--font-book);
-  font-size: clamp(2.5rem, 7.05vw, 4rem);
-  font-weight: 500;
-  line-height: 1.05;
-  letter-spacing: -.01em;
-  word-spacing: .04em;
+  font-size: clamp(2.05rem, 4.4vw, 3.15rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: 0;
+  word-spacing: .02em;
   margin: .95rem 0 1.25rem;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
   text-wrap: balance;
-  text-shadow: 0 .08em .5em rgb(4 16 29 / 40%);
+  color: #fff6dc;
+  text-shadow:
+    0 1px 2px rgb(2 10 18 / 92%),
+    0 0 18px rgb(2 10 18 / 78%),
+    0 10px 28px rgb(2 10 18 / 55%);
 }
 
 .title.resume {
@@ -224,6 +234,27 @@
   margin-top: .95rem;
   color: #c5d6db;
   font-size: .925rem;
+}
+
+.keyword {
+  margin-top: 1rem;
+  max-width: 32rem;
+  color: #edf1e8;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.mobileGuestNote {
+  display: none;
+}
+
+@media screen and (max-width: 50rem) {
+  .mobileGuestNote {
+    display: block;
+    margin-top: .85rem;
+    color: #c5d6db;
+    font-size: .925rem;
+  }
 }
 
 .returning {
@@ -324,8 +355,11 @@
   }
 
   .title {
-    font-size: clamp(2.4rem, 11.35vw, 4.5rem);
-    margin: .65rem auto 1rem;
+    font-size: clamp(1.38rem, 7.15vw, 1.8rem);
+    line-height: 1.16;
+    letter-spacing: 0;
+    margin: .55rem auto .8rem;
+    padding-inline: .15rem;
   }
 
   .summary, .lead { margin-inline: auto; text-wrap: balance; }
@@ -487,3 +521,266 @@
 .adventureFolio [data-adventure-card] {padding-inline:clamp(.5rem,2vw,1.1rem);border:1px solid #a37d5659;
   border-radius:.65rem;background:linear-gradient(160deg,#31242ed9,#201f2ad9 75%);box-shadow:inset 0 0 24px #12111844}
 @media (max-width: 50rem) { .page[data-eldoria-lobby="signed-in"] .returning {background:#191a24e0} }
+
+/* Guest landing showcase: framed harbor card, display headline, Lyra v2 inks.
+   Copy, consent, and signed-in resume chrome stay on the rules above. */
+.page:has(.showcase) {
+  --night: #0E1420;
+  background: #0E1420;
+  color: #F6ECDC;
+  overflow-x: clip;
+}
+
+.showcase {
+  --night: #0E1420;
+  --ivory: #F6ECDC;
+  --amber: #F2BE72;
+  --line: rgb(242 190 114 / 28%);
+  --muted-foreground: #B9C4D2;
+  --primary: #F2BE72;
+  --primary-foreground: #1A1208;
+  --foreground: #F6ECDC;
+  --border: rgb(185 196 210 / 18%);
+  --font-book: var(--font-landing-display), Fraunces, Georgia, serif;
+  --font-body: var(--font-landing-body), Outfit, system-ui, sans-serif;
+  font-family: var(--font-body);
+  color: var(--ivory);
+  background: #0E1420;
+}
+
+.showcase .masthead {
+  min-height: 76px;
+  border-bottom-color: rgb(185 196 210 / 18%);
+}
+
+.showcase .brand {
+  font-family: var(--font-book);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: #F6ECDC;
+}
+
+.showcase .navigation {
+  gap: 0.25rem;
+}
+
+.showcase .navigation a {
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: 1rem;
+  color: #F6ECDC;
+  text-shadow: none;
+}
+
+.showcase .navigation a[href="/login"],
+.showcase .navigation a[href="/account"] {
+  color: #F6ECDC;
+  border: 1px solid #6F7E93;
+  border-radius: 12px;
+  background: #161E2C;
+}
+
+.showcase .overline {
+  color: #F2BE72;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.showcase .title {
+  font-family: var(--font-book);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  word-spacing: normal;
+  color: #F6ECDC;
+  text-shadow: none;
+}
+
+.showcase .title em {
+  font-style: italic;
+  font-weight: 500;
+  color: #F2BE72;
+}
+
+.showcase .summary {
+  max-width: 36rem;
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 1.5;
+  color: #B9C4D2;
+}
+
+.showcase .actions > :first-child {
+  min-height: 52px;
+  border-radius: 12px;
+  background: #F2BE72;
+  color: #1A1208;
+  box-shadow: none;
+  font-family: var(--font-body);
+}
+
+.showcase .actions > :first-child:hover {
+  background: #FFE4A8;
+}
+
+.showcase .actions > :last-child {
+  min-height: 46px;
+  padding: 0.65rem 1.15rem;
+  border: 1px solid #6F7E93;
+  border-radius: 12px;
+  background: #1E2838;
+  color: #F6ECDC;
+  text-decoration: none;
+  font-family: var(--font-body);
+}
+
+.showcase .actions > :last-child:hover {
+  background: #26324A;
+  text-decoration: none;
+}
+
+.showcase .fine {
+  color: #B9C4D2;
+  font-family: var(--font-body);
+}
+
+.showcase .plate {
+  pointer-events: none;
+  overflow: hidden;
+  border: 1px solid rgb(242 190 114 / 28%);
+  border-radius: 20px;
+  background: #161E2C;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 45%);
+}
+
+.showcase .plate::after {
+  background: linear-gradient(to top, rgb(14 20 32 / 28%), transparent 42%);
+}
+
+.showcase .landmark {
+  object-fit: cover;
+  object-position: 50% 55%;
+}
+
+.page:has(.showcase) :is(a, button):focus-visible {
+  outline: 2px solid #FFE4A8;
+  outline-offset: 2px;
+}
+
+@media screen and (min-width: 50.01rem) {
+  .showcase {
+    display: grid;
+    grid-template-columns: minmax(0, 620px) minmax(280px, 620px);
+    grid-template-areas:
+      "mast mast"
+      "copy art";
+    align-items: center;
+    justify-content: center;
+    column-gap: 3.5rem;
+    width: min(100%, 90rem);
+    min-height: 100dvh;
+    margin-inline: auto;
+    padding: 0 4rem 3.5rem;
+  }
+
+  .showcase .masthead {
+    grid-area: mast;
+    padding-block: 0;
+  }
+
+  .showcase .opening {
+    grid-area: copy;
+    align-self: center;
+    width: auto;
+    max-width: 620px;
+    padding-block: 3.5rem;
+  }
+
+  .showcase .plate {
+    grid-area: art;
+    position: relative;
+    inset: auto;
+    z-index: 0;
+    width: 100%;
+    height: min(640px, 72dvh);
+    min-height: 28rem;
+  }
+
+  .showcase .title {
+    font-size: 64px;
+    margin: 0.85rem 0 1.15rem;
+  }
+}
+
+@media screen and (max-width: 50rem) {
+  .showcase {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "mast"
+      "art"
+      "copy";
+    align-items: stretch;
+    min-height: 100dvh;
+    padding: 0 1rem max(1.5rem, calc(0.75rem + env(safe-area-inset-bottom) + var(--eldoria-cookie-banner-height, 0px)));
+    text-align: center;
+  }
+
+  .showcase .masthead {
+    grid-area: mast;
+    min-height: 64px;
+    padding-block: max(0.6rem, env(safe-area-inset-top)) 0.6rem;
+  }
+
+  .showcase .plate {
+    grid-area: art;
+    position: relative;
+    inset: auto;
+    z-index: 0;
+    width: 100%;
+    height: 210px;
+    margin-top: 0.75rem;
+  }
+
+  .showcase .landmark {
+    object-position: 50% 42%;
+  }
+
+  .showcase .opening {
+    grid-area: copy;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    width: 100%;
+    padding-block: 1.25rem 0.5rem;
+  }
+
+  .showcase .title {
+    font-size: 40px;
+    margin: 0.7rem auto 0.85rem;
+  }
+
+  .showcase .summary {
+    font-size: 16px;
+    margin-inline: auto;
+  }
+
+  .showcase .actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+    margin-top: 1.15rem;
+  }
+
+  .showcase .actions > :first-child,
+  .showcase .actions > :last-child {
+    width: 100%;
+  }
+
+  .showcase .overline::before,
+  .showcase .overline::after {
+    background: #F2BE72;
+  }
+}

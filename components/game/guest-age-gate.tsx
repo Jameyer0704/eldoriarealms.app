@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useState } from "react"
 import { beginGuestSoloPlay } from "@/app/actions/guest-actions"
 import { GUEST_LEGAL_CHECKBOX_TEXT } from "@/lib/legal/guest-consent-copy"
+import { guestAgeGateLimitCopy } from "@/lib/game/guest-limit-copy"
 
 type Props = {
   difficulty?: string
@@ -52,8 +53,7 @@ export function GuestAgeGate({ difficulty, onContinue }: Props) {
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-4">
         <h2 className="text-xl font-semibold tracking-tight">Before you play</h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Eldoria is for players 13 and older. Guests can play 4 turns. A free account keeps the tale and gets 12
-          turns a day.
+          Eldoria is for players 13 and older. {guestAgeGateLimitCopy()}
         </p>
         <label className="flex min-h-11 items-start gap-3 text-sm leading-relaxed">
           <input

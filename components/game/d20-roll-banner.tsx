@@ -3,6 +3,7 @@
 import { useEffect } from "react"
 import type { D20BannerModel } from "@/lib/game/dice-summary"
 import { PaintedDie } from "@/components/game/painted-die"
+import { DndTerm } from "@/components/dnd-term"
 
 const AUTO_DISMISS_MS = 14_000
 
@@ -30,9 +31,15 @@ export function D20RollBanner({ model, onDismiss }: { model: D20BannerModel; onD
         <PaintedDie size={20} />
         <span>
           Natural {model.natural}
-          {model.modifier >= 0 ? ` + ${model.modifier}` : ` − ${Math.abs(model.modifier)}`}
+          {model.modifier >= 0 ? " + " : " − "}
+          <DndTerm term="modifier">{Math.abs(model.modifier)}</DndTerm>
           {` = ${model.total}`}
-          {model.dc != null ? ` vs DC ${model.dc}` : ""}
+          {model.dc != null ? (
+            <>
+              {" vs "}
+              <DndTerm term="DC">DC {model.dc}</DndTerm>
+            </>
+          ) : null}
           {model.skill ? ` · ${model.skill}` : ""}
           {outcomeLabel ? ` · ${outcomeLabel}` : ""}
         </span>

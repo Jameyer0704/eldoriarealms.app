@@ -1,0 +1,273 @@
+{
+ "columns": 8,
+ "image": "shore-v1.5-2.png",
+ "imageheight": 512,
+ "imagewidth": 512,
+ "margin": 0,
+ "name": "shore-v1.5-2",
+ "spacing": 0,
+ "tilecount": 64,
+ "tiledversion": "1.11.0",
+ "tileheight": 64,
+ "tilewidth": 64,
+ "type": "tileset",
+ "version": "1.10",
+ "tiles": [
+  {
+   "id": 0,
+   "type": "shore_curve_0_-48_24_-24_water"
+  },
+  {
+   "id": 1,
+   "type": "shore_curve_-48_-48_-48_-36_water"
+  },
+  {
+   "id": 2,
+   "type": "shore_curve_-48_-36_-36_-12_water"
+  },
+  {
+   "id": 3,
+   "type": "shore_curve_-36_12_-12_36_water"
+  },
+  {
+   "id": 4,
+   "type": "shore_curve_12_48_36_48_bank"
+  },
+  {
+   "id": 5,
+   "type": "shore_curve_24_-24_48_24_water"
+  },
+  {
+   "id": 6,
+   "type": "shore_curve_-24_-48_24_12_water"
+  },
+  {
+   "id": 7,
+   "type": "shore_curve_-48_-48_12_12_water"
+  },
+  {
+   "id": 8,
+   "type": "shore_curve_-48_-36_12_12_water"
+  },
+  {
+   "id": 9,
+   "type": "shore_curve_-36_-12_12_36_water"
+  },
+  {
+   "id": 10,
+   "type": "shore_curve_-12_36_36_48_water"
+  },
+  {
+   "id": 11,
+   "type": "shore_curve_36_48_48_48_bank"
+  },
+  {
+   "id": 12,
+   "type": "shore_curve_24_12_48_48_land0"
+  },
+  {
+   "id": 13,
+   "type": "shore_curve_12_12_48_48_land0"
+  },
+  {
+   "id": 14,
+   "type": "shore_curve_12_36_48_48_land0"
+  },
+  {
+   "id": 15,
+   "type": "shore_curve_48_48_-12_-12_land0"
+  },
+  {
+   "id": 16,
+   "type": "shore_curve_48_48_-12_0_land0"
+  },
+  {
+   "id": 17,
+   "type": "shore_curve_48_48_0_12_land0"
+  },
+  {
+   "id": 18,
+   "type": "shore_curve_48_48_12_24_land0"
+  },
+  {
+   "id": 19,
+   "type": "shore_curve_48_36_48_12_bank"
+  },
+  {
+   "id": 20,
+   "type": "shore_curve_36_12_12_-36_water"
+  },
+  {
+   "id": 21,
+   "type": "shore_curve_12_0_-36_-48_water"
+  },
+  {
+   "id": 22,
+   "type": "shore_curve_0_-12_-48_-48_water"
+  },
+  {
+   "id": 23,
+   "type": "shore_curve_-12_-12_-48_-48_water"
+  },
+  {
+   "id": 24,
+   "type": "shore_curve_-12_0_-48_-48_water"
+  },
+  {
+   "id": 25,
+   "type": "shore_curve_0_12_-48_-36_water"
+  },
+  {
+   "id": 26,
+   "type": "shore_curve_12_24_-36_0_water"
+  },
+  {
+   "id": 27,
+   "type": "shore_curve_24_48_0_36_water"
+  },
+  {
+   "id": 28,
+   "type": "shore_curve_48_12_36_-12_bank"
+  },
+  {
+   "id": 29,
+   "type": "shore_curve_12_-36_-12_-48_water"
+  },
+  {
+   "id": 30,
+   "type": "shore_curve_-36_-48_-48_-48_water"
+  },
+  {
+   "id": 31,
+   "type": "shore_curve_-36_0_-48_0_water"
+  },
+  {
+   "id": 32,
+   "type": "shore_curve_0_36_0_48_water"
+  },
+  {
+   "id": 33,
+   "type": "shore_curve_36_-12_12_-36_bank"
+  },
+  {
+   "id": 34,
+   "type": "shore_curve_-12_-48_-36_-48_water"
+  },
+  {
+   "id": 35,
+   "type": "shore_curve_-48_0_-36_12_water"
+  },
+  {
+   "id": 36,
+   "type": "shore_curve_0_48_12_48_bank"
+  },
+  {
+   "id": 37,
+   "type": "shore_curve_48_48_48_48_bank"
+  },
+  {
+   "id": 38,
+   "type": "shore_curve_48_12_48_-12_bank"
+  },
+  {
+   "id": 39,
+   "type": "shore_curve_-48_-36_-48_0_water"
+  },
+  {
+   "id": 40,
+   "type": "shore_curve_-36_12_0_48_water"
+  },
+  {
+   "id": 41,
+   "type": "shore_curve_12_48_48_48_bank"
+  },
+  {
+   "id": 42,
+   "type": "shore_curve_48_48_48_12_bank"
+  },
+  {
+   "id": 43,
+   "type": "shore_curve_48_-12_12_-36_bank"
+  },
+  {
+   "id": 44,
+   "type": "shore_curve_-48_-48_-48_-24_water"
+  },
+  {
+   "id": 45,
+   "type": "shore_curve_-48_0_-24_24_water"
+  },
+  {
+   "id": 46,
+   "type": "shore_curve_0_48_24_48_bank"
+  },
+  {
+   "id": 47,
+   "type": "shore_curve_-48_-24_-36_12_water"
+  },
+  {
+   "id": 48,
+   "type": "shore_curve_-24_24_12_48_bank"
+  },
+  {
+   "id": 49,
+   "type": "shore_curve_24_48_48_48_bank"
+  },
+  {
+   "id": 50,
+   "type": "shore_curve_-12_-48_-24_-48_water"
+  },
+  {
+   "id": 51,
+   "type": "shore_curve_-48_-36_-48_-12_water"
+  },
+  {
+   "id": 52,
+   "type": "shore_curve_24_-24_12_-24_water"
+  },
+  {
+   "id": 53,
+   "type": "shore_curve_-24_-48_-24_-48_water"
+  },
+  {
+   "id": 54,
+   "type": "shore_curve_-48_-12_-24_24_water"
+  },
+  {
+   "id": 55,
+   "type": "shore_curve_-12_36_24_48_bank"
+  },
+  {
+   "id": 56,
+   "type": "shore_curve_12_-24_12_-24_water"
+  },
+  {
+   "id": 57,
+   "type": "shore_curve_24_-12_-12_-36_water"
+  },
+  {
+   "id": 58,
+   "type": "shore_curve_-12_-36_-36_-48_water"
+  },
+  {
+   "id": 59,
+   "type": "shore_curve_36_-12_12_-24_water"
+  },
+  {
+   "id": 60,
+   "type": "shore_curve_-12_-36_-24_-48_water"
+  },
+  {
+   "id": 61,
+   "type": "shore_curve_48_12_48_0_land0"
+  },
+  {
+   "id": 62,
+   "type": "shore_curve_12_-24_0_-24_water"
+  },
+  {
+   "id": 63,
+   "type": "shore_curve_-48_-12_-36_12_water"
+  }
+ ]
+}

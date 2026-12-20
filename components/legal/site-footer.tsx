@@ -2,6 +2,7 @@ import Link from "next/link"
 import { CookiePreferencesButton } from "./cookie-preferences-button"
 
 const EXPLORE = [
+  { href: "/worlds", label: "Worlds" },
   { href: "/guides", label: "Guides" },
   { href: "/pricing", label: "Pricing" },
 ] as const
@@ -32,7 +33,7 @@ function LinkList({ title, links }: { title: string; links: readonly { href: str
           <li key={link.href}>
             <Link
               href={link.href}
-              className="inline-flex min-h-11 items-center text-base text-muted-foreground hover:text-foreground"
+              className="inline-flex min-h-11 min-w-11 items-center text-base text-muted-foreground hover:text-foreground"
             >
               {link.label}
             </Link>
@@ -78,6 +79,7 @@ export function SiteFooter({ mobileExpanded = false }: { mobileExpanded?: boolea
       <div className="mx-auto mt-6 hidden max-w-5xl justify-start md:flex">
         <CookiePreferencesButton />
       </div>
+      <p className="mx-auto mt-6 max-w-5xl text-base text-muted-foreground">A ValidatedHire product</p>
     </footer>
   )
 }

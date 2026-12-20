@@ -8,13 +8,18 @@ function read(rel: string): string {
 }
 
 describe("worlds directory markup", () => {
-  it("reuses the home route for /worlds bookmarks and keeps the directory client tap-friendly", () => {
+  it("renders a worlds hub with its own metadata and keeps the directory client tap-friendly", () => {
     const page = read("app/worlds/page.tsx")
-    expect(page).toMatch(/export \{ default, metadata \} from "\.\.\/page"/)
+    expect(page).toMatch(/publicPageMetadata/)
+    expect(page).toMatch(/path:\s*"\/worlds"/)
+    expect(page).toMatch(/WorldsDirectoryClient/)
+    expect(page).not.toMatch(/export \{ default, metadata \} from "\.\.\/page"/)
     expect(page).not.toMatch(/use client/)
     const home = read("app/page.tsx")
     expect(home).toMatch(/publicPageMetadata/)
     expect(home).toMatch(/getAuthSession/)
+    expect(read("app/world/route.ts")).toMatch(/301/)
+    expect(read("app/world/route.ts")).toMatch(/\/worlds/)
     const client = read("app/worlds/worlds-directory-client.tsx")
     expect(read("lib/seo/worlds-directory.ts")).toMatch(/All Realms/)
     expect(client).toMatch(/filter\.label/)

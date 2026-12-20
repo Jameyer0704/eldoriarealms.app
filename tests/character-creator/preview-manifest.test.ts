@@ -26,6 +26,20 @@ describe("creator preview manifest", () => {
     })
     expect(layers.bodyId).toMatch(/^body-/)
     expect(layers.outfitId).toMatch(/^outfit-/)
-    expect(previewLayersForAppearance(appearance).hairFrontId).toBeTruthy()
+    expect(previewLayersForAppearance(appearance).hairFrontId).toBe("hair-loose-waves-long-front")
+  })
+
+  it("uses the archetype accessory until the player picks one, and None clears it", () => {
+    const appearance = presetAppearance("enchantress")
+    const base = {
+      appearance,
+      hair: "Auburn",
+      eyes: "Green",
+      skinTone: "Warm beige",
+      archetypeId: "enchantress",
+    }
+    expect(resolveCreatorPreview(base).layers.accessoryIds).toEqual(["acc-circlet"])
+    expect(resolveCreatorPreview({ ...base, accessoryId: "acc-scarf" }).layers.accessoryIds).toEqual(["acc-scarf"])
+    expect(resolveCreatorPreview({ ...base, accessoryId: null }).layers.accessoryIds).toEqual([])
   })
 })

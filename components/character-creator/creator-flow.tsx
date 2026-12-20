@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { PrimaryAction } from "@/components/ui/primary-action"
 import { ArchetypePresetThumb } from "@/components/character-creator/archetype-preset-thumb"
 import { LivePortraitPreview } from "@/components/character-creator/live-portrait-preview"
+import { AncestryPortrait } from "@/components/character-creator/ancestry-portrait"
 import { CreatorSaveErrorCard } from "@/components/character-creator/creator-save-error-card"
 import { CartoonCreatorPanel } from "@/components/character/cartoon-creator-panel"
 import { CreatorMain, CreatorShell } from "@/components/character-creator/creator-shell"
@@ -64,8 +65,16 @@ import { arrivals, firstPort } from "@/lib/game/arrival"
 import { placeLabel } from "@/lib/game/place-label"
 import { walkingLook } from "@/lib/game/harbor-look"
 import { metaFromArchetypePreset } from "@/lib/character-creator/meta-from-archetype"
+import { STORY_ARCHETYPES } from "@/components/character-creator/story-archetypes"
+import { defaultAccessoryForArchetype } from "@/lib/character-creator/preview-manifest"
+import { guidedPresetCardStats } from "@/lib/character-creator/guided-save"
+import { formatModifier, formatRacialAbilityBonusLabel, STAT_KEYS } from "@/lib/character-creator/ability-scores"
 import { RaceAbilityBonusLine } from "@/components/character-creator/race-ability-bonus-line"
-import type { CharacterRace } from "@/lib/types"
+import {
+  creatorDollHasFeatureLayers,
+  creatorDollHasHairLengthLayers,
+} from "@/lib/game/cartoon-creator"
+import type { CharacterClass, CharacterRace } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { Shuffle, SlidersHorizontal } from "lucide-react"
 
@@ -106,7 +115,44 @@ export type CreatorArchetypeRow = {
   id: string
   title: string
   tagline: string
-  preset?: { character_class: string; character_race?: CharacterRace; label?: string }
+  preset?: {
+    character_class: string
+    character_race?: CharacterRace
+    label?: string
+    strength?: number
+    dexterity?: number
+    constitution?: number
+    intelligence?: number
+    wisdom?: number
+    charisma?: number
+    spells?: readonly string[]
+  }
+}
+
+function presetForArchetype<T extends CreatorArchetypeRow>(row: T) {
+  if (
+    row.preset?.character_class &&
+    row.preset.character_race &&
+    row.preset.strength != null &&
+    row.preset.dexterity != null &&
+    row.preset.constitution != null &&
+    row.preset.intelligence != null &&
+    row.preset.wisdom != null &&
+    row.preset.charisma != null
+  ) {
+    return {
+      character_class: row.preset.character_class as CharacterClass,
+      character_race: row.preset.character_race,
+      spells: row.preset.spells ?? [],
+      strength: row.preset.strength,
+      dexterity: row.preset.dexterity,
+      constitution: row.preset.constitution,
+      intelligence: row.preset.intelligence,
+      wisdom: row.preset.wisdom,
+      charisma: row.preset.charisma,
+    }
+  }
+  return STORY_ARCHETYPES.find((entry) => entry.id === row.id)?.preset
 }
 
 export function CreatorFlow<T extends CreatorArchetypeRow>({
@@ -167,10 +213,12 @@ export function CreatorFlow<T extends CreatorArchetypeRow>({
   const [selection, setSelection] = useState<HeroSelection>(opening)
   const [traits, setTraits] = useState<(typeof TRAITS)[number]["id"][]>(() => [...opening.traitIds])
   const [appearance, setAppearance] = useState<CharacterAppearance>(openingLook)
-  const [gender, setGender] = useState<CharacterGender>("woman")
-  const [pronouns, setPronouns] = useState("she/her")
+  const openingPreset = STORY_ARCHETYPES.find((row) => row.id === firstId)?.preset
+  const [gender, setGender] = useState<CharacterGender>(openingPreset?.gender ?? "woman")
+  const [pronouns, setPronouns] = useState<string>(openingPreset?.pronouns ?? "she/her")
   const [pronounsTouched, setPronounsTouched] = useState(false)
   const [name, setName] = useState(() => initialName || presetNameFor(firstId))
+  const lastPresetNameRef = useRef(presetNameFor(firstId))
   const [hair, setHair] = useState(openingLegacy.hair)
   const [eyes, setEyes] = useState(openingLegacy.eyes)
   const [skinTone, setSkinTone] = useState(openingLegacy.skinTone)
@@ -178,7 +226,9 @@ export function CreatorFlow<T extends CreatorArchetypeRow>({
   const [love, setLove] = useState<LoveInterestPreference>("anyone")
   const [nameError, setNameError] = useState<string | null>(null)
   const [spriteDetails] = useState("00000")
-  const [accessoryId, setAccessoryId] = useState<string | null>(null)
+  const [accessoryChoice, setAccessoryChoice] = useState<string | null | undefined>(undefined)
+  const accessoryId =
+    accessoryChoice === undefined ? defaultAccessoryForArchetype(archetypeId) : accessoryChoice
 
   const archetype = useMemo(
     () => archetypes.find((a) => a.id === archetypeId) ?? archetypes[0]!,
@@ -202,11 +252,24 @@ export function CreatorFlow<T extends CreatorArchetypeRow>({
       setEyes(leg.eyes)
       setSkinTone(leg.skinTone)
       setPalette(leg.palette)
-      setAccessoryId(null)
+      setAccessoryChoice(undefined)
       const label = presetNameFor(id)
-      if (label) setName(label)
+      if (label) {
+        const previousPresetName = lastPresetNameRef.current
+        lastPresetNameRef.current = label
+        setName((current) => {
+          const trimmed = current.trim()
+          if (!trimmed || trimmed === previousPresetName) return label
+          return current
+        })
+      }
+      const preset = STORY_ARCHETYPES.find((row) => row.id === id)?.preset
+      if (preset) {
+        setGender(preset.gender)
+        if (!pronounsTouched) setPronouns(preset.pronouns)
+      }
     },
-    [],
+    [pronounsTouched],
   )
 
   const draftMeta = useCallback((): CharacterMeta => {
@@ -226,8 +289,9 @@ export function CreatorFlow<T extends CreatorArchetypeRow>({
       appearance,
       hero: selection,
       harborLook,
+      accessoryId,
     }
-  }, [appearance, archetype, archetypeId, eyes, gender, hair, harborLook, love, palette, pronouns, selection, skinTone])
+  }, [accessoryId, appearance, archetype, archetypeId, eyes, gender, hair, harborLook, love, palette, pronouns, selection, skinTone])
 
   const begin = (heroName?: string) => {
     const decision = heroNameDecision(heroName ?? name)
@@ -241,7 +305,10 @@ export function CreatorFlow<T extends CreatorArchetypeRow>({
 
   const playNow = (id: string) => {
     const arch = archetypes.find((a) => a.id === id) ?? archetypes[0]!
-    const label = presetNameFor(id) || arch.title
+    const presetLabel = presetNameFor(id) || arch.title
+    const current = name.trim()
+    const customized = Boolean(current) && current !== lastPresetNameRef.current && current !== presetLabel
+    const label = customized ? current : presetLabel
     const decision = heroNameDecision(label)
     if (decision.blocked || !decision.name) return
     applyPreset(id)
@@ -284,12 +351,45 @@ export function CreatorFlow<T extends CreatorArchetypeRow>({
     })
   }
 
+  const savedPreset = presetForArchetype(archetype)
+  const savedScores = savedPreset ? guidedPresetCardStats(savedPreset) : null
   const reviewRows = [
     { key: "craft", label: "Identity", text: `${name.trim()} · ${pronouns}` },
+    ...(savedPreset
+      ? [
+          { key: "craft", label: "Class", text: savedPreset.character_class },
+          {
+            key: "craft",
+            label: "Race",
+            text: `${savedPreset.character_race}${
+              formatRacialAbilityBonusLabel(savedPreset.character_race)
+                ? ` · ${formatRacialAbilityBonusLabel(savedPreset.character_race)}`
+                : ""
+            }`,
+          },
+        ]
+      : []),
+    ...(savedScores
+      ? [
+          {
+            key: "craft",
+            label: "Ability scores",
+            text: STAT_KEYS.map(
+              (key) => `${key.slice(0, 3).toUpperCase()} ${savedScores[key]} (${formatModifier(savedScores[key])})`,
+            ).join(" · "),
+          },
+        ]
+      : []),
     {
       key: "craft",
       label: "Appearance",
-      text: `${LINEAGE_LABELS[appearance.lineage]} · ${ATTIRE_LABELS[appearance.attire]} · ${appearance.features.map((f) => FEATURE_LABELS[f]).join(", ") || "No special features"}`,
+      text: `${
+        archetype.id === "enchantress" &&
+        savedPreset?.character_race === "Half-Elf" &&
+        appearance.lineage === "high-elf"
+          ? "Half-Elf"
+          : LINEAGE_LABELS[appearance.lineage]
+      } · ${ATTIRE_LABELS[appearance.attire]} · ${appearance.features.map((f) => FEATURE_LABELS[f]).join(", ") || "No special features"}`,
     },
     {
       key: "craft",
@@ -328,36 +428,54 @@ export function CreatorFlow<T extends CreatorArchetypeRow>({
         footer={footer(
           <>
             <PrimaryAction disabled={submitting} onClick={() => playNow(archetypeId)}>
-              Quick start
+              Quick start & play
             </PrimaryAction>
             <Button
               type="button"
               variant="outline"
-              className="min-h-11 flex-1"
+              className="min-h-12 flex-1"
               disabled={submitting}
               onClick={() => setScreen("name")}
             >
-              Continue
+              Continue to appearance
             </Button>
           </>,
         )}
       >
         <CreatorMain>
-          <h1 ref={heading} tabIndex={-1} className="outline-none font-display text-xl font-semibold text-primary mb-1">
-            Choose your hero
+          <h1 ref={heading} tabIndex={-1} className="outline-none font-display text-[22px] font-medium leading-[1.2] text-primary mb-1 lg:text-[26px]">
+            Create your hero
           </h1>
           <p className="text-base text-muted-foreground mb-4">
             Quick start saves a ready hero in one tap. Customize when you want every detail.
           </p>
+          <div className="mb-4 h-1 overflow-hidden rounded-full bg-[var(--el-overlay)]" aria-hidden="true">
+            <div className="h-full w-1/3 bg-[var(--el-gold)]" />
+          </div>
           <button
             type="button"
             className="mb-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-primary/35 text-base text-primary"
             onClick={onAdvanced}
           >
             <SlidersHorizontal className="size-4" aria-hidden />
-            Advanced heroine builder
+            Advanced hero builder
           </button>
-          <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overflow-x-hidden pb-4">
+          <label htmlFor="hero-name-start" className="mb-1 block text-sm text-muted-foreground">
+            Hero name
+          </label>
+          <Input
+            id="hero-name-start"
+            maxLength={60}
+            autoComplete="nickname"
+            value={name}
+            disabled={submitting}
+            className="mb-4 min-h-11 text-base"
+            onChange={(event) => {
+              setName(event.target.value)
+              setNameError(null)
+            }}
+          />
+          <div className="grid min-h-0 flex-1 grid-cols-2 gap-2 overflow-y-auto overflow-x-hidden pb-4 lg:grid-cols-3">
             {archetypes.map((row) => (
               <ArchetypeCard
                 key={row.id}
@@ -404,7 +522,7 @@ export function CreatorFlow<T extends CreatorArchetypeRow>({
         <CreatorMain>
           <button
             type="button"
-            className="mb-2 min-h-11 w-fit text-base text-muted-foreground"
+            className="mb-2 min-h-11 min-w-11 w-fit px-2 text-base text-muted-foreground"
             disabled={submitting}
             onClick={() => setScreen("start")}
           >
@@ -451,11 +569,11 @@ export function CreatorFlow<T extends CreatorArchetypeRow>({
   if (screen === "craft") {
     return (
       <CreatorShell
-        footer={footer(
-          <>
+        footer={
+          <div className="flex flex-row items-center gap-2">
             <button
               type="button"
-              className="min-h-11 shrink-0 px-2 text-base text-muted-foreground"
+              className="min-h-11 min-w-11 shrink-0 px-2 text-base text-muted-foreground"
               disabled={submitting}
               onClick={() => setScreen(screen === "craft" && initialStep < 3 ? "name" : "start")}
             >
@@ -476,8 +594,8 @@ export function CreatorFlow<T extends CreatorArchetypeRow>({
             >
               Next
             </PrimaryAction>
-          </>,
-        )}
+          </div>
+        }
       >
         <CreatorMain aside={portraitAside}>
           <div className="mb-4 lg:hidden">{portraitAside}</div>
@@ -509,7 +627,7 @@ export function CreatorFlow<T extends CreatorArchetypeRow>({
             palette={palette}
             setPalette={setPalette}
             accessoryId={accessoryId}
-            setAccessoryId={setAccessoryId}
+            setAccessoryId={setAccessoryChoice}
             selection={selection}
             setSelection={setSelection}
             traits={traits}
@@ -528,7 +646,7 @@ export function CreatorFlow<T extends CreatorArchetypeRow>({
         <>
           <button
             type="button"
-            className="min-h-11 shrink-0 px-2 text-base text-muted-foreground"
+            className="min-h-11 min-w-11 shrink-0 px-2 text-base text-muted-foreground"
             disabled={submitting}
             onClick={() => setScreen("craft")}
           >
@@ -540,14 +658,26 @@ export function CreatorFlow<T extends CreatorArchetypeRow>({
         </>,
       )}
     >
-      <CreatorMain aside={<LivePortraitPreview input={previewInput} breathe={false} />}>
+      <CreatorMain
+        aside={
+          savedPreset ? (
+            <AncestryPortrait race={savedPreset.character_race} className="w-full" />
+          ) : (
+            <LivePortraitPreview input={previewInput} breathe={false} variant="bust" className="w-full" />
+          )
+        }
+      >
         <div className="mb-4 flex items-start gap-3 overflow-hidden">
-          <LivePortraitPreview
-            input={previewInput}
-            breathe={false}
-            variant="bust"
-            className="w-28 shrink-0 lg:hidden"
-          />
+          {savedPreset ? (
+            <AncestryPortrait race={savedPreset.character_race} className="w-36 shrink-0 lg:hidden" />
+          ) : (
+            <LivePortraitPreview
+              input={previewInput}
+              breathe={false}
+              variant="bust"
+              className="w-52 shrink-0 lg:hidden"
+            />
+          )}
           <h1
             ref={heading}
             tabIndex={-1}
@@ -616,7 +746,7 @@ function ArchetypeCard<T extends CreatorArchetypeRow>({
   return (
     <div
       className={cn(
-        "flex gap-2 rounded-2xl border p-2",
+        "flex min-w-0 flex-col gap-2 rounded-2xl border p-2 sm:flex-row",
         selected ? "border-primary bg-primary/10" : "border-border",
       )}
     >
@@ -625,11 +755,11 @@ function ArchetypeCard<T extends CreatorArchetypeRow>({
         aria-pressed={selected}
         disabled={submitting}
         onClick={onSelect}
-        className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl px-1 text-left text-base"
+        className="flex min-h-11 min-w-0 flex-1 flex-col items-start gap-2 rounded-xl px-1 text-left text-base sm:flex-row sm:items-center"
       >
         <ArchetypePresetThumb id={row.id} />
         <span className="min-w-0">
-          <span className="font-display block text-primary">{row.title}</span>
+          <span className="font-display block text-pretty text-primary">{row.title}</span>
           {row.preset?.character_race ? (
             <RaceAbilityBonusLine race={row.preset.character_race} className="block py-0.5" />
           ) : null}
@@ -749,17 +879,19 @@ function CraftBody({
         onSkinChange={setSkinTone}
         onAccessoryChange={setAccessoryId}
       />
-      <ChipGrid label="Hair length">
-        {HAIR_LENGTHS.map((id) => (
-          <SelectChip
-            key={id}
-            pressed={appearance.hairLength === id}
-            onClick={() => setAppearance((a) => ({ ...a, hairLength: id }))}
-          >
-            {HAIR_LENGTH_LABELS[id]}
-          </SelectChip>
-        ))}
-      </ChipGrid>
+      {creatorDollHasHairLengthLayers() ? (
+        <ChipGrid label="Hair length">
+          {HAIR_LENGTHS.map((id) => (
+            <SelectChip
+              key={id}
+              pressed={appearance.hairLength === id}
+              onClick={() => setAppearance((a) => ({ ...a, hairLength: id }))}
+            >
+              {HAIR_LENGTH_LABELS[id]}
+            </SelectChip>
+          ))}
+        </ChipGrid>
+      ) : null}
       <ChipGrid label="Vibe">
         {VIBES.map((id) => (
           <SelectChip
@@ -778,26 +910,28 @@ function CraftBody({
           </SelectChip>
         ))}
       </ChipGrid>
-      <ChipGrid label="Features (up to two)">
-        {legalFeaturesForLineage(appearance.lineage).map((id) => {
-          const on = appearance.features.includes(id)
-          return (
-            <SelectChip
-              key={id}
-              pressed={on}
-              onClick={() =>
-                setAppearance((a) => {
-                  const has = a.features.includes(id)
-                  const next = has ? a.features.filter((f) => f !== id) : [...a.features, id]
-                  return { ...a, features: sanitizeFeatures(a.lineage, next) }
-                })
-              }
-            >
-              {FEATURE_LABELS[id]}
-            </SelectChip>
-          )
-        })}
-      </ChipGrid>
+      {creatorDollHasFeatureLayers() ? (
+        <ChipGrid label="Features (up to two)">
+          {legalFeaturesForLineage(appearance.lineage).map((id) => {
+            const on = appearance.features.includes(id)
+            return (
+              <SelectChip
+                key={id}
+                pressed={on}
+                onClick={() =>
+                  setAppearance((a) => {
+                    const has = a.features.includes(id)
+                    const next = has ? a.features.filter((f) => f !== id) : [...a.features, id]
+                    return { ...a, features: sanitizeFeatures(a.lineage, next) }
+                  })
+                }
+              >
+                {FEATURE_LABELS[id]}
+              </SelectChip>
+            )
+          })}
+        </ChipGrid>
+      ) : null}
       <CatalogPick title="Voice" rows={VOICES} selected={selection.voiceId} onPick={(id) => setSelection((s) => ({ ...s, voiceId: id }))} />
       <div>
         <p className="mb-2 text-base text-muted-foreground">Traits (pick two)</p>

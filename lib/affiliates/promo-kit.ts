@@ -1,7 +1,12 @@
 import { DEFAULT_COMMISSION_RATE_BPS } from "@/lib/affiliates/constants"
 import { worstCaseMonthlyAiUsd } from "@/lib/billing/cost"
 import { estimateStripeFeeCents } from "@/lib/billing/net-profit"
-import { getPlan, type TierId } from "@/lib/billing/plans"
+import { getPlan, type Plan, type TierId } from "@/lib/billing/plans"
+
+export type AffiliatePromoPlanRow = Pick<
+  Plan,
+  "id" | "name" | "priceUsd" | "aiTurnsPerMonth" | "limits"
+>
 
 export const AFFILIATE_PROMO_DISCLOSURE =
   "I earn a commission if you subscribe to Eldoria through my link."
@@ -70,6 +75,7 @@ export function buildAffiliatePromoTemplates(referralUrl: string): AffiliateProm
 export function estimateMonthlyAffiliateEarnings(
   subscribers: number,
   planId: string,
+  plans?: readonly AffiliatePromoPlanRow[],
 ): AffiliateEarningsEstimate {
   const count = clampSubscribers(subscribers)
   const empty: AffiliateEarningsEstimate = {
@@ -81,7 +87,7 @@ export function estimateMonthlyAffiliateEarnings(
     rateBps: DEFAULT_COMMISSION_RATE_BPS,
   }
   if (!isMonthlyPlanId(planId)) return empty
-  const plan = getPlan(planId)
+  const plan = plans ? plans.find((row) => row.id === planId) : getPlan(planId)
   if (!plan || plan.id !== planId) return empty
   const priceCents = Math.round(plan.priceUsd * 100)
   if (count === 0) {

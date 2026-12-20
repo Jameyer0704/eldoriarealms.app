@@ -1,0 +1,55 @@
+{
+  "version": "overlays-v1",
+  "note": "Screen-space time-of-day tints and world-space scrolling bridge fog for Rivervale + Harbor Estuary.",
+  "timeOfDay": {
+    "dawn": {
+      "tintHex": "#f4c8a6",
+      "alpha": 0.18,
+      "blendMode": "SCREEN",
+      "overlayFile": null
+    },
+    "day": {
+      "tintHex": "#ffffff",
+      "alpha": 0.0,
+      "blendMode": "NORMAL",
+      "overlayFile": null
+    },
+    "dusk": {
+      "tintHex": "#c97468",
+      "alpha": 0.42,
+      "blendMode": "MULTIPLY",
+      "overlayFile": "overlay-dusk-tint-v1.png",
+      "vignetteAlpha": 0.55
+    },
+    "night": {
+      "tintHex": "#24305c",
+      "alpha": 0.62,
+      "blendMode": "MULTIPLY",
+      "overlayFile": "overlay-night-tint-v1.png",
+      "vignetteAlpha": 0.72
+    }
+  },
+  "lanternLightCutouts": {
+    "duskRadiusPx": 110,
+    "nightRadiusPx": 150,
+    "warmTintHex": "#ffcf78",
+    "flickerHz": 3.5,
+    "flickerAmp": 0.06
+  },
+  "bridgeFog": {
+    "file": "overlay-bridge-fog-v1.png",
+    "tileableX": true,
+    "scrollSpeedPxPerSec": 14,
+    "alphaByTimeOfDay": {
+      "dawn": 0.48,
+      "day": 0.18,
+      "dusk": 0.38,
+      "night": 0.55
+    },
+    "rivervaleBandTilesY": [
+      16,
+      30
+    ],
+    "blendMode": "NORMAL"
+  }
+}

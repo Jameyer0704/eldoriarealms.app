@@ -1,0 +1,276 @@
+import "server-only"
+
+import { randomBytes } from "node:crypto"
+import { and, eq, sql } from "drizzle-orm"
+import { db } from "@/lib/db/index"
+import { gameEvents, gameSessions, players } from "@/lib/db/schema"
+import { parseStoryMemory } from "@/lib/game/story-memory"
+import { assertSessionAccess, SessionNotFoundError } from "@/lib/auth/assert-session-access"
+import { logger } from "@/lib/logger"
+import {
+  buildShareMomentCopy,
+  publicShareCopyIsSafe,
+  type ShareMomentCopy,
+} from "@/components/share/share-excerpt"
+import { isShareId, isSessionUuid } from "@/components/share/share-ids"
+import { postgresErrorCode } from "@/lib/security/postgres-error"
+import { publicShareAllowed } from "@/components/share/share-eligibility"
+
+export type PublicShareSnapshot = ShareMomentCopy & { id: string }
+
+export type PublicShareView =
+  | { kind: "missing" }
+  | { kind: "blocked" }
+  | { kind: "ok"; snapshot: PublicShareSnapshot; sessionId: string; turnId: string }
+
+export type ShareStoreError =
+  | "NOT_FOUND"
+  | "NOT_NARRATION"
+  | "MATURE"
+  | "UNSAFE"
+  | "UNAVAILABLE"
+  | "INVALID"
+
+function newShareId(): string {
+  return `sm_${randomBytes(16).toString("hex")}`
+}
+
+function isMissingShareTable(err: unknown): boolean {
+  return postgresErrorCode(err) === "42P01"
+}
+
+function asRows<T>(result: { rows?: T[] } | T[]): T[] {
+  if (Array.isArray(result)) return result
+  return Array.isArray(result.rows) ? result.rows : []
+}
+
+function rowToPublic(row: Record<string, unknown> | undefined): PublicShareSnapshot | null {
+  if (!row) return null
+  const id = typeof row.id === "string" ? row.id : ""
+  if (!isShareId(id)) return null
+  const copy: ShareMomentCopy = {
+    sceneTitle: typeof row.scene_title === "string" ? row.scene_title : "",
+    sceneLocation: typeof row.scene_location === "string" ? row.scene_location : "",
+    narrationExcerpt: typeof row.narration_excerpt === "string" ? row.narration_excerpt : "",
+    quotedLine: typeof row.quoted_line === "string" ? row.quoted_line : "",
+    heroName: typeof row.hero_name === "string" ? row.hero_name : "",
+  }
+  if (!copy.sceneTitle || !copy.narrationExcerpt || !copy.quotedLine || !copy.heroName) return null
+  if (!publicShareCopyIsSafe(copy)) return null
+  return { id, ...copy }
+}
+
+/**
+ * Public read of snapshot copy only. session_id stays on the server for the
+ * Mature Mode view gate and is never rendered.
+ */
+export async function inspectPublicShareSnapshot(id: string): Promise<PublicShareView> {
+  if (!isShareId(id)) return { kind: "missing" }
+  try {
+    const result = await db.execute(sql`
+      SELECT id, session_id, turn_id, scene_title, scene_location, narration_excerpt, quoted_line, hero_name
+      FROM share_snapshots
+      WHERE id = ${id} AND revoked_at IS NULL
+      LIMIT 1
+    `)
+    const row = asRows<Record<string, unknown>>(result)[0]
+    if (!row) return { kind: "missing" }
+    const sessionId = typeof row.session_id === "string" ? row.session_id.trim() : ""
+    const turnId = typeof row.turn_id === "string" ? row.turn_id.trim() : ""
+    if (!sessionId || !turnId) return { kind: "blocked" }
+    if (!(await publicShareAllowed(sessionId, turnId))) return { kind: "blocked" }
+    const snapshot = rowToPublic(row)
+    if (!snapshot) return { kind: "missing" }
+    return { kind: "ok", snapshot, sessionId, turnId }
+  } catch (err) {
+    if (isMissingShareTable(err)) return { kind: "missing" }
+    logger.error("share_snapshot_public_read_failed", { err: String(err) })
+    return { kind: "blocked" }
+  }
+}
+
+export async function readPublicShareSnapshot(id: string): Promise<PublicShareSnapshot | null> {
+  const view = await inspectPublicShareSnapshot(id)
+  return view.kind === "ok" ? view.snapshot : null
+}
+
+export async function readActiveShareForTurn(input: {
+  sessionId: string
+  turnId: string
+  ownerUserId: string
+}): Promise<{ id: string } | null> {
+  if (!isSessionUuid(input.sessionId) || !isSessionUuid(input.turnId)) return null
+  try {
+    await assertSessionAccess(input.sessionId)
+  } catch (err) {
+    if (err instanceof SessionNotFoundError) return null
+    throw err
+  }
+  try {
+    const result = await db.execute(sql`
+      SELECT id
+      FROM share_snapshots
+      WHERE session_id = ${input.sessionId}
+        AND turn_id = ${input.turnId}
+        AND owner_user_id = ${input.ownerUserId}
+        AND revoked_at IS NULL
+      LIMIT 1
+    `)
+    const id = asRows<{ id?: string }>(result)[0]?.id
+    return isShareId(id) ? { id } : null
+  } catch (err) {
+    if (isMissingShareTable(err)) return null
+    throw err
+  }
+}
+
+export async function createShareSnapshot(input: {
+  sessionId: string
+  turnId: string
+  ownerUserId: string
+}): Promise<{ ok: true; id: string } | { ok: false; code: ShareStoreError }> {
+  if (!isSessionUuid(input.sessionId) || !isSessionUuid(input.turnId)) {
+    return { ok: false, code: "INVALID" }
+  }
+
+  try {
+    const access = await assertSessionAccess(input.sessionId)
+    if (access.userId !== input.ownerUserId) return { ok: false, code: "NOT_FOUND" }
+    if (access.role !== "owner" && access.role !== "guest_owner") {
+      return { ok: false, code: "NOT_FOUND" }
+    }
+  } catch (err) {
+    if (err instanceof SessionNotFoundError) return { ok: false, code: "NOT_FOUND" }
+    throw err
+  }
+
+  if (!(await publicShareAllowed(input.sessionId, input.turnId))) {
+    return { ok: false, code: "MATURE" }
+  }
+
+  const existing = await readActiveShareForTurn(input)
+  if (existing) return { ok: true, id: existing.id }
+
+  const [session] = await db
+    .select({
+      id: gameSessions.id,
+      name: gameSessions.name,
+      story_memory: gameSessions.story_memory,
+      owner_user_id: gameSessions.owner_user_id,
+    })
+    .from(gameSessions)
+    .where(eq(gameSessions.id, input.sessionId))
+    .limit(1)
+
+  if (!session || session.owner_user_id !== input.ownerUserId) {
+    return { ok: false, code: "NOT_FOUND" }
+  }
+
+  const [event] = await db
+    .select({
+      id: gameEvents.id,
+      event_type: gameEvents.event_type,
+      message: gameEvents.message,
+      player_id: gameEvents.player_id,
+      session_id: gameEvents.session_id,
+    })
+    .from(gameEvents)
+    .where(and(eq(gameEvents.id, input.turnId), eq(gameEvents.session_id, input.sessionId)))
+    .limit(1)
+
+  if (!event) return { ok: false, code: "NOT_FOUND" }
+  if (event.event_type !== "narration") return { ok: false, code: "NOT_NARRATION" }
+
+  const memory = parseStoryMemory(session.story_memory)
+  const sceneLocation =
+    (typeof memory?.scene?.where === "string" && memory.scene.where.trim()) ||
+    ""
+
+  let heroName = ""
+  let playerLocation = ""
+  if (event.player_id) {
+    const [hero] = await db
+      .select({ character_name: players.character_name, location: players.location })
+      .from(players)
+      .where(and(eq(players.id, event.player_id), eq(players.session_id, input.sessionId)))
+      .limit(1)
+    heroName = hero?.character_name?.trim() ?? ""
+    playerLocation = hero?.location?.trim() ?? ""
+  }
+  if (!heroName || !playerLocation) {
+    const [ownerHero] = await db
+      .select({ character_name: players.character_name, location: players.location })
+      .from(players)
+      .where(and(eq(players.session_id, input.sessionId), eq(players.user_id, input.ownerUserId)))
+      .limit(1)
+    if (!heroName) heroName = ownerHero?.character_name?.trim() ?? ""
+    if (!playerLocation) playerLocation = ownerHero?.location?.trim() ?? ""
+  }
+
+  const copy = buildShareMomentCopy({
+    narration: event.message,
+    sceneTitle: session.name,
+    sceneLocation: sceneLocation || playerLocation || "Eldoria",
+    heroName,
+  })
+  if (!copy) return { ok: false, code: "UNSAFE" }
+
+  const id = newShareId()
+  try {
+    await db.execute(sql`
+      INSERT INTO share_snapshots (
+        id, session_id, owner_user_id, turn_id,
+        scene_title, scene_location, narration_excerpt, quoted_line, hero_name
+      ) VALUES (
+        ${id}, ${input.sessionId}, ${input.ownerUserId}, ${input.turnId},
+        ${copy.sceneTitle}, ${copy.sceneLocation}, ${copy.narrationExcerpt},
+        ${copy.quotedLine}, ${copy.heroName}
+      )
+    `)
+    return { ok: true, id }
+  } catch (err) {
+    if (isMissingShareTable(err)) return { ok: false, code: "UNAVAILABLE" }
+    const raced = await readActiveShareForTurn(input)
+    if (raced) return { ok: true, id: raced.id }
+    logger.error("share_snapshot_insert_failed", { err: String(err) })
+    return { ok: false, code: "UNAVAILABLE" }
+  }
+}
+
+export async function revokeShareSnapshot(input: {
+  sessionId: string
+  shareId: string
+  ownerUserId: string
+}): Promise<{ ok: true } | { ok: false; code: ShareStoreError }> {
+  if (!isSessionUuid(input.sessionId) || !isShareId(input.shareId)) {
+    return { ok: false, code: "INVALID" }
+  }
+  try {
+    const access = await assertSessionAccess(input.sessionId)
+    if (access.userId !== input.ownerUserId) return { ok: false, code: "NOT_FOUND" }
+    if (access.role !== "owner" && access.role !== "guest_owner") {
+      return { ok: false, code: "NOT_FOUND" }
+    }
+  } catch (err) {
+    if (err instanceof SessionNotFoundError) return { ok: false, code: "NOT_FOUND" }
+    throw err
+  }
+  try {
+    const result = await db.execute(sql`
+      UPDATE share_snapshots
+      SET revoked_at = CURRENT_TIMESTAMP
+      WHERE id = ${input.shareId}
+        AND session_id = ${input.sessionId}
+        AND owner_user_id = ${input.ownerUserId}
+        AND revoked_at IS NULL
+      RETURNING id
+    `)
+    const id = asRows<{ id?: string }>(result)[0]?.id
+    if (!isShareId(id)) return { ok: false, code: "NOT_FOUND" }
+    return { ok: true }
+  } catch (err) {
+    if (isMissingShareTable(err)) return { ok: false, code: "UNAVAILABLE" }
+    logger.error("share_snapshot_revoke_failed", { err: String(err) })
+    return { ok: false, code: "UNAVAILABLE" }
+  }
+}

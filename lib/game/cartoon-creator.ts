@@ -105,7 +105,27 @@ export const SHIPPED_CREATOR_ASSETS = {
     "outfit-scholar-robe",
   ],
   accessories: ["acc-circlet", "acc-earrings", "acc-scarf", "acc-cape"],
+  /** Face, eye, length, and feature overlays. Empty until Lyra ships those layers. */
+  faces: [] as readonly string[],
+  hairLengths: [] as readonly string[],
+  features: [] as readonly string[],
 } as const
+
+export function creatorDollHasHairLengthLayers(): boolean {
+  return SHIPPED_CREATOR_ASSETS.hairLengths.length > 0
+}
+
+export function creatorDollHasEyeShapeLayers(): boolean {
+  return SHIPPED_CREATOR_ASSETS.faces.length > 0
+}
+
+export function creatorDollHasEyeColorLayers(): boolean {
+  return SHIPPED_CREATOR_ASSETS.faces.length > 0
+}
+
+export function creatorDollHasFeatureLayers(): boolean {
+  return SHIPPED_CREATOR_ASSETS.features.length > 0
+}
 
 export const HAIR_LAYER_OPTIONS: {
   layerId: (typeof SHIPPED_CREATOR_ASSETS.hairFront)[number]
@@ -114,7 +134,7 @@ export const HAIR_LAYER_OPTIONS: {
 }[] = [
   { layerId: "hair-loose-waves-long-front", label: "Loose waves", hairStyle: "loose-waves" },
   { layerId: "hair-braided-crown-front", label: "Braided crown", hairStyle: "braided-crown" },
-  { layerId: "hair-long-straight-front", label: "Long straight", hairStyle: "loose-waves" },
+  { layerId: "hair-long-straight-front", label: "Long straight", hairStyle: "long-straight" },
   { layerId: "hair-short-tousled-front", label: "Short tousled", hairStyle: "slicked" },
   { layerId: "hair-high-ponytail-front", label: "High ponytail", hairStyle: "half-up" },
   { layerId: "hair-bob-bangs-front", label: "Bob with bangs", hairStyle: "wild-curls" },
@@ -222,12 +242,34 @@ export function bodyLayerId(presentation: PresentationId, build: BuildId): strin
   return "body-feminine-athletic-base"
 }
 
-export function hairFrontLayerId(hairStyle: HairStyleId): string | null {
+export function hairFrontLayerId(hairStyle: HairStyleId, hairLength?: CharacterAppearance["hairLength"]): string | null {
+  if (creatorDollHasHairLengthLayers() && hairLength) {
+    const lengthLayer = `hair-${hairStyle}-${hairLength}-front`
+    if ((SHIPPED_CREATOR_ASSETS.hairLengths as readonly string[]).includes(lengthLayer)) {
+      return lengthLayer
+    }
+  }
   return HAIR_STYLE_TO_LAYER.get(hairStyle) ?? DEFAULT_CREATOR_LAYERS.hairFrontId
 }
 
 export function outfitLayerId(attire: AttireId): string | null {
   return ATTIRE_TO_LAYER.get(attire) ?? DEFAULT_CREATOR_LAYERS.outfitId
+}
+
+function faceLayerIds(appearance: CharacterAppearance): string[] {
+  if (!creatorDollHasEyeShapeLayers() && !creatorDollHasFeatureLayers()) return []
+  const ids: string[] = []
+  if (creatorDollHasEyeShapeLayers()) {
+    const eyeLayer = `face-eyes-${appearance.eyeShape}`
+    if ((SHIPPED_CREATOR_ASSETS.faces as readonly string[]).includes(eyeLayer)) ids.push(eyeLayer)
+  }
+  if (creatorDollHasFeatureLayers()) {
+    for (const feature of appearance.features) {
+      const featureLayer = `face-${feature}`
+      if ((SHIPPED_CREATOR_ASSETS.features as readonly string[]).includes(featureLayer)) ids.push(featureLayer)
+    }
+  }
+  return ids
 }
 
 export function resolveCreatorLayers(
@@ -241,10 +283,10 @@ export function resolveCreatorLayers(
     options?.accessoryId && accessorySet.has(options.accessoryId) ? [options.accessoryId] : []
   return {
     bodyId: safeBody,
-    hairFrontId: hairFrontLayerId(appearance.hairStyle),
+    hairFrontId: hairFrontLayerId(appearance.hairStyle, appearance.hairLength),
     hairBackId: null,
     outfitId: outfitLayerId(appearance.attire),
-    faceIds: [],
+    faceIds: faceLayerIds(appearance),
     accessoryIds,
   }
 }

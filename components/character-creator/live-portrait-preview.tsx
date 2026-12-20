@@ -30,17 +30,29 @@ export function LivePortraitPreview({
       <div
         className={cn(
           "relative mx-auto w-full",
-          isBust ? "h-28 w-28 overflow-hidden rounded-xl" : "aspect-[2/3] max-h-[min(52dvh,420px)] max-w-[280px]",
+          isBust
+            ? "aspect-[2/1] max-w-[16rem] overflow-hidden rounded-xl"
+            : "aspect-[2/3] max-h-[min(28dvh,220px)] max-w-[280px] lg:max-h-[min(52dvh,420px)]",
         )}
       >
-        <div className={cn(isBust && "absolute inset-x-0 top-0 h-[165%] w-full")}>
+        {isBust ? (
+          <div className="absolute inset-x-0 top-0 aspect-[2/3] w-full">
+            <CartoonPaperDoll
+              layers={layers}
+              colors={colors}
+              breathe={false}
+              fit="fill"
+              className="h-full w-full"
+            />
+          </div>
+        ) : (
           <CartoonPaperDoll
             layers={layers}
             colors={colors}
-            breathe={breathe && !isBust}
+            breathe={breathe}
             className="h-full w-full"
           />
-        </div>
+        )}
       </div>
       {!isBust ? (
         <p className="mt-2 text-center text-xs text-muted-foreground">Portrait updates as you choose look and kit.</p>

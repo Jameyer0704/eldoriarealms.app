@@ -18,7 +18,7 @@ export type BuildId = "willowy" | "soft" | "athletic" | "statuesque" | "compact"
 export type HeightPresence = "petite" | "average" | "tall" | "commanding"
 export type EyeShapeId = "almond" | "round" | "upturned" | "glowing"
 export type HairLengthId = "cropped" | "shoulder" | "long" | "waist"
-export type HairStyleId = "loose-waves" | "braided-crown" | "slicked" | "wild-curls" | "half-up"
+export type HairStyleId = "loose-waves" | "long-straight" | "braided-crown" | "slicked" | "wild-curls" | "half-up"
 export type DistinguishingFeatureId =
   | "pointed-ears"
   | "horns"
@@ -80,7 +80,7 @@ export const BUILDS: BuildId[] = ["willowy", "soft", "athletic", "statuesque", "
 export const HEIGHTS: HeightPresence[] = ["petite", "average", "tall", "commanding"]
 export const EYE_SHAPES: EyeShapeId[] = ["almond", "round", "upturned", "glowing"]
 export const HAIR_LENGTHS: HairLengthId[] = ["cropped", "shoulder", "long", "waist"]
-export const HAIR_STYLES: HairStyleId[] = ["loose-waves", "braided-crown", "slicked", "wild-curls", "half-up"]
+export const HAIR_STYLES: HairStyleId[] = ["loose-waves", "long-straight", "braided-crown", "slicked", "wild-curls", "half-up"]
 export const FEATURES: DistinguishingFeatureId[] = [
   "pointed-ears",
   "horns",
@@ -154,6 +154,7 @@ export const HAIR_LENGTH_LABELS: Record<HairLengthId, string> = {
 }
 export const HAIR_STYLE_LABELS: Record<HairStyleId, string> = {
   "loose-waves": "Loose waves",
+  "long-straight": "Long straight",
   "braided-crown": "Braided crown",
   slicked: "Slicked",
   "wild-curls": "Wild curls",
@@ -251,6 +252,30 @@ export const EYE_SWATCHES = [
 
 export function lineageToCharacterRace(id: LineageId): CharacterRace {
   return LINEAGE_RACE[id]
+}
+
+/** Closest shipped appearance lineage for a saved character race. */
+export function lineageForCharacterRace(race: CharacterRace): LineageId {
+  switch (race) {
+    case "Elf":
+      return "high-elf"
+    case "Half-Elf":
+      return "half-vampire"
+    case "Tiefling":
+      return "tiefling"
+    case "Aasimar":
+      return "celestial"
+    case "Human":
+    case "Dwarf":
+    case "Halfling":
+    case "Dragonborn":
+    case "Half-Orc":
+    case "Gnome":
+    case "Goliath":
+    case "Tabaxi":
+    default:
+      return "human"
+  }
 }
 
 function parseCompanion(raw: unknown): CustomCompanion | undefined {
@@ -371,7 +396,7 @@ export function presetAppearance(archetypeId: string): CharacterAppearance {
     case "knight":
       return base({
         lineage: "human",
-        presentation: "feminine",
+        presentation: "masculine",
         build: "athletic",
         height: "commanding",
         eyeShape: "round",
@@ -397,7 +422,7 @@ export function presetAppearance(archetypeId: string): CharacterAppearance {
     case "devoted":
       return base({
         lineage: "celestial",
-        presentation: "feminine",
+        presentation: "masculine",
         build: "soft",
         height: "average",
         eyeShape: "round",

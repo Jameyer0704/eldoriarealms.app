@@ -18,15 +18,25 @@ describe("character_race on createCharacter payloads", () => {
     expect(characterRaceForCreateCharacter(undefined, "Half-Elf")).toBe("Half-Elf")
   })
 
-  it("guided creator wires characterRaceForCreateCharacter into createCharacter", () => {
+  it("guided creator saves the card race from the preset", () => {
     const src = readFileSync(path.join(repoRoot, "components/character-creator.tsx"), "utf8")
-    expect(src).toContain("characterRaceForCreateCharacter(meta, preset.character_race)")
-    expect(src).not.toMatch(/character_race:\s*preset\.character_race\b/)
+    expect(src).toContain("guidedPresetSaveFields(preset)")
+    expect(src).toContain("character_race: saved.character_race")
+    expect(src).not.toContain("characterRaceForCreateCharacter")
   })
 
   it("advanced creator passes the selected ancestry race", () => {
     const src = readFileSync(path.join(repoRoot, "components/character-creator/advanced-flow.tsx"), "utf8")
     expect(src).toContain("character_race: selectedRace")
+  })
+
+  it("keeps the saved race when an appearance restyle is saved", () => {
+    const src = readFileSync(path.join(repoRoot, "app/actions/character-actions.ts"), "utf8")
+    const start = src.indexOf("export async function updateCharacterAppearance")
+    const block = src.slice(start)
+    expect(block).toContain("encodeCharacterMeta")
+    expect(block).not.toContain("character_race")
+    expect(block).not.toContain("lineageToCharacterRace")
   })
 
   it("createCharacter applies bonuses from data.character_race, not lineage mapping", () => {

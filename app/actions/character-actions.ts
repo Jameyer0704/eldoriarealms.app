@@ -23,9 +23,10 @@ import {
 } from "@/lib/game/content"
 import type { CanonicalArmor } from "@/lib/game/content"
 import { type CharacterMeta, encodeCharacterMeta } from "@/lib/game/character-meta"
-import { lineageToCharacterRace, parseAppearance } from "@/lib/game/appearance"
+import { parseAppearance } from "@/lib/game/appearance"
 import { getStoryBackground, getStoryHeart } from "@/lib/game/story-picks"
 import { heroNameDecision, kitItems, parseHeroSelection } from "@/lib/content/hero"
+import { parseCreateCharacterActionInput } from "@/lib/game/schemas"
 
 interface CreateCharacterData {
   session_id: string
@@ -52,6 +53,8 @@ export async function createCharacter(data: CreateCharacterData): Promise<Player
     throw new Error("That name can't be used.")
   }
   data = { ...data, character_name: nameDecision.name }
+
+  parseCreateCharacterActionInput(data)
 
   const player = await db.transaction(tx => createHeroInSeat(tx, userId, data))
   revalidatePath(`/game/${data.session_id}`)
@@ -350,10 +353,6 @@ export async function updateCharacterAppearance(
     conditions: encodeCharacterMeta(existingPlayer.conditions ?? [], nextMeta),
     updated_at: new Date(),
   }
-  if (appearance?.lineage) {
-    patch.character_race = lineageToCharacterRace(appearance.lineage)
-  }
-
   await db.update(players).set(patch).where(eq(players.id, existingPlayer.id))
   revalidatePath(`/game/${input.session_id}`)
   return { ok: true }

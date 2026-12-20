@@ -39,6 +39,19 @@ describe("portrait prompt", () => {
     expect(ROMANTASY_ART_PREFIX).not.toMatch(/(?<!no ), anime/)
   })
 
+  it("keeps a saved race when the doll lineage is only a fallback", () => {
+    const prompt = buildPlayerPortraitPrompt({
+      gender: "woman",
+      characterRace: "Dwarf",
+      lineage: "human",
+      hair: "Auburn",
+      eyes: "Green",
+      style: "Court gown",
+    })
+    expect(prompt).toContain("Dwarf")
+    expect(prompt).not.toContain("Human")
+  })
+
   it("never puts the cache key or a minor age in the prompt", () => {
     const prompt = buildPlayerPortraitPrompt({
       gender: "woman",
