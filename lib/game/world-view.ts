@@ -1,5 +1,6 @@
 import { placeLabel, savedPlace } from "@/lib/game/place-label"
 import {
+  exactLocation,
   resolveLocationId,
   type LocationId,
   locationById,
@@ -69,11 +70,15 @@ function travelCommand(text: string) {
 }
 
 // Interpret a direct instruction, never an incidental mention, negation or question.
-export function requestedStop(text: string): Place | undefined {
+function requestedDestination(text: string) {
   const command = travelCommand(text).toLowerCase().replace(/[.!]+$/, "").trim()
   const verb = /^(?:(?:please |i |we |let['’]s |i want to |i would like to |i['’]d like to |take me |can we |i['’]ll )?)(?:go|head|walk|make my way|run|travel|return|ride|sail|move|step|enter|visit|take me)(?: back)?(?: to| into| towards?| over to| inside)? (?:the |a |an |nearest )?/
   const destination = command.replace(verb, "")
   if (destination === command && !/^(bar|pub|tavern|inn|garden|quay|harbou?r docks?|docks?|tower|observatory)$/.test(command)) return
+  return destination
+}
+
+function stopForDestination(destination: string): Place | undefined {
   if (/^(?:local |nearest |harbou?r )?(?:tavern|pub|bar|taproom|inn|alehouse|lantern (?:&|and) lark)$/.test(destination)) return "tavern"
   if (/^(?:moon )?garden$/.test(destination)) return "garden"
   if (/^(?:harbou?r docks?|(?:lantern )?quay|harbou?r|docks?|pier)$/.test(destination)) return "quay"
@@ -81,6 +86,22 @@ export function requestedStop(text: string): Place | undefined {
   if (/^(?:sunken )?court$/.test(destination)) return "court"
   if (/^(?:salt )?archive$/.test(destination)) return "ruins"
   if (/^(?:silkwood|forest|woods)$/.test(destination)) return "wilds"
+}
+
+export function requestedStop(text: string): Place | undefined {
+  const destination = requestedDestination(text)
+  return destination ? stopForDestination(destination) : undefined
+}
+
+// A Harbor destination doesn't have to be one of the seven backdrop styles.
+function requestedTravelLocation(action: string) {
+  const target = requestedDestination(action)
+  if (!target) return
+  const stop = stopForDestination(target)
+  if (stop) return stops[stop]
+  const location = exactLocation(target)
+  // Recognizing a saved hidden room never authorizes a new trip through its gate.
+  if (location && !location.hidden) return location.stop ?? location.name
 }
 
 function travelTarget(action: string) {
@@ -109,12 +130,12 @@ export function travelGuidance(action: string) {
     const npc = npcDefinitionById(realm.companionId)
     return `\nJourney within the same world. Keep the hero, history, companions and inventory. If reachable, narrate the transition and emit [LOCATION: ${realm.location}]. If blocked, stay put. Local contact: ${npc?.name ?? "a local"}. First-visit inspiration only: ${realm.openingHook} Never restart a resolved thread.`
   }
-  const stop = requestedStop(action)
-  if (stop === "wilds") {
+  const location = requestedTravelLocation(action)
+  if (location === stops.wilds) {
     return "\nJourney within the same world. Keep this hero, history and pack. If reachable, describe the forest and emit [LOCATION: Silkwood]. Local guide Marrow Wick accepts stories for passage. If blocked or awaiting a roll, keep the current location."
   }
-  return stop ? "\nThis is a travel request. If reachable, describe the arrival at " + placeLabel(stops[stop]) +
-    " and emit [LOCATION: " + stops[stop] + "]. If blocked or awaiting a roll, keep the current location and describe the obstacle." : ""
+  return location ? "\nThis is a travel request. If reachable, describe the arrival at " + placeLabel(location) +
+    " and emit [LOCATION: " + location + "]. If blocked or awaiting a roll, keep the current location and describe the obstacle." : ""
 }
 
 /**
@@ -134,8 +155,7 @@ export function resolveMapArrival(
   if (!target) return
   const landmark = PLACES.find(place => place.name.toLowerCase().replace(/^the /, "") === target)
   const realm = realmJourney(action)
-  const stop = requestedStop(action)
-  const arrived = landmark?.name ?? realm?.location ?? (stop ? stops[stop] : undefined)
+  const arrived = landmark?.name ?? realm?.location ?? requestedTravelLocation(action)
   if (!arrived) return
 
   const normal = (value: string) => value.toLowerCase().replace(/[*_]/g, "").replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim()

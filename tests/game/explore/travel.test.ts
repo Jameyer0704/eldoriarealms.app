@@ -106,6 +106,9 @@ describe("harbor reachability", () => {
       questFlags: {
         grove_found: true,
         manor_garden_door: true,
+        archive_key: true,
+        ysra_cove_unlocked: true,
+        "q-harbor-nerissa-salt-gold:outwit-crown-divers": true,
       },
     }
     expect(allLocationsReachableFromHarbor(memory)).toBe(true)
