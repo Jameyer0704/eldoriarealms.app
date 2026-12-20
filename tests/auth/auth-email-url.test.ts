@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 import fs from "node:fs"
 import {
+  absolutizeAuthEmailCallbackUrl,
+  betterAuthResetPasswordRedirectTarget,
   configuredAppBaseUrl,
   configuredPublicAppOrigin,
   rewriteAuthEmailActionUrl,
@@ -35,14 +37,34 @@ describe("auth email action URLs", () => {
     expect(configuredPublicAppOrigin()).toBe("https://staging.eldoriarealms.app")
   })
 
-  it("rewrites silk deployment links to the public origin in production", () => {
+  it("rewrites silk deployment links and absolutizes callbackURL in production", () => {
     vi.stubEnv("NODE_ENV", "production")
-    vi.stubEnv("BETTER_AUTH_URL", "")
-    const raw =
-      "https://v0-dungeons-and-dragons-game-silk.vercel.app/api/auth/reset-password/abc?callbackURL=%2F"
-    expect(rewriteAuthEmailActionUrl(raw)).toBe(
-      "https://eldoriarealms.app/api/auth/reset-password/abc?callbackURL=%2F",
+    vi.stubEnv("BETTER_AUTH_URL", "https://v0-dungeons-and-dragons-game-silk.vercel.app/")
+    const before =
+      "https://v0-dungeons-and-dragons-game-silk.vercel.app/api/auth/reset-password/abc?callbackURL=%2Freset-password"
+    const after = rewriteAuthEmailActionUrl(before)
+    expect(after).toBe(
+      "https://eldoriarealms.app/api/auth/reset-password/abc?callbackURL=https%3A%2F%2Feldoriarealms.app%2Freset-password",
     )
+    const silkBase = "https://v0-dungeons-and-dragons-game-silk.vercel.app"
+    expect(
+      betterAuthResetPasswordRedirectTarget("/reset-password", silkBase, { token: "abc" }),
+    ).toBe("https://v0-dungeons-and-dragons-game-silk.vercel.app/reset-password?token=abc")
+    const absoluteCallback = new URL(after).searchParams.get("callbackURL")!
+    expect(
+      betterAuthResetPasswordRedirectTarget(absoluteCallback, silkBase, { token: "abc" }),
+    ).toBe("https://eldoriarealms.app/reset-password?token=abc")
+  })
+
+  it("absolutizes verification email callbackURLs on the public origin", () => {
+    vi.stubEnv("NODE_ENV", "production")
+    vi.stubEnv("BETTER_AUTH_URL", "https://v0-dungeons-and-dragons-game-silk.vercel.app")
+    const before =
+      "https://v0-dungeons-and-dragons-game-silk.vercel.app/api/auth/verify-email?token=jwt&callbackURL=%2F"
+    expect(rewriteAuthEmailActionUrl(before)).toBe(
+      "https://eldoriarealms.app/api/auth/verify-email?token=jwt&callbackURL=https%3A%2F%2Feldoriarealms.app%2F",
+    )
+    expect(absolutizeAuthEmailCallbackUrl("/account")).toBe("https://eldoriarealms.app/account")
   })
 
   it("leaves links unchanged outside production", () => {
