@@ -1,3 +1,6 @@
 export { SatchelPanel } from "./satchel-panel"
 export { ItemDetailSheet } from "./item-detail-sheet"
 export { GiftPicker } from "./gift-picker"
+export { EmptySatchel } from "./empty-satchel"
+export { ItemTile } from "./item-tile"
+export { ItemIcon } from "./item-icon"

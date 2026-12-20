@@ -42,106 +42,7 @@
       "night": "The court is at its brightest and most dangerous. Tidewater climbs the lower steps, and every window holds a watcher."
     },
     "rooms": [],
-    "rating": "pg13",
-    "explore": {
-      "schema": 1,
-      "locationId": "loc-llerivalen",
-      "region": "llerivalen",
-      "template": "street",
-      "layers": {
-        "midground": {
-          "day": "TODO:location-llerivalen-day"
-        },
-        "foreground": "TODO:scene-llerivalen-fg"
-      },
-      "focal": {
-        "x": 0.5,
-        "y": 0.55
-      },
-      "lighting": {
-        "morning": {
-          "tint": "none"
-        },
-        "dusk": {
-          "tint": "rgba(120,70,140,.18)"
-        },
-        "night": {
-          "tint": "rgba(20,24,60,.28)"
-        }
-      },
-      "walkable": [
-        "################################",
-        "################################",
-        "################################",
-        "################################",
-        "###..........................###",
-        "##............................##",
-        "##............................##",
-        "#..............................#",
-        "#..............................#",
-        "#..............................#",
-        "#..............................#",
-        "#..............................#",
-        "##............................##",
-        "##............................##",
-        "###..........................###",
-        "####........................####",
-        "################################",
-        "################################"
-      ],
-      "spawns": {
-        "default": {
-          "x": 0.5156,
-          "y": 0.6389
-        },
-        "from:loc-lantern-bridge": {
-          "x": 0.0781,
-          "y": 0.5833
-        }
-      },
-      "hotspots": [
-        {
-          "id": "hs-exit-lantern-bridge",
-          "type": "door",
-          "label": "Lantern Bridge",
-          "shape": {
-            "kind": "rect",
-            "x": 0.0381,
-            "y": 0.4578,
-            "w": 0.08,
-            "h": 0.14
-          },
-          "standAt": {
-            "x": 0.0781,
-            "y": 0.5833
-          },
-          "refId": "loc-llerivalen->loc-lantern-bridge",
-          "defaultAction": "go_through",
-          "actions": [
-            "go_through",
-            "inspect"
-          ]
-        }
-      ],
-      "npcSpawns": [],
-      "exits": [
-        {
-          "hotspotId": "hs-exit-lantern-bridge",
-          "to": "loc-lantern-bridge",
-          "exitKey": "loc-llerivalen->loc-lantern-bridge",
-          "label": "Lantern Bridge",
-          "turns": 1,
-          "arriveAt": {
-            "x": 0.0781,
-            "y": 0.5833
-          }
-        }
-      ],
-      "combat": {
-        "enabled": false
-      },
-      "rating": "pg13"
-    }
+    "rating": "pg13"
   },
   {
     "id": "loc-sunken-court",
@@ -287,9 +188,9 @@
       "template": "room",
       "layers": {
         "midground": {
-          "day": "TODO:location-sunken-court-day"
+          "day": "TODO:location-sunken-court-day-mid"
         },
-        "foreground": "TODO:scene-sunken-court-fg"
+        "foreground": "TODO:location-sunken-court-dusk-fg"
       },
       "focal": {
         "x": 0.5,
@@ -548,7 +449,7 @@
         },
         {
           "id": "hs-npc-high-queen-vespera",
-          "type": "npc",
+          "type": "enemy",
           "label": "High Queen Vespera",
           "shape": {
             "kind": "rect",
@@ -562,13 +463,12 @@
             "y": 0.4167
           },
           "refId": "high-queen-vespera",
-          "defaultAction": "talk",
+          "defaultAction": "attack",
           "actions": [
-            "talk",
-            "give_gift",
-            "inspect",
             "attack",
-            "steal"
+            "cast",
+            "talk",
+            "inspect"
           ],
           "visibleWhen": {
             "time": [
@@ -1245,9 +1145,9 @@
       "template": "street",
       "layers": {
         "midground": {
-          "day": "TODO:location-marble-spires-day"
+          "day": "TODO:location-marble-spires-day-mid"
         },
-        "foreground": "TODO:scene-marble-spires-fg"
+        "foreground": "TODO:location-marble-spires-dusk-fg"
       },
       "focal": {
         "x": 0.5,
@@ -1801,9 +1701,9 @@
       "template": "room",
       "layers": {
         "midground": {
-          "day": "TODO:location-llerivalen-masked-gallery-day"
+          "day": "TODO:location-llerivalen-masked-gallery-day-mid"
         },
-        "foreground": "TODO:scene-llerivalen-masked-gallery-fg"
+        "foreground": "TODO:location-llerivalen-masked-gallery-dusk-fg"
       },
       "focal": {
         "x": 0.5,
@@ -2259,9 +2159,9 @@
       "template": "room",
       "layers": {
         "midground": {
-          "day": "TODO:location-llerivalen-queens-stair-day"
+          "day": "TODO:location-llerivalen-queens-stair-day-mid"
         },
-        "foreground": "TODO:scene-llerivalen-queens-stair-fg"
+        "foreground": "TODO:location-llerivalen-queens-stair-dusk-fg"
       },
       "focal": {
         "x": 0.5,
@@ -2417,7 +2317,7 @@
         },
         {
           "id": "hs-npc-high-queen-vespera",
-          "type": "npc",
+          "type": "enemy",
           "label": "High Queen Vespera",
           "shape": {
             "kind": "rect",
@@ -2431,13 +2331,12 @@
             "y": 0.4167
           },
           "refId": "high-queen-vespera",
-          "defaultAction": "talk",
+          "defaultAction": "attack",
           "actions": [
-            "talk",
-            "give_gift",
-            "inspect",
             "attack",
-            "steal"
+            "cast",
+            "talk",
+            "inspect"
           ],
           "visibleWhen": {
             "time": [
@@ -2656,9 +2555,9 @@
       "template": "room",
       "layers": {
         "midground": {
-          "day": "TODO:location-llerivalen-tide-ledger-day"
+          "day": "TODO:location-llerivalen-tide-ledger-day-mid"
         },
-        "foreground": "TODO:scene-llerivalen-tide-ledger-fg"
+        "foreground": "TODO:location-llerivalen-tide-ledger-dusk-fg"
       },
       "focal": {
         "x": 0.5,
@@ -3069,9 +2968,10 @@
       "template": "room",
       "layers": {
         "midground": {
-          "day": "TODO:location-privy-gallery-day"
+          "night": "location-privy-gallery-night-mid",
+          "day": "TODO:location-privy-gallery-day-mid"
         },
-        "foreground": "TODO:scene-privy-gallery-fg"
+        "foreground": "location-privy-gallery-night-fg"
       },
       "focal": {
         "x": 0.5,
@@ -3446,9 +3346,14 @@
       "template": "cave",
       "layers": {
         "midground": {
-          "day": "TODO:location-privy-vault-day"
+          "day": "location-privy-vault-day-mid",
+          "night": "location-privy-vault-night-mid"
         },
-        "foreground": "TODO:scene-privy-vault-fg"
+        "foreground": "location-privy-vault-day-fg",
+        "foregroundByTime": {
+          "day": "location-privy-vault-day-fg",
+          "night": "location-privy-vault-night-fg"
+        }
       },
       "focal": {
         "x": 0.5,
@@ -3620,7 +3525,7 @@
           ],
           "loot": [
             {
-              "itemId": "i-ll-ledger-slip",
+              "itemId": "i-ll-privy-vault-vial",
               "qty": 1
             }
           ],
@@ -3823,9 +3728,9 @@
       "template": "room",
       "layers": {
         "midground": {
-          "day": "TODO:location-glass-masquerade-balcony-day"
+          "day": "TODO:location-glass-masquerade-balcony-day-mid"
         },
-        "foreground": "TODO:scene-glass-masquerade-balcony-fg"
+        "foreground": "TODO:location-glass-masquerade-balcony-dusk-fg"
       },
       "focal": {
         "x": 0.5,

@@ -1,5 +1,6 @@
+import { resolveCastNpcId } from "@/lib/world/cast/content-ids"
 import { CAST_ROMANCE_LEADS, normalizeCastLeadName } from "@/lib/world/cast/leads"
-import { castNpcDefinitions } from "@/lib/world/npc-cast"
+import { castNpcDefinitions, npcDefinitionById } from "@/lib/world/npc-cast"
 
 /** Named non-romance canon NPCs that must not duplicate as emergent (`emergent-romance.md` §3). */
 export const NAMED_CANON_NPC_NORMALIZED = new Set(
@@ -36,4 +37,11 @@ export function canonNpcIdForName(name: string): string | null {
   if (lead) return lead.id
   const def = castNpcDefinitions().find((n) => normalizeCastLeadName(n.name) === key)
   return def?.id ?? null
+}
+
+/** Resolve Sage kebab-case npc id or display name to a canon cast id. */
+export function canonNpcIdFromContentRef(ref: string): string | null {
+  const byId = resolveCastNpcId(ref)
+  if (npcDefinitionById(byId)) return byId
+  return canonNpcIdForName(ref)
 }

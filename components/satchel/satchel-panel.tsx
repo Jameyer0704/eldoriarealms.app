@@ -1,6 +1,7 @@
 "use client"
 
-import { EmptySatchel, ItemTile } from "@/components/items"
+import { EmptySatchel } from "./empty-satchel"
+import { ItemTile } from "./item-tile"
 import type { LocationId } from "@/lib/game/locations"
 import { applyGiftToNpc, planGift } from "@/lib/game/gift-flow"
 import type { RomanceStage } from "@/lib/game/bonds/types"

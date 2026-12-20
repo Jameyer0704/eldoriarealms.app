@@ -1,0 +1,3456 @@
+[
+  {
+    "id": "loc-ashbound",
+    "repo_id": "ashbound",
+    "name": "The Ashbound Marches",
+    "kind": "region",
+    "description": "Disputed border badlands ruled by mercenary charters and desperate alliances, where war drums answer the Hollow Crown.",
+    "mood": "Woodsmoke, oiled leather, red dust, war-drums.",
+    "lede": "The land opens into red badlands under a sky split by hollow gold light, and the drums never quite stop.",
+    "lore": "The Ashbound Marches are the disputed borderlands beyond Silkwood. Mercenary companies hold them by charter, and the Ashbound Companies have massed at Cinderwatch, paid by a Crown conspirator to ignite a border war that hides the mass erasures. Here the final siege on the Hollow Crown begins, and High Queen Vespera waits on the Sunken Dais.",
+    "hook": "Two armies face each other across the red plain, banners snapping in the hot wind.",
+    "encounter": "A mercenary scout looks you over and asks which banner you march under.",
+    "npc_ids": [
+      "garrick-vance",
+      "sable-marr",
+      "commander-venn"
+    ],
+    "child_ids": [
+      "ashbound-road",
+      "loc-ashbound-border-ridge",
+      "loc-cinderwatch",
+      "loc-cinderwatch-camp",
+      "loc-mercenary-camps",
+      "loc-command-tent",
+      "loc-garrick-tent",
+      "loc-ashbound-supply-road",
+      "loc-sunken-dais"
+    ],
+    "connection_ids": [
+      "ashbound-road",
+      "loc-cinderwatch"
+    ],
+    "connections": [
+      {
+        "to": "ashbound-road",
+        "turns": 1
+      },
+      {
+        "to": "loc-cinderwatch",
+        "turns": 1
+      }
+    ],
+    "time_of_day": {
+      "dawn": "Red light spills over the badlands. Smoke from a hundred cookfires rises straight up in the still air.",
+      "morning": "Drums sound the muster. Dust rises from marching columns along the ridge.",
+      "afternoon": "Heat shimmers over the red earth. Armor clinks, and banners hang limp.",
+      "dusk": "The sky turns the color of old copper. Watchfires are lit along both lines.",
+      "night": "War-drums beat low across the plain. Above the far dais, a hollow gold glow pulses like a heartbeat."
+    },
+    "room_details": [],
+    "region": "ashbound",
+    "rating": "pg13",
+    "rooms": [],
+    "open_world_hooks": {
+      "procedural_location_anchors": [
+        "a dry wash with an abandoned watchtower",
+        "a red canyon with a hidden spring"
+      ],
+      "homes_for_sale": [],
+      "faction_contacts": [],
+      "jobs": [],
+      "crafting": [],
+      "restricted_for_procedural": false
+    }
+  },
+  {
+    "id": "ashbound-road",
+    "repo_id": "ashbound.road",
+    "name": "The Ashbound Road",
+    "kind": "wild",
+    "parent_id": "loc-ashbound",
+    "description": "The steep road down from the red ridge of Silkwood into the Ashbound Marches.",
+    "mood": "Red dust, dry wind, distant drums, the smell of smoke.",
+    "lede": "The road drops from the red ridge in long switchbacks, and the badlands spread out below in smoke and banners.",
+    "lore": "The Ashbound Road is the only way down from Silkwood's red ridge into the Marches. Refugees climb it going the other way, and Company patrols watch it from the rocks. Sable Marr waits here in Act IV, keeping the promise she made at the Emberforge gate.",
+    "hook": "A line of refugees climbs past you, carrying what little they could save.",
+    "encounter": "A tiefling in a dark leather duster waits at the first switchback, twin curved blades at her hips. You kept watch, she says calmly. So did I.",
+    "npc_ids": [
+      "sable-marr"
+    ],
+    "connection_ids": [
+      "loc-silkwood-red-ridge",
+      "loc-ashbound",
+      "loc-ashbound-border-ridge"
+    ],
+    "connections": [
+      {
+        "to": "loc-silkwood-red-ridge",
+        "turns": 3,
+        "locked_until": "ashbound_road_open"
+      },
+      {
+        "to": "loc-ashbound",
+        "turns": 1
+      },
+      {
+        "to": "loc-ashbound-border-ridge",
+        "turns": 1
+      }
+    ],
+    "open_hours": "dawn|morning|afternoon|dusk|night",
+    "time_of_day": {
+      "dawn": "Mist from the forest clings to the top of the road. Below, the plain is grey-red in the early light.",
+      "morning": "Dust rises from the switchbacks. Patrol horns sound somewhere below.",
+      "afternoon": "The road bakes. Lizards scatter from the warm stones.",
+      "dusk": "Long shadows fill the switchbacks. Watchfires appear on the plain.",
+      "night": "The road is dark except for starlight and the glow of distant fires."
+    },
+    "room_details": [
+      {
+        "id": "first-switchback",
+        "name": "The First Switchback",
+        "atmosphere": {
+          "dusk": "A bend in the road where the ridge falls away to the plain below."
+        },
+        "actions": [
+          {
+            "id": "look-below",
+            "label": "Look out over the Marches",
+            "check": {
+              "skill": "Perception",
+              "dc": 11
+            },
+            "effect": {
+              "text": "Two armies face each other below, and far off an obsidian dais catches the gold light."
+            }
+          }
+        ]
+      },
+      {
+        "id": "refugee-rest",
+        "name": "The Refugee Rest",
+        "atmosphere": {
+          "morning": "A flat shelf of rock where refugees stop to rest, with cold fire rings and abandoned bundles."
+        },
+        "actions": []
+      }
+    ],
+    "notes": "Defines the placeholder unlock ashbound-road from batch-07 quest q-sw-story-price (rewards.unlocks). Connects north to batch-07's loc-silkwood-red-ridge, the Silkwood exit toward the Ashbound Marches.",
+    "region": "ashbound",
+    "rating": "pg13",
+    "rooms": [
+      "first-switchback",
+      "refugee-rest"
+    ],
+    "open_world_hooks": {
+      "procedural_location_anchors": [
+        "a refugee camp on a rock shelf",
+        "a collapsed Company watch post"
+      ],
+      "homes_for_sale": [],
+      "faction_contacts": [],
+      "jobs": [],
+      "crafting": [],
+      "restricted_for_procedural": false
+    },
+    "emergent_npc_seeds": [
+      {
+        "name": "Maud Ferris",
+        "age": 44,
+        "gender": "woman",
+        "pronouns": "she/her",
+        "species": "Human",
+        "role": "Refugee caravan leader",
+        "look": "Dust-red shawl, walking staff, sharp eyes",
+        "personality": "Tired, determined, protective of her people",
+        "want": "Lead her people safely out of the war zone",
+        "romanceable_start": false,
+        "note": "Seed for [NPC_NEW]; engine persists it as an EmergentNpc (emergent-romance.md §2). Promotion to romanceable only via §4."
+      }
+    ],
+    "explore": {
+      "schema": 1,
+      "locationId": "ashbound-road",
+      "region": "ashbound",
+      "template": "wild",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-ashbound-road-day-mid"
+        },
+        "foreground": "TODO:location-ashbound-road-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-silkwood-red-ridge": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-ashbound": {
+          "x": 0.9219,
+          "y": 0.5833
+        },
+        "from:loc-ashbound-border-ridge": {
+          "x": 0.5156,
+          "y": 0.3056
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-silkwood-red-ridge",
+          "type": "door",
+          "label": "Red Ridge",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "ashbound-road->loc-silkwood-red-ridge",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ],
+          "lockedWhen": {
+            "flag": "ashbound_road_open",
+            "flagValue": false,
+            "reason": "Not yet."
+          }
+        },
+        {
+          "id": "hs-exit-ashbound",
+          "type": "door",
+          "label": "Ashbound Marches",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "ashbound-road->loc-ashbound",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-ashbound-border-ridge",
+          "type": "door",
+          "label": "Border Ridge",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "ashbound-road->loc-ashbound-border-ridge",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-sable-marr",
+          "type": "npc",
+          "label": "Sable Marr",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.5833
+          },
+          "refId": "sable-marr",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "afternoon"
+            ]
+          }
+        },
+        {
+          "id": "hs-first-switchback",
+          "type": "object",
+          "label": "First switchback",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3556,
+            "y": 0.4272,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.3906,
+            "y": 0.5278
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "The road turns sharply down the ridge. A line of refugees climbs past, carrying what little they could save."
+        },
+        {
+          "id": "hs-refugee-rest",
+          "type": "object",
+          "label": "Refugee rest",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6681,
+            "y": 0.5383,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.7031,
+            "y": 0.6389
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A flat stone where travelers rest, scratched with names and arrows pointing both ways."
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "sable-marr",
+          "at": {
+            "x": 0.5156,
+            "y": 0.5278
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": {
+              "x": 0.5156,
+              "y": 0.5278
+            },
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-sable-marr"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-silkwood-red-ridge",
+          "to": "loc-silkwood-red-ridge",
+          "exitKey": "ashbound-road->loc-silkwood-red-ridge",
+          "label": "Red Ridge",
+          "turns": 3,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "lockedUntil": "ashbound_road_open"
+        },
+        {
+          "hotspotId": "hs-exit-ashbound",
+          "to": "loc-ashbound",
+          "exitKey": "ashbound-road->loc-ashbound",
+          "label": "Ashbound Marches",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-ashbound-border-ridge",
+          "to": "loc-ashbound-border-ridge",
+          "exitKey": "ashbound-road->loc-ashbound-border-ridge",
+          "label": "Border Ridge",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
+  },
+  {
+    "id": "loc-ashbound-border-ridge",
+    "repo_id": "ashbound.border-ridge",
+    "name": "The Border Ridge",
+    "kind": "wild",
+    "parent_id": "loc-ashbound",
+    "description": "A long red ridge above the plain where scouts watch both armies.",
+    "mood": "Wind, dust, dry grass, distant horns.",
+    "lede": "The ridge runs east like a spine of red stone, and from its top both armies look small.",
+    "lore": "The Border Ridge overlooks the mustering plain. Captain Garrick Vance walks it from dawn to night, watching the Company lines.",
+    "hook": "Boot prints and wolf tracks run side by side along the ridge path.",
+    "encounter": "A broad figure in an oiled war-coat stands against the wind, watching the plain.",
+    "npc_ids": [
+      "garrick-vance"
+    ],
+    "connection_ids": [
+      "ashbound-road",
+      "loc-cinderwatch-camp",
+      "loc-ashbound-supply-road"
+    ],
+    "connections": [
+      {
+        "to": "ashbound-road",
+        "turns": 1
+      },
+      {
+        "to": "loc-cinderwatch-camp",
+        "turns": 1
+      },
+      {
+        "to": "loc-ashbound-supply-road",
+        "turns": 1
+      }
+    ],
+    "open_hours": "dawn|morning|afternoon|dusk|night",
+    "time_of_day": {
+      "dawn": "Cold wind scours the ridge. The plain below is pale with smoke.",
+      "morning": "Scouts trade signals with mirrors along the ridge.",
+      "afternoon": "Heat rises off the red stone. Hawks circle.",
+      "dusk": "The ridge turns dark red. Fires bloom on the plain.",
+      "night": "Stars crowd the sky. Drums carry up from below."
+    },
+    "room_details": [
+      {
+        "id": "scout-post",
+        "name": "The Scout Post",
+        "atmosphere": {
+          "dawn": "A cairn of red stones with a signal mirror propped against it."
+        },
+        "actions": [
+          {
+            "id": "read-signals",
+            "label": "Read the Company signals",
+            "check": {
+              "skill": "Investigation",
+              "dc": 13
+            },
+            "effect": {
+              "text": "The flashes repeat a pattern: supply column, midnight, north road.",
+              "quest_id": "q-am-venn-contract"
+            }
+          }
+        ]
+      },
+      {
+        "id": "ridge-cairn",
+        "name": "The Ridge Cairn",
+        "atmosphere": {
+          "night": "An old cairn where soldiers leave tokens before battle."
+        },
+        "actions": []
+      }
+    ],
+    "region": "ashbound",
+    "rating": "pg13",
+    "rooms": [
+      "scout-post",
+      "ridge-cairn"
+    ],
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [],
+      "faction_contacts": [],
+      "jobs": [],
+      "crafting": [],
+      "restricted_for_procedural": false
+    },
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-ashbound-border-ridge",
+      "region": "ashbound",
+      "template": "wild",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-ashbound-border-ridge-day-mid"
+        },
+        "foreground": "TODO:location-ashbound-border-ridge-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:ashbound-road": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-cinderwatch-camp": {
+          "x": 0.9219,
+          "y": 0.5833
+        },
+        "from:loc-ashbound-supply-road": {
+          "x": 0.5156,
+          "y": 0.3056
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-ashbound-road",
+          "type": "door",
+          "label": "Ashbound Road",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-ashbound-border-ridge->ashbound-road",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-cinderwatch-camp",
+          "type": "door",
+          "label": "Cinderwatch Camp",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-ashbound-border-ridge->loc-cinderwatch-camp",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-ashbound-supply-road",
+          "type": "door",
+          "label": "Supply Road",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-ashbound-border-ridge->loc-ashbound-supply-road",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-garrick-vance",
+          "type": "npc",
+          "label": "Garrick Vance",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.5278
+          },
+          "refId": "garrick-vance",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dawn",
+              "dusk"
+            ]
+          }
+        },
+        {
+          "id": "hs-scout-post",
+          "type": "object",
+          "label": "Scout post",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3556,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.3906,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A scout post of stacked stones, with a clear view of both armies on the plain."
+        },
+        {
+          "id": "hs-signal-mirror",
+          "type": "loot",
+          "label": "Scout signal mirror",
+          "shape": {
+            "kind": "circle",
+            "x": 0.7031,
+            "y": 0.5833,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.7031,
+            "y": 0.6389
+          },
+          "refId": "i-am-signal-mirror",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-am-signal-mirror",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A small polished mirror lies by the cairn, used to send signals along the ridge.",
+          "once": true
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "garrick-vance",
+          "at": {
+            "x": 0.5156,
+            "y": 0.4722
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.5156,
+              "y": 0.4722
+            },
+            "morning": null,
+            "afternoon": null,
+            "dusk": {
+              "x": 0.5156,
+              "y": 0.4722
+            },
+            "night": null
+          },
+          "hotspotId": "hs-npc-garrick-vance"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-ashbound-road",
+          "to": "ashbound-road",
+          "exitKey": "loc-ashbound-border-ridge->ashbound-road",
+          "label": "Ashbound Road",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-cinderwatch-camp",
+          "to": "loc-cinderwatch-camp",
+          "exitKey": "loc-ashbound-border-ridge->loc-cinderwatch-camp",
+          "label": "Cinderwatch Camp",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-ashbound-supply-road",
+          "to": "loc-ashbound-supply-road",
+          "exitKey": "loc-ashbound-border-ridge->loc-ashbound-supply-road",
+          "label": "Supply Road",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
+  },
+  {
+    "id": "loc-cinderwatch",
+    "repo_id": "ashbound.cinderwatch",
+    "name": "Cinderwatch",
+    "kind": "city",
+    "parent_id": "loc-ashbound",
+    "description": "The fortified border town of the Ashbound Marches, ringed by walls of red stone and crowded with soldiers.",
+    "mood": "Woodsmoke, iron, crowds, drums.",
+    "lede": "Red walls rise from the plain, scarred by old sieges, and the gates stand open to anyone with coin or a charter.",
+    "lore": "Cinderwatch is the heart of the Marches, where mercenary charters are signed and armies are hired. Commander Venn holds court here for the Ashbound Companies. It is where the parley before the final battle takes place.",
+    "hook": "A scorched wolf-banner hangs over the gate, newly raised.",
+    "encounter": "Guards at the gate check charters and wave soldiers through.",
+    "npc_ids": [
+      "commander-venn",
+      "garrick-vance"
+    ],
+    "faction_id": "ashbound-companies",
+    "connection_ids": [
+      "loc-ashbound",
+      "loc-cinderwatch-camp",
+      "loc-mercenary-camps",
+      "loc-ashbound-supply-road",
+      "loc-sunken-dais"
+    ],
+    "connections": [
+      {
+        "to": "loc-ashbound",
+        "turns": 1
+      },
+      {
+        "to": "loc-cinderwatch-camp",
+        "turns": 1
+      },
+      {
+        "to": "loc-mercenary-camps",
+        "turns": 1
+      },
+      {
+        "to": "loc-ashbound-supply-road",
+        "turns": 1
+      },
+      {
+        "to": "loc-sunken-dais",
+        "turns": 3,
+        "locked_until": "chapter_9_complete"
+      }
+    ],
+    "open_hours": "dawn|morning|afternoon|dusk|night",
+    "time_of_day": {
+      "dawn": "The gates creak open. Bakers and armorers start work at the same hour.",
+      "morning": "The streets fill with soldiers, traders and charter brokers.",
+      "afternoon": "Heat presses on the red walls. Awnings shade the market.",
+      "dusk": "Torches are lit along the walls. Drums call the watch.",
+      "night": "The town glows with forge light and tavern windows. Patrols pass in pairs."
+    },
+    "room_details": [
+      {
+        "id": "parley-hall",
+        "name": "The Parley Hall",
+        "atmosphere": {
+          "morning": "A long hall of red stone with a scarred table and banners of a dozen companies."
+        },
+        "actions": [
+          {
+            "id": "parley-venn",
+            "label": "Parley with Commander Venn",
+            "check": {
+              "skill": "Persuasion/Intimidation",
+              "dc": 16
+            },
+            "effect": {
+              "text": "Commander Venn listens with folded arms. Terms, Venn says. Everyone wants terms.",
+              "quest_id": "q-am-cinderwatch"
+            }
+          }
+        ]
+      },
+      {
+        "id": "charter-market",
+        "name": "The Charter Market",
+        "atmosphere": {
+          "afternoon": "Stalls of brokers selling contracts, debts and safe passage."
+        },
+        "actions": []
+      },
+      {
+        "id": "wall-walk",
+        "name": "The Wall Walk",
+        "atmosphere": {
+          "dusk": "The top of the red wall, looking out over the plain and the distant dais."
+        },
+        "actions": []
+      }
+    ],
+    "region": "ashbound",
+    "rating": "pg13",
+    "rooms": [
+      "parley-hall",
+      "charter-market",
+      "wall-walk"
+    ],
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [
+        {
+          "available": true,
+          "tier": "room",
+          "cost_gp": 40,
+          "note": "A rented room above a charter broker's office.",
+          "decor_suggestions": [
+            "wolf-banner scrap",
+            "border map"
+          ]
+        },
+        {
+          "available": true,
+          "tier": "townhouse",
+          "cost_gp": 280,
+          "note": "A red-stone townhouse on the wall street.",
+          "decor_suggestions": [
+            "iron lamp",
+            "oiled leather chair"
+          ]
+        },
+        {
+          "available": true,
+          "tier": "manor",
+          "cost_gp": 600,
+          "note": "A fortified manor inside the walls, granted by allied favor after the siege.",
+          "decor_suggestions": [
+            "company banner",
+            "obsidian hearth"
+          ]
+        }
+      ],
+      "faction_contacts": [
+        {
+          "faction_id": "ashbound-companies",
+          "contact_npc_id": "commander-venn",
+          "join_note": "Join through the charter market once reputation >= 1 or initiation check DC 13."
+        },
+        {
+          "faction_id": "crown",
+          "contact_npc_id": null,
+          "join_note": "Crown envoys lodge in Cinderwatch; rival to veiled-circle (double-agent Deception DC 15)."
+        }
+      ],
+      "jobs": [
+        {
+          "id": "job-am-wall-watch",
+          "title": "Wall watch",
+          "pay_gp": 20,
+          "skill": "Perception",
+          "dc": 11,
+          "bonus_tip_dc": 14,
+          "cap": "1 shift per in-game day"
+        },
+        {
+          "id": "job-am-charter-scribe",
+          "title": "Charter scribe",
+          "pay_gp": 15,
+          "skill": "Investigation",
+          "dc": 11,
+          "bonus_tip_dc": 14,
+          "cap": "1 shift per in-game day"
+        }
+      ],
+      "crafting": [],
+      "restricted_for_procedural": false
+    },
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-cinderwatch",
+      "region": "ashbound",
+      "template": "street",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-cinderwatch-day-mid"
+        },
+        "foreground": "TODO:location-cinderwatch-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "#..............................#",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-ashbound": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-cinderwatch-camp": {
+          "x": 0.9219,
+          "y": 0.5833
+        },
+        "from:loc-mercenary-camps": {
+          "x": 0.5156,
+          "y": 0.3056
+        },
+        "from:loc-ashbound-supply-road": {
+          "x": 0.5156,
+          "y": 0.8611
+        },
+        "from:loc-sunken-dais": {
+          "x": 0.2656,
+          "y": 0.3056
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-ashbound",
+          "type": "door",
+          "label": "Ashbound Marches",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-cinderwatch->loc-ashbound",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-cinderwatch-camp",
+          "type": "door",
+          "label": "Cinderwatch Camp",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-cinderwatch->loc-cinderwatch-camp",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-mercenary-camps",
+          "type": "door",
+          "label": "Mercenary Camps",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-cinderwatch->loc-mercenary-camps",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-ashbound-supply-road",
+          "type": "door",
+          "label": "Supply Road",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.7356,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          },
+          "refId": "loc-cinderwatch->loc-ashbound-supply-road",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-sunken-dais",
+          "type": "door",
+          "label": "Sunken Dais",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2256,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.2656,
+            "y": 0.3056
+          },
+          "refId": "loc-cinderwatch->loc-sunken-dais",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ],
+          "lockedWhen": {
+            "flag": "chapter_9_complete",
+            "flagValue": false,
+            "reason": "Not yet."
+          }
+        },
+        {
+          "id": "hs-npc-commander-venn",
+          "type": "npc",
+          "label": "Commander Venn",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.5278
+          },
+          "refId": "commander-venn",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ]
+        },
+        {
+          "id": "hs-charter-market",
+          "type": "shop",
+          "label": "Charter market stall",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6581,
+            "y": 0.4122,
+            "w": 0.09,
+            "h": 0.12
+          },
+          "standAt": {
+            "x": 0.7031,
+            "y": 0.5278
+          },
+          "refId": "shop-cinderwatch-charter",
+          "defaultAction": "buy",
+          "actions": [
+            "buy",
+            "talk",
+            "inspect",
+            "steal"
+          ],
+          "inspectText": "Awnings shade stalls of brokers selling contracts, debts and safe passage."
+        },
+        {
+          "id": "hs-wolf-banner",
+          "type": "object",
+          "label": "Scorched wolf-banner",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2931,
+            "y": 0.3161,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.3281,
+            "y": 0.4167
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A scorched wolf-banner hangs over the gate, newly raised."
+        },
+        {
+          "id": "hs-banner-scrap",
+          "type": "loot",
+          "label": "Wolf-banner scrap",
+          "shape": {
+            "kind": "circle",
+            "x": 0.2656,
+            "y": 0.6389,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.2656,
+            "y": 0.6944
+          },
+          "refId": "i-am-wolf-banner-scrap",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-am-wolf-banner-scrap",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A scrap of scorched cloth with a wolf stitched on it lies in the dust by the wall.",
+          "once": true
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "commander-venn",
+          "at": {
+            "x": 0.5156,
+            "y": 0.4722
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.5156,
+              "y": 0.4722
+            },
+            "morning": {
+              "x": 0.5156,
+              "y": 0.4722
+            },
+            "afternoon": {
+              "x": 0.5156,
+              "y": 0.4722
+            },
+            "dusk": {
+              "x": 0.5156,
+              "y": 0.4722
+            },
+            "night": {
+              "x": 0.5156,
+              "y": 0.4722
+            }
+          },
+          "hotspotId": "hs-npc-commander-venn"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-ashbound",
+          "to": "loc-ashbound",
+          "exitKey": "loc-cinderwatch->loc-ashbound",
+          "label": "Ashbound Marches",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-cinderwatch-camp",
+          "to": "loc-cinderwatch-camp",
+          "exitKey": "loc-cinderwatch->loc-cinderwatch-camp",
+          "label": "Cinderwatch Camp",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-mercenary-camps",
+          "to": "loc-mercenary-camps",
+          "exitKey": "loc-cinderwatch->loc-mercenary-camps",
+          "label": "Mercenary Camps",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        },
+        {
+          "hotspotId": "hs-exit-ashbound-supply-road",
+          "to": "loc-ashbound-supply-road",
+          "exitKey": "loc-cinderwatch->loc-ashbound-supply-road",
+          "label": "Supply Road",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          }
+        },
+        {
+          "hotspotId": "hs-exit-sunken-dais",
+          "to": "loc-sunken-dais",
+          "exitKey": "loc-cinderwatch->loc-sunken-dais",
+          "label": "Sunken Dais",
+          "turns": 3,
+          "arriveAt": {
+            "x": 0.2656,
+            "y": 0.3056
+          },
+          "lockedUntil": "chapter_9_complete"
+        }
+      ],
+      "shops": [
+        "shop-cinderwatch-charter"
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
+  },
+  {
+    "id": "loc-cinderwatch-camp",
+    "repo_id": "ashbound.cinderwatch-camp",
+    "name": "Cinderwatch Camp",
+    "kind": "district",
+    "parent_id": "loc-cinderwatch",
+    "description": "The army camp outside Cinderwatch's walls, rows of tents, cookfires and picket lines.",
+    "mood": "Canvas, woodsmoke, horses, low talk.",
+    "lede": "Rows of tents spread from the walls like a second town, and smoke drifts between them.",
+    "lore": "Cinderwatch Camp is where the allied companies gather. Sable Marr keeps her watch here in Act IV, and Captain Garrick Vance's company camps along its eastern edge.",
+    "hook": "A braided cord of leather and gold wire is tied to a tent pole near the picket line.",
+    "encounter": "Soldiers sharpen blades by the cookfires and glance up as you pass.",
+    "npc_ids": [
+      "sable-marr",
+      "garrick-vance"
+    ],
+    "connection_ids": [
+      "loc-cinderwatch",
+      "loc-ashbound-border-ridge",
+      "loc-command-tent",
+      "loc-garrick-tent",
+      "loc-mercenary-camps"
+    ],
+    "connections": [
+      {
+        "to": "loc-cinderwatch",
+        "turns": 1
+      },
+      {
+        "to": "loc-ashbound-border-ridge",
+        "turns": 1
+      },
+      {
+        "to": "loc-command-tent",
+        "turns": 1
+      },
+      {
+        "to": "loc-garrick-tent",
+        "turns": 1
+      },
+      {
+        "to": "loc-mercenary-camps",
+        "turns": 1
+      }
+    ],
+    "open_hours": "dawn|morning|afternoon|dusk|night",
+    "time_of_day": {
+      "dawn": "Cookfires are stirred back to life. Soldiers roll out of bedrolls.",
+      "morning": "Drill lines form in the dust. Sergeants shout.",
+      "afternoon": "The camp dozes in the heat, armor stacked in the shade.",
+      "dusk": "Cookfires flare. Songs start, rough and low.",
+      "night": "The camp is quiet except for the watch. Stars shine over the tents, clear of smoke."
+    },
+    "room_details": [
+      {
+        "id": "picket-line",
+        "name": "The Picket Line",
+        "atmosphere": {
+          "night": "A line of tethered horses and a low watchfire at the camp's edge."
+        },
+        "actions": [
+          {
+            "id": "share-watch",
+            "label": "Share the watch with Sable",
+            "effect": {
+              "text": "Sable moves over to make room by the fire. Stars, she says. I'd forgotten how many there are.",
+              "quest_id": "q-am-sable-eve-vow"
+            }
+          }
+        ]
+      },
+      {
+        "id": "sable-fire",
+        "name": "Sable's Watchfire",
+        "atmosphere": {
+          "night": "A small fire beside a patched tent, a cloak folded on a log."
+        },
+        "actions": []
+      },
+      {
+        "id": "drill-ground",
+        "name": "The Drill Ground",
+        "atmosphere": {
+          "morning": "A trampled square of red earth ringed with practice posts."
+        },
+        "actions": [
+          {
+            "id": "drill-squad",
+            "label": "Drill with Garrick's squad",
+            "check": {
+              "skill": "Athletics/Persuasion",
+              "dc": 15
+            },
+            "effect": {
+              "text": "The squad watches you closely, then nods, one by one.",
+              "quest_id": "q-am-garrick-hold-line"
+            }
+          }
+        ]
+      }
+    ],
+    "region": "ashbound",
+    "rating": "pg13",
+    "rooms": [
+      "picket-line",
+      "sable-fire",
+      "drill-ground"
+    ],
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [
+        {
+          "available": true,
+          "tier": "cottage",
+          "cost_gp": 120,
+          "note": "A stone cottage at the edge of the camp, granted to veterans.",
+          "decor_suggestions": [
+            "wool blanket",
+            "camp lantern"
+          ]
+        }
+      ],
+      "faction_contacts": [],
+      "jobs": [
+        {
+          "id": "job-am-camp-medic",
+          "title": "Camp medic's helper",
+          "pay_gp": 18,
+          "skill": "Medicine",
+          "dc": 11,
+          "bonus_tip_dc": 14,
+          "cap": "1 shift per in-game day"
+        },
+        {
+          "id": "job-am-quartermaster-hand",
+          "title": "Quartermaster's hand",
+          "pay_gp": 16,
+          "skill": "Athletics",
+          "dc": 11,
+          "bonus_tip_dc": 14,
+          "cap": "1 shift per in-game day"
+        }
+      ],
+      "crafting": [],
+      "restricted_for_procedural": false
+    },
+    "emergent_npc_seeds": [
+      {
+        "name": "Tamsin Greer",
+        "age": 31,
+        "gender": "nonbinary",
+        "pronouns": "they/them",
+        "species": "Half-Orc",
+        "role": "Camp medic",
+        "look": "Rolled sleeves, satchel of bandages, steady hands",
+        "personality": "Calm, blunt, kind",
+        "want": "Keep the wounded alive through the siege",
+        "romanceable_start": false,
+        "note": "Seed for [NPC_NEW]; engine persists it as an EmergentNpc (emergent-romance.md §2). Promotion to romanceable only via §4."
+      }
+    ],
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-cinderwatch-camp",
+      "region": "ashbound",
+      "template": "wild",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-cinderwatch-camp-day-mid"
+        },
+        "foreground": "TODO:location-cinderwatch-camp-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-cinderwatch": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-ashbound-border-ridge": {
+          "x": 0.9219,
+          "y": 0.5833
+        },
+        "from:loc-command-tent": {
+          "x": 0.5156,
+          "y": 0.3056
+        },
+        "from:loc-garrick-tent": {
+          "x": 0.5156,
+          "y": 0.8611
+        },
+        "from:loc-mercenary-camps": {
+          "x": 0.2656,
+          "y": 0.3056
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-cinderwatch",
+          "type": "door",
+          "label": "Cinderwatch",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-cinderwatch-camp->loc-cinderwatch",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-ashbound-border-ridge",
+          "type": "door",
+          "label": "Border Ridge",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-cinderwatch-camp->loc-ashbound-border-ridge",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-command-tent",
+          "type": "door",
+          "label": "Command Tent",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          },
+          "refId": "loc-cinderwatch-camp->loc-command-tent",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-garrick-tent",
+          "type": "door",
+          "label": "Garrick's Tent",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4756,
+            "y": 0.7356,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          },
+          "refId": "loc-cinderwatch-camp->loc-garrick-tent",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-mercenary-camps",
+          "type": "door",
+          "label": "Mercenary Camps",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2256,
+            "y": 0.18,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.2656,
+            "y": 0.3056
+          },
+          "refId": "loc-cinderwatch-camp->loc-mercenary-camps",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-sable-marr",
+          "type": "npc",
+          "label": "Sable Marr",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3556,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.3906,
+            "y": 0.5833
+          },
+          "refId": "sable-marr",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "dawn",
+              "morning",
+              "dusk",
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-npc-garrick-vance",
+          "type": "npc",
+          "label": "Garrick Vance",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6369,
+            "y": 0.3733,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.6719,
+            "y": 0.6389
+          },
+          "refId": "garrick-vance",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "morning",
+              "afternoon"
+            ]
+          }
+        },
+        {
+          "id": "hs-picket-line",
+          "type": "object",
+          "label": "Picket line",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2931,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.3281,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Horses stand along the picket line, stamping at the red dust."
+        },
+        {
+          "id": "hs-cookfires",
+          "type": "object",
+          "label": "Cookfires",
+          "shape": {
+            "kind": "rect",
+            "x": 0.7619,
+            "y": 0.6494,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.7969,
+            "y": 0.75
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Soldiers sharpen blades by the cookfires and glance up as you pass."
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "sable-marr",
+          "at": {
+            "x": 0.3906,
+            "y": 0.5278
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.3906,
+              "y": 0.5278
+            },
+            "morning": {
+              "x": 0.3906,
+              "y": 0.5278
+            },
+            "afternoon": null,
+            "dusk": {
+              "x": 0.3906,
+              "y": 0.5278
+            },
+            "night": {
+              "x": 0.3906,
+              "y": 0.5278
+            }
+          },
+          "hotspotId": "hs-npc-sable-marr"
+        },
+        {
+          "npcId": "garrick-vance",
+          "at": {
+            "x": 0.6719,
+            "y": 0.5833
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": {
+              "x": 0.6719,
+              "y": 0.5833
+            },
+            "afternoon": {
+              "x": 0.6719,
+              "y": 0.5833
+            },
+            "dusk": null,
+            "night": null
+          },
+          "hotspotId": "hs-npc-garrick-vance"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-cinderwatch",
+          "to": "loc-cinderwatch",
+          "exitKey": "loc-cinderwatch-camp->loc-cinderwatch",
+          "label": "Cinderwatch",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-ashbound-border-ridge",
+          "to": "loc-ashbound-border-ridge",
+          "exitKey": "loc-cinderwatch-camp->loc-ashbound-border-ridge",
+          "label": "Border Ridge",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-command-tent",
+          "to": "loc-command-tent",
+          "exitKey": "loc-cinderwatch-camp->loc-command-tent",
+          "label": "Command Tent",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.3056
+          }
+        },
+        {
+          "hotspotId": "hs-exit-garrick-tent",
+          "to": "loc-garrick-tent",
+          "exitKey": "loc-cinderwatch-camp->loc-garrick-tent",
+          "label": "Garrick's Tent",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.5156,
+            "y": 0.8611
+          }
+        },
+        {
+          "hotspotId": "hs-exit-mercenary-camps",
+          "to": "loc-mercenary-camps",
+          "exitKey": "loc-cinderwatch-camp->loc-mercenary-camps",
+          "label": "Mercenary Camps",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.2656,
+            "y": 0.3056
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
+  },
+  {
+    "id": "loc-mercenary-camps",
+    "repo_id": "ashbound.mercenary-camps",
+    "name": "The Mercenary Camps",
+    "kind": "district",
+    "parent_id": "loc-ashbound",
+    "description": "Scattered camps of hired companies, each under its own banner, where debts and contracts change hands.",
+    "mood": "Banners, dice games, smoke, arguments.",
+    "lede": "A dozen banners fly over a dozen camps, and every fire has its own argument.",
+    "lore": "The Mercenary Camps hold the companies that have not yet chosen a side. Debtors bound by Company contracts work here, among them Sable's brother.",
+    "hook": "A notice board lists debts for sale, names written in red ink.",
+    "encounter": "A broker offers to buy or sell a contract, smiling too widely.",
+    "npc_ids": [
+      "corin-marr"
+    ],
+    "faction_id": "ashbound-companies",
+    "connection_ids": [
+      "loc-cinderwatch",
+      "loc-cinderwatch-camp"
+    ],
+    "connections": [
+      {
+        "to": "loc-cinderwatch",
+        "turns": 1
+      },
+      {
+        "to": "loc-cinderwatch-camp",
+        "turns": 1
+      }
+    ],
+    "open_hours": "dawn|morning|afternoon|dusk|night",
+    "time_of_day": {
+      "dawn": "Fires are cold. Debt-workers haul water from the wells.",
+      "morning": "Brokers call out prices for contracts and supplies.",
+      "afternoon": "Dice rattle in the shade of the tents.",
+      "dusk": "Cookfires and quarrels flare together.",
+      "night": "Lanterns swing between tents. Someone sings an old border song."
+    },
+    "room_details": [
+      {
+        "id": "debt-board",
+        "name": "The Debt Board",
+        "atmosphere": {
+          "morning": "A board of contracts and debts, names crossed out and rewritten."
+        },
+        "actions": [
+          {
+            "id": "find-contract",
+            "label": "Search the debt board for a name",
+            "check": {
+              "skill": "Investigation",
+              "dc": 13
+            },
+            "effect": {
+              "text": "One contract is marked with a wolf stamp and a familiar surname.",
+              "quest_id": "q-am-sable-eve-vow"
+            }
+          }
+        ]
+      },
+      {
+        "id": "debtors-row",
+        "name": "Debtors' Row",
+        "atmosphere": {
+          "dusk": "A row of patched tents where contract-bound workers sleep."
+        },
+        "actions": []
+      }
+    ],
+    "region": "ashbound",
+    "rating": "pg13",
+    "rooms": [
+      "debt-board",
+      "debtors-row"
+    ],
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [],
+      "faction_contacts": [
+        {
+          "faction_id": "ashbound-companies",
+          "contact_npc_id": null,
+          "join_note": "Company brokers sign new charters here."
+        }
+      ],
+      "jobs": [],
+      "crafting": [
+        {
+          "id": "craft-am-war-draught",
+          "name": "Cinderwatch Elixir",
+          "kind": "consumable",
+          "rarity": "rare",
+          "dc": 16,
+          "materials": [
+            "iron-root",
+            "red dust",
+            "spring water"
+          ],
+          "cap": "1 crafted item per in-game day; rarity <= rare, bonus <= +2"
+        },
+        {
+          "id": "craft-am-dust-salve",
+          "name": "Red Dust Salve",
+          "kind": "consumable",
+          "rarity": "common",
+          "dc": 12,
+          "materials": [
+            "aloe",
+            "ash"
+          ],
+          "cap": "1 crafted item per in-game day; rarity <= rare, bonus <= +2"
+        },
+        {
+          "id": "craft-am-leather-bracer",
+          "name": "Oiled Leather Bracer",
+          "kind": "gear",
+          "rarity": "uncommon",
+          "dc": 14,
+          "materials": [
+            "leather",
+            "oil"
+          ],
+          "bonus": {
+            "scope": "ac",
+            "bonus": 1
+          },
+          "cap": "1 crafted item per in-game day; rarity <= rare, bonus <= +2"
+        }
+      ],
+      "restricted_for_procedural": false
+    },
+    "emergent_npc_seeds": [
+      {
+        "name": "Corin Marr",
+        "age": 24,
+        "gender": "man",
+        "pronouns": "he/him",
+        "species": "Tiefling",
+        "role": "Sable Marr's brother, bound by a Company debt contract",
+        "look": "Dusky plum skin, short horns, work-worn hands",
+        "personality": "Quiet, stubborn, hopeful",
+        "want": "Be free of his debt contract and see his sister again",
+        "romanceable_start": false,
+        "note": "Seed for [NPC_NEW]; engine persists it as an EmergentNpc (emergent-romance.md §2). Promotion to romanceable only via §4."
+      }
+    ],
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-mercenary-camps",
+      "region": "ashbound",
+      "template": "wild",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-mercenary-camps-day-mid"
+        },
+        "foreground": "TODO:location-mercenary-camps-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-cinderwatch": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-cinderwatch-camp": {
+          "x": 0.9219,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-cinderwatch",
+          "type": "door",
+          "label": "Cinderwatch",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-mercenary-camps->loc-cinderwatch",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-cinderwatch-camp",
+          "type": "door",
+          "label": "Cinderwatch Camp",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-mercenary-camps->loc-cinderwatch-camp",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-corin-marr",
+          "type": "npc",
+          "label": "Corin Marr",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.3178,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.5833
+          },
+          "refId": "corin-marr",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ]
+        },
+        {
+          "id": "hs-debt-board",
+          "type": "object",
+          "label": "Debt board",
+          "shape": {
+            "kind": "rect",
+            "x": 0.3556,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.3906,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A notice board lists debts for sale, names written in red ink."
+        },
+        {
+          "id": "hs-war-draught",
+          "type": "loot",
+          "label": "Cinderwatch elixir",
+          "shape": {
+            "kind": "circle",
+            "x": 0.7031,
+            "y": 0.5833,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.7031,
+            "y": 0.6389
+          },
+          "refId": "i-am-war-draught",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-am-war-draught",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A small bottle of bitter iron-root brew sits on a crate, corked with wax.",
+          "once": true
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "corin-marr",
+          "at": {
+            "x": 0.5156,
+            "y": 0.5278
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.5156,
+              "y": 0.5278
+            },
+            "morning": {
+              "x": 0.5156,
+              "y": 0.5278
+            },
+            "afternoon": {
+              "x": 0.5156,
+              "y": 0.5278
+            },
+            "dusk": {
+              "x": 0.5156,
+              "y": 0.5278
+            },
+            "night": {
+              "x": 0.5156,
+              "y": 0.5278
+            }
+          },
+          "hotspotId": "hs-npc-corin-marr"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-cinderwatch",
+          "to": "loc-cinderwatch",
+          "exitKey": "loc-mercenary-camps->loc-cinderwatch",
+          "label": "Cinderwatch",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-cinderwatch-camp",
+          "to": "loc-cinderwatch-camp",
+          "exitKey": "loc-mercenary-camps->loc-cinderwatch-camp",
+          "label": "Cinderwatch Camp",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
+  },
+  {
+    "id": "loc-command-tent",
+    "repo_id": "ashbound.command-tent",
+    "name": "The Command Tent",
+    "kind": "room",
+    "parent_id": "loc-cinderwatch-camp",
+    "description": "A large command tent hung with maps, where the eve-of-battle plans are made.",
+    "mood": "Lamp oil, canvas, ink, quiet before battle.",
+    "lede": "The command tent glows from within, maps pinned across its walls.",
+    "lore": "The Command Tent is where the vanguard plan is chosen on the eve of the siege. It is also where Sable Marr makes her vow.",
+    "hook": "A map of the Sunken Dais lies open, marked with two routes.",
+    "encounter": "The tent is empty except for a lamp and a folded cloak.",
+    "npc_ids": [
+      "sable-marr"
+    ],
+    "connection_ids": [
+      "loc-cinderwatch-camp"
+    ],
+    "connections": [
+      {
+        "to": "loc-cinderwatch-camp",
+        "turns": 1
+      }
+    ],
+    "open_hours": "dusk|night",
+    "time_of_day": {
+      "dawn": "The lamp has burned out. Maps curl at the corners.",
+      "morning": "Officers come and go with reports.",
+      "afternoon": "The tent is hot and still.",
+      "dusk": "The lamp is lit. Plans are drawn and redrawn.",
+      "night": "The tent is quiet, lamplight gold on the maps."
+    },
+    "room_details": [
+      {
+        "id": "map-table",
+        "name": "The Map Table",
+        "atmosphere": {
+          "night": "A table spread with maps of the dais and the plain."
+        },
+        "actions": [
+          {
+            "id": "choose-plan",
+            "label": "Study the two routes to the dais",
+            "effect": {
+              "text": "One route is a hidden ravine for a midnight strike. The other is the open plain for the allied host.",
+              "quest_id": "q-am-cinderwatch"
+            }
+          }
+        ]
+      }
+    ],
+    "region": "ashbound",
+    "rating": "pg13",
+    "rooms": [
+      "map-table"
+    ],
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [],
+      "faction_contacts": [],
+      "jobs": [],
+      "crafting": [],
+      "restricted_for_procedural": false
+    },
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-command-tent",
+      "region": "ashbound",
+      "template": "room",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-command-tent-day-mid"
+        },
+        "foreground": "TODO:location-command-tent-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "#####......................#####",
+        "####........................####",
+        "####........................####",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "####........................####",
+        "####........................####",
+        "#####......................#####",
+        "######....................######",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-cinderwatch-camp": {
+          "x": 0.1094,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-cinderwatch-camp",
+          "type": "door",
+          "label": "Cinderwatch Camp",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          },
+          "refId": "loc-command-tent->loc-cinderwatch-camp",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-map-table",
+          "type": "object",
+          "label": "Map table",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4494,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.4844,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A map of the Sunken Dais lies open, marked with two routes."
+        },
+        {
+          "id": "hs-vanguard-map",
+          "type": "loot",
+          "label": "Vanguard route map",
+          "shape": {
+            "kind": "circle",
+            "x": 0.6719,
+            "y": 0.5833,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.6719,
+            "y": 0.6389
+          },
+          "refId": "i-am-vanguard-map",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-am-vanguard-map",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A folded route map of the Sunken Dais, marked in two hands.",
+          "once": true,
+          "questRelevant": true
+        }
+      ],
+      "npcSpawns": [],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-cinderwatch-camp",
+          "to": "loc-cinderwatch-camp",
+          "exitKey": "loc-command-tent->loc-cinderwatch-camp",
+          "label": "Cinderwatch Camp",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
+  },
+  {
+    "id": "loc-garrick-tent",
+    "repo_id": "ashbound.garrick-tent",
+    "name": "Garrick's Tent",
+    "kind": "room",
+    "parent_id": "loc-cinderwatch-camp",
+    "description": "Captain Garrick Vance's tent at the edge of the camp, plain and orderly.",
+    "mood": "Leather, lamp oil, canvas, quiet.",
+    "lede": "A plain tent with a patched flap, a whetstone on a crate, and a lamp burning low.",
+    "lore": "Captain Garrick Vance keeps his tent spare and orderly. It is where he brings the one he trusts out of the red dust.",
+    "hook": "A dented cup sits beside a folded letter.",
+    "encounter": "The tent flap is tied open, the lamp lit.",
+    "npc_ids": [
+      "garrick-vance"
+    ],
+    "connection_ids": [
+      "loc-cinderwatch-camp"
+    ],
+    "connections": [
+      {
+        "to": "loc-cinderwatch-camp",
+        "turns": 1
+      }
+    ],
+    "open_hours": "dusk|night|dawn",
+    "time_of_day": {
+      "dawn": "Pale light seeps through the canvas. The lamp is out.",
+      "morning": "The tent is empty, bedroll neatly rolled.",
+      "afternoon": "Warm and dim inside the canvas.",
+      "dusk": "The lamp is lit. Dust settles on the floor.",
+      "night": "Lamplight glows through the canvas. The camp is quiet outside."
+    },
+    "room_details": [
+      {
+        "id": "tent-interior",
+        "name": "Inside the Tent",
+        "atmosphere": {
+          "night": "A bedroll, a crate, a lamp, and a whetstone."
+        },
+        "actions": []
+      }
+    ],
+    "region": "ashbound",
+    "rating": "pg13",
+    "rooms": [
+      "tent-interior"
+    ],
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [],
+      "faction_contacts": [],
+      "jobs": [],
+      "crafting": [],
+      "restricted_for_procedural": false
+    },
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-garrick-tent",
+      "region": "ashbound",
+      "template": "room",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-garrick-tent-day-mid"
+        },
+        "foreground": "TODO:location-garrick-tent-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "#####......................#####",
+        "####........................####",
+        "####........................####",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "###..........................###",
+        "####........................####",
+        "####........................####",
+        "#####......................#####",
+        "######....................######",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-cinderwatch-camp": {
+          "x": 0.1094,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-cinderwatch-camp",
+          "type": "door",
+          "label": "Cinderwatch Camp",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          },
+          "refId": "loc-garrick-tent->loc-cinderwatch-camp",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-npc-garrick-vance",
+          "type": "npc",
+          "label": "Garrick Vance",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.5278
+          },
+          "refId": "garrick-vance",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "night"
+            ]
+          }
+        },
+        {
+          "id": "hs-folded-letter",
+          "type": "object",
+          "label": "Folded letter",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4181,
+            "y": 0.3717,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.4531,
+            "y": 0.4722
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A dented cup sits beside a folded letter. The tent is plain and orderly."
+        },
+        {
+          "id": "hs-captain-flask",
+          "type": "loot",
+          "label": "Captain's dent flask",
+          "shape": {
+            "kind": "circle",
+            "x": 0.6719,
+            "y": 0.5833,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.6719,
+            "y": 0.6389
+          },
+          "refId": "i-am-captain-flask",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-am-captain-flask",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A dented tin flask rests on a stool, smelling faintly of border spirits.",
+          "once": true
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "garrick-vance",
+          "at": {
+            "x": 0.5156,
+            "y": 0.4722
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": null,
+            "night": {
+              "x": 0.5156,
+              "y": 0.4722
+            }
+          },
+          "hotspotId": "hs-npc-garrick-vance"
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-cinderwatch-camp",
+          "to": "loc-cinderwatch-camp",
+          "exitKey": "loc-garrick-tent->loc-cinderwatch-camp",
+          "label": "Cinderwatch Camp",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.1094,
+            "y": 0.5833
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
+  },
+  {
+    "id": "loc-ashbound-supply-road",
+    "repo_id": "ashbound.supply-road",
+    "name": "The Supply Road",
+    "kind": "wild",
+    "parent_id": "loc-ashbound",
+    "description": "The north road where Crown supply columns travel to the border armies.",
+    "mood": "Wheel ruts, dust, creaking wagons.",
+    "lede": "Deep wheel ruts cut through the red dust, heading north.",
+    "lore": "The Supply Road carries Crown supplies to the border. Breaking a Crown supply column here is the Ashbound Companies' test of loyalty.",
+    "hook": "Fresh ruts show a heavy column passed recently.",
+    "encounter": "A lookout waves you down from the rocks.",
+    "npc_ids": [
+      "garrick-vance"
+    ],
+    "connection_ids": [
+      "loc-ashbound-border-ridge",
+      "loc-cinderwatch"
+    ],
+    "connections": [
+      {
+        "to": "loc-ashbound-border-ridge",
+        "turns": 1
+      },
+      {
+        "to": "loc-cinderwatch",
+        "turns": 1
+      }
+    ],
+    "open_hours": "dawn|morning|afternoon|dusk|night",
+    "time_of_day": {
+      "dawn": "Mist sits in the ruts. No wagons yet.",
+      "morning": "The first wagons creak north.",
+      "afternoon": "Dust hangs over the road.",
+      "dusk": "The road empties. Shadows fill the ruts.",
+      "night": "Lanterns bob along the road as night columns pass."
+    },
+    "room_details": [
+      {
+        "id": "column-bend",
+        "name": "The Column Bend",
+        "atmosphere": {
+          "night": "A bend where the road narrows between rocks."
+        },
+        "actions": [
+          {
+            "id": "scout-column",
+            "label": "Scout the supply column",
+            "check": {
+              "skill": "Stealth/Investigation",
+              "dc": 14
+            },
+            "effect": {
+              "text": "Twelve wagons, twenty guards, and a Crown banner.",
+              "quest_id": "q-am-venn-contract"
+            }
+          }
+        ]
+      }
+    ],
+    "region": "ashbound",
+    "rating": "pg13",
+    "rooms": [
+      "column-bend"
+    ],
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [],
+      "faction_contacts": [],
+      "jobs": [],
+      "crafting": [],
+      "restricted_for_procedural": false
+    },
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-ashbound-supply-road",
+      "region": "ashbound",
+      "template": "wild",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-ashbound-supply-road-day-mid"
+        },
+        "foreground": "TODO:location-ashbound-supply-road-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-ashbound-border-ridge": {
+          "x": 0.0781,
+          "y": 0.5833
+        },
+        "from:loc-cinderwatch": {
+          "x": 0.9219,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-ashbound-border-ridge",
+          "type": "door",
+          "label": "Border Ridge",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-ashbound-supply-road->loc-ashbound-border-ridge",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-cinderwatch",
+          "type": "door",
+          "label": "Cinderwatch",
+          "shape": {
+            "kind": "rect",
+            "x": 0.8819,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          },
+          "refId": "loc-ashbound-supply-road->loc-cinderwatch",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-column-bend",
+          "type": "object",
+          "label": "Column bend",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4181,
+            "y": 0.4272,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.4531,
+            "y": 0.5278
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "Fresh ruts show a heavy column passed recently."
+        },
+        {
+          "id": "hs-supply-seal",
+          "type": "loot",
+          "label": "Crown supply seal",
+          "shape": {
+            "kind": "circle",
+            "x": 0.6719,
+            "y": 0.5833,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.6719,
+            "y": 0.6389
+          },
+          "refId": "i-am-crown-supply-seal",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-am-crown-supply-seal",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A wax seal from a Crown supply wagon lies in the ruts, cracked but whole.",
+          "once": true
+        }
+      ],
+      "npcSpawns": [],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-ashbound-border-ridge",
+          "to": "loc-ashbound-border-ridge",
+          "exitKey": "loc-ashbound-supply-road->loc-ashbound-border-ridge",
+          "label": "Border Ridge",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          }
+        },
+        {
+          "hotspotId": "hs-exit-cinderwatch",
+          "to": "loc-cinderwatch",
+          "exitKey": "loc-ashbound-supply-road->loc-cinderwatch",
+          "label": "Cinderwatch",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.9219,
+            "y": 0.5833
+          }
+        }
+      ],
+      "combat": {
+        "enabled": false
+      },
+      "rating": "pg13"
+    }
+  },
+  {
+    "id": "loc-sunken-dais",
+    "repo_id": "ashbound.sunken-dais",
+    "name": "The Sunken Dais",
+    "kind": "dungeon",
+    "parent_id": "loc-ashbound",
+    "description": "The obsidian dais where High Queen Vespera raises the Hollow Crown, ringed by wards.",
+    "mood": "Black glass, hollow gold light, wind, dread.",
+    "lede": "An obsidian dais rises from a sunken ring of stone, and above it the sky is split by hollow gold light.",
+    "lore": "The Sunken Dais is the site of the final battle against High Queen Vespera, Vessel of the Hollow Crown. Its wards crack open at the end of Chapter 9. Here the fate of the Crown and the erased names is decided.",
+    "hook": "The wards shimmer like heat over black glass.",
+    "encounter": "The dais is silent, and the silence feels like listening.",
+    "npc_ids": [
+      "high-queen-vespera"
+    ],
+    "connection_ids": [
+      "loc-cinderwatch"
+    ],
+    "connections": [
+      {
+        "to": "loc-cinderwatch",
+        "turns": 3,
+        "locked_until": "chapter_9_complete"
+      }
+    ],
+    "open_hours": "dawn|morning|afternoon|dusk|night",
+    "time_of_day": {
+      "dawn": "Grey light on black glass. The wards glimmer faintly.",
+      "morning": "The dais stands stark against the sky.",
+      "afternoon": "Heat bends the air above the obsidian.",
+      "dusk": "Gold light gathers above the dais.",
+      "night": "The hollow gold glow pulses above the Crown."
+    },
+    "room_details": [
+      {
+        "id": "ward-ring",
+        "name": "The Ward Ring",
+        "atmosphere": {
+          "night": "A ring of standing stones carved with ward-marks around the dais."
+        },
+        "actions": []
+      },
+      {
+        "id": "obsidian-dais",
+        "name": "The Obsidian Dais",
+        "atmosphere": {
+          "night": "The black platform at the center, where the Queen stands."
+        },
+        "actions": [
+          {
+            "id": "face-vespera",
+            "label": "Face High Queen Vespera",
+            "effect": {
+              "text": "Vespera turns, her eyes burning empty gold.",
+              "quest_id": "q-am-hollow-crown"
+            }
+          }
+        ]
+      }
+    ],
+    "boss": {
+      "boss_id": "boss-high-queen-vespera",
+      "name": "High Queen Vespera, Vessel of the Hollow Crown"
+    },
+    "region": "ashbound",
+    "rating": "pg13",
+    "rooms": [
+      "ward-ring",
+      "obsidian-dais"
+    ],
+    "open_world_hooks": {
+      "procedural_location_anchors": [],
+      "homes_for_sale": [],
+      "faction_contacts": [],
+      "jobs": [],
+      "crafting": [],
+      "restricted_for_procedural": true
+    },
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-sunken-dais",
+      "region": "ashbound",
+      "template": "wild",
+      "layers": {
+        "midground": {
+          "day": "TODO:location-sunken-dais-day-mid"
+        },
+        "foreground": "TODO:location-sunken-dais-dusk-fg"
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "none"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "###..........................###",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "##............................##",
+        "###..........................###",
+        "####........................####",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-cinderwatch": {
+          "x": 0.0781,
+          "y": 0.5833
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-cinderwatch",
+          "type": "door",
+          "label": "Cinderwatch",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "refId": "loc-sunken-dais->loc-cinderwatch",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ],
+          "lockedWhen": {
+            "flag": "chapter_9_complete",
+            "flagValue": false,
+            "reason": "Not yet."
+          }
+        },
+        {
+          "id": "hs-npc-high-queen-vespera",
+          "type": "enemy",
+          "label": "High Queen Vespera",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.2622,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.5278
+          },
+          "refId": "high-queen-vespera",
+          "defaultAction": "attack",
+          "actions": [
+            "attack",
+            "cast",
+            "talk",
+            "inspect"
+          ],
+          "visibleWhen": {
+            "not": {
+              "flag": "boss_vespera_done"
+            }
+          }
+        },
+        {
+          "id": "hs-ward-ring",
+          "type": "object",
+          "label": "Ward ring",
+          "shape": {
+            "kind": "rect",
+            "x": 0.4806,
+            "y": 0.2606,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.3611
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "The wards shimmer like heat over black glass, ringing the obsidian dais."
+        },
+        {
+          "id": "hs-erased-name-shard",
+          "type": "loot",
+          "label": "Shard of an erased name",
+          "shape": {
+            "kind": "circle",
+            "x": 0.3281,
+            "y": 0.6389,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.3281,
+            "y": 0.6944
+          },
+          "refId": "i-am-erased-name-shard",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-am-erased-name-shard",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A sliver of gold glass lies on the black floor, a faint name inside.",
+          "once": true
+        },
+        {
+          "id": "hs-vespera-diadem",
+          "type": "loot",
+          "label": "Vespera's Diadem",
+          "shape": {
+            "kind": "circle",
+            "x": 0.6406,
+            "y": 0.6389,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.6406,
+            "y": 0.6944
+          },
+          "refId": "i-boss-vespera-diadem",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-boss-vespera-diadem",
+              "qty": 1
+            }
+          ],
+          "inspectText": "The silenced circlet lies where Vespera fell, cool, weightless, and finally quiet.",
+          "once": true,
+          "visibleWhen": {
+            "flag": "boss_vespera_done"
+          }
+        },
+        {
+          "id": "hs-crown-shard",
+          "type": "loot",
+          "label": "Shard of the Remade Crown",
+          "shape": {
+            "kind": "circle",
+            "x": 0.5156,
+            "y": 0.6944,
+            "r": 0.025
+          },
+          "standAt": {
+            "x": 0.5156,
+            "y": 0.75
+          },
+          "refId": "i-leg-crown-shard",
+          "defaultAction": "pick_up",
+          "actions": [
+            "pick_up",
+            "inspect"
+          ],
+          "loot": [
+            {
+              "itemId": "i-leg-crown-shard",
+              "qty": 1
+            }
+          ],
+          "inspectText": "A shard of the Hollow Crown rests on the dais, holding memory instead of drinking it.",
+          "once": true,
+          "visibleWhen": {
+            "flag": "boss_vespera_done"
+          },
+          "questRelevant": true
+        }
+      ],
+      "npcSpawns": [
+        {
+          "npcId": "high-queen-vespera",
+          "at": {
+            "x": 0.5156,
+            "y": 0.4722
+          },
+          "facing": "right",
+          "schedule": {
+            "dawn": {
+              "x": 0.5156,
+              "y": 0.4722
+            },
+            "morning": {
+              "x": 0.5156,
+              "y": 0.4722
+            },
+            "afternoon": {
+              "x": 0.5156,
+              "y": 0.4722
+            },
+            "dusk": {
+              "x": 0.5156,
+              "y": 0.4722
+            },
+            "night": {
+              "x": 0.5156,
+              "y": 0.4722
+            }
+          },
+          "hotspotId": "hs-npc-high-queen-vespera",
+          "visibleWhen": {
+            "not": {
+              "flag": "boss_vespera_done"
+            }
+          }
+        }
+      ],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-cinderwatch",
+          "to": "loc-cinderwatch",
+          "exitKey": "loc-sunken-dais->loc-cinderwatch",
+          "label": "Cinderwatch",
+          "turns": 3,
+          "arriveAt": {
+            "x": 0.0781,
+            "y": 0.5833
+          },
+          "lockedUntil": "chapter_9_complete"
+        }
+      ],
+      "combat": {
+        "enabled": true,
+        "bossId": "boss-high-queen-vespera",
+        "enemySpawns": [
+          {
+            "enemyId": "boss-high-queen-vespera",
+            "at": {
+              "x": 0.5156,
+              "y": 0.4722
+            }
+          }
+        ]
+      },
+      "rating": "pg13"
+    }
+  }
+]

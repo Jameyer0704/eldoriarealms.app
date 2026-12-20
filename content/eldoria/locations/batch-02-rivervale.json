@@ -42,106 +42,7 @@
       "night": "The river goes black and quiet. Lanterns double in the water, and footsteps on the bridge stop when you look up."
     },
     "rooms": [],
-    "rating": "pg13",
-    "explore": {
-      "schema": 1,
-      "locationId": "loc-rivervale",
-      "region": "rivervale",
-      "template": "wild",
-      "layers": {
-        "midground": {
-          "day": "TODO:location-rivervale-day"
-        },
-        "foreground": "TODO:scene-rivervale-fg"
-      },
-      "focal": {
-        "x": 0.5,
-        "y": 0.55
-      },
-      "lighting": {
-        "morning": {
-          "tint": "none"
-        },
-        "dusk": {
-          "tint": "rgba(120,70,140,.18)"
-        },
-        "night": {
-          "tint": "rgba(20,24,60,.28)"
-        }
-      },
-      "walkable": [
-        "################################",
-        "################################",
-        "################################",
-        "###..........................###",
-        "##............................##",
-        "##............................##",
-        "##............................##",
-        "##............................##",
-        "##............................##",
-        "##............................##",
-        "##............................##",
-        "##............................##",
-        "##............................##",
-        "##............................##",
-        "###..........................###",
-        "####........................####",
-        "################################",
-        "################################"
-      ],
-      "spawns": {
-        "default": {
-          "x": 0.5156,
-          "y": 0.6389
-        },
-        "from:loc-harbor-docks": {
-          "x": 0.0781,
-          "y": 0.5833
-        }
-      },
-      "hotspots": [
-        {
-          "id": "hs-exit-harbor-docks",
-          "type": "door",
-          "label": "Harbor Docks",
-          "shape": {
-            "kind": "rect",
-            "x": 0.0381,
-            "y": 0.4578,
-            "w": 0.08,
-            "h": 0.14
-          },
-          "standAt": {
-            "x": 0.0781,
-            "y": 0.5833
-          },
-          "refId": "loc-rivervale->loc-harbor-docks",
-          "defaultAction": "go_through",
-          "actions": [
-            "go_through",
-            "inspect"
-          ]
-        }
-      ],
-      "npcSpawns": [],
-      "exits": [
-        {
-          "hotspotId": "hs-exit-harbor-docks",
-          "to": "loc-harbor-docks",
-          "exitKey": "loc-rivervale->loc-harbor-docks",
-          "label": "Harbor Docks",
-          "turns": 1,
-          "arriveAt": {
-            "x": 0.0781,
-            "y": 0.5833
-          }
-        }
-      ],
-      "combat": {
-        "enabled": false
-      },
-      "rating": "pg13"
-    }
+    "rating": "pg13"
   },
   {
     "id": "loc-lantern-bridge",
@@ -247,9 +148,9 @@
       "template": "street",
       "layers": {
         "midground": {
-          "day": "TODO:location-lantern-bridge-day"
+          "day": "TODO:location-lantern-bridge-day-mid"
         },
-        "foreground": "TODO:scene-lantern-bridge-fg"
+        "foreground": "TODO:location-lantern-bridge-dusk-fg"
       },
       "focal": {
         "x": 0.5,
@@ -957,9 +858,9 @@
       "template": "tavern",
       "layers": {
         "midground": {
-          "day": "TODO:location-tarnished-flagon-day"
+          "day": "TODO:location-tarnished-flagon-day-mid"
         },
-        "foreground": "TODO:scene-tarnished-flagon-fg"
+        "foreground": "TODO:location-tarnished-flagon-dusk-fg"
       },
       "focal": {
         "x": 0.5,
@@ -1553,9 +1454,9 @@
       "template": "cave",
       "layers": {
         "midground": {
-          "day": "TODO:location-cider-cellar-day"
+          "day": "TODO:location-cider-cellar-day-mid"
         },
-        "foreground": "TODO:scene-cider-cellar-fg"
+        "foreground": "TODO:location-cider-cellar-dusk-fg"
       },
       "focal": {
         "x": 0.5,
@@ -2059,9 +1960,9 @@
       "template": "street",
       "layers": {
         "midground": {
-          "day": "TODO:location-rivervale-quays-day"
+          "day": "TODO:location-rivervale-quays-day-mid"
         },
-        "foreground": "TODO:scene-rivervale-quays-fg"
+        "foreground": "TODO:location-rivervale-quays-dusk-fg"
       },
       "focal": {
         "x": 0.5,
@@ -2581,9 +2482,9 @@
       "template": "room",
       "layers": {
         "midground": {
-          "day": "TODO:location-rivervale-priory-day"
+          "day": "TODO:location-rivervale-priory-day-mid"
         },
-        "foreground": "TODO:scene-rivervale-priory-fg"
+        "foreground": "TODO:location-rivervale-priory-dusk-fg"
       },
       "focal": {
         "x": 0.5,
@@ -3113,9 +3014,9 @@
       "template": "wild",
       "layers": {
         "midground": {
-          "day": "TODO:location-hesk-orchard-day"
+          "day": "TODO:location-hesk-orchard-day-mid"
         },
-        "foreground": "TODO:scene-hesk-orchard-fg"
+        "foreground": "TODO:location-hesk-orchard-dusk-fg"
       },
       "focal": {
         "x": 0.5,

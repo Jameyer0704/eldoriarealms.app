@@ -139,6 +139,90 @@
   max-width: 32ch;
 }
 
+.emptyFrame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  padding: 24px 12px;
+  min-height: 240px;
+  max-width: 100%;
+}
+
+.emptyVignette {
+  width: 140px;
+  height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  background: #161e2c;
+  border: 1px solid rgba(185, 196, 210, 0.18);
+}
+
+.emptyVignetteImg {
+  width: 140px;
+  height: auto;
+  max-height: 160px;
+  object-fit: contain;
+}
+
+.emptyGlyph {
+  font-size: 56px;
+  line-height: 1;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
+}
+
+.emptyHeading {
+  font-family: var(--font-fraunces, Georgia, serif);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: #f6ecdc;
+  margin: 0;
+  max-width: 32ch;
+}
+
+.emptyBody {
+  font-family: var(--font-outfit, system-ui, sans-serif);
+  font-size: 15px;
+  line-height: 1.55;
+  color: #b9c4d2;
+  margin: 0;
+  max-width: 32ch;
+}
+
+.emptyCta {
+  margin-top: 4px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 10px 20px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-family: var(--font-outfit, system-ui, sans-serif);
+  border: 1px solid #c68a45;
+  background: transparent;
+  color: #f2be72;
+  cursor: pointer;
+}
+
+.emptyCta:focus-visible {
+  outline: 2px solid #ffe4a8;
+  outline-offset: 2px;
+}
+
+.emptyCta:active {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .emptyCta:active {
+    transform: none;
+  }
+}
+
 .card {
   border-radius: 14px;
   border: 1px solid rgba(185, 196, 210, 0.18);

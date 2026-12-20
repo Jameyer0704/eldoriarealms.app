@@ -29,7 +29,7 @@ import {
 const CONTENT_ROOT = path.join(process.cwd(), "content", "eldoria")
 
 /** Test-owned mirror of loader pending refs (batch 07 Silkwood road). */
-const TEST_PENDING_REFS = new Set(["silkwood-road"])
+const TEST_PENDING_REFS = new Set<string>()
 
 const TEST_KNOWN_ONE_WAY = new Set([
   "loc-rivervale->loc-harbor-docks",
@@ -92,7 +92,8 @@ describe("authored JSON batches", () => {
 
     expect(quests).toHaveLength(16)
     expect(items).toHaveLength(21)
-    expect(locations).toHaveLength(10)
+    expect(locations).toHaveLength(11)
+    expect(locations.some((loc) => loc.id === "loc-harbor-vaults")).toBe(true)
     expect(dialogue).toHaveLength(109)
 
     const harborMature = dialogue.filter((record) => record.rating === "mature")
@@ -159,7 +160,8 @@ describe("authored JSON batches", () => {
     )
 
     expect(quests).toHaveLength(10)
-    expect(items).toHaveLength(12)
+    expect(items).toHaveLength(13)
+    expect(items.some((item) => item.id === "i-ll-privy-vault-vial")).toBe(true)
     expect(locations).toHaveLength(9)
     expect(sumRoomSlugs(locations)).toBe(19)
     expect(locations.some((loc) => loc.id === "loc-sunken-court")).toBe(true)
@@ -272,6 +274,64 @@ describe("authored JSON batches", () => {
     assertQuestMatureVariantLegalGates(quests)
   })
 
+  it("batch-07-silkwood file counts validate", () => {
+    const quests = readBatchFile<QuestRecord[]>("quests", "batch-07-silkwood.json", questBatchSchema)
+    const items = readBatchFile<ItemRecord[]>("items", "batch-07-silkwood.json", itemBatchSchema)
+    const locations = readBatchFile<LocationRecord[]>(
+      "locations",
+      "batch-07-silkwood.json",
+      locationBatchSchema,
+    )
+    const dialogue = readBatchFile<DialogueRecord[]>(
+      "dialogue",
+      "batch-07-silkwood.json",
+      dialogueBatchSchema,
+    )
+
+    expect(quests).toHaveLength(12)
+    expect(items).toHaveLength(16)
+    expect(locations).toHaveLength(11)
+    expect(sumRoomSlugs(locations)).toBe(19)
+    expect(locations.some((loc) => loc.id === "silkwood-road")).toBe(true)
+    expect(dialogue).toHaveLength(67)
+    expect(dialogue.filter((record) => record.rating === "mature")).toHaveLength(6)
+    assertMatureDialogueLegalGates(dialogue)
+    assertQuestMatureVariantLegalGates(quests)
+  })
+
+  it("batch-08-ashbound file counts validate", () => {
+    const quests = readBatchFile<QuestRecord[]>("quests", "batch-08-ashbound.json", questBatchSchema)
+    const items = readBatchFile<ItemRecord[]>("items", "batch-08-ashbound.json", itemBatchSchema)
+    const locations = readBatchFile<LocationRecord[]>(
+      "locations",
+      "batch-08-ashbound.json",
+      locationBatchSchema,
+    )
+    const dialogue = readBatchFile<DialogueRecord[]>(
+      "dialogue",
+      "batch-08-ashbound.json",
+      dialogueBatchSchema,
+    )
+
+    expect(quests).toHaveLength(12)
+    expect(items).toHaveLength(16)
+    expect(locations).toHaveLength(10)
+    expect(sumRoomSlugs(locations)).toBe(17)
+    expect(locations.some((loc) => loc.id === "ashbound-road")).toBe(true)
+    expect(dialogue).toHaveLength(69)
+    expect(dialogue.filter((record) => record.rating === "mature")).toHaveLength(6)
+
+    const sableEve = quests.find((q) => q.id === "q-am-sable-eve-vow")
+    expect(sableEve?.soft_prereq_quest_ids).toContain("q-ef-sable-contract")
+    expect(
+      (sableEve as QuestRecord & { fallback_intro?: { location_id?: string } })?.fallback_intro
+        ?.location_id,
+    ).toBe("ashbound-road")
+
+    assertMatureDialogueLegalGates(dialogue)
+    assertQuestMatureVariantLegalGates(quests)
+  })
+
   it("Theron romance lists wolf-oath prereq and gates step 3 on boss_korr_done", () => {
     const quests = readBatchFile<QuestRecord[]>(
       "quests",
@@ -311,6 +371,8 @@ describe("authored JSON batches", () => {
     expect(data.locations.some((loc) => loc.id === "silvergale-road")).toBe(true)
     expect(data.locations.some((loc) => loc.id === "frosthold-road")).toBe(true)
     expect(data.locations.some((loc) => loc.id === "emberforge-road")).toBe(true)
+    expect(data.locations.some((loc) => loc.id === "silkwood-road")).toBe(true)
+    expect(data.locations.some((loc) => loc.id === "ashbound-road")).toBe(true)
     expect(
       data.quests.some((q) => (q.rewards?.unlocks ?? []).includes("loc-sunken-court")),
     ).toBe(true)
@@ -349,7 +411,7 @@ describe("authored JSON batches", () => {
 
   it("PG-13 filter removes all mature-rated dialogue records across batches", () => {
     const data = all()
-    expect(countMatureRatedRecords(data)).toBe(69)
+    expect(countMatureRatedRecords(data)).toBe(81)
 
     const filtered = [
       ...filterByContentRating(data.quests, false),

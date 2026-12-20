@@ -40,12 +40,13 @@ describe("resolveExplorePlayerAction", () => {
   })
 
   it("hides cove exit until the reveal flag is set", () => {
-    const coveId = "hs-exit-cove"
+    const cove = scene().hotspots.find((h) => h.id === "hs-exit-ysras-cove" || h.id === "hs-exit-cove")
+    if (!cove) throw new Error("expected harbor cove exit hotspot")
     const hidden = resolveExplorePlayerAction(
       {
         action: action({
           verb: "go_through",
-          target: { kind: "door", id: coveId },
+          target: { kind: "door", id: cove.id },
         }),
         locationId: "loc-harbor-docks",
         conditionContext: { questFlags: {} },

@@ -1,5 +1,6 @@
 "use client"
 
+import { DialogueGlassFrame } from "@/components/dialogue/dialogue-glass-frame"
 import { StoryBeatView } from "@/components/story-text/story-beat-view"
 import { StreamingInkText } from "@/components/motion/streaming-ink-text"
 import { StoryChoiceCards } from "@/components/story/story-choice-cards"
@@ -28,37 +29,39 @@ export function NarrationLayout({
   useLegacyChoiceCards = true,
 }: NarrationLayoutProps) {
   return (
-    <div
-      className="min-w-0 overflow-x-hidden"
-      data-testid="narration-layout"
-      data-reader-size={readerFontSize}
-      data-reader-leading={readerLineComfort}
-    >
-      {streaming ? (
-        <div className="story-prose whitespace-pre-wrap break-words" aria-busy="true">
-          <StreamingInkText text={narration} />
-        </div>
-      ) : (
-        <StoryBeatView
-          narration={narration}
-          streaming={false}
-          choices={
-            !useLegacyChoiceCards && choices.length > 0 && onChoiceSelect
-              ? choices
-              : undefined
-          }
-          choicesDisabled={choicesDisabled}
-          onChoice={
-            !useLegacyChoiceCards && onChoiceSelect ? onChoiceSelect : undefined
-          }
-        />
-      )}
-      {!streaming &&
-        useLegacyChoiceCards &&
-        choices.length > 0 &&
-        onChoiceSelect && (
-          <StoryChoiceCards choices={choices} onSelect={onChoiceSelect} />
+    <DialogueGlassFrame>
+      <div
+        className="min-w-0 overflow-x-hidden"
+        data-testid="narration-layout"
+        data-reader-size={readerFontSize}
+        data-reader-leading={readerLineComfort}
+      >
+        {streaming ? (
+          <div className="story-prose whitespace-pre-wrap break-words" aria-busy="true">
+            <StreamingInkText text={narration} />
+          </div>
+        ) : (
+          <StoryBeatView
+            narration={narration}
+            streaming={false}
+            choices={
+              !useLegacyChoiceCards && choices.length > 0 && onChoiceSelect
+                ? choices
+                : undefined
+            }
+            choicesDisabled={choicesDisabled}
+            onChoice={
+              !useLegacyChoiceCards && onChoiceSelect ? onChoiceSelect : undefined
+            }
+          />
         )}
-    </div>
+        {!streaming &&
+          useLegacyChoiceCards &&
+          choices.length > 0 &&
+          onChoiceSelect && (
+            <StoryChoiceCards choices={choices} onSelect={onChoiceSelect} />
+          )}
+      </div>
+    </DialogueGlassFrame>
   )
 }

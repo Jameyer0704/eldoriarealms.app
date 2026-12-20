@@ -6,11 +6,12 @@ import {
   CAST_ROMANCE_LEADS,
   castLeadById,
 } from "@/lib/world/cast/leads"
-import { assertAudienceParity } from "@/lib/world/cast/parity"
+import { assertAudienceParity, assertGenderDepthParity } from "@/lib/world/cast/parity"
 
 describe("cast romance leads roster", () => {
   it("registers all 25 leads with parity invariants", () => {
     expect(assertAudienceParity(CAST_ROMANCE_LEADS)).toEqual([])
+    expect(assertGenderDepthParity(CAST_ROMANCE_LEADS)).toEqual([])
     expect(CAST_LEAD_IDS).toHaveLength(25)
   })
 

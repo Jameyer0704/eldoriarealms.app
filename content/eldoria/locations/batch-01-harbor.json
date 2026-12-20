@@ -26,7 +26,8 @@
       "loc-tide-observatory",
       "loc-salt-market",
       "loc-ysras-cove",
-      "loc-nerissa-reef-shrine"
+      "loc-nerissa-reef-shrine",
+      "loc-harbor-vaults"
     ],
     "connections": [
       {
@@ -65,6 +66,20 @@
           "quest_id": "q-harbor-nerissa-salt-gold",
           "step_id": "outwit-crown-divers"
         }
+      },
+      {
+        "to": "loc-harbor-vaults",
+        "turns": 1,
+        "hidden": true,
+        "unlock": {
+          "item_id": "archive-key",
+          "flag": "archive_key",
+          "label": "Key to the Harbor Vaults",
+          "also_quest_step": {
+            "questId": "q-harbor-names-that-fade",
+            "stepId": "vane-ambush"
+          }
+        }
       }
     ],
     "rooms": [
@@ -88,12 +103,22 @@
       "region": "harbor-estuary",
       "template": "street",
       "layers": {
-        "midground": {
-          "day": "location-harbor-docks-day",
-          "dusk": "location-harbor-docks-dusk",
-          "night": "location-harbor-docks-night"
+        "background": {
+          "day": "location-harbor-docks-day-sky",
+          "dusk": "location-harbor-docks-dusk-sky",
+          "night": "location-harbor-docks-night-sky"
         },
-        "foreground": "TODO:scene-harbor-docks-fg"
+        "midground": {
+          "day": "location-harbor-docks-day-mid",
+          "dusk": "location-harbor-docks-dusk-mid",
+          "night": "location-harbor-docks-night-mid"
+        },
+        "foreground": "location-harbor-docks-dusk-fg",
+        "foregroundByTime": {
+          "day": "location-harbor-docks-day-fg",
+          "dusk": "location-harbor-docks-dusk-fg",
+          "night": "location-harbor-docks-night-fg"
+        }
       },
       "focal": {
         "x": 0.5,
@@ -119,25 +144,25 @@
         "#######......###################",
         "######........#########.....####",
         "####........................####",
-        "###..........................###",
-        "##............................##",
-        "##............................##",
-        "##.....###....................##",
-        "##.....###....................##",
-        "###..........................###",
-        "####............####.........###",
-        "#####..........######........###",
+        ".##..........................###",
+        ".#............................##",
+        ".#............................##",
+        ".#.....#......................##",
+        ".#....###.....................##",
+        "#............................###",
+        "#.#.............####.........###",
+        "##.#...........######........###",
         "################################",
         "################################"
       ],
       "spawns": {
         "default": {
-          "x": 0.5156,
-          "y": 0.6389
+          "x": 0.1719,
+          "y": 0.8056
         },
         "from:loc-lantern-lark": {
-          "x": 0.2656,
-          "y": 0.3056
+          "x": 0.29,
+          "y": 0.6
         },
         "from:loc-moon-garden": {
           "x": 0.9219,
@@ -148,16 +173,20 @@
           "y": 0.3611
         },
         "from:loc-salt-market": {
-          "x": 0.0781,
-          "y": 0.5833
+          "x": 0.08,
+          "y": 0.58
         },
         "from:loc-ysras-cove": {
-          "x": 0.4844,
-          "y": 0.8056
+          "x": 0.3906,
+          "y": 0.8611
         },
         "from:loc-nerissa-reef-shrine": {
           "x": 0.5156,
           "y": 0.4167
+        },
+        "from:loc-harbor-vaults": {
+          "x": 0.2656,
+          "y": 0.8611
         }
       },
       "hotspots": [
@@ -167,14 +196,14 @@
           "label": "Lantern & Lark",
           "shape": {
             "kind": "rect",
-            "x": 0.2256,
-            "y": 0.18,
-            "w": 0.08,
-            "h": 0.14
+            "x": 0.25,
+            "y": 0.47,
+            "w": 0.07,
+            "h": 0.1
           },
           "standAt": {
-            "x": 0.2656,
-            "y": 0.3056
+            "x": 0.29,
+            "y": 0.6
           },
           "refId": "loc-harbor-docks->loc-lantern-lark",
           "defaultAction": "go_through",
@@ -233,14 +262,14 @@
           "label": "Salt Market",
           "shape": {
             "kind": "rect",
-            "x": 0.0381,
-            "y": 0.4578,
-            "w": 0.08,
-            "h": 0.14
+            "x": 0.01,
+            "y": 0.47,
+            "w": 0.07,
+            "h": 0.16
           },
           "standAt": {
-            "x": 0.0781,
-            "y": 0.5833
+            "x": 0.08,
+            "y": 0.58
           },
           "refId": "loc-harbor-docks->loc-salt-market",
           "defaultAction": "go_through",
@@ -255,14 +284,14 @@
           "label": "Ysra's Cove",
           "shape": {
             "kind": "rect",
-            "x": 0.4756,
-            "y": 0.7356,
+            "x": 0.3819,
+            "y": 0.8011,
             "w": 0.08,
-            "h": 0.14
+            "h": 0.12
           },
           "standAt": {
-            "x": 0.4844,
-            "y": 0.8056
+            "x": 0.3906,
+            "y": 0.8611
           },
           "refId": "loc-harbor-docks->loc-ysras-cove",
           "defaultAction": "go_through",
@@ -305,19 +334,58 @@
           }
         },
         {
+          "id": "hs-exit-harbor-vaults",
+          "type": "door",
+          "label": "Harbor Vaults",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2256,
+            "y": 0.7356,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.2656,
+            "y": 0.8611
+          },
+          "refId": "loc-harbor-docks->loc-harbor-vaults",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect",
+            "pick_lock"
+          ],
+          "visibleWhen": {
+            "any": [
+              {
+                "hasItem": "archive-key"
+              },
+              {
+                "flag": "archive_key"
+              },
+              {
+                "questStep": {
+                  "questId": "q-harbor-names-that-fade",
+                  "stepId": "vane-ambush"
+                }
+              }
+            ]
+          }
+        },
+        {
           "id": "hs-npc-ysra-venn",
           "type": "npc",
           "label": "Ysra Venn",
           "shape": {
             "kind": "rect",
-            "x": 0.6681,
-            "y": 0.3733,
+            "x": 0.1056,
+            "y": 0.4844,
             "w": 0.07,
             "h": 0.22
           },
           "standAt": {
-            "x": 0.7031,
-            "y": 0.6389
+            "x": 0.1406,
+            "y": 0.75
           },
           "refId": "ysra-venn",
           "defaultAction": "talk",
@@ -344,14 +412,14 @@
           "label": "Orren Vale",
           "shape": {
             "kind": "rect",
-            "x": 0.3869,
-            "y": 0.3733,
+            "x": 0.0744,
+            "y": 0.5956,
             "w": 0.07,
             "h": 0.22
           },
           "standAt": {
-            "x": 0.4219,
-            "y": 0.6389
+            "x": 0.1406,
+            "y": 0.8056
           },
           "refId": "orren-vale",
           "defaultAction": "talk",
@@ -375,14 +443,14 @@
           "label": "Corwin Tamsell",
           "shape": {
             "kind": "rect",
-            "x": 0.5119,
-            "y": 0.2622,
+            "x": 0.1681,
+            "y": 0.54,
             "w": 0.07,
             "h": 0.22
           },
           "standAt": {
-            "x": 0.5469,
-            "y": 0.5278
+            "x": 0.2031,
+            "y": 0.8056
           },
           "refId": "corwin-tamsell",
           "defaultAction": "talk",
@@ -408,13 +476,13 @@
           "label": "Nerissa Solis",
           "shape": {
             "kind": "rect",
-            "x": 0.7931,
-            "y": 0.54,
+            "x": 0.3556,
+            "y": 0.5956,
             "w": 0.07,
             "h": 0.22
           },
           "standAt": {
-            "x": 0.8281,
+            "x": 0.3594,
             "y": 0.8056
           },
           "refId": "nerissa-tide",
@@ -440,14 +508,14 @@
           "label": "Tide register",
           "shape": {
             "kind": "rect",
-            "x": 0.4494,
-            "y": 0.4828,
+            "x": 0.17,
+            "y": 0.52,
             "w": 0.07,
-            "h": 0.09
+            "h": 0.07
           },
           "standAt": {
-            "x": 0.4844,
-            "y": 0.5833
+            "x": 0.2,
+            "y": 0.64
           },
           "defaultAction": "inspect",
           "actions": [
@@ -463,14 +531,14 @@
           "label": "Dock crates",
           "shape": {
             "kind": "rect",
-            "x": 0.1631,
-            "y": 0.5333,
-            "w": 0.08,
-            "h": 0.1
+            "x": 0.01,
+            "y": 0.66,
+            "w": 0.12,
+            "h": 0.14
           },
           "standAt": {
-            "x": 0.2031,
-            "y": 0.6389
+            "x": 0.15,
+            "y": 0.66
           },
           "defaultAction": "open",
           "actions": [
@@ -494,13 +562,13 @@
           "label": "Salt glass bead",
           "shape": {
             "kind": "circle",
-            "x": 0.3281,
-            "y": 0.8056,
-            "r": 0.025
+            "x": 0.3,
+            "y": 0.88,
+            "r": 0.03
           },
           "standAt": {
-            "x": 0.3281,
-            "y": 0.8611
+            "x": 0.32,
+            "y": 0.84
           },
           "refId": "i-salt-glass-bead",
           "defaultAction": "pick_up",
@@ -523,14 +591,14 @@
           "label": "Rope-seller's stall",
           "shape": {
             "kind": "rect",
-            "x": 0.7519,
-            "y": 0.4678,
-            "w": 0.09,
+            "x": 0.045,
+            "y": 0.79,
+            "w": 0.08,
             "h": 0.12
           },
           "standAt": {
-            "x": 0.7969,
-            "y": 0.5833
+            "x": 0.1719,
+            "y": 0.8611
           },
           "refId": "shop-harbor-rope",
           "defaultAction": "buy",
@@ -548,14 +616,14 @@
           "label": "Ferry gangplank",
           "shape": {
             "kind": "rect",
-            "x": 0.6056,
-            "y": 0.6494,
+            "x": 0.2931,
+            "y": 0.705,
             "w": 0.07,
             "h": 0.09
           },
           "standAt": {
-            "x": 0.6406,
-            "y": 0.75
+            "x": 0.3281,
+            "y": 0.8056
           },
           "defaultAction": "inspect",
           "actions": [
@@ -570,26 +638,26 @@
         {
           "npcId": "ysra-venn",
           "at": {
-            "x": 0.7031,
-            "y": 0.5833
+            "x": 0.1406,
+            "y": 0.6944
           },
           "facing": "left",
           "schedule": {
             "dawn": {
-              "x": 0.7031,
-              "y": 0.5833
+              "x": 0.1406,
+              "y": 0.6944
             },
             "morning": {
-              "x": 0.7031,
-              "y": 0.5833
+              "x": 0.1406,
+              "y": 0.6944
             },
             "afternoon": {
-              "x": 0.7031,
-              "y": 0.5833
+              "x": 0.1406,
+              "y": 0.6944
             },
             "dusk": {
-              "x": 0.7031,
-              "y": 0.5833
+              "x": 0.1406,
+              "y": 0.6944
             },
             "night": null
           },
@@ -598,8 +666,8 @@
         {
           "npcId": "orren-vale",
           "at": {
-            "x": 0.4219,
-            "y": 0.5833
+            "x": 0.1094,
+            "y": 0.8056
           },
           "facing": "right",
           "schedule": {
@@ -607,8 +675,8 @@
             "morning": null,
             "afternoon": null,
             "dusk": {
-              "x": 0.4219,
-              "y": 0.5833
+              "x": 0.1094,
+              "y": 0.8056
             },
             "night": null
           },
@@ -617,26 +685,26 @@
         {
           "npcId": "corwin-tamsell",
           "at": {
-            "x": 0.5469,
-            "y": 0.4722
+            "x": 0.2031,
+            "y": 0.75
           },
           "facing": "left",
           "schedule": {
             "dawn": {
-              "x": 0.5469,
-              "y": 0.4722
+              "x": 0.2031,
+              "y": 0.75
             },
             "morning": {
-              "x": 0.5469,
-              "y": 0.4722
+              "x": 0.2031,
+              "y": 0.75
             },
             "afternoon": {
-              "x": 0.5469,
-              "y": 0.4722
+              "x": 0.2031,
+              "y": 0.75
             },
             "dusk": {
-              "x": 0.5469,
-              "y": 0.4722
+              "x": 0.2031,
+              "y": 0.75
             },
             "night": null
           },
@@ -645,21 +713,21 @@
         {
           "npcId": "nerissa-tide",
           "at": {
-            "x": 0.8281,
-            "y": 0.75
+            "x": 0.3906,
+            "y": 0.8056
           },
           "facing": "left",
           "schedule": {
             "dawn": {
-              "x": 0.8281,
-              "y": 0.75
+              "x": 0.3906,
+              "y": 0.8056
             },
             "morning": null,
             "afternoon": null,
             "dusk": null,
             "night": {
-              "x": 0.8281,
-              "y": 0.75
+              "x": 0.3906,
+              "y": 0.8056
             }
           },
           "hotspotId": "hs-npc-nerissa-tide"
@@ -673,8 +741,8 @@
           "label": "Lantern & Lark",
           "turns": 0,
           "arriveAt": {
-            "x": 0.2656,
-            "y": 0.3056
+            "x": 0.29,
+            "y": 0.6
           }
         },
         {
@@ -706,8 +774,8 @@
           "label": "Salt Market",
           "turns": 0,
           "arriveAt": {
-            "x": 0.0781,
-            "y": 0.5833
+            "x": 0.08,
+            "y": 0.58
           }
         },
         {
@@ -717,8 +785,8 @@
           "label": "Ysra's Cove",
           "turns": 1,
           "arriveAt": {
-            "x": 0.4844,
-            "y": 0.8056
+            "x": 0.3906,
+            "y": 0.8611
           },
           "hidden": true,
           "revealFlag": "ysra_cove_unlocked",
@@ -744,6 +812,27 @@
             "quest_id": "q-harbor-nerissa-salt-gold",
             "step_id": "outwit-crown-divers"
           }
+        },
+        {
+          "hotspotId": "hs-exit-harbor-vaults",
+          "to": "loc-harbor-vaults",
+          "exitKey": "loc-harbor-docks->loc-harbor-vaults",
+          "label": "Harbor Vaults",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.2656,
+            "y": 0.8611
+          },
+          "hidden": true,
+          "unlock": {
+            "item_id": "archive-key",
+            "flag": "archive_key",
+            "label": "Key to the Harbor Vaults",
+            "also_quest_step": {
+              "questId": "q-harbor-names-that-fade",
+              "stepId": "vane-ambush"
+            }
+          }
         }
       ],
       "shops": [
@@ -755,8 +844,8 @@
           {
             "enemyId": "dock-thug",
             "at": {
-              "x": 0.1719,
-              "y": 0.6944
+              "x": 0.0781,
+              "y": 0.75
             }
           }
         ]
@@ -879,7 +968,7 @@
           "day": "location-lantern-and-lark-day",
           "night": "location-lantern-and-lark-night"
         },
-        "foreground": "TODO:scene-lantern-and-lark-fg"
+        "foreground": "TODO:location-lantern-and-lark-dusk-fg"
       },
       "focal": {
         "x": 0.5,
@@ -1312,7 +1401,7 @@
           "day": "location-moon-garden-day",
           "night": "location-moon-garden-night"
         },
-        "foreground": "TODO:scene-moon-garden-fg"
+        "foreground": "TODO:location-moon-garden-dusk-fg"
       },
       "focal": {
         "x": 0.5,
@@ -1753,7 +1842,7 @@
           "day": "location-tide-observatory-day",
           "night": "location-tide-observatory-night"
         },
-        "foreground": "TODO:scene-tide-observatory-fg"
+        "foreground": "TODO:location-tide-observatory-dusk-fg"
       },
       "focal": {
         "x": 0.5,
@@ -2119,7 +2208,7 @@
           "day": "location-salt-market-day",
           "night": "location-salt-market-night"
         },
-        "foreground": "TODO:scene-salt-market-fg"
+        "foreground": "TODO:location-salt-market-dusk-fg"
       },
       "focal": {
         "x": 0.5,
@@ -2629,7 +2718,7 @@
           "day": "location-maren-manor-day",
           "night": "location-maren-manor-night"
         },
-        "foreground": "TODO:scene-maren-manor-fg"
+        "foreground": "TODO:location-maren-manor-dusk-fg"
       },
       "focal": {
         "x": 0.5,
@@ -2970,7 +3059,7 @@
           "day": "location-moonpetal-grove-day",
           "night": "location-moonpetal-grove-night"
         },
-        "foreground": "TODO:scene-moonpetal-grove-fg"
+        "foreground": "TODO:location-moonpetal-grove-dusk-fg"
       },
       "focal": {
         "x": 0.5,
@@ -3459,7 +3548,7 @@
           "day": "location-salt-archive-day",
           "night": "location-salt-archive-night"
         },
-        "foreground": "TODO:scene-salt-archive-fg"
+        "foreground": "TODO:location-salt-archive-dusk-fg"
       },
       "focal": {
         "x": 0.5,
@@ -3837,9 +3926,9 @@
       "template": "wild",
       "layers": {
         "midground": {
-          "day": "TODO:location-ysras-cove-day"
+          "day": "TODO:location-ysras-cove-day-mid"
         },
-        "foreground": "TODO:scene-ysras-cove-fg"
+        "foreground": "TODO:location-ysras-cove-dusk-fg"
       },
       "focal": {
         "x": 0.5,
@@ -4118,7 +4207,7 @@
       "night": "The shrine glows faintly, and the sea-cave tide shines blue-green under the moon."
     },
     "rating": "pg13",
-    "canon_status": "proposed in cast backfill for Nerissa's arc (reef shrine, moonlit cove); needs Wren's OK",
+    "canon_status": "canon: approved by Wren (reef shrine, moonlit cove; Nerissa's arc)",
     "explore": {
       "schema": 1,
       "locationId": "loc-nerissa-reef-shrine",
@@ -4126,9 +4215,9 @@
       "template": "wild",
       "layers": {
         "midground": {
-          "day": "TODO:location-nerissa-reef-shrine-day"
+          "day": "TODO:location-nerissa-reef-shrine-day-mid"
         },
-        "foreground": "TODO:scene-nerissa-reef-shrine-fg"
+        "foreground": "TODO:location-nerissa-reef-shrine-dusk-fg"
       },
       "focal": {
         "x": 0.5,
@@ -4348,6 +4437,235 @@
       ],
       "combat": {
         "enabled": false
+      },
+      "rating": "pg13"
+    }
+  },
+  {
+    "id": "loc-harbor-vaults",
+    "repo_id": "loc_harbor_vaults",
+    "name": "Harbor Vaults",
+    "kind": "dungeon",
+    "location_kind": "vault",
+    "region": "harbor-estuary",
+    "parent_id": "loc-harbor-docks",
+    "hidden": true,
+    "art_key": "harbor_vaults",
+    "art_layers": "location-harbor-vaults-{day,night}-{mid,fg}",
+    "description": "An arched storehouse vault beneath Lantern Quay, its floodgate chained to an iron winch and a black canal running along the right wall.",
+    "mood": "Dripping stone, cold iron and tidewater rising under the arches.",
+    "lede": "Below the quay, the vault smells of salt and old rope, and the floodgate winch waits to be turned.",
+    "lore": "Beneath Lantern Quay lie the flooded harbor vaults, where Harbor Bailiff Vane, the Tide-Collector, drowned witnesses. The vault gate and the Salt Archive's sealed stacks answer to one key: the Key to the Harbor Vaults (archive-key), which Vane carried.",
+    "hook": "The floodgate winch rattles before anyone steps into the light.",
+    "encounter": "Harbor Bailiff Vane holds the vaults, chain-hook in hand.",
+    "key_item_id": "archive-key",
+    "npc_ids": [],
+    "connection_ids": [
+      "loc-harbor-docks"
+    ],
+    "connections": [
+      {
+        "to": "loc-harbor-docks",
+        "turns": 1
+      }
+    ],
+    "rooms": [
+      "vault-floor",
+      "floodgate",
+      "canal"
+    ],
+    "rating": "pg13",
+    "canon_status": "canon: added for Lyra's Harbor Vaults dungeon plates (batch-10 §8) per Wren's ruling to add a location key; boss 1 Vane arena (bosses.md). Not yet linked from loc-harbor-docks connections (needs Wren/engineering).",
+    "explore": {
+      "schema": 1,
+      "locationId": "loc-harbor-vaults",
+      "region": "harbor-estuary",
+      "template": "cave",
+      "layers": {
+        "midground": {
+          "day": "location-harbor-vaults-day-mid",
+          "dusk": "location-harbor-vaults-dusk-mid",
+          "night": "location-harbor-vaults-night-mid"
+        },
+        "foreground": "location-harbor-vaults-dusk-fg",
+        "foregroundByTime": {
+          "day": "location-harbor-vaults-day-fg",
+          "dusk": "location-harbor-vaults-dusk-fg",
+          "night": "location-harbor-vaults-night-fg"
+        }
+      },
+      "focal": {
+        "x": 0.5,
+        "y": 0.55
+      },
+      "lighting": {
+        "morning": {
+          "tint": "rgba(255,196,140,.08)"
+        },
+        "dusk": {
+          "tint": "rgba(120,70,140,.18)"
+        },
+        "night": {
+          "tint": "rgba(20,24,60,.28)"
+        }
+      },
+      "walkable": [
+        "################################",
+        "################################",
+        "################################",
+        "##########............##########",
+        "#########..............#########",
+        "########................########",
+        "#######..................#######",
+        "######....................######",
+        "######....................######",
+        "#####......................#####",
+        "#####......................#####",
+        "######....................######",
+        "#######..................#######",
+        "########................########",
+        "#########....######.....########",
+        "##########...######....#########",
+        "################################",
+        "################################"
+      ],
+      "spawns": {
+        "default": {
+          "x": 0.5156,
+          "y": 0.6389
+        },
+        "from:loc-harbor-docks": {
+          "x": 0.1719,
+          "y": 0.5278
+        }
+      },
+      "hotspots": [
+        {
+          "id": "hs-exit-harbor-docks",
+          "type": "door",
+          "label": "Harbor Docks",
+          "shape": {
+            "kind": "rect",
+            "x": 0.0381,
+            "y": 0.4578,
+            "w": 0.08,
+            "h": 0.14
+          },
+          "standAt": {
+            "x": 0.1719,
+            "y": 0.5278
+          },
+          "refId": "loc-harbor-vaults->loc-harbor-docks",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-floodgate-winch",
+          "type": "object",
+          "label": "Floodgate winch",
+          "shape": {
+            "kind": "rect",
+            "x": 0.2931,
+            "y": 0.4272,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.3281,
+            "y": 0.5278
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "An iron winch holds the floodgate chain taut. The handle is worn smooth, and the tide knocks below."
+        },
+        {
+          "id": "hs-canal",
+          "type": "object",
+          "label": "Black canal",
+          "shape": {
+            "kind": "rect",
+            "x": 0.7619,
+            "y": 0.5383,
+            "w": 0.07,
+            "h": 0.09
+          },
+          "standAt": {
+            "x": 0.7969,
+            "y": 0.6389
+          },
+          "defaultAction": "inspect",
+          "actions": [
+            "inspect",
+            "use_item",
+            "cast"
+          ],
+          "inspectText": "A black canal runs along the right wall. Something pale turns slowly under the water and is gone."
+        },
+        {
+          "id": "hs-vault-crates",
+          "type": "container",
+          "label": "Vault crates",
+          "shape": {
+            "kind": "rect",
+            "x": 0.1631,
+            "y": 0.5889,
+            "w": 0.08,
+            "h": 0.1
+          },
+          "standAt": {
+            "x": 0.2344,
+            "y": 0.6944
+          },
+          "defaultAction": "open",
+          "actions": [
+            "open",
+            "inspect",
+            "pick_lock",
+            "steal"
+          ],
+          "loot": [
+            {
+              "itemId": "i-hollow-crown-signet",
+              "qty": 1
+            }
+          ],
+          "inspectText": "Crates stacked against wet stone, stamped with a hollow circlet. One lid has been pried and nailed shut again.",
+          "once": true
+        }
+      ],
+      "npcSpawns": [],
+      "exits": [
+        {
+          "hotspotId": "hs-exit-harbor-docks",
+          "to": "loc-harbor-docks",
+          "exitKey": "loc-harbor-vaults->loc-harbor-docks",
+          "label": "Harbor Docks",
+          "turns": 1,
+          "arriveAt": {
+            "x": 0.1719,
+            "y": 0.5278
+          }
+        }
+      ],
+      "combat": {
+        "enabled": true,
+        "bossId": "boss-harbor-bailiff-vane",
+        "enemySpawns": [
+          {
+            "enemyId": "boss-harbor-bailiff-vane",
+            "at": {
+              "x": 0.5156,
+              "y": 0.5278
+            }
+          }
+        ]
       },
       "rating": "pg13"
     }
