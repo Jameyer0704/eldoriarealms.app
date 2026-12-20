@@ -9,6 +9,9 @@ describe("hero steps", () => {
   it("uses one filled action and keeps the phone shell", () => {
     const steps = read("components/character-creator/creator-flow.tsx")
     expect(steps).toMatch(/Choose your hero/)
+    expect(steps).toMatch(/Quick start/)
+    expect(steps).toMatch(/Advanced hero builder/)
+    expect(steps).not.toMatch(/Advanced heroine builder/)
     expect(steps).toMatch(/Continue/)
     expect(steps).toMatch(/Name your hero/)
     expect(steps).toMatch(/Customize/)

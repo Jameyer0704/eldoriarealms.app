@@ -216,6 +216,7 @@ export function CreatorFlow<T extends CreatorArchetypeRow>({
   const [pronouns, setPronouns] = useState("she/her")
   const [pronounsTouched, setPronounsTouched] = useState(false)
   const [name, setName] = useState(() => initialName || presetNameFor(firstId))
+  const lastPresetNameRef = useRef(presetNameFor(firstId))
   const [hair, setHair] = useState(openingLegacy.hair)
   const [eyes, setEyes] = useState(openingLegacy.eyes)
   const [skinTone, setSkinTone] = useState(openingLegacy.skinTone)
@@ -251,7 +252,15 @@ export function CreatorFlow<T extends CreatorArchetypeRow>({
       setPalette(leg.palette)
       setAccessoryChoice(undefined)
       const label = presetNameFor(id)
-      if (label) setName(label)
+      if (label) {
+        const previousPresetName = lastPresetNameRef.current
+        lastPresetNameRef.current = label
+        setName((current) => {
+          const trimmed = current.trim()
+          if (!trimmed || trimmed === previousPresetName) return label
+          return current
+        })
+      }
     },
     [],
   )
@@ -289,7 +298,10 @@ export function CreatorFlow<T extends CreatorArchetypeRow>({
 
   const playNow = (id: string) => {
     const arch = archetypes.find((a) => a.id === id) ?? archetypes[0]!
-    const label = presetNameFor(id) || arch.title
+    const presetLabel = presetNameFor(id) || arch.title
+    const current = name.trim()
+    const customized = Boolean(current) && current !== lastPresetNameRef.current && current !== presetLabel
+    const label = customized ? current : presetLabel
     const decision = heroNameDecision(label)
     if (decision.blocked || !decision.name) return
     applyPreset(id)
@@ -430,7 +442,7 @@ export function CreatorFlow<T extends CreatorArchetypeRow>({
             onClick={onAdvanced}
           >
             <SlidersHorizontal className="size-4" aria-hidden />
-            Advanced heroine builder
+            Advanced hero builder
           </button>
           <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overflow-x-hidden pb-4">
             {archetypes.map((row) => (

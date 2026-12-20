@@ -23,6 +23,8 @@ describe("quick archetype picker markup", () => {
     expect(advanced.match(/onSelect=\{applyHeroArchetype\}/g)?.length).toBe(1)
     expect(creator).toMatch(/<CreatorFlow/)
     expect(creator).toMatch(/createCharacter/)
+    expect(advanced).toMatch(/Advanced hero builder/)
+    expect(advanced).not.toMatch(/Advanced heroine builder/)
     expect(advanced).toMatch(/Custom hero/)
     expect(advanced).toMatch(/Simple and elegant/)
   })
