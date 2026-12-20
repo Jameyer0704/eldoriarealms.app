@@ -3,7 +3,7 @@ import { buildExploreCanonicalSentence } from "@/lib/game/explore/dm-sentence"
 import { makeHotspotPlayerAction } from "@/lib/game/explore/action-client"
 import { hotspotTargetKind } from "@/lib/game/explore/hotspot-target"
 import type { ExplorePersistedState } from "@/lib/game/explore/parse-state"
-import { hotspotIdsEquivalent } from "@/lib/world2d/hotspot-ids"
+import { hotspotIdsEquivalent, toCanonical, toLegacy } from "@/lib/world2d/hotspot-ids"
 import type { WorldRegionWarp, WorldRegionJson } from "@/lib/world2d/types"
 import type { ExploreScene } from "@/lib/game/explore/schema"
 import type { RadialActionVerb } from "@/lib/game/explore/radial-actions"
@@ -17,10 +17,15 @@ export type World2dDmContext = {
 }
 
 export function findWorld2dHotspot(scene: ExploreScene, hotspotId: string) {
+  const canon = toCanonical(hotspotId)
+  const legacy = toLegacy(hotspotId)
   return scene.hotspots.find(
     (h) =>
       hotspotIdsEquivalent(h.id, hotspotId) ||
+      hotspotIdsEquivalent(h.id, canon) ||
       h.id === hotspotId ||
+      h.id === canon ||
+      h.id === legacy ||
       h.refId === hotspotId ||
       (h.refId ? hotspotIdsEquivalent(h.refId, hotspotId) : false),
   )

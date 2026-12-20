@@ -21,6 +21,8 @@ export type Interactable = {
   npcId?: string
   questId?: string
   hotspotId?: string
+  area?: string
+  questGiver?: boolean
   text?: string
   lootId?: string
   once?: boolean
@@ -41,6 +43,7 @@ const KINDS = new Set<InteractKind>([
 
 export function parseInteractables(map: unknown, objects: unknown): Interactable[] {
   const out: Interactable[] = []
+  const npcIndex = new Map<string, number>()
   let i = 0
   for (const obj of resolveTiledObjects(map, objects) as TiledObjectLike[]) {
     const rawKind = objectType(obj)
@@ -59,17 +62,37 @@ export function parseInteractables(map: unknown, objects: unknown): Interactable
     if (kind === "npc" || kind === "quest_giver") {
       base.npcId = canonicalNpcId(propStringAny(props, ["npc_id", "npcId"]) || obj.name || id)
       base.questId = propStringAny(props, ["quest_id", "questId"]) || undefined
+      base.area = propStringAny(props, ["area", "location_id", "locationId"]) || undefined
       const hotspotProp = propStringAny(props, ["hotspot_id", "hotspotId"])
       base.hotspotId = hotspotProp ? canonicalHotspotId(hotspotProp) : hotspotIdForCanonicalNpc(base.npcId)
+      const seen = npcIndex.get(base.npcId)
+      if (seen !== undefined) {
+        const prev = out[seen]!
+        prev.questGiver = prev.kind === "quest_giver" || kind === "quest_giver"
+        if (kind === "quest_giver") prev.kind = "quest_giver"
+        prev.questId = prev.questId ?? base.questId
+        prev.area = prev.area ?? base.area
+        prev.hotspotId = prev.hotspotId ?? base.hotspotId
+        continue
+      }
+      npcIndex.set(base.npcId, out.length)
     } else if (kind === "door") {
       base.targetMap = propStringAny(props, ["target_map", "targetMap", "locationId", "toRegionId"])
       base.targetSpawn = propStringAny(props, ["target_spawn", "targetSpawn", "toSpawnKey"])
       base.locked = propBool(props, "locked", false)
       base.label = propString(props, "label") || obj.name || "Door"
+      const hotspotProp =
+        propStringAny(props, ["hotspot_id", "hotspotId"]) ||
+        (obj.name?.startsWith("hs-") ? obj.name : "")
+      if (hotspotProp) base.hotspotId = canonicalHotspotId(hotspotProp)
     } else if (kind === "travel") {
       base.targetMap = propStringAny(props, ["target_map", "targetMap", "toRegionId", "locationId"])
       base.targetSpawn = propStringAny(props, ["target_spawn", "targetSpawn", "toSpawnKey"])
       base.label = propString(props, "label") || obj.name || "Travel"
+      const hotspotProp =
+        propStringAny(props, ["hotspot_id", "hotspotId", "exitHotspotId"]) ||
+        (obj.name?.startsWith("hs-") ? obj.name : "")
+      if (hotspotProp) base.hotspotId = canonicalHotspotId(hotspotProp)
     } else if (kind === "sign") {
       base.text = propString(props, "text") || obj.name || ""
       base.label = base.text || "Sign"

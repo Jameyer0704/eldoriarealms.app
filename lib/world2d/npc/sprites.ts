@@ -113,14 +113,19 @@ for (const id of NAMED_NPC_IDS) {
   NPC_SHEET_BY_ID[sheet] = sheet
 }
 
+const STAND_IN_SPRITES = new Set(["mira", "doran", "selene", "npc-marker"])
+
 export function npcSheetKeyFor(npcId: string, spriteProp?: string): NpcSheetKey | null {
-  const sprite = (spriteProp ?? "").trim().toLowerCase()
-  if (sprite && sprite in NPC_SHEET_FILES) return sprite as NpcSheetKey
-  if (sprite && NPC_SHEET_BY_ID[sprite]) return NPC_SHEET_BY_ID[sprite]!
-  const spriteCanon = sprite ? canonicalNpcId(sprite) : ""
-  if (spriteCanon && NPC_SHEET_BY_ID[spriteCanon]) return NPC_SHEET_BY_ID[spriteCanon]!
   const id = canonicalNpcId(npcId)
-  if (NPC_SHEET_BY_ID[id]) return NPC_SHEET_BY_ID[id]!
+  const dedicated = NPC_SHEET_BY_ID[id]
+  if (dedicated && dedicated.startsWith("npc-")) return dedicated
+  const sprite = (spriteProp ?? "").trim().toLowerCase()
+  if (sprite && !STAND_IN_SPRITES.has(sprite) && sprite in NPC_SHEET_FILES) return sprite as NpcSheetKey
+  if (sprite && !STAND_IN_SPRITES.has(sprite) && NPC_SHEET_BY_ID[sprite]) return NPC_SHEET_BY_ID[sprite]!
+  const spriteCanon = sprite && !STAND_IN_SPRITES.has(sprite) ? canonicalNpcId(sprite) : ""
+  if (spriteCanon && NPC_SHEET_BY_ID[spriteCanon]?.startsWith("npc-")) return NPC_SHEET_BY_ID[spriteCanon]!
+  if (dedicated) return dedicated
+  if (sprite && sprite in NPC_SHEET_FILES) return sprite as NpcSheetKey
   const v1 = spritesV1CharacterForNpc(npcId)
   if (v1 === "mira" || v1 === "doran" || v1 === "selene") return v1
   return null

@@ -25,6 +25,12 @@ export {
   buildChestHandoff,
 } from "@/lib/world2d/interact/handoff"
 export { isChestOpened, markChestOpened, takenLootFromMemory } from "@/lib/world2d/interact/chests"
+export {
+  INTERACT_MISS,
+  isTypingTarget,
+  resolveWorld2dHotspot,
+  resolveWorld2dNpcTalk,
+} from "@/lib/world2d/interact/resolve"
 
 export const INTERACT_RANGE_PX = 48
 export const SLICE_MARKERS_ATLAS_KEY = "slice-markers"
@@ -42,12 +48,14 @@ export type DoorPayload = {
   target_spawn: string
   locked: boolean
   label: string
+  hotspotId?: string
 }
 
 export type TravelPayload = {
   target_map: string
   target_spawn: string
   label: string
+  hotspotId?: string
 }
 
 export type InteractHandlers = {
@@ -203,7 +211,7 @@ export function createInteractions(
       const ctx = buildNpcTalkContext({
         npcId: canonicalNpcId(item.npcId ?? item.id),
         mapId: handlers.mapId ?? "",
-        locationId: handlers.locationId ?? "",
+        locationId: item.area || handlers.locationId || "",
         memory: handlers.storyMemory,
         hotspotId: item.hotspotId,
       })
@@ -216,6 +224,7 @@ export function createInteractions(
         target_spawn: item.targetSpawn ?? "",
         locked: Boolean(item.locked),
         label: item.label,
+        hotspotId: item.hotspotId,
       })
       return
     }
@@ -224,6 +233,7 @@ export function createInteractions(
         target_map: item.targetMap ?? "",
         target_spawn: item.targetSpawn ?? "",
         label: item.label,
+        hotspotId: item.hotspotId,
       })
       return
     }

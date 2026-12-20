@@ -70,8 +70,39 @@ const NPC_TO_HOTSPOT: Record<string, string> = {
   "orren-vale": "hs-orren",
 }
 
+const HOTSPOT_TO_LEGACY: Record<string, string> = {
+  "hs-ysra": "hs-npc-ysra-venn",
+  "hs-orren": "hs-npc-orren-vale",
+  "hs-cask-tap": "hs-old-press",
+}
+
 function normalizeId(raw: string): string {
   return raw.trim().toLowerCase().replace(/_/g, "-")
+}
+
+/**
+ * Canonical id for hotspot and NPC aliases.
+ * Same swap-in shape as the travel stream's location-id helpers.
+ */
+export function toCanonical(id: string): string {
+  const key = normalizeId(id)
+  if (!key) return id
+  if (key.startsWith("hs-") || HOTSPOT_ID_ALIASES[id] || HOTSPOT_ID_ALIASES[key]) {
+    return canonicalHotspotId(id)
+  }
+  const npc = canonicalNpcId(id)
+  if (NPC_ID_ALIASES[id] || NPC_ID_ALIASES[key] || key.startsWith("hs-npc-")) return npc
+  return canonicalHotspotId(id) === id ? npc : canonicalHotspotId(id)
+}
+
+/** Shipped explore / overlay id for a canonical hotspot or NPC id. */
+export function toLegacy(id: string): string {
+  const canonHotspot = canonicalHotspotId(id)
+  if (HOTSPOT_TO_LEGACY[canonHotspot]) return HOTSPOT_TO_LEGACY[canonHotspot]!
+  if (canonHotspot.startsWith("hs-")) return canonHotspot
+  const npc = canonicalNpcId(id)
+  const hotspot = hotspotIdForCanonicalNpc(npc)
+  return HOTSPOT_TO_LEGACY[hotspot] ?? hotspot
 }
 
 export function canonicalNpcId(npcId: string): string {

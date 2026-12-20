@@ -23,6 +23,7 @@ export type ParsedNpcSpawn = {
   questId?: string
   questGiver: boolean
   hotspotId: string
+  area?: string
 }
 
 function behaviorOf(raw: string): NpcBehaviorKind {
@@ -32,7 +33,7 @@ function behaviorOf(raw: string): NpcBehaviorKind {
 }
 
 export function parseNpcSpawns(map: unknown, objects: unknown): ParsedNpcSpawn[] {
-  const out: ParsedNpcSpawn[] = []
+  const byId = new Map<string, ParsedNpcSpawn>()
   for (const obj of resolveTiledObjects(map, objects) as TiledObjectLike[]) {
     const type = objectType(obj)
     if (type !== "npc" && type !== "quest_giver") continue
@@ -44,7 +45,7 @@ export function parseNpcSpawns(map: unknown, objects: unknown): ParsedNpcSpawn[]
     const path = parsePathTiles(propStringAny(props, ["path"]), map)
     const behavior = type === "quest_giver" ? "idle" : behaviorOf(propStringAny(props, ["behavior"], "idle"))
     const hotspotProp = propStringAny(props, ["hotspot_id", "hotspotId"])
-    out.push({
+    const next: ParsedNpcSpawn = {
       npcId,
       sprite: propStringAny(props, ["sprite"]),
       behavior: behavior === "patrol" && path.length === 0 ? "idle" : behavior,
@@ -55,7 +56,22 @@ export function parseNpcSpawns(map: unknown, objects: unknown): ParsedNpcSpawn[]
       questId: propStringAny(props, ["quest_id", "questId"]) || undefined,
       questGiver: type === "quest_giver",
       hotspotId: hotspotProp ? canonicalHotspotId(hotspotProp) : hotspotIdForCanonicalNpc(npcId),
-    })
+      area: propStringAny(props, ["area", "location_id", "locationId"]) || undefined,
+    }
+    const existing = byId.get(npcId)
+    if (!existing) {
+      byId.set(npcId, next)
+      continue
+    }
+    existing.questGiver = existing.questGiver || next.questGiver
+    existing.questId = existing.questId ?? next.questId
+    existing.sprite = existing.sprite || next.sprite
+    existing.area = existing.area ?? next.area
+    if (existing.behavior === "idle" && next.behavior !== "idle") {
+      existing.behavior = next.behavior
+      existing.radiusTiles = next.radiusTiles
+      existing.path = next.path
+    }
   }
-  return out
+  return [...byId.values()]
 }

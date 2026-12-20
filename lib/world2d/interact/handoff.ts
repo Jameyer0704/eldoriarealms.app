@@ -17,6 +17,7 @@ import {
   npcIdsEquivalent,
 } from "@/lib/world2d/hotspot-ids"
 import { buildNpcTalkContext, type NpcTalkContext } from "@/lib/world2d/npc/context"
+import { INTERACT_MISS, resolveWorld2dHotspot, resolveWorld2dNpcTalk } from "@/lib/world2d/interact/resolve"
 
 export type World2dDmSubmit = (payload: ExploreActionRequest, hint: string) => Promise<void>
 
@@ -63,14 +64,23 @@ export function hotspotIdForSign(scene: ExploreScene, text: string): string | nu
   return hit?.id ?? sceneHotspots(scene).find((h) => h.type === "object")?.id ?? null
 }
 
-export function hotspotIdForDoor(scene: ExploreScene, label: string, targetMap?: string): string | null {
+export function hotspotIdForDoor(
+  scene: ExploreScene,
+  label: string,
+  targetMap?: string,
+  explicit?: string,
+): string | null {
+  if (explicit) {
+    const hit = findWorld2dHotspot(scene, explicit)
+    if (hit) return hit.id
+  }
   const hit = sceneHotspots(scene).find((h) => {
     if (h.type !== "door") return false
     if (targetMap && (h.refId?.includes(targetMap) || h.id.includes(targetMap.replace(/^loc-/, "")))) return true
     if (label && h.label.toLowerCase() === label.toLowerCase()) return true
     return false
   })
-  return hit?.id ?? sceneHotspots(scene).find((h) => h.type === "door")?.id ?? null
+  return hit?.id ?? null
 }
 
 function turnFor(
@@ -88,10 +98,20 @@ function turnFor(
 export function buildTalkHandoff(
   ctx: World2dDmContext,
   npcCtx: NpcTalkContext,
+  pack?: Record<string, ExploreScene> | Map<string, ExploreScene>,
 ): DmHandoffTurn | null {
-  const hotspotId = hotspotIdForNpc(ctx.scene, canonicalNpcId(npcCtx.npc_id), npcCtx.hotspotId)
+  const resolved = resolveWorld2dNpcTalk(
+    npcCtx.npc_id,
+    ctx.scene,
+    pack,
+    npcCtx.hotspotId,
+    npcCtx.locationId,
+  )
+  const hotspotId =
+    resolved?.hotspotId ?? hotspotIdForNpc(ctx.scene, canonicalNpcId(npcCtx.npc_id), npcCtx.hotspotId)
   if (!hotspotId) return null
-  const turn = turnFor(ctx, "talk", hotspotId)
+  const sceneCtx = resolved ? { ...ctx, scene: resolved.scene } : ctx
+  const turn = turnFor(sceneCtx, "talk", hotspotId)
   const quest = npcCtx.activeQuest ? ` Quest: ${npcCtx.activeQuest.title}.` : ""
   turn.hint = `I talk to ${npcCtx.name} (${npcCtx.role}) at ${npcCtx.locationName} on ${npcCtx.mapId}.${quest}`
   return turn
@@ -128,12 +148,25 @@ export function buildChestHandoff(
 
 export function buildDoorHandoff(
   ctx: World2dDmContext,
-  door: { label?: string; target_map?: string; locked?: boolean },
+  door: { label?: string; target_map?: string; locked?: boolean; hotspotId?: string },
+  pack?: Record<string, ExploreScene> | Map<string, ExploreScene>,
 ): DmHandoffTurn | null {
   if (door.locked) return null
-  const hotspotId = hotspotIdForDoor(ctx.scene, door.label ?? "", door.target_map)
-  if (!hotspotId) return null
-  return turnFor(ctx, world2dInteractVerb("go_through"), hotspotId)
+  if (door.hotspotId) {
+    const resolved = resolveWorld2dHotspot(door.hotspotId, ctx.scene, pack)
+    if (resolved) return turnFor({ ...ctx, scene: resolved.scene }, world2dInteractVerb("go_through"), resolved.hotspotId)
+  }
+  const hotspotId = hotspotIdForDoor(ctx.scene, door.label ?? "", door.target_map, door.hotspotId)
+  if (hotspotId) return turnFor(ctx, world2dInteractVerb("go_through"), hotspotId)
+  if (pack) {
+    const scenes = pack instanceof Map ? [...pack.values()] : Object.values(pack)
+    for (const scene of scenes) {
+      if (scene.locationId === ctx.scene.locationId) continue
+      const hit = hotspotIdForDoor(scene, door.label ?? "", door.target_map, door.hotspotId)
+      if (hit) return turnFor({ ...ctx, scene }, world2dInteractVerb("go_through"), hit)
+    }
+  }
+  return null
 }
 
 /**
@@ -169,15 +202,20 @@ export function createWorld2dDmHandlers(opts: {
   submit: World2dDmSubmit
   mapId: string
   memory?: unknown
+  scenes?: Record<string, ExploreScene> | Map<string, ExploreScene>
+  onMiss?: (message: string) => void
 }): {
   onTalk: (npcCtx: NpcTalkContext) => Promise<void>
-  onDoor: (door: { label?: string; target_map?: string; locked?: boolean }) => Promise<void>
-  onTravel: (t: { label?: string; target_map?: string }) => Promise<void>
+  onDoor: (door: { label?: string; target_map?: string; locked?: boolean; hotspotId?: string }) => Promise<void>
+  onTravel: (t: { label?: string; target_map?: string; hotspotId?: string }) => Promise<void>
   onSign: (text: string) => Promise<void>
   onChest: (loot: { loot_id: string; once?: boolean; chestId?: string } | string) => Promise<boolean>
   onHotspot: (id: string) => Promise<void>
 } {
   const { dmCtx, submit } = opts
+  const miss = (message: string) => {
+    opts.onMiss?.(message)
+  }
   return {
     async onTalk(npcCtx) {
       const filled =
@@ -190,13 +228,32 @@ export function createWorld2dDmHandlers(opts: {
               memory: opts.memory,
               hotspotId: npcCtx.hotspotId,
             })
-      await submitWorld2dDmTurn(submit, buildTalkHandoff(dmCtx, filled))
+      const turn = buildTalkHandoff(dmCtx, filled, opts.scenes)
+      if (!turn) {
+        miss(INTERACT_MISS.talk)
+        return
+      }
+      await submitWorld2dDmTurn(submit, turn)
     },
     async onDoor(door) {
-      await submitWorld2dDmTurn(submit, buildDoorHandoff(dmCtx, door))
+      const turn = buildDoorHandoff(dmCtx, door, opts.scenes)
+      if (!turn) {
+        miss(INTERACT_MISS.door)
+        return
+      }
+      await submitWorld2dDmTurn(submit, turn)
     },
     async onTravel(t) {
-      await submitWorld2dDmTurn(submit, buildDoorHandoff(dmCtx, { label: t.label, target_map: t.target_map }))
+      const turn = buildDoorHandoff(
+        dmCtx,
+        { label: t.label, target_map: t.target_map, hotspotId: t.hotspotId },
+        opts.scenes,
+      )
+      if (!turn) {
+        miss(INTERACT_MISS.travel)
+        return
+      }
+      await submitWorld2dDmTurn(submit, turn)
     },
     async onSign(text) {
       await submitWorld2dDmTurn(submit, buildSignHandoff(dmCtx, text))
@@ -206,7 +263,15 @@ export function createWorld2dDmHandlers(opts: {
       return submitWorld2dDmTurn(submit, buildChestHandoff(dmCtx, payload))
     },
     async onHotspot(id) {
-      await submitWorld2dDmTurn(submit, buildHotspotHandoff(dmCtx, id))
+      const resolved = resolveWorld2dHotspot(id, dmCtx.scene, opts.scenes)
+      if (!resolved) {
+        miss(INTERACT_MISS.hotspot)
+        return
+      }
+      await submitWorld2dDmTurn(
+        submit,
+        buildHotspotHandoff({ ...dmCtx, scene: resolved.scene }, resolved.hotspotId),
+      )
     },
   }
 }
