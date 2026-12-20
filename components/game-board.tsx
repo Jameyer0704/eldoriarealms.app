@@ -2320,7 +2320,7 @@ export function GameBoard({
          ══════════════════════════════════════ */}
       <Drawer open={mobileDrawerOpen} onOpenChange={setMobileDrawerOpen}>
         <DrawerContent
-          className="safe-area-body flex h-[75dvh] flex-col pb-[env(safe-area-inset-bottom,0px)]"
+          className="safe-area-body flex h-[75dvh] flex-col pb-[env(safe-area-inset-bottom,0px)] motion-reduce:animate-none! motion-reduce:transition-none!"
           onCloseAutoFocus={(event) => {
             if (returnFocusToComposer.current) {
               event.preventDefault()

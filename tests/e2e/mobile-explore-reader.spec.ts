@@ -319,9 +319,12 @@ test("Storybook stays inside the safe area with large type and an open chapter l
   const insets = await withCutout(page)
   await page.goto("/dev/thread-preview")
   await page.getByRole("button", { name: /Open menu/ }).tap()
+  const drawer = page.getByRole("dialog", { name: "Character & Tools" })
+  await expect(drawer).toHaveCSS("animation-name", "none")
+  await expect(drawer).toHaveCSS("transition-property", "none")
   const tabs = page.getByRole("tablist", { name: "Game menu" })
   await expect(tabs).toBeInViewport(fullyVisible)
-  await expectPhoneLayout(page.getByRole("dialog", { name: "Character & Tools" }))
+  await expectPhoneLayout(drawer)
   const tabBox = (await tabs.boundingBox())!
   expect(tabBox.x).toBeGreaterThanOrEqual(insets.left)
   expect(tabBox.x + tabBox.width).toBeLessThanOrEqual(360 - insets.right)
