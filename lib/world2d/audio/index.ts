@@ -13,6 +13,7 @@ import { clamp01, distanceFalloff, mixAmbientVolume, radiusTilesToPx } from "@/l
 import {
   AUDIO_MUTE_EVENT,
   browserMuteStorage,
+  nextMutePreferenceOnToggle,
   playbackMuted,
   readMutedPreference,
   writeMutedPreference,
@@ -45,6 +46,8 @@ const TOGGLE_ATTR = "data-world2d-audio-toggle"
 
 let sharedUnlocked = false
 let unlockInstalled = false
+let gestureActive = false
+let unlockedBeforeGesture = false
 
 /**
  * Contract: `createAudio(scene) -> { sfx(name), setAmbient(name, vol), mute(bool) }`
@@ -65,6 +68,27 @@ export function unlockWorld2dAudio(): void {
   sharedUnlocked = true
   if (typeof window === "undefined") return
   window.dispatchEvent(new Event("eldoria-world2d-audio-unlock"))
+}
+
+/** Record whether audio was already unlocked before this tap/key. */
+export function noteWorld2dAudioGestureStart(): void {
+  if (gestureActive) return
+  unlockedBeforeGesture = sharedUnlocked
+  gestureActive = true
+}
+
+export function world2dAudioUnlockedBeforeGesture(): boolean {
+  return gestureActive ? unlockedBeforeGesture : sharedUnlocked
+}
+
+export function endWorld2dAudioGesture(): void {
+  gestureActive = false
+}
+
+export function resetWorld2dAudioRuntimeForTests(): void {
+  sharedUnlocked = false
+  gestureActive = false
+  unlockedBeforeGesture = false
 }
 
 class SceneAudio implements World2dAudioHandle {
@@ -120,7 +144,11 @@ class SceneAudio implements World2dAudioHandle {
       gain.gain.value = 0.7
       src.connect(gain)
       gain.connect(master)
-      src.start()
+      try {
+        src.start()
+      } catch {
+        // iOS can reject start() if the context is not yet running.
+      }
     })
   }
 
@@ -130,7 +158,7 @@ class SceneAudio implements World2dAudioHandle {
     const voice = this.ensureLoop(resolved)
     voice.baseVol = clamp01(vol)
     this.refreshLoopGains()
-    if (voice.baseVol > 0) void this.ensureLoopPlaying(voice)
+    if (voice.baseVol > 0) this.ensureLoopPlaying(voice)
   }
 
   mute(muted: boolean): void {
@@ -148,7 +176,7 @@ class SceneAudio implements World2dAudioHandle {
       if (!resolved) continue
       const voice = this.ensureLoop(resolved)
       if (voice.baseVol <= 0) voice.baseVol = 0.65
-      void this.ensureLoopPlaying(voice)
+      this.ensureLoopPlaying(voice)
     }
     this.refreshPositional()
   }
@@ -182,11 +210,11 @@ class SceneAudio implements World2dAudioHandle {
 
   private onFirstGesture(): void {
     sharedUnlocked = true
-    void this.resumeContext()
+    this.resumeContextSync()
     this.applyMute()
     this.syncToggle()
     for (const voice of this.loops.values()) {
-      if (voice.baseVol > 0 || voice.positionalVol > 0) void this.ensureLoopPlaying(voice)
+      if (voice.baseVol > 0 || voice.positionalVol > 0) this.ensureLoopPlaying(voice)
     }
   }
 
@@ -210,7 +238,7 @@ class SceneAudio implements World2dAudioHandle {
       for (const voice of this.loops.values()) this.stopLoop(voice)
     } else {
       for (const voice of this.loops.values()) {
-        if (voice.baseVol > 0 || voice.positionalVol > 0) void this.ensureLoopPlaying(voice)
+        if (voice.baseVol > 0 || voice.positionalVol > 0) this.ensureLoopPlaying(voice)
       }
     }
   }
@@ -220,17 +248,19 @@ class SceneAudio implements World2dAudioHandle {
     if (this.hidden) {
       void this.ctx?.suspend().catch(() => undefined)
     } else if (sharedUnlocked) {
-      void this.resumeContext()
+      this.resumeContextSync()
     }
     this.applyMute()
   }
 
-  private async resumeContext(): Promise<void> {
+  /** Resume and prime the context before any await so iOS keeps the user gesture. */
+  private resumeContextSync(): void {
     const ctx = this.ensureContext()
     if (!ctx) return
     if (ctx.state === "suspended") {
       try {
-        await ctx.resume()
+        const resumed = ctx.resume()
+        void Promise.resolve(resumed).catch(() => undefined)
       } catch {
         // iOS keeps the context locked until a gesture; the next tap retries.
       }
@@ -299,20 +329,33 @@ class SceneAudio implements World2dAudioHandle {
     return voice
   }
 
-  private async ensureLoopPlaying(voice: LoopVoice): Promise<void> {
+  private ensureLoopPlaying(voice: LoopVoice): void {
     if (this.isSilent() || voice.source) return
-    await this.ensureLoaded()
-    if (this.destroyed || this.isSilent() || voice.source) return
+    if (this.startLoopNow(voice)) return
+    void this.ensureLoaded().then(() => {
+      if (this.destroyed || this.isSilent() || voice.source) return
+      this.startLoopNow(voice)
+    })
+  }
+
+  private startLoopNow(voice: LoopVoice): boolean {
+    if (this.isSilent() || voice.source) return true
     const ctx = this.ctx
     const buffer = this.buffers.get(voice.name)
-    if (!ctx || !buffer) return
-    const src = ctx.createBufferSource()
-    src.buffer = buffer
-    src.loop = true
-    src.connect(voice.gain)
-    src.start()
-    voice.source = src
-    this.refreshLoopGains()
+    if (!ctx || !buffer) return false
+    try {
+      const src = ctx.createBufferSource()
+      src.buffer = buffer
+      src.loop = true
+      src.connect(voice.gain)
+      src.start()
+      voice.source = src
+      this.refreshLoopGains()
+      return true
+    } catch {
+      voice.source = null
+      return false
+    }
   }
 
   private stopLoop(voice: LoopVoice): void {
@@ -373,17 +416,24 @@ class SceneAudio implements World2dAudioHandle {
     if (parent !== document.body && getComputedStyle(parent).position === "static") {
       parent.style.position = "relative"
     }
+    button.addEventListener("pointerdown", () => {
+      noteWorld2dAudioGestureStart()
+    })
     button.addEventListener("click", (event) => {
       event.preventDefault()
       event.stopPropagation()
       const preference = readMutedPreference(browserMuteStorage())
-      const wasLocked = !sharedUnlocked
+      const next = nextMutePreferenceOnToggle({
+        unlockedBeforeGesture: world2dAudioUnlockedBeforeGesture(),
+        preference,
+      })
       this.unlock()
-      if (wasLocked) {
-        this.mute(preference === true)
+      endWorld2dAudioGesture()
+      if (next.unlockOnly) {
+        this.syncToggle()
         return
       }
-      this.mute(!(preference === true))
+      this.mute(next.muted)
     })
     parent.appendChild(button)
     this.toggleEl = button
@@ -407,11 +457,17 @@ function installUnlockListeners(): void {
   if (unlockInstalled || typeof window === "undefined") return
   unlockInstalled = true
   const unlock = () => {
+    noteWorld2dAudioGestureStart()
     unlockWorld2dAudio()
+  }
+  const endGesture = () => {
+    setTimeout(() => endWorld2dAudioGesture(), 0)
   }
   window.addEventListener("pointerdown", unlock, { capture: true })
   window.addEventListener("touchend", unlock, { capture: true })
   window.addEventListener("keydown", unlock, { capture: true })
+  window.addEventListener("pointerup", endGesture, { capture: true })
+  window.addEventListener("keyup", endGesture, { capture: true })
 }
 
 async function loadAudioBuffer(ctx: AudioContext, name: WorldAudioName): Promise<AudioBuffer | null> {

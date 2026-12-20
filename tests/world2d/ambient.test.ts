@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { flickerIntensity, flickerSeed, FLICKER_PERIOD_MS } from "@/lib/world2d/ambient/flicker"
 import { parseWorldObjects } from "@/lib/world2d/ambient/objects"
 import {
@@ -84,14 +84,152 @@ describe("world2d ambient tiles and objects", () => {
     expect(parsed.ambient[0]).toMatchObject({ sound: "gulls", radiusTiles: 6, x: 96, y: 32 })
   })
 
-  it("startAmbient returns update and destroy", () => {
-    const handle = startAmbient({}, { tilewidth: 32, layers: [], tilesets: [] }, [])
-    expect(typeof handle.update).toBe("function")
-    expect(typeof handle.destroy).toBe("function")
+  it("startAmbient binds Phaser's image factory and survives glow plus particle spawn", () => {
+    const { scene, created } = createFaithfulPhaserScene()
+    const handle = startAmbient(
+      scene,
+      { tilewidth: 32, layers: [], tilesets: [] },
+      [{ type: "light", x: 64, y: 64, properties: [{ name: "kind", value: "torch" }] }],
+    )
+    expect(created.length).toBeGreaterThan(1)
+    expect(created.some((sprite) => sprite.key === "world2d-ambient-glow")).toBe(true)
     handle.update(16, { x: 10, y: 12 })
     handle.destroy()
   })
 })
+
+describe("world2d ambient reduced motion", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it("holds a static tile frame, flicker, and hides particles", () => {
+    vi.stubGlobal("window", {
+      innerWidth: 390,
+      matchMedia: (query: string) => ({ matches: query.includes("prefers-reduced-motion: reduce") }),
+    })
+    const mapJson = JSON.parse(readFileSync(join(process.cwd(), "public/world/maps/harbor_estuary.tmj"), "utf8"))
+    const tileWrites: number[] = []
+    const map = {
+      ...mapJson,
+      putTileAt: (gid: number) => {
+        tileWrites.push(gid)
+      },
+    }
+    const { scene, created } = createFaithfulPhaserScene()
+    const handle = startAmbient(scene, map, [
+      { type: "light", x: 64, y: 64, properties: [{ name: "kind", value: "torch" }] },
+    ])
+    handle.update(500, { x: 10, y: 12 })
+    handle.update(500, { x: 10, y: 12 })
+    const glow = created.find((sprite) => sprite.key === "world2d-ambient-glow")
+    expect(glow).toBeTruthy()
+    const alphaAfterFirst = glow!.alpha
+    handle.update(500, { x: 10, y: 12 })
+    expect(glow!.alpha).toBe(alphaAfterFirst)
+    expect(
+      created
+        .filter((sprite) => sprite.key === "world2d-ambient-mote")
+        .every((sprite) => sprite.visible === false),
+    ).toBe(true)
+    expect(tileWrites.length).toBeGreaterThan(0)
+    const cellsPerPass = tileWrites.length / 3
+    expect(Number.isInteger(cellsPerPass)).toBe(true)
+    expect(tileWrites.slice(-cellsPerPass)).toEqual(tileWrites.slice(0, cellsPerPass))
+    handle.destroy()
+  })
+})
+
+type FaithfulSprite = {
+  key: string
+  alpha: number
+  visible: boolean
+  setBlendMode: () => FaithfulSprite
+  setDepth: () => FaithfulSprite
+  setTint: () => FaithfulSprite
+  setDisplaySize: () => FaithfulSprite
+  setAlpha: (value: number) => FaithfulSprite
+  setScale: () => FaithfulSprite
+  setPosition: () => FaithfulSprite
+  setVisible: (value: boolean) => FaithfulSprite
+  setTexture: (key: string) => FaithfulSprite
+  setOrigin: () => FaithfulSprite
+  setScrollFactor: () => FaithfulSprite
+  destroy: () => void
+}
+
+/** Mirrors Phaser.GameObjects.GameObjectFactory#image, which reads this.displayList. */
+function createFaithfulPhaserScene() {
+  const created: FaithfulSprite[] = []
+  const factory = {
+    scene: null as unknown,
+    displayList: {
+      add(sprite: FaithfulSprite) {
+        created.push(sprite)
+        return sprite
+      },
+    },
+    image(this: { displayList?: { add: (sprite: FaithfulSprite) => FaithfulSprite }; scene?: unknown }, _x: number, _y: number, key: string) {
+      if (!this?.displayList) {
+        throw new TypeError("Cannot read properties of undefined (reading 'displayList')")
+      }
+      const sprite: FaithfulSprite = {
+        key,
+        alpha: 1,
+        visible: true,
+        setBlendMode() {
+          return sprite
+        },
+        setDepth() {
+          return sprite
+        },
+        setTint() {
+          return sprite
+        },
+        setDisplaySize() {
+          return sprite
+        },
+        setAlpha(value: number) {
+          sprite.alpha = value
+          return sprite
+        },
+        setScale() {
+          return sprite
+        },
+        setPosition() {
+          return sprite
+        },
+        setVisible(value: boolean) {
+          sprite.visible = value
+          return sprite
+        },
+        setTexture(next: string) {
+          sprite.key = next
+          return sprite
+        },
+        setOrigin() {
+          return sprite
+        },
+        setScrollFactor() {
+          return sprite
+        },
+        destroy() {},
+      }
+      return this.displayList.add(sprite)
+    },
+  }
+  const scene = {
+    add: factory,
+    textures: {
+      exists: () => true,
+      createCanvas: () => null,
+    },
+    scale: { width: 390, height: 844 },
+    events: { once() {} },
+  }
+  factory.scene = scene
+  return { scene, created, factory }
+}
 
 describe("world2d ambient time-of-day overlays", () => {
   it("targets dusk, night, and fog alphas from Lyra's lighting params", () => {

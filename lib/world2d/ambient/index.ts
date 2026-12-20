@@ -184,6 +184,7 @@ class AmbientRuntime implements AmbientHandle {
   update(dt: number, player: unknown): void {
     if (this.destroyed || this.hidden) return
     const dtMs = normalizeDtMs(dt)
+    this.reducedMotion = prefersReducedMotion()
     this.timeMs += dtMs
     const point = playerWorldPoint(player)
     if (point) this.player = point
@@ -292,6 +293,14 @@ class AmbientRuntime implements AmbientHandle {
   private updateTiles(dtMs: number): void {
     if (!this.cells.length || typeof this.map.putTileAt !== "function") return
     for (const cell of this.cells) {
+      if (this.reducedMotion) {
+        const frame = cell.frames[0]
+        if (!frame) continue
+        cell.frameIndex = 0
+        cell.elapsedMs = 0
+        this.map.putTileAt(frame.gid, cell.col, cell.row, false, cell.layerName || undefined)
+        continue
+      }
       const gid = advanceAnimatedCell(cell, dtMs)
       if (gid == null) continue
       this.map.putTileAt(gid, cell.col, cell.row, false, cell.layerName || undefined)
@@ -300,13 +309,21 @@ class AmbientRuntime implements AmbientHandle {
 
   private updateLights(): void {
     for (const glow of this.glows) {
-      const intensity = flickerIntensity(glow.light.kind, this.timeMs, glow.seed)
+      const intensity = this.reducedMotion ? 0.75 : flickerIntensity(glow.light.kind, this.timeMs, glow.seed)
       glow.sprite?.setAlpha?.(0.18 + intensity * 0.42)
       glow.sprite?.setScale?.(0.85 + intensity * 0.25)
     }
   }
 
   private updateParticles(dtMs: number): void {
+    if (this.reducedMotion) {
+      for (const particle of this.pool) {
+        if (!particle.active) continue
+        releaseParticle(particle)
+        this.sprites.get(particle)?.setVisible?.(false)
+      }
+      return
+    }
     this.spawnAcc += dtMs
     if (this.spawnAcc >= 90) {
       this.spawnAcc = 0
@@ -385,10 +402,9 @@ class AmbientRuntime implements AmbientHandle {
   }
 
   private spawnGlows(): void {
-    const add = this.scene.add?.image
-    if (!add) return
+    if (!this.scene.add?.image) return
     for (const glow of this.glows) {
-      const sprite = add(glow.light.x, glow.light.y, GLOW_KEY)
+      const sprite = this.scene.add.image(glow.light.x, glow.light.y, GLOW_KEY)
       sprite.setBlendMode?.(ADD_BLEND)
       sprite.setDepth?.(glow.light.y + 4)
       sprite.setTint?.(glowTint(glow.light.kind))
@@ -398,10 +414,9 @@ class AmbientRuntime implements AmbientHandle {
   }
 
   private spawnSpritePool(): void {
-    const add = this.scene.add?.image
-    if (!add) return
+    if (!this.scene.add?.image) return
     for (const particle of this.pool) {
-      const sprite = add(0, 0, MOTE_KEY)
+      const sprite = this.scene.add.image(0, 0, MOTE_KEY)
       sprite.setBlendMode?.(ADD_BLEND)
       sprite.setDepth?.(9000)
       sprite.setVisible?.(false)

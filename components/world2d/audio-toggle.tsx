@@ -2,10 +2,16 @@
 
 import { useEffect, useState } from "react"
 import { MIN_UI_TAP_TARGET_CSS_PX } from "@/lib/world2d/constants"
-import { unlockWorld2dAudio } from "@/lib/world2d/audio"
+import {
+  endWorld2dAudioGesture,
+  noteWorld2dAudioGestureStart,
+  unlockWorld2dAudio,
+  world2dAudioUnlockedBeforeGesture,
+} from "@/lib/world2d/audio"
 import {
   AUDIO_MUTE_EVENT,
   browserMuteStorage,
+  nextMutePreferenceOnToggle,
   playbackMuted,
   readMutedPreference,
   writeMutedPreference,
@@ -49,15 +55,22 @@ export function AudioToggle({ className, onMuteChange }: AudioToggleProps) {
         width: MIN_UI_TAP_TARGET_CSS_PX,
         height: MIN_UI_TAP_TARGET_CSS_PX,
       }}
+      onPointerDown={() => {
+        noteWorld2dAudioGestureStart()
+      }}
       onClick={() => {
         const current = readMutedPreference(browserMuteStorage())
-        const wasLocked = !unlocked
+        const next = nextMutePreferenceOnToggle({
+          unlockedBeforeGesture: world2dAudioUnlockedBeforeGesture(),
+          preference: current,
+        })
         unlockWorld2dAudio()
         setUnlocked(true)
-        const nextMuted = wasLocked ? current === true : !(current === true)
-        writeMutedPreference(browserMuteStorage(), nextMuted)
-        setPreference(nextMuted)
-        onMuteChange?.(nextMuted)
+        endWorld2dAudioGesture()
+        if (next.unlockOnly) return
+        writeMutedPreference(browserMuteStorage(), next.muted)
+        setPreference(next.muted)
+        onMuteChange?.(next.muted)
         window.dispatchEvent(new Event(AUDIO_MUTE_EVENT))
       }}
     >

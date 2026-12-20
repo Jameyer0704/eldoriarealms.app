@@ -43,6 +43,20 @@ export function playbackMuted(options: {
   return options.preference
 }
 
+/**
+ * First tap unlocks audio and leaves the mute preference unchanged.
+ * Later taps toggle mute.
+ */
+export function nextMutePreferenceOnToggle(options: {
+  unlockedBeforeGesture: boolean
+  preference: boolean | null
+}): { unlockOnly: boolean; muted: boolean } {
+  if (!options.unlockedBeforeGesture) {
+    return { unlockOnly: true, muted: options.preference === true }
+  }
+  return { unlockOnly: false, muted: !(options.preference === true) }
+}
+
 export function browserMuteStorage(): MuteStorage | null {
   if (typeof window === "undefined") return null
   try {
