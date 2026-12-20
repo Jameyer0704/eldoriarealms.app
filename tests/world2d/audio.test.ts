@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { readdirSync, readFileSync, statSync } from "node:fs"
+import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { prefersM4a, resolveAmbientName, resolveSfxName } from "@/lib/world2d/audio/catalog"
@@ -84,22 +84,21 @@ describe("world2d audio catalog and assets", () => {
     audio.destroy()
   })
 
-  it("ships credited CC0 ogg and m4a files under the size caps", () => {
-    const dir = join(process.cwd(), "public/world/audio")
-    const credits = readFileSync(join(dir, "CREDITS.md"), "utf8")
-    const files = readdirSync(dir).filter((name) => name.endsWith(".ogg") || name.endsWith(".m4a"))
-    expect(files.length).toBe(20)
-    let total = 0
-    for (const file of files) {
-      const size = statSync(join(dir, file)).size
-      total += size
-      expect(size, file).toBeLessThanOrEqual(250 * 1024)
-      expect(credits).toContain(file)
-      expect(credits).toMatch(/CC0/)
-    }
-    expect(total).toBeLessThanOrEqual(2 * 1024 * 1024)
-    expect(credits).toContain("https://kenney.nl/assets/rpg-audio")
-    expect(credits).toContain("https://freesound.org/people/dazzamoo/sounds/651364/")
+  it("stays silent and does not fetch when no ambient track is present", async () => {
+    installFakeAudioContext()
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      arrayBuffer: async () => new ArrayBuffer(8),
+    }))
+    vi.stubGlobal("fetch", fetchMock)
+    const audio = createAudio({})
+    audio.setAmbient("harbor-waves", 1)
+    audio.sfx("ui-blip")
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(fetchMock).not.toHaveBeenCalled()
+    audio.mute(true)
+    audio.mute(false)
+    audio.destroy()
   })
 
   it("audio toggle source keeps a 44px tap target", () => {
@@ -141,28 +140,26 @@ describe("world2d audio unlock and mute button", () => {
     audio.destroy()
   })
 
-  it("resumes the audio context and starts loops inside the gesture, catching start errors", async () => {
+  it("keeps the mute hook usable and starts no loop when no track is present", async () => {
     const ctx = installFakeAudioContext()
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => ({
-        ok: true,
-        arrayBuffer: async () => new ArrayBuffer(8),
-      })),
-    )
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      arrayBuffer: async () => new ArrayBuffer(8),
+    }))
+    vi.stubGlobal("fetch", fetchMock)
     const audio = createAudio({})
     audio.setAmbient("harbor-waves", 1)
-    await vi.waitFor(() => {
-      expect(ctx.decodeCalls).toBeGreaterThan(0)
-    })
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(ctx.decodeCalls).toBe(0)
+    expect(ctx.startCalls).toBe(0)
 
     window.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))
-    expect(ctx.resumeCalls).toBeGreaterThan(0)
-    expect(ctx.startCalls).toBeGreaterThan(0)
-
-    ctx.throwOnStart = true
+    expect(ctx.decodeCalls).toBe(0)
+    expect(fetchMock).not.toHaveBeenCalled()
     expect(() => audio.sfx("ui-blip")).not.toThrow()
-    await Promise.resolve()
+    audio.mute(true)
+    expect(window.localStorage.getItem(AUDIO_MUTE_STORAGE_KEY)).toBe("1")
     audio.destroy()
   })
 })
