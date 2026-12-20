@@ -2,7 +2,7 @@
 
 import { db } from "@/lib/db/index"
 import { gameSessions } from "@/lib/db/schema"
-import { requirePlayUser } from "@/lib/auth"
+import { assertSessionAccess } from "@/lib/auth/assert-session-access"
 import { recordBossVictoryFlags, writeCombatToMemory } from "@/lib/game/explore/combat-memory"
 import type { ExploreCombatPhase } from "@/lib/game/explore/combat-types"
 import { mergeExploreIntoStoryMemory } from "@/lib/game/explore/merge-explore-memory"
@@ -14,7 +14,7 @@ export async function patchExploreState(
   sessionId: string,
   patch: Partial<ExplorePersistedState>,
 ): Promise<ExplorePersistedState> {
-  await requirePlayUser()
+  await assertSessionAccess(sessionId)
   const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, sessionId)).limit(1)
   if (!session) throw new Error("SESSION_NOT_FOUND")
 
@@ -33,7 +33,7 @@ export async function patchExploreCombat(
   sessionId: string,
   combat: ExploreCombatPhase | null,
 ): Promise<void> {
-  await requirePlayUser()
+  await assertSessionAccess(sessionId)
   const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, sessionId)).limit(1)
   if (!session) throw new Error("SESSION_NOT_FOUND")
 

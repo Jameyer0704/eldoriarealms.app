@@ -56,9 +56,7 @@ export default function ContentPolicyPage() {
 
       <h2>Moderation and records</h2>
       <p>
-        We screen Mature Mode prompts and outputs automatically and review reports. We log Mature Mode opt-ins and
-        attestations, and Mature Mode generation records (account id, time, prompt, model, moderation result), for 5 years,
-        to respond to any claim involving minors or real people. 18 U.S.C. 2257 recordkeeping applies to depictions &quot;of
+        We screen Mature Mode prompts and outputs automatically and review reports. We log Mature Mode opt-ins and age attestations, and keep a record of each Mature Mode turn (account, time, model, and a fingerprint of the request), to help us respond to any claim involving minors or real people. 18 U.S.C. 2257 recordkeeping applies to depictions &quot;of
         an actual human being&quot;, so it likely does not apply to purely AI-generated characters. We report suspected child
         sexual abuse material to the National Center for Missing &amp; Exploited Children.
       </p>

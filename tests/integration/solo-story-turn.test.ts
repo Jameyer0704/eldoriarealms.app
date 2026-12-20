@@ -49,6 +49,10 @@ vi.mock("@/lib/auth", () => ({
   isGuest: vi.fn().mockResolvedValue(false),
 }))
 
+vi.mock("@/lib/auth/assert-session-access", () => ({
+  assertSessionAccess: vi.fn().mockResolvedValue({ userId: USER_ID, role: "owner" }),
+}))
+
 vi.mock("@/lib/billing/quota", () => ({
   checkAiQuota: vi.fn().mockResolvedValue({
     allowed: true,

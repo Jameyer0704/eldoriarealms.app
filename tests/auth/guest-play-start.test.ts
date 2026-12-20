@@ -19,7 +19,13 @@ describe("guest play start (P0 regression)", () => {
   it("propagates guest_play bootstrap through the game request", () => {
     const page = fs.readFileSync("app/game/[sessionId]/page.tsx", "utf8")
     expect(page).toMatch(/runWithPlayUserBootstrap/)
+    expect(page).toMatch(/GUEST_PLAY_COOKIE/)
+    expect(page).toMatch(/\/guest-play\?/)
     expect(fs.readFileSync("lib/auth.ts", "utf8")).toMatch(/readPlayUserBootstrap/)
+    expect(fs.readFileSync("proxy.ts", "utf8")).toMatch(/guestPlayExchangeRedirect/)
+    const exchange = fs.readFileSync("lib/auth/guest-play-exchange.ts", "utf8")
+    expect(exchange).toMatch(/searchParams.delete\("guest_play"\)/)
+    expect(exchange).toMatch(/httpOnly|GUEST_PLAY_COOKIE/)
   })
 
   it("passes the attested guest id into createGame when cookies are not readable yet", () => {
