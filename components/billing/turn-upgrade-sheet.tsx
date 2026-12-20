@@ -26,7 +26,7 @@ import { checkoutConsentPayload } from "@/lib/billing/checkout-consent-payload"
 import { UsPurchaseBlockedNotice } from "@/components/billing/us-purchase-blocked"
 import { toast } from "sonner"
 
-const SHEET_PLAN_IDS = ["basic", "medium", "max"] as const
+const SHEET_PLAN_IDS = ["basic", "medium", "advanced", "max"] as const
 
 function formatUsdLabel(amount: number): string {
   return amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -68,7 +68,9 @@ export function TurnUpgradeSheet({
   const [planTermsChecked, setPlanTermsChecked] = useState(false)
   const [planUsChecked, setPlanUsChecked] = useState(false)
 
-  const sheetPlans = plans.filter((plan) => (SHEET_PLAN_IDS as readonly string[]).includes(plan.id))
+  const sheetPlans = SHEET_PLAN_IDS.map((id) => plans.find((plan) => plan.id === id)).filter(
+    (plan): plan is UpgradePlanCard => plan != null,
+  )
 
   const resetCheckout = useCallback(() => {
     setClientSecret(null)

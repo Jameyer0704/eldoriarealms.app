@@ -34,7 +34,7 @@ describe("affiliate promo kit markup", () => {
     const portal = read("components/affiliates/portal.tsx")
     expect(portal).toMatch(/AFFILIATE_PROMO_DISCLOSURE/)
     expect(portal).not.toMatch(/const FTC_DISCLOSURE/)
-    expect(portal).toMatch(/<PromoKitCard referralUrl=\{dash\.referralPath\} \/>/)
+    expect(portal).toMatch(/<PromoKitCard referralUrl=\{dash\.referralPath\} plans=\{plans\} \/>/)
     const applyStart = portal.indexOf("function ApplyView")
     const dashStart = portal.indexOf("function DashboardView")
     expect(applyStart).toBeGreaterThan(-1)

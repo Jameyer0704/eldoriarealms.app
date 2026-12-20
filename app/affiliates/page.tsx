@@ -9,6 +9,7 @@ import { siteOrigin } from "@/lib/affiliates/origin"
 import { clientIp } from "@/lib/security/rate-limit"
 import { AffiliatePortal } from "@/components/affiliates/portal"
 import { SiteFooter } from "@/components/legal/site-footer"
+import { listEffectivePlans } from "@/lib/billing/plans"
 
 export const dynamic = "force-dynamic"
 export const metadata = { title: "Affiliate program — Eldoria" }
@@ -19,6 +20,13 @@ export default async function AffiliatesPage() {
 
   const affiliate = await getAffiliateByUserId(session.user.id)
   const origin = await siteOrigin()
+  const promoPlans = listEffectivePlans().map(({ id, name, priceUsd, aiTurnsPerMonth, limits }) => ({
+    id,
+    name,
+    priceUsd,
+    aiTurnsPerMonth,
+    limits,
+  }))
 
   if (!affiliate) {
     return (
@@ -56,7 +64,7 @@ export default async function AffiliatesPage() {
 
     return (
       <AffiliateShell>
-        <AffiliatePortal view={{ kind: "dashboard", dash }} />
+        <AffiliatePortal view={{ kind: "dashboard", dash }} plans={promoPlans} />
       </AffiliateShell>
     )
   }

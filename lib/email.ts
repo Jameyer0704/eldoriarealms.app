@@ -105,7 +105,7 @@ export function lifecycleEmailHtml(
         subject: "Your Eldoria story is ready",
         html: lifecycleShell(
           "Your Eldoria story is ready",
-          "Your account is ready. Twelve turns a day are free. The tale starts in Rivervale.",
+          "Your account is ready. Twelve turns a day are free. The tale starts at the Harbor Docks.",
           `${base}/`,
           "Play free",
           base,
@@ -113,9 +113,9 @@ export function lifecycleEmailHtml(
       }
     case "activation":
       return {
-        subject: "Your adventure is still waiting in Rivervale",
+        subject: "Your adventure is still waiting",
         html: lifecycleShell(
-          "Your adventure is still waiting in Rivervale",
+          "Your adventure is still waiting",
           "You started an Eldoria account and the first chapter is still open. Twelve turns a day are free.",
           `${base}/`,
           "Return to Eldoria",
@@ -152,9 +152,9 @@ export function lifecycleEmailHtml(
     }
     case "winback":
       return {
-        subject: "Rivervale still has your name",
+        subject: "Your Eldoria story is saved",
         html: lifecycleShell(
-          "Rivervale still has your name",
+          "Your Eldoria story is saved",
           "Your Eldoria story is saved. Come back and take the next turn.",
           `${base}/`,
           "Play free",

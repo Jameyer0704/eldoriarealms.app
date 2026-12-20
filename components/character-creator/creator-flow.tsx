@@ -65,11 +65,11 @@ import { arrivals, firstPort } from "@/lib/game/arrival"
 import { placeLabel } from "@/lib/game/place-label"
 import { walkingLook } from "@/lib/game/harbor-look"
 import { metaFromArchetypePreset } from "@/lib/character-creator/meta-from-archetype"
+import { STORY_ARCHETYPES } from "@/components/character-creator/story-archetypes"
 import { defaultAccessoryForArchetype } from "@/lib/character-creator/preview-manifest"
 import { guidedPresetCardStats } from "@/lib/character-creator/guided-save"
 import { formatModifier, formatRacialAbilityBonusLabel, STAT_KEYS } from "@/lib/character-creator/ability-scores"
 import { RaceAbilityBonusLine } from "@/components/character-creator/race-ability-bonus-line"
-import { STORY_ARCHETYPES } from "@/components/character-creator/story-archetypes"
 import {
   creatorDollHasFeatureLayers,
   creatorDollHasHairLengthLayers,
@@ -213,8 +213,9 @@ export function CreatorFlow<T extends CreatorArchetypeRow>({
   const [selection, setSelection] = useState<HeroSelection>(opening)
   const [traits, setTraits] = useState<(typeof TRAITS)[number]["id"][]>(() => [...opening.traitIds])
   const [appearance, setAppearance] = useState<CharacterAppearance>(openingLook)
-  const [gender, setGender] = useState<CharacterGender>("woman")
-  const [pronouns, setPronouns] = useState("she/her")
+  const openingPreset = STORY_ARCHETYPES.find((row) => row.id === firstId)?.preset
+  const [gender, setGender] = useState<CharacterGender>(openingPreset?.gender ?? "woman")
+  const [pronouns, setPronouns] = useState<string>(openingPreset?.pronouns ?? "she/her")
   const [pronounsTouched, setPronounsTouched] = useState(false)
   const [name, setName] = useState(() => initialName || presetNameFor(firstId))
   const lastPresetNameRef = useRef(presetNameFor(firstId))
@@ -262,8 +263,13 @@ export function CreatorFlow<T extends CreatorArchetypeRow>({
           return current
         })
       }
+      const preset = STORY_ARCHETYPES.find((row) => row.id === id)?.preset
+      if (preset) {
+        setGender(preset.gender)
+        if (!pronounsTouched) setPronouns(preset.pronouns)
+      }
     },
-    [],
+    [pronounsTouched],
   )
 
   const draftMeta = useCallback((): CharacterMeta => {
@@ -377,7 +383,13 @@ export function CreatorFlow<T extends CreatorArchetypeRow>({
     {
       key: "craft",
       label: "Appearance",
-      text: `${LINEAGE_LABELS[appearance.lineage]} · ${ATTIRE_LABELS[appearance.attire]} · ${appearance.features.map((f) => FEATURE_LABELS[f]).join(", ") || "No special features"}`,
+      text: `${
+        archetype.id === "enchantress" &&
+        savedPreset?.character_race === "Half-Elf" &&
+        appearance.lineage === "high-elf"
+          ? "Half-Elf"
+          : LINEAGE_LABELS[appearance.lineage]
+      } · ${ATTIRE_LABELS[appearance.attire]} · ${appearance.features.map((f) => FEATURE_LABELS[f]).join(", ") || "No special features"}`,
     },
     {
       key: "craft",

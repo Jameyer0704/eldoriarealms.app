@@ -17,6 +17,10 @@ describe("faq markup", () => {
     expect(page).toMatch(/overflow-x-hidden/)
     expect(page).toContain("signupRedirect")
     expect(page).toContain('href="/pricing"')
+    expect(page).toContain("Back to Eldoria")
+    expect(page).toContain('href="/"')
+    expect(page).toContain("ChevronDown")
+    expect(page).toMatch(/group-open:rotate-180/)
     expect(page).not.toMatch(/"use client"/)
     expect(page).not.toMatch(banned)
 

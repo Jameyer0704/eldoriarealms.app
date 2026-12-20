@@ -1,7 +1,4 @@
 import { decodeNarrationMessage } from "@/lib/game/dm-choices"
-import { resolveExploreBoardLocationId } from "@/lib/game/explore/board-location"
-import { pendingTravelDestinationId } from "@/lib/game/explore/sync-board-scene"
-import { locationById } from "@/lib/game/locations"
 import { placeLabel } from "@/lib/game/place-label"
 import { countPlayerActions } from "@/lib/game/save-story"
 import { milestoneForScore, type StoryMemory, type StoryMemoryCompanion } from "@/lib/game/story-memory"
@@ -43,8 +40,18 @@ function clip(value: string, max: number): string {
   return `${text.slice(0, max - 1).trim()}…`
 }
 
+function stripMarkdown(value: string): string {
+  return value
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\*([^*]+)\*/g, "$1")
+    .replace(/__([^_]+)__/g, "$1")
+    .replace(/_([^_]+)_/g, "$1")
+}
+
 function prose(message: string): string {
-  return decodeNarrationMessage(message).narration.replace(/\[CHOICES\][\s\S]*$/i, "").trim()
+  return stripMarkdown(
+    decodeNarrationMessage(message).narration.replace(/\[CHOICES\][\s\S]*$/i, "").trim(),
+  )
 }
 
 function firstSentence(message: string): string {
@@ -54,45 +61,50 @@ function firstSentence(message: string): string {
 }
 
 function stripPlayerAction(message: string): string {
-  return clip(message.replace(/^\*\*[^*]{0,80}:\*\*\s*/, ""), 140)
+  return clip(stripMarkdown(message.replace(/^\*\*[^*]{0,80}:\*\*\s*/, "")), 140)
 }
 
-function labelForLocationId(id: string): string {
-  try {
-    const record = locationById(id as never)
-    return placeLabel(record.stop ?? record.name)
-  } catch {
-    return placeLabel(id)
-  }
+function eventBlob(events: ChapterRecapEvent[]): string {
+  return events.map((event) => prose(event.message) + " " + stripPlayerAction(event.message)).join("\n")
+}
+
+function mentions(haystack: string, needle: string): boolean {
+  const name = needle.trim()
+  if (!name) return false
+  return haystack.toLowerCase().includes(name.toLowerCase())
 }
 
 function locationLine(input: ChapterRecapInput): string {
-  const memoryRecord = input.memory as (StoryMemory & { world?: { currentLocationId?: string } }) | null
   const focused = input.players.find((player) => player.id === input.focusPlayerId)
   const fromPlayer = focused?.location?.trim() ?? ""
+  const log = eventBlob(input.events)
 
-  const pending = memoryRecord ? pendingTravelDestinationId(memoryRecord as never) : undefined
-  if (pending) {
-    return `You are heading to ${clip(labelForLocationId(pending), 80)}.`
-  }
-
-  const boardId = resolveExploreBoardLocationId(memoryRecord as never, fromPlayer)
-  if (boardId) {
-    return `You are in ${clip(labelForLocationId(boardId), 80)}.`
+  if (fromPlayer) {
+    return `You are in ${clip(placeLabel(fromPlayer), 80)}.`
   }
 
   const scene = input.memory?.scene?.where?.trim() ?? ""
-  if (scene) return `You are in ${clip(scene, 80)}.`
-  const places = input.memory?.places ?? []
-  for (let i = places.length - 1; i >= 0; i -= 1) {
-    const place = places[i]?.trim() ?? ""
-    if (place) return `You are in ${clip(place, 80)}.`
+  if (scene && mentions(log, placeLabel(scene))) {
+    return `You are in ${clip(placeLabel(scene), 80)}.`
   }
-  if (fromPlayer) return `You are in ${clip(fromPlayer, 80)}.`
+  if (scene && mentions(log, scene)) {
+    return `You are in ${clip(placeLabel(scene), 80)}.`
+  }
+
+  for (let i = input.events.length - 1; i >= 0; i -= 1) {
+    const event = input.events[i]
+    if (event?.event_type !== "narration") continue
+    const sentence = firstSentence(event.message)
+    const named = sentence.match(
+      /\b(?:Harbor Docks|Lantern Quay|Tide Observatory|Rivervale|The Briarwood)\b/,
+    )
+    if (named?.[0]) return `You are in ${clip(placeLabel(named[0]), 80)}.`
+  }
+
   return "You are on a road the story has not named."
 }
 
-function questLine(memory: StoryMemory): string | null {
+function questLine(memory: StoryMemory, log: string): string | null {
   const active = memory.quests.filter(
     (quest) => quest.status === "active" && (quest.kind === "main" || quest.kind === "side"),
   )
@@ -100,26 +112,34 @@ function questLine(memory: StoryMemory): string | null {
     if (a.kind !== b.kind) return a.kind === "main" ? -1 : 1
     return a.title.localeCompare(b.title)
   })
-  const quest = active[0]
+  const quest = active.find(
+    (row) =>
+      mentions(log, row.title) ||
+      row.objectives.some((objective) => objective.text && mentions(log, objective.text)),
+  )
   if (!quest) return null
   const open = quest.objectives.find((objective) => !objective.done) ?? quest.objectives[quest.objectives.length - 1]
   const objective = open?.text?.trim() ? clip(open.text, 180) : "The story will name the next step."
   return `Still open: ${clip(quest.title, 80)}. ${objective}`
 }
 
-function turningPoint(input: ChapterRecapInput): string {
+function turningPoint(input: ChapterRecapInput, log: string): string {
   const memory = input.memory
   const threads = memory?.threads ?? []
   for (let i = threads.length - 1; i >= 0; i -= 1) {
     const thread = threads[i]
-    if (thread?.status === "resolved" && thread.title.trim()) {
+    if (thread?.status === "resolved" && thread.title.trim() && mentions(log, thread.title)) {
       return `${clip(thread.title, 80)} is settled.`
     }
   }
   const promises = memory?.promises ?? []
   for (let i = promises.length - 1; i >= 0; i -= 1) {
     const promise = promises[i]
-    if ((promise?.status === "kept" || promise?.status === "broken") && promise.text.trim()) {
+    if (
+      (promise?.status === "kept" || promise?.status === "broken") &&
+      promise.text.trim() &&
+      (mentions(log, promise.who) || mentions(log, promise.text))
+    ) {
       return `${clip(promise.who, 40)}: ${clip(promise.text, 120)} — ${promise.status}.`
     }
   }
@@ -141,16 +161,33 @@ function companionSentence(companion: StoryMemoryCompanion): string {
   return `${name} is still taking your measure.`
 }
 
-function topCompanion(memory: StoryMemory | null): StoryMemoryCompanion | undefined {
+function topCompanion(memory: StoryMemory | null, log: string): StoryMemoryCompanion | undefined {
   const companions = (memory?.companions ?? []).filter(
-    (companion) => companion.recruited || companion.primary || companion.affection > 0,
+    (companion) =>
+      (companion.recruited || companion.primary || companion.affection > 0) &&
+      mentions(log, companion.name),
   )
   companions.sort((a, b) => {
     if (b.affection !== a.affection) return b.affection - a.affection
     if (Boolean(b.primary) !== Boolean(a.primary)) return b.primary ? 1 : -1
     return a.name.localeCompare(b.name)
   })
-  return companions[0]
+  if (companions[0]) return companions[0]
+
+  const npcs = (memory?.npcs ?? []).filter(
+    (npc) => npc.name.trim() && mentions(log, npc.name) && (npc.affection > 0 || npc.primary),
+  )
+  npcs.sort((a, b) => b.affection - a.affection || a.name.localeCompare(b.name))
+  const npc = npcs[0]
+  if (!npc) return undefined
+  return {
+    id: npc.id,
+    name: npc.name,
+    role: npc.role,
+    recruited: false,
+    affection: npc.affection,
+    romanceable: npc.romanceable,
+  }
 }
 
 function lastChoice(input: ChapterRecapInput): string {
@@ -165,14 +202,15 @@ function lastChoice(input: ChapterRecapInput): string {
 }
 
 export function buildChapterRecap(input: ChapterRecapInput): ChapterRecap {
-  const companion = topCompanion(input.memory)
+  const log = eventBlob(input.events)
+  const companion = topCompanion(input.memory, log)
   const choice = lastChoice(input)
   const company = companion
     ? companionSentence(companion)
     : "No companion has taken the road with you yet."
   return {
     where: locationLine(input),
-    unfinished: (input.memory && questLine(input.memory)) || turningPoint(input),
+    unfinished: (input.memory && questLine(input.memory, log)) || turningPoint(input, log),
     company: choice ? `${company} You last chose: ${choice}.` : company,
   }
 }

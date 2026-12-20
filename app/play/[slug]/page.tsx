@@ -16,7 +16,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const page = playLandingBySlug(slug)
   if (!page) notFound()
-  return publicPageMetadata({ title: page.title, path: page.path, description: page.description })
+  return publicPageMetadata({
+    title: page.title,
+    path: page.path,
+    description: page.description,
+    image: false,
+  })
 }
 
 export default async function PlaySlugPage({ params }: { params: Promise<{ slug: string }> }) {

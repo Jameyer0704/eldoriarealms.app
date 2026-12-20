@@ -78,6 +78,20 @@ describe("affiliate promo kit", () => {
     expect(one.commissionCents).toBe(0)
   })
 
+  it("uses supplied server plan rows instead of the module catalog", () => {
+    const serverHero = {
+      id: "medium" as const,
+      name: "Hero",
+      priceUsd: 19.99,
+      aiTurnsPerMonth: 450,
+      limits: getPlan("medium")!.limits,
+    }
+    const fromServer = estimateMonthlyAffiliateEarnings(1, "medium", [serverHero])
+    expect(fromServer.priceCents).toBe(1999)
+    expect(fromServer.planName).toBe("Hero")
+    expect(estimateMonthlyAffiliateEarnings(1, "medium", []).commissionCents).toBe(0)
+  })
+
   it("rejects annual ids, junk counts, and the subscriber cap", () => {
     expect(estimateMonthlyAffiliateEarnings(3, "basic_annual").commissionCents).toBe(0)
     expect(estimateMonthlyAffiliateEarnings(0, "medium").commissionCents).toBe(0)

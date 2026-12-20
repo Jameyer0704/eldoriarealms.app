@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -9,7 +9,7 @@ import { checkoutConsentPayload } from "@/lib/billing/checkout-consent-payload"
 import { UsPurchaseBlockedNotice } from "@/components/billing/us-purchase-blocked"
 import { checkoutPlanId, type BillingInterval } from "@/lib/billing/plan-ids"
 import { toast } from "sonner"
-import { Check, Loader2 } from "lucide-react"
+import { Check, ChevronDown, Loader2 } from "lucide-react"
 import { BillingIntervalToggle } from "@/components/billing/billing-interval-toggle"
 import { SiteFooter } from "@/components/legal/site-footer"
 import { trackFunnel } from "@/lib/growth/funnel-client"
@@ -30,6 +30,39 @@ function formatUsd(amount: number): string {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })
+}
+
+const SUB_CONSENT_STATUS_ID = "pricing-sub-consent-status"
+const SUB_CONSENT_STATUS = "Check both agreement boxes to enable the subscription buttons."
+const readableDisabledClass =
+  "disabled:opacity-100 disabled:!opacity-100 disabled:border disabled:border-[var(--el-border-strong)] disabled:bg-secondary disabled:text-foreground"
+const readableFeaturedDisabledClass =
+  "disabled:opacity-100 disabled:!opacity-100 disabled:!bg-secondary disabled:!text-foreground disabled:border disabled:border-[var(--el-border-strong)]"
+
+function PricingDisclosure({
+  id,
+  title,
+  children,
+}: {
+  id?: string
+  title: string
+  children: ReactNode
+}) {
+  return (
+    <details
+      id={id}
+      className="group min-w-0 rounded-2xl border border-[var(--el-border-strong)] bg-card"
+    >
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-base text-foreground [&::-webkit-details-marker]:hidden">
+        <span className="font-display">{title}</span>
+        <ChevronDown
+          aria-hidden
+          className="size-5 shrink-0 text-foreground transition-transform group-open:rotate-180"
+        />
+      </summary>
+      <div className="space-y-3 border-t border-[var(--el-border-strong)] px-4 pb-4 pt-3">{children}</div>
+    </details>
+  )
 }
 
 interface PlanView {
@@ -243,18 +276,21 @@ export function PricingClient({
     const isCurrent = plan.id === currentTier
     const isFeatured = Boolean(opts.featured)
     const checkoutBusy = busyPlan === checkoutPlanId(plan.id as "basic", interval)
+    const consentMissing = !subTermsChecked || !subUsChecked
     const disabled =
       !usPurchasesAllowed ||
       isCurrent ||
       !ready(plan) ||
       busyPlan !== null ||
-      !subTermsChecked ||
-      !subUsChecked
+      consentMissing
+    const describedBy = consentMissing ? SUB_CONSENT_STATUS_ID : undefined
     const subscribeButton = !usPurchasesAllowed ? (
       <UsPurchaseBlockedNotice className="w-full" />
     ) : isFeatured ? (
       <PrimaryAction
         disabled={disabled}
+        className={readableFeaturedDisabledClass}
+        aria-describedby={describedBy}
         onClick={() => {
           if (!isSignedIn) {
             router.push(signupRedirect("/pricing"))
@@ -274,9 +310,10 @@ export function PricingClient({
       </PrimaryAction>
     ) : (
       <Button
-        className="w-full min-h-11 text-base font-display tracking-wide border-0 btn-rune"
+        className={`w-full min-h-11 text-base font-display tracking-wide border-0 btn-rune ${readableDisabledClass}`}
         variant="outline"
         disabled={disabled}
+        aria-describedby={describedBy}
         onClick={() => void handleSubscribe(plan.id)}
       >
         {checkoutBusy ? (
@@ -325,13 +362,17 @@ export function PricingClient({
           ))}
         </ul>
         {subscribeButton}
+        {usPurchasesAllowed && consentMissing && !isCurrent ? (
+          <p className="mt-2 text-sm text-foreground">{SUB_CONSENT_STATUS}</p>
+        ) : null}
       </div>
     )
   }
 
   return (
     <PageFrame width="page">
-      <div className="mx-auto min-w-0 max-w-xl space-y-6 overflow-x-hidden pb-[max(1.5rem,calc(1.5rem+var(--eldoria-cookie-banner-height,0px)+env(safe-area-inset-bottom)))]">
+      <div className="mx-auto min-w-0 max-w-xl space-y-6 overflow-x-hidden pb-[max(1.5rem,calc(1.5rem+var(--eldoria-cookie-banner-height,0px)+env(safe-area-inset-bottom)))] lg:max-w-5xl">
+        <div className="mx-auto min-w-0 max-w-xl space-y-6">
         <div className="flex min-w-0 flex-wrap gap-4">
           <QuietLink href="/">Lobby</QuietLink>
           <QuietLink href="/account">Account</QuietLink>
@@ -352,20 +393,11 @@ export function PricingClient({
 
         {!usPurchasesAllowed ? <UsPurchaseBlockedNotice /> : null}
 
-        <div className="space-y-4">
-          {primaryPlans.map((plan, i) =>
-            renderPlanCard(plan, {
-              featured: plan.id === featuredPlanId,
-              index: i,
-            }),
-          )}
-        </div>
-
         {usPurchasesAllowed ? (
           <div className="space-y-3">
             {!subTermsChecked || !subUsChecked ? (
-              <p className="text-sm text-muted-foreground" role="status">
-                Check both agreement boxes to enable the subscription buttons.
+              <p id={SUB_CONSENT_STATUS_ID} className="text-sm text-foreground" role="status">
+                {SUB_CONSENT_STATUS}
               </p>
             ) : null}
             <CheckoutDualConsent
@@ -378,11 +410,16 @@ export function PricingClient({
           </div>
         ) : null}
 
-        <details id="torchlight" className="min-w-0">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center text-base text-muted-foreground [&::-webkit-details-marker]:hidden">
-            {pack.name}
-          </summary>
-          <div className="mt-3 space-y-3 rounded-2xl border border-border bg-card p-4">
+        <div className="space-y-4">
+          {primaryPlans.map((plan, i) =>
+            renderPlanCard(plan, {
+              featured: plan.id === featuredPlanId,
+              index: i,
+            }),
+          )}
+        </div>
+
+        <PricingDisclosure id="torchlight" title={pack.name}>
             <p className="text-base text-muted-foreground break-words">{pack.blurb}</p>
             <p>
               <span className="font-display text-3xl">${formatUsd(pack.priceUsd)}</span>
@@ -402,7 +439,7 @@ export function PricingClient({
             ) : (
               <Button
                 variant="outline"
-                className="min-h-11 w-full text-base"
+                className={`min-h-11 w-full text-base ${readableDisabledClass}`}
                 disabled={!pack.checkoutReady || busyPlan !== null || !onceTermsChecked || !onceUsChecked}
                 onClick={handlePack}
               >
@@ -420,18 +457,29 @@ export function PricingClient({
                 )}
               </Button>
             )}
-          </div>
-        </details>
+        </PricingDisclosure>
 
         {keepsakes.length > 0 ? (
-          <details id="keepsakes" className="min-w-0">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center text-base text-muted-foreground [&::-webkit-details-marker]:hidden">
-              Keepsake packs
-            </summary>
-            <div className="mt-3 space-y-3">
+          <PricingDisclosure id="keepsakes" title="Keepsake packs">
               <p className="text-base text-muted-foreground break-words">
                 Cosmetic accents for portraits, journals, and hero cards. No extra story turns.
               </p>
+              {usPurchasesAllowed ? (
+                <div className="space-y-3">
+                  {!onceTermsChecked || !onceUsChecked ? (
+                    <p className="text-sm text-foreground" role="status">
+                      Check both purchase agreement boxes before checkout.
+                    </p>
+                  ) : null}
+                  <CheckoutDualConsent
+                    subscription={false}
+                    termsChecked={onceTermsChecked}
+                    usChecked={onceUsChecked}
+                    onTermsCheckedChange={setOnceTermsChecked}
+                    onUsCheckedChange={setOnceUsChecked}
+                  />
+                </div>
+              ) : null}
               {keepsakes.map((item) => {
                 const busy = busyPlan === `keepsake:${item.id}`
                 return (
@@ -447,7 +495,7 @@ export function PricingClient({
                     ) : (
                       <Button
                         variant="outline"
-                        className="min-h-11 w-full text-base"
+                        className={`min-h-11 w-full text-base ${readableDisabledClass}`}
                         disabled={
                           !item.checkoutReady ||
                           busyPlan !== null ||
@@ -471,24 +519,19 @@ export function PricingClient({
                   </div>
                 )
               })}
-            </div>
-          </details>
+          </PricingDisclosure>
         ) : null}
 
         {morePlans.length > 0 ? (
-          <details className="min-w-0">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center text-base text-muted-foreground [&::-webkit-details-marker]:hidden">
-              More plans
-            </summary>
-            <div className="mt-4 space-y-4">
+          <PricingDisclosure id="more-plans" title="More plans">
               {morePlans.map((plan, i) => renderPlanCard(plan, { index: primaryPlans.length + i }))}
-              <PricingCompare model={comparison} interval={interval} />
-            </div>
-          </details>
-        ) : (
-          <PricingCompare model={comparison} interval={interval} />
-        )}
+          </PricingDisclosure>
+        ) : null}
+        </div>
 
+        <PricingCompare model={comparison} interval={interval} />
+
+        <div className="mx-auto min-w-0 max-w-xl space-y-6">
         <PricingFaq items={faqs} />
 
         <QuietLink href="/faq">Help and players guide</QuietLink>
@@ -498,6 +541,7 @@ export function PricingClient({
           you keep access through the period you already paid for.
         </p>
         <SiteFooter />
+        </div>
       </div>
     </PageFrame>
   )

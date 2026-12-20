@@ -16,6 +16,7 @@ describe("legal gate published copy", () => {
     expect(policy).toMatch(/Mature Mode is for signed-in adults 18 or older/)
     expect(policy).toMatch(/Prohibited/)
     expect(policy).toMatch(/Moderation and records/)
-    expect(policy).toMatch(/5 years/)
+    expect(policy).toMatch(/fingerprint of the request/)
+    expect(policy).not.toMatch(/5 years/)
   })
 })

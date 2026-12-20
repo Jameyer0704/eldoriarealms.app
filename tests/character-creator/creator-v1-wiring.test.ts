@@ -16,6 +16,8 @@ describe("creator v1 art wiring", () => {
   it("shows the chosen ancestry art on review", () => {
     const flow = read("components/character-creator/creator-flow.tsx")
     const advanced = read("components/character-creator/advanced-flow.tsx")
+    expect(read("components/character-creator/ancestry-portrait.tsx")).toMatch(/aspect-\[15\/14\]/)
+    expect(read("components/character-creator/ancestry-portrait.tsx")).toMatch(/object-cover object-top/)
     expect(flow).toMatch(/AncestryPortrait/)
     expect(flow).toMatch(/savedPreset\.character_race/)
     expect(advanced).toMatch(/AncestryPortrait/)

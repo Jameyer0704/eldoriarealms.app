@@ -8,9 +8,9 @@ function read(rel: string): string {
 describe("pricing mobile markup", () => {
   it("stacks the comparison on small screens and uses a tall FAQ trigger", () => {
     const compare = read("components/marketing/pricing-compare.tsx")
-    expect(compare).toMatch(/md:hidden/)
-    expect(compare).toMatch(/hidden md:block/)
-    expect(compare).toMatch(/overflow-x-auto/)
+    expect(compare).toMatch(/lg:hidden/)
+    expect(compare).toMatch(/hidden lg:grid/)
+    expect(compare).toMatch(/lg:grid-cols-4/)
     expect(compare).not.toMatch(/min-w-\[640px\]/)
     expect(compare).not.toMatch(/mature|adult|nsfw|18\+|21\+/i)
 

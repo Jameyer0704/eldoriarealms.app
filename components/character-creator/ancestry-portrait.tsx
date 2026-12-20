@@ -20,16 +20,16 @@ export function AncestryPortrait({
     <figure
       aria-label={`${race} ancestry portrait`}
       className={cn(
-        "overflow-hidden rounded-2xl border border-primary/25 bg-card/40",
+        "relative aspect-[15/14] overflow-hidden rounded-2xl border border-primary/25 bg-card/40",
         className,
       )}
     >
       <Image
         src={src}
         alt={`${race} ancestry`}
-        width={480}
-        height={640}
-        className="aspect-[3/4] h-auto w-full object-cover object-top"
+        fill
+        sizes="(max-width: 1024px) 9rem, 400px"
+        className="object-cover object-top"
         onError={() => setFailed(true)}
       />
     </figure>

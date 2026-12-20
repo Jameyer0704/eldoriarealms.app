@@ -11,7 +11,10 @@ describe("lifecycle email", () => {
       expect(mail.html).toContain(`${origin}/terms`)
       expect(mail.html).toContain(`${origin}/account`)
       expect(mail.html).not.toMatch(/mature|nsfw|21\+/i)
+      expect(`${mail.subject}\n${mail.html}`).not.toMatch(/Rivervale/)
     }
+    const welcome = lifecycleEmailHtml("welcome", origin)
+    expect(welcome.html).toContain("Harbor Docks")
   })
 
   it("includes plan and terms link on subscription purchase mail", () => {

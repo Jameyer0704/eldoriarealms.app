@@ -101,7 +101,21 @@ function button(text: string) {
   if (!node) throw new Error("Missing button " + text)
   return node
 }
-const click = (text: string) => act(async () => button(text).click())
+function playControl() {
+  const node = Array.from(document.querySelectorAll("a, button")).find((b) =>
+    b.textContent?.includes("Play Eldoria"),
+  )
+  if (!node) throw new Error("Missing Play Eldoria")
+  return node as HTMLAnchorElement | HTMLButtonElement
+}
+const click = (text: string) =>
+  act(async () => {
+    if (text === "Play Eldoria") {
+      playControl().click()
+      return
+    }
+    button(text).click()
+  })
 
 function expectNoAutomaticTurn() {
   expect(f.turn).not.toHaveBeenCalled()
@@ -125,14 +139,14 @@ it("keeps the signed-out painted cover linked to signup", async () => {
   await act(async () => root.render(React.createElement(GameLobby, { ...lobby, signedIn: false, initialCampaigns: [] })))
   const cover = document.querySelector("header")!
   expect(cover.querySelector("picture source")?.getAttribute("srcset")).toContain(
-    "hero-eldoria-title-desktop",
+    "location-harbor-docks-night.webp",
   )
   expect(cover.querySelector("picture img")?.getAttribute("src")).toContain(
-    "hero-eldoria-title-mobile",
+    "location-harbor-docks-night-mobile.webp",
   )
-  const play = button("Play Eldoria")
-  expect(play.tagName).toBe("BUTTON")
-  expect(play.getAttribute("type")).toBe("button")
+  const play = playControl()
+  expect(play.tagName).toBe("A")
+  expect(play.getAttribute("href")).toBe("/")
   expectNoAutomaticTurn()
 })
 
@@ -141,7 +155,7 @@ it("lets a first-time host invite friends from Options without opening a solo sa
   await act(async () =>
     root.render(React.createElement(GameLobby, { ...lobby, initialCampaigns: [] })),
   )
-  expect(button("Play Eldoria").disabled).toBe(false)
+  expect(playControl().getAttribute("aria-disabled")).not.toBe("true")
   expect(document.body.textContent).not.toContain("Host a party")
   await click("Options")
   await click("Join or host a party")
@@ -408,7 +422,7 @@ it("keeps consent ahead of the signed-in opening", async () => {
   await act(async () =>
     root.render(React.createElement(GameLobby, { ...lobby, legalStatus: "required", initialCampaigns: [] })),
   )
-  expect(button("Play Eldoria").disabled).toBe(true)
+  expect(playControl().getAttribute("aria-disabled")).toBe("true")
   await click("Play Eldoria")
   expect(f.create).not.toHaveBeenCalled()
 })
@@ -499,6 +513,107 @@ it("starts a signed-in new adventure with the typed tale name", async () => {
   expect(f.push).toHaveBeenCalledWith("/game/" + session.id)
 })
 
+it("explains the free 1-adventure shelf when the server returns that limit", async () => {
+  f.create.mockResolvedValueOnce({ ok: false, code: "ADVENTURE_LIMIT", tier: "free" })
+  const card = toCampaignCard({
+    sessionId: session.id,
+    name: session.name,
+    status: "playing",
+    ownerUserId: "u",
+    viewerUserId: "u",
+    memory: session.story_memory,
+    characterName: "Mira",
+    location: "Lantern Quay",
+    portraitUrl: null,
+    portraitAssetKey: null,
+    scenarioLabel: null,
+    turnCount: 0,
+    lastPlayedAt: null,
+    nowMs: 0,
+  })
+  await act(async () =>
+    root.render(React.createElement(GameLobby, { ...lobby, initialCampaigns: [card] })),
+  )
+  const tale = document.querySelector<HTMLInputElement>('[aria-label="Tale name"]')!
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(tale, "Second tale")
+    tale.dispatchEvent(new Event("input", { bubbles: true }))
+  })
+  await click("New adventure")
+  const alert = document.querySelector('[role="alert"]')
+  expect(alert?.textContent).toContain("Free play includes 1 saved adventure.")
+  expect(alert?.textContent).not.toContain("Couldn’t confirm your new tale")
+  expect(alert?.querySelector('a[href="/pricing"]')?.textContent).toContain("See plans")
+  expect(f.push).not.toHaveBeenCalled()
+})
+
+it("keeps a generic retry when a signed-in create fails with a production digest", async () => {
+  f.create.mockRejectedValueOnce(new Error("An error occurred in the Server Components render."))
+  const card = toCampaignCard({
+    sessionId: session.id,
+    name: session.name,
+    status: "playing",
+    ownerUserId: "u",
+    viewerUserId: "u",
+    memory: session.story_memory,
+    characterName: "Mira",
+    location: "Lantern Quay",
+    portraitUrl: null,
+    portraitAssetKey: null,
+    scenarioLabel: null,
+    turnCount: 0,
+    lastPlayedAt: null,
+    nowMs: 0,
+  })
+  await act(async () =>
+    root.render(React.createElement(GameLobby, { ...lobby, initialCampaigns: [card] })),
+  )
+  const tale = document.querySelector<HTMLInputElement>('[aria-label="Tale name"]')!
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(tale, "Second tale")
+    tale.dispatchEvent(new Event("input", { bubbles: true }))
+  })
+  await click("New adventure")
+  const alert = document.querySelector('[role="alert"]')
+  expect(alert?.textContent).toContain("Couldn’t confirm your new tale")
+  expect(alert?.textContent).not.toContain("Free play includes 1 saved adventure.")
+  expect(alert?.querySelector('a[href="/pricing"]')).toBeNull()
+  expect(f.push).not.toHaveBeenCalled()
+})
+
+it("does not show the free shelf message for a paid adventure-limit result", async () => {
+  f.create.mockResolvedValueOnce({ ok: false, code: "ADVENTURE_LIMIT", tier: "basic" })
+  const card = toCampaignCard({
+    sessionId: session.id,
+    name: session.name,
+    status: "playing",
+    ownerUserId: "u",
+    viewerUserId: "u",
+    memory: session.story_memory,
+    characterName: "Mira",
+    location: "Lantern Quay",
+    portraitUrl: null,
+    portraitAssetKey: null,
+    scenarioLabel: null,
+    turnCount: 0,
+    lastPlayedAt: null,
+    nowMs: 0,
+  })
+  await act(async () =>
+    root.render(React.createElement(GameLobby, { ...lobby, initialCampaigns: [card] })),
+  )
+  const tale = document.querySelector<HTMLInputElement>('[aria-label="Tale name"]')!
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(tale, "Second tale")
+    tale.dispatchEvent(new Event("input", { bubbles: true }))
+  })
+  await click("New adventure")
+  const alert = document.querySelector('[role="alert"]')
+  expect(alert?.textContent).toContain("Couldn’t confirm your new tale")
+  expect(alert?.textContent).not.toContain("Free play includes 1 saved adventure.")
+  expect(f.push).not.toHaveBeenCalled()
+})
+
 it("keeps creation failures recoverable without exposing internal messages", async () => {
   f.create.mockRejectedValueOnce(new Error("Synthetic backend error"))
   await act(async () =>
@@ -507,6 +622,6 @@ it("keeps creation failures recoverable without exposing internal messages", asy
   await click("Play Eldoria")
   expect(document.querySelector('[role="alert"]')?.textContent).toContain("Couldn’t confirm your new tale")
   expect(document.body.textContent).not.toContain("Synthetic backend error")
-  expect(button("Play Eldoria").disabled).toBe(false)
+  expect(playControl().getAttribute("aria-disabled")).not.toBe("true")
   expect(f.push).not.toHaveBeenCalled()
 })
