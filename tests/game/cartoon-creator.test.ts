@@ -21,6 +21,8 @@ describe("cartoon creator layers", () => {
     expect(bodyLayerId("masculine", "athletic")).toBe("body-masculine-athletic-base")
     expect(bodyLayerId("androgynous", "willowy")).toBe("body-androgynous-slim-base")
     expect(hairFrontLayerId("braided-crown")).toBe("hair-braided-crown-front")
+    expect(hairFrontLayerId("loose-waves")).toBe("hair-loose-waves-long-front")
+    expect(hairFrontLayerId("long-straight")).toBe("hair-long-straight-front")
     expect(outfitLayerId("court-gown")).toBe("outfit-court-gown")
     expect(outfitLayerId("silver-armor")).toBe("outfit-armor-lite")
     expect(outfitLayerId("velvet-corset")).toBe("outfit-romance-evening")

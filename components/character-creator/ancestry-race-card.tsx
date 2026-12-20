@@ -56,7 +56,7 @@ export function AncestryRaceCard({
         </div>
       </div>
       {description ? (
-        <p className="line-clamp-2 px-2 py-2 text-[11px] leading-snug text-muted-foreground">{description}</p>
+        <p className="px-2 py-2 text-sm leading-[1.45] text-muted-foreground">{description}</p>
       ) : null}
     </button>
   )

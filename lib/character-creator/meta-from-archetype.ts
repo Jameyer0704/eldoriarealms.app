@@ -3,6 +3,7 @@ import { ARCHETYPE_DEFAULT_BACKGROUND } from "@/lib/game/story-picks"
 import { presetAppearance, presetLegacyLook } from "@/lib/game/appearance"
 import { selectionForPreset } from "@/lib/content/hero"
 import { STORY_ARCHETYPES } from "@/components/character-creator/story-archetypes"
+import { defaultAccessoryForArchetype } from "@/lib/character-creator/preview-manifest"
 
 export function metaFromArchetypePreset(
   archetypeId: string,
@@ -26,5 +27,6 @@ export function metaFromArchetypePreset(
     storyHeart: "balanced",
     appearance,
     hero: selectionForPreset(archetypeId),
+    accessoryId: defaultAccessoryForArchetype(archetypeId),
   }
 }

@@ -39,11 +39,25 @@ describe("creator v1 art manifest paths", () => {
   it("ships option-pill icon files for every mapped creator id", () => {
     const missing: string[] = []
     for (const icon of paths.icons) {
-      if (!fs.existsSync(path.join(process.cwd(), icon.relative))) {
+      const file = path.join(process.cwd(), icon.relative)
+      if (!fs.existsSync(file)) {
         missing.push(icon.label)
+        continue
       }
+      expect(fs.statSync(file).size).toBeLessThan(250 * 1024)
     }
     expect(missing).toEqual([])
+    expect(paths.icons).toHaveLength(36)
+  })
+
+  it("records painterly option-icon provenance without calling the art original", () => {
+    const provenance = fs.readFileSync(
+      path.join(process.cwd(), "public/creator/v1/icons/PROVENANCE.md"),
+      "utf8",
+    )
+    expect(provenance).toMatch(/Rights:\*\* \*\*UNKNOWN\.\*\*/)
+    expect(provenance).toMatch(/Never claimed as original work/)
+    expect(provenance).not.toMatch(/own work product/)
   })
 
   it("ships the portrait placeholder frame", () => {

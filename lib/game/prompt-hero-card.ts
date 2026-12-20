@@ -15,16 +15,19 @@ import {
   formatAppearanceSummary,
   HAIR_STYLE_LABELS,
   LINEAGE_LABELS,
+  lineageToCharacterRace,
 } from "@/lib/game/appearance"
 
-function shortLook(meta: CharacterMeta): string {
+function shortLook(meta: CharacterMeta, race?: string | null): string {
   if (!meta.appearance && !meta.hair?.trim()) return ""
   const a = meta.appearance
   if (!a) {
     return `${meta.hair.toLowerCase()} hair, ${meta.eyes.toLowerCase()} eyes`
   }
   const parts: string[] = []
-  parts.push(`${a.height} ${LINEAGE_LABELS[a.lineage].toLowerCase()}`)
+  const lineageRace = lineageToCharacterRace(a.lineage)
+  const lookRace = race && lineageRace !== race ? race : LINEAGE_LABELS[a.lineage]
+  parts.push(`${a.height} ${lookRace.toLowerCase()}`)
   const hairStyle = HAIR_STYLE_LABELS[a.hairStyle].toLowerCase()
   parts.push(`${meta.hair.toLowerCase()} ${hairStyle} hair`)
   parts.push(`${meta.eyes.toLowerCase()} eyes`)
@@ -33,10 +36,10 @@ function shortLook(meta: CharacterMeta): string {
   return parts.join(", ")
 }
 
-export function formatPromptHeroCard(name: string, meta: CharacterMeta): string {
+export function formatPromptHeroCard(name: string, meta: CharacterMeta, race?: string | null): string {
   const who = (name || "Hero").trim()
   const bits = [`${who} (${meta.pronouns})`]
-  const look = shortLook(meta)
+  const look = shortLook(meta, race)
   if (look) bits.push(look)
   const hero = meta.hero
   if (hero) {
@@ -70,11 +73,12 @@ export function formatPromptHeroCard(name: string, meta: CharacterMeta): string 
 export function heroMemoryFields(
   name: string,
   meta: CharacterMeta | null,
+  race?: string | null,
 ): { lookVibe?: string; pacingNote?: string } {
   if (!meta) return {}
   if (meta.hero) {
     return {
-      lookVibe: formatPromptHeroCard(name, meta),
+      lookVibe: formatPromptHeroCard(name, meta, race),
       pacingNote: paceNoteForId(meta.hero.paceId),
     }
   }

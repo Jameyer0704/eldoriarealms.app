@@ -18,10 +18,10 @@ export type OrganicPlaySlug = (typeof ORGANIC_PLAY_SLUGS)[number]
 
 const HERO_IMAGES = {
   wide: "/images/hero-desktop-16x9.jpg",
-  banner: "/images/hero-banner.png",
-  action: "/images/hero-action.png",
-  realm: "/images/world-map.png",
-  forge: "/images/dungeons-20-26-20daggers-20in-20action.png",
+  banner: "/images/hero-banner.webp",
+  action: "/images/hero-action.webp",
+  realm: "/images/world-map.webp",
+  forge: "/images/dungeons-20-26-20daggers-20in-20action.webp",
 } as const
 
 function related(...slugs: OrganicPlaySlug[]): readonly OrganicPlaySlug[] {

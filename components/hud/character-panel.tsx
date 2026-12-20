@@ -209,9 +209,8 @@ export function CharacterPanel({
       name: player.character_name ?? undefined,
       archetypeTitle: sheetMeta.archetypeTitle,
       characterClass: player.character_class ?? undefined,
-      characterRace: app?.lineage
-        ? lineageToCharacterRace(app.lineage)
-        : (player.character_race ?? undefined),
+      characterRace: player.character_race
+        ?? (app?.lineage ? lineageToCharacterRace(app.lineage) : undefined),
       hair: sheetMeta.hair,
       eyes: sheetMeta.eyes,
       skinTone: sheetMeta.skinTone,
