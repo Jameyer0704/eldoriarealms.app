@@ -31,7 +31,8 @@ import {
   parsePartyGate,
 } from "@/lib/game/party-gate"
 import { recoverDmOutput } from "@/lib/game/dm-output"
-import { voidFailedDmTurn } from "@/lib/game/dm-turn-void"
+import { clearFailedAttemptForRetry, discardUnansweredPlayerAction, voidFailedDmTurn } from "@/lib/game/dm-turn-void"
+import { narrationProviderOptions } from "@/lib/ai/openrouter-reasoning"
 import { checkAiQuota, recordAiCall, spendCredits, updateAiCallCost } from "@/lib/billing/quota"
 import {
   evaluateSpendBreaker,
@@ -590,9 +591,6 @@ async function prepareNarrationContentForSession(input: {
   })
 }
 
-const DM_TURN_ERROR_MESSAGE =
-  "⚠️ The Dungeon Master is momentarily unavailable. Your action was not spent — try again."
-
 async function callDungeonMasterAI(
   session_id: string,
   player_id: string,
@@ -838,7 +836,10 @@ Continue with the direct consequence of the player's words or action. Use only t
           ...(world ? { maxRetries: 0 } : {}),
           temperature: isTrustedDiceResult ? 0.45 : 0.7,
           abortSignal: AbortSignal.timeout(isOpeningBeat ? 18_000 : 22_000),
-          providerOptions: route.provider === "xai" ? textProviderOptions(route.modelName) : undefined,
+          providerOptions: narrationProviderOptions(
+            route,
+            route.provider === "xai" ? textProviderOptions(route.modelName) : undefined,
+          ),
         })
         const visible = createVisibleNarrationFilter()
         let streamed = ""
@@ -1364,6 +1365,8 @@ async function processPlayerAction(
   })
 
   if (!isDiceResult) {
+    // A retry of a turn that failed earlier replaces the failed attempt.
+    await clearFailedAttemptForRetry(session_id, player.id)
     await addGameEvent(session_id, "player_action", `**${player.character_name}:** ${actionForDm}`, player.id)
   }
 
@@ -1404,22 +1407,17 @@ async function processPlayerAction(
         creditRefund: creditSpentThisTurn,
         billedUserId,
       })
+      // A failed DM turn is never written to the story log. The stream sends an
+      // error code and the client shows a transient retry notice instead.
       if (!voided) {
-        await addGameEvent(
-          session_id,
-          "system",
-          unconfigured
-            ? "The Dungeon Master isn't connected yet. Set XAI_API_KEY and restart the server, then try your action again."
-            : DM_TURN_ERROR_MESSAGE,
-        )
+        await discardUnansweredPlayerAction(session_id, player.id)
       }
-    } else if (unconfigured) {
-      await addGameEvent(
-        session_id,
-        "system",
-        "The Dungeon Master isn't connected yet. Set XAI_API_KEY and restart the server, then try your action again.",
-      )
     }
+    logger.warn("dm_turn_failed_not_logged", {
+      sessionId: session_id,
+      unconfigured,
+      diceFollowUp: isDiceResult,
+    })
     revalidatePath(`/game/${session_id}`, "page")
     throw new Error(unconfigured ? AI_NOT_CONFIGURED : "DM_UNAVAILABLE")
   }
@@ -1494,7 +1492,7 @@ async function processPlayerAction(
         estimatedCostMicrocents: 0,
       })
     }
-    await voidFailedDmTurn({
+    const voided = await voidFailedDmTurn({
       sessionId: session_id,
       playerId: player.id,
       turnStamp,
@@ -1502,6 +1500,9 @@ async function processPlayerAction(
       creditRefund: creditSpentThisTurn,
       billedUserId,
     })
+    if (!voided) {
+      await discardUnansweredPlayerAction(session_id, player.id)
+    }
     revalidatePath(`/game/${session_id}`, "page")
     throw new Error("DM_UNAVAILABLE")
   }
