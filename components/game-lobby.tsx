@@ -8,6 +8,7 @@ import { IosInstallPrompt } from "@/components/pwa/ios-install-prompt"
 import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { LandingHero, landingTitleMotionClass } from "@/components/landing/landing-hero"
+import { landingBody, landingDisplay } from "@/components/landing/landing-fonts"
 import { DailyStreakChip } from "@/components/landing/daily-streak-chip"
 import { CliffhangerContinueCard } from "@/components/landing/cliffhanger-continue-card"
 import landingMobile from "@/components/landing/landing-mobile.module.css"
@@ -25,6 +26,7 @@ import { AccountMenu } from "@/components/auth/account-menu"
 import { ContentWarning } from "@/components/content-warning"
 import { Onboarding } from "@/components/onboarding"
 import { coachStorageKey } from "@/lib/game/coach-marks"
+import { guestTurnCountLabel } from "@/lib/billing/guest-turn-cap"
 import { FREE_DAILY_AI_TURNS, type LobbyPlanTeaserRow } from "@/lib/billing/plans"
 import { ArrowRight, ChevronDown, Users, LogIn, Plus, BookOpen } from "lucide-react"
 import { LobbyPricingTeaser } from "@/components/marketing/lobby-pricing-teaser"
@@ -227,10 +229,14 @@ export function GameLobby({
   // The illustrated cover has portrait and landscape fallbacks for older browsers.
   const heroAlt = "Lantern light over the harbor — Eldoria title art."
   const guestHeroMotion = landingTitleMotionClass(reducedMotion)
-  const coverClass = `${styles.cover}${!signedIn && !active ? ` ${landingMobile.playFirstCover}` : ""}`
+  const showcaseLanding = !signedIn && !active
+  const coverClass = `${styles.cover}${showcaseLanding ? ` ${landingMobile.playFirstCover} ${styles.showcase}` : ""}`
 
   return (
-    <div className={styles.page} data-eldoria-lobby={signedIn ? "signed-in" : undefined}>
+    <div
+      className={`${styles.page}${showcaseLanding ? ` ${landingDisplay.variable} ${landingBody.variable}` : ""}`}
+      data-eldoria-lobby={signedIn ? "signed-in" : undefined}
+    >
       <header className={coverClass}>
         {signedIn ? (
           <div className={styles.plate} aria-hidden="true">
@@ -483,7 +489,7 @@ export function GameLobby({
           </div>
           {!active && !signedIn && (
             <p className={styles.fine}>
-              Guests get 4 turns after a quick 13+ confirmation. A free account gets {FREE_DAILY_AI_TURNS} turns a day and keeps the tale.
+              Guests get {guestTurnCountLabel()} after a quick 13+ confirmation. A free account gets {FREE_DAILY_AI_TURNS} turns a day and keeps the tale.
             </p>
           )}
           {!taleSheetOpen && failureNotice}

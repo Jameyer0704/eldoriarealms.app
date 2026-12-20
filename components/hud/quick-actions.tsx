@@ -17,6 +17,10 @@ import {
 } from "lucide-react"
 import { buttonVariants } from "@/components/ui/button"
 import type { VariantProps } from "class-variance-authority"
+import {
+  COMBAT_QUICK_ACTIONS,
+  EXPLORATION_QUICK_ACTIONS,
+} from "@/lib/game/quick-actions"
 
 type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>["variant"]>
 
@@ -27,63 +31,21 @@ interface QuickActionsProps {
   className?: string
 }
 
-const EXPLORATION_ACTIONS = [
-  {
-    label: "Look around",
-    action: "I look around and observe my surroundings carefully",
-    icon: Eye,
-  },
-  {
-    label: "Search area",
-    action: "I search the area thoroughly for treasure, items, or anything hidden",
-    icon: Search,
-  },
-  {
-    label: "Talk",
-    action: "I approach the nearest person and strike up a conversation",
-    icon: MessageSquare,
-  },
-  {
-    label: "Rest",
-    action: "I take a short rest to recover strength",
-    icon: Coffee,
-  },
-  {
-    label: "Advance",
-    action: "I move forward cautiously, staying alert for danger",
-    icon: ArrowRight,
-  },
-]
+const EXPLORATION_ICONS = {
+  look: Eye,
+  search: Search,
+  talk: MessageSquare,
+  rest: Coffee,
+  advance: ArrowRight,
+} as const
 
-const COMBAT_ACTIONS = [
-  {
-    label: "Attack!",
-    action: "I attack the nearest enemy with my weapon!",
-    icon: Swords,
-    variant: "destructive" as const,
-  },
-  {
-    label: "Defend",
-    action: "I take a defensive stance to reduce incoming damage",
-    icon: Shield,
-  },
-  {
-    label: "Dodge",
-    action: "I use my action to dodge, making attack rolls against me have disadvantage",
-    icon: Wind,
-  },
-  {
-    label: "Heal",
-    action: "I drink a healing potion to restore hit points",
-    icon: FlaskRound,
-    variant: "secondary" as const,
-  },
-  {
-    label: "Flee!",
-    action: "I disengage and attempt to flee from combat!",
-    icon: LogOut,
-  },
-]
+const COMBAT_ICONS = {
+  attack: Swords,
+  defend: Shield,
+  dodge: Wind,
+  heal: FlaskRound,
+  flee: LogOut,
+} as const
 
 export function QuickActions({
   onAction,
@@ -91,7 +53,16 @@ export function QuickActions({
   inCombat = false,
   className,
 }: QuickActionsProps) {
-  const actions = inCombat ? COMBAT_ACTIONS : EXPLORATION_ACTIONS
+  const actions = inCombat
+    ? COMBAT_QUICK_ACTIONS.map((action) => ({
+        ...action,
+        icon: COMBAT_ICONS[action.id as keyof typeof COMBAT_ICONS],
+        variant: action.id === "attack" ? ("destructive" as const) : action.id === "heal" ? ("secondary" as const) : undefined,
+      }))
+    : EXPLORATION_QUICK_ACTIONS.map((action) => ({
+        ...action,
+        icon: EXPLORATION_ICONS[action.id as keyof typeof EXPLORATION_ICONS],
+      }))
 
   return (
     <div className={cn("space-y-1.5", className)}>
@@ -120,7 +91,7 @@ export function QuickActions({
                 key={action.label}
                 variant={variant}
                 size="sm"
-                onClick={() => onAction(action.action)}
+                onClick={() => onAction(action.phrase)}
                 disabled={isLoading}
                 className={cn(
                   "shrink-0 min-h-11 h-11 text-xs gap-1.5 px-3 min-w-[80px]",
