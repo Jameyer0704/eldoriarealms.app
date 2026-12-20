@@ -15,6 +15,7 @@ describe("explore stage markup", () => {
     expect(css).toMatch(/prefers-reduced-motion/)
 
     const stage = read("components/explore/explore-stage.tsx")
+    expect(stage).not.toMatch(/placeholder/i)
     expect(stage).toMatch(/ExploreStage/)
     expect(stage).toMatch(/ExploreAvatar/)
     expect(stage).toMatch(/Explore\s*\/\s*Read|Explore[\s\S]*Read/)

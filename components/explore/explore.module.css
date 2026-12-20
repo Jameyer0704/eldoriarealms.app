@@ -60,6 +60,29 @@
   touch-action: manipulation;
 }
 
+.scenePlace {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-transform: capitalize;
+  color: #ffe6ad;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 639px) {
+  .exploreStage {
+    flex: 1 1 auto;
+    min-height: min(42dvh, 22rem);
+  }
+  .sceneBand {
+    flex: 1 1 auto;
+    min-height: min(36dvh, 18rem);
+  }
+}
+
 /* Only the artwork pans. Keep controls and scrollable panels in viewport coordinates. */
 .plateViewport {
   position: absolute;
@@ -73,12 +96,12 @@
 .plateInner {
   position: relative;
   height: 100%;
-  pointer-events: none;
 }
 
 .plateStack {
   position: absolute;
   inset: 0;
+  pointer-events: none;
 }
 
 .sceneSkeleton {

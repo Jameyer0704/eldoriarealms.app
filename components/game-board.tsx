@@ -1881,6 +1881,7 @@ export function GameBoard({
             className={play.exploreStage}
             sessionId={initialSession.id}
             scene={exploreScene}
+            scenesByLocationId={exploreScenesByLocationId}
             storyMemory={readerMemory as Record<string, unknown> | null}
             harborLook={character?.harborLook}
             ancestry={character?.appearance?.lineage}
