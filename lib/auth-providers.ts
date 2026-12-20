@@ -1,6 +1,7 @@
 import "server-only"
 import type { BetterAuthOptions } from "better-auth"
 import type { SocialProviderAvailability } from "@/lib/auth-return-path"
+import { configuredPublicAppOrigin } from "@/lib/auth/auth-email-url"
 
 export type { SocialProviderAvailability }
 
@@ -67,6 +68,7 @@ function pushHttpsHost(origins: Set<string>, host: string | undefined) {
  */
 export function buildBetterAuthTrustedOrigins(): string[] {
   const origins = new Set<string>()
+  pushOrigin(origins, configuredPublicAppOrigin())
   for (const key of ["BETTER_AUTH_URL", "NEXT_PUBLIC_APP_URL"] as const) {
     pushOrigin(origins, envTrim(key))
   }
