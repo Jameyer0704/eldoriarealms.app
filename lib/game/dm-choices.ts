@@ -163,7 +163,7 @@ export function ensurePlayableChoices(
   opts?: { narration?: string; rollPending?: boolean },
 ): string[] {
   if (opts?.rollPending) return []
-  let out = ensureDistinctChoices(choices)
+  const out = ensureDistinctChoices(choices)
   if (out.length >= 2) return out.slice(0, 4)
 
   const seen = new Set(out.map((c) => c.toLowerCase()))
