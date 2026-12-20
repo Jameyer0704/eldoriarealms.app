@@ -191,10 +191,11 @@ export function RegionMapView({
             {enterNotice ? ` · ${enterNotice}` : ""}
           </p>
           <div className={styles.actions}>
-            {selectionIsCurrent ? (
+            {selectionIsCurrent || canWalk ? (
               <button
                 type="button"
                 className={`${styles.actionButton} ${styles.actionPrimary}`}
+                disabled={!selectionIsCurrent && travelBlocked}
                 onClick={() => {
                   setEnterNotice(`Entering ${selection.name}.`)
                   onEnter?.(selection.id as LocationId)

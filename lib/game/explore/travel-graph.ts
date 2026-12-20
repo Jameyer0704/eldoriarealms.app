@@ -11,6 +11,7 @@ import type {
   TravelTurnCost,
   WorldRegionMapNode,
 } from "@/lib/game/explore/travel-types"
+import { sameLocationId } from "@/lib/game/location-id"
 import { regionIdForGameLocation } from "@/lib/world/regions/location-bridge"
 import { REGION_CATALOG, regionById } from "@/lib/world/regions/catalog"
 import { isRegionUnlocked } from "@/lib/world/regions/gating"
@@ -120,7 +121,7 @@ function nodeState(
   state: ExploreTravelWorldState,
   revealed: ReadonlySet<Exit>,
 ): MapNodeState {
-  if (locId === state.currentLocationId) return "current"
+  if (sameLocationId(locId, state.currentLocationId) || locId === state.currentLocationId) return "current"
   const visits = state.placeVisits.get(locId)?.visits ?? 0
   if (state.discoveredLocationIds.has(locId) || visits > 0) return "discovered"
   if (adjacentDiscovered(locId, state, revealed)) return "rumored"
@@ -148,7 +149,7 @@ export function buildRegionMapModel(
   const revealed = new Set(exits.filter(mapExitVisibility(memory)))
   // An always-open return door must not reveal a secret room from the outside.
   const visible = locs.filter((loc) => {
-    if (loc.id === state.currentLocationId) return true
+    if (sameLocationId(loc.id, state.currentLocationId) || loc.id === state.currentLocationId) return true
     const entrances = exits.filter((exit) => exit.to === loc.id)
     return !entrances.length || entrances.some((exit) => revealed.has(exit))
   })
@@ -280,7 +281,7 @@ export function shortestTravelPath(
   to: LocationId,
   memory: Record<string, unknown> | null,
 ): { path: LocationId[]; costs: TravelTurnCost[] } | null {
-  if (from === to) return { path: [from], costs: [] }
+  if (sameLocationId(from, to) || from === to) return { path: [from], costs: [] }
   const queue: LocationId[] = [from]
   const prev = new Map<LocationId, { from: LocationId; cost: TravelTurnCost }>()
   const seen = new Set<LocationId>([from])

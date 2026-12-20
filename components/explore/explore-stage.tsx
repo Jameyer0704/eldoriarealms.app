@@ -567,7 +567,7 @@ export function ExploreStage({
                   onClick={() => void runHotspotAction(hotspot, verb, "tap")}
                 >
                   <span>{hotspot.label}</span>
-                  <span>{radialActionLabel(verb)}</span>
+                  <span className="whitespace-nowrap">{radialActionLabel(verb)}</span>
                 </button>
               )
             })}

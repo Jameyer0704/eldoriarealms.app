@@ -1,7 +1,7 @@
 "use server"
 
 import { placeLabel } from "@/lib/game/place-label"
-import { harborDoorJourney } from "@/lib/game/harbor-door"
+import { harborDoorAlreadyHere, harborDoorJourney } from "@/lib/game/harbor-door"
 import { exploreActionRequestSchema } from "@/lib/game/explore/action-validate"
 import type { ExploreActionRequest } from "@/lib/game/explore/action-types"
 import { validateExplorePlayerAction } from "@/lib/game/explore/action-validate"
@@ -11,7 +11,7 @@ import { sceneForRenderer } from "@/lib/game/explore/hotspot-overlays"
 import { getExploreSceneByLocationId } from "@/lib/game/explore/load-scenes"
 import { mergeExploreIntoStoryMemory } from "@/lib/game/explore/merge-explore-memory"
 import { commitHarborDoorArrivalInMemory, confirmMapArrivalInMemory } from "@/lib/game/explore/travel-resolve"
-import { resolveLocationId } from "@/lib/game/locations"
+import { locationById, resolveLocationId } from "@/lib/game/locations"
 import { settleAuthoredTurnOnSave } from "@/lib/game/quests/settle-turn"
 import { creditQuestCompletions } from "@/lib/game/quests/completion-credit"
 import { readQuestFlags } from "@/lib/game/quests/progress"
@@ -1130,6 +1130,35 @@ async function crossHarborDoor(sessionId: string, playerId: string, userId: stri
   })
 }
 
+/** Keep the board on the door the hero already occupies, without a DM turn. */
+async function settleHarborDoorHere(sessionId: string, playerId: string, userId: string) {
+  return db.transaction(async (tx: DoorTransaction) => {
+    const [session] = await tx.select().from(gameSessions).where(eq(gameSessions.id, sessionId)).for("update")
+    if (!session || session.status !== "playing" || (session.max_players ?? 1) !== 1) return false
+    const [player] = await tx.select().from(players)
+      .where(and(eq(players.id, playerId), eq(players.session_id, sessionId), eq(players.user_id, userId)))
+      .for("update")
+    if (!player) throw new Error("TRAVEL_NOT_READY")
+    const resolved = resolveLocationId(player.location ?? "")
+    if (!resolved) return false
+    const record = locationById(resolved)
+    const label = placeLabel(record.stop ?? record.name)
+    const conditions = Array.isArray(player.conditions) ? player.conditions : []
+    const meta = characterMetaFromConditions(conditions)
+    const fallback = createEmptyStoryMemory({ pronouns: meta?.pronouns ?? "she/her", loveInterest: meta?.loveInterest ?? "anyone" })
+    const memory = storyMemoryFromDb(session.story_memory, fallback)
+    const next = commitHarborDoorArrivalInMemory(
+      memoryWithoutTurnSnapshot(memory) as unknown as Record<string, unknown>,
+      label,
+    )
+    const now = new Date()
+    await tx.update(players).set({ location: label, updated_at: now }).where(eq(players.id, playerId))
+    await tx.update(gameSessions).set({ story_memory: next, updated_at: now })
+      .where(eq(gameSessions.id, sessionId))
+    return true
+  })
+}
+
 async function processPlayerAction(
   session_id: string,
   action: string,
@@ -1291,6 +1320,14 @@ async function processPlayerAction(
     const doorRate = await checkRateLimit(`harbor-door:${userId}`, { limit: 24, windowSeconds: 60 })
     if (!doorRate.allowed) throw new Error("RATE_LIMITED")
     if (await crossHarborDoor(session_id, player.id, userId, dmAction)) {
+      revalidatePath(`/game/${session_id}`)
+      opts.onNarrationReady?.()
+      return
+    }
+  }
+
+  if (!isDiceResult && (session.max_players ?? 1) === 1 && harborDoorAlreadyHere(dmAction, player.location ?? "")) {
+    if (await settleHarborDoorHere(session_id, player.id, userId)) {
       revalidatePath(`/game/${session_id}`)
       opts.onNarrationReady?.()
       return

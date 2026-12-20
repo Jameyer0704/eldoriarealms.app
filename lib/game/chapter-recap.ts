@@ -170,10 +170,11 @@ export function buildChapterRecap(input: ChapterRecapInput): ChapterRecap {
   const company = companion
     ? companionSentence(companion)
     : "No companion has taken the road with you yet."
+  const chosen = choice && !/[.!?…]$/.test(choice) ? `${choice}.` : choice
   return {
     where: locationLine(input),
     unfinished: (input.memory && questLine(input.memory)) || turningPoint(input),
-    company: choice ? `${company} You last chose: ${choice}.` : company,
+    company: chosen ? `${company} You last chose: ${chosen}` : company,
   }
 }
 

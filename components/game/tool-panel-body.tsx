@@ -14,7 +14,8 @@ import { RegionMapView } from "@/components/explore/map"
 import { readExploreTravelWorldState } from "@/lib/game/explore/travel-resolve"
 import type { RomanceStage } from "@/lib/game/bonds/types"
 import { readWorldClock, timeLabel } from "@/lib/game/world-clock"
-import { locationById } from "@/lib/game/locations"
+import { locationById, resolveLocationId } from "@/lib/game/locations"
+import { sameLocationId } from "@/lib/game/location-id"
 
 type RightPanel = "dice" | "map" | "spellbook" | "inventory"
 
@@ -93,6 +94,30 @@ export function ToolPanelBody({
     roomLocationId != null
       ? `${locationById(roomLocationId).name} · ${timeLabel(clock.time)}`
       : null
+  const travelHarborStop = (placeName: string) => {
+    const destinationId = resolveLocationId(placeName)
+    if (
+      destinationId &&
+      exploreRegionMap &&
+      !travelDisabled &&
+      !sameLocationId(destinationId, exploreRegionMap.currentLocationId)
+    ) {
+      exploreRegionMap.onTravelHere(destinationId)
+      return
+    }
+    onTravel(placeName)
+  }
+  const enterMapPlace = (locationId: LocationId) => {
+    if (
+      exploreRegionMap &&
+      !travelDisabled &&
+      !sameLocationId(locationId, exploreRegionMap.currentLocationId)
+    ) {
+      exploreRegionMap.onTravelHere(locationId)
+      return
+    }
+    onClose()
+  }
 
   return (
     <>
@@ -117,7 +142,7 @@ export function ToolPanelBody({
             ancestry={character?.appearance?.lineage}
             inventory={playerItems}
             blocked={travelDisabled}
-            travel={onTravel}
+            travel={travelHarborStop}
           />
           {exploreRegionMap ? (
             <div className="mt-3">
@@ -130,7 +155,7 @@ export function ToolPanelBody({
                 layout="embedded"
                 selectedId={selectedLocation}
                 onSelectNode={setSelectedLocation}
-                onEnter={onClose}
+                onEnter={enterMapPlace}
                 travelBlocked={travelDisabled}
                 onTravelHere={exploreRegionMap.onTravelHere}
                 onFastTravel={exploreRegionMap.onFastTravel}
