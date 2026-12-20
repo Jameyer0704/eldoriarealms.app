@@ -21,7 +21,11 @@ import { BoardPlayLayout } from "@/components/game/board-play-layout"
 import { BoardToolPanels } from "@/components/game/board-tool-panels"
 import { WorldCanvas } from "@/components/game/world-canvas"
 import { ExploreBoardMount } from "@/components/explore/explore-board-mount"
+import { WorldView2D } from "@/components/world2d/world-view-2d"
 import { resolveExploreBoardLocationId } from "@/lib/game/explore/board-location"
+import { isWorld2dSliceRegion } from "@/lib/world2d/region-slice"
+import { regionMapUrl } from "@/lib/world2d/tile-manifest"
+import { regionIdForGameLocation } from "@/lib/world/regions/location-bridge"
 import type { ExploreScene } from "@/lib/game/explore/schema"
 import type { ExploreActionRequest } from "@/lib/game/explore/action-types"
 import { buildMapTravelExploreRequest } from "@/lib/game/explore/map-travel-action"
@@ -1522,6 +1526,11 @@ export function GameBoard({
     [readerMemory, currentLocation],
   )
   const exploreScene = exploreLocationId ? exploreScenesByLocationId?.[exploreLocationId] : undefined
+  const world2dRegionId = useMemo(() => {
+    if (!exploreLocationId) return null
+    const rid = regionIdForGameLocation(exploreLocationId)
+    return isWorld2dSliceRegion(rid) ? rid : null
+  }, [exploreLocationId])
   const missingScenes = exploreScenesByLocationId &&
     LOCATIONS.some(({ id }) => !exploreScenesByLocationId[id])
 
@@ -1579,6 +1588,8 @@ export function GameBoard({
   const prize = scene.loot ? inventory.find(item => item.player_id === currentPlayer.id &&
     item.quantity > 0 && scene.loot?.includes(item.item_name))?.item_name : undefined
   const canvas = !isInitializing && (hasOpeningNarration || harbor) && (!scene.enemy || scene.enemy.current_hp <= 0) && position
+  const hasWorld2dMap = Boolean(world2dRegionId && regionMapUrl(world2dRegionId))
+  const useWorld2D = Boolean(canvas && world2dRegionId && exploreScene && hasWorld2dMap)
   const sceneCompanion = scene.companion ?? openingPage?.companion ?? (!hasOpeningNarration && harbor ?
     scene.place === "tavern" ? "Miri" : scene.place === "tower" ? "Orren Vale" :
       harbor.step === 0 ? "Ysra Venn" : harbor.ally.name : undefined)
@@ -1665,7 +1676,7 @@ export function GameBoard({
     [handleSelectPanel],
   )
 
-  const worldViewport =
+  const exploreBoardMount =
     canvas && exploreScene ? (
       <ExploreBoardMount
         key={exploreScene.locationId}
@@ -1681,7 +1692,31 @@ export function GameBoard({
         persistProgress={!devThreadFixture}
         onSubmitExploreTurn={submitExploreTurn}
       />
-    ) : canvas ? (
+    ) : null
+
+  const world2dView =
+    useWorld2D && exploreScene && world2dRegionId ? (
+      <WorldView2D
+        key={world2dRegionId}
+        className="h-full w-full"
+        sessionId={initialSession.id}
+        regionId={world2dRegionId}
+        scene={exploreScene}
+        exploreScenesByLocationId={exploreScenesByLocationId ?? {}}
+        storyMemory={readerMemory as Record<string, unknown> | null}
+        harborLook={character?.harborLook}
+        ancestry={character?.appearance?.lineage}
+        allowMature={initialSession.content_mode === "mature" && nsfwMode}
+        disabled={isSending || isWaitingForRoll || muted || reading}
+        persistProgress={!devThreadFixture}
+        onSubmitExploreTurn={submitExploreTurn}
+        fallback={exploreBoardMount}
+      />
+    ) : undefined
+
+  const worldViewport =
+    exploreBoardMount ??
+    (canvas ? (
       <WorldCanvas
         area={canvas.area}
         id={canvas.id}
@@ -1698,7 +1733,7 @@ export function GameBoard({
         travel={travelOnCanvas}
         speak={(name) => draftCourt(`${name}, `)}
       />
-    ) : null
+    ) : null)
 
   const narrationPeekLabel =
     streamingNarration ? "DM is narrating…" : turnBusy ? "Waiting for DM…" : "Story"
@@ -2040,6 +2075,7 @@ export function GameBoard({
         {canvas && worldViewport ? (
           <PlayWorldStage
             world={worldViewport}
+            worldView={world2dView}
             chrome={
               <PlayNarrationSheet
                 expanded={reading}

@@ -1,0 +1,177 @@
+{
+  "columns": 8,
+  "image": "terrain.png",
+  "imageheight": 320,
+  "imagewidth": 512,
+  "margin": 0,
+  "name": "terrain",
+  "spacing": 0,
+  "tilecount": 40,
+  "tiledversion": "1.11.0",
+  "tileheight": 64,
+  "tilewidth": 64,
+  "type": "tileset",
+  "version": "1.10",
+  "tiles": [
+    {
+      "id": 0,
+      "type": "grass"
+    },
+    {
+      "id": 1,
+      "type": "grass_alt"
+    },
+    {
+      "id": 2,
+      "type": "dirt"
+    },
+    {
+      "id": 3,
+      "type": "stone_cobble"
+    },
+    {
+      "id": 4,
+      "type": "sand"
+    },
+    {
+      "id": 5,
+      "type": "gravel_garden"
+    },
+    {
+      "id": 6,
+      "type": "quay_plank_h"
+    },
+    {
+      "id": 7,
+      "type": "quay_plank_v"
+    },
+    {
+      "id": 8,
+      "type": "grass_dirt_n"
+    },
+    {
+      "id": 9,
+      "type": "grass_dirt_s"
+    },
+    {
+      "id": 10,
+      "type": "grass_dirt_e"
+    },
+    {
+      "id": 11,
+      "type": "grass_dirt_w"
+    },
+    {
+      "id": 12,
+      "type": "grass_dirt_nw"
+    },
+    {
+      "id": 13,
+      "type": "grass_dirt_ne"
+    },
+    {
+      "id": 14,
+      "type": "grass_dirt_sw"
+    },
+    {
+      "id": 15,
+      "type": "grass_dirt_se"
+    },
+    {
+      "id": 16,
+      "type": "grass_stone_n"
+    },
+    {
+      "id": 17,
+      "type": "grass_stone_s"
+    },
+    {
+      "id": 18,
+      "type": "grass_stone_e"
+    },
+    {
+      "id": 19,
+      "type": "grass_stone_w"
+    },
+    {
+      "id": 20,
+      "type": "grass_stone_nw"
+    },
+    {
+      "id": 21,
+      "type": "grass_stone_ne"
+    },
+    {
+      "id": 22,
+      "type": "grass_stone_sw"
+    },
+    {
+      "id": 23,
+      "type": "grass_stone_se"
+    },
+    {
+      "id": 24,
+      "type": "path_dirt_h"
+    },
+    {
+      "id": 25,
+      "type": "path_dirt_v"
+    },
+    {
+      "id": 26,
+      "type": "path_dirt_ne"
+    },
+    {
+      "id": 27,
+      "type": "path_dirt_nw"
+    },
+    {
+      "id": 28,
+      "type": "path_dirt_se"
+    },
+    {
+      "id": 29,
+      "type": "path_dirt_sw"
+    },
+    {
+      "id": 30,
+      "type": "path_dirt_cross"
+    },
+    {
+      "id": 31,
+      "type": "stone_to_plank_s"
+    },
+    {
+      "id": 32,
+      "type": "grass_var3"
+    },
+    {
+      "id": 33,
+      "type": "stone_cobble_var2"
+    },
+    {
+      "id": 34,
+      "type": "stone_cobble_var3"
+    },
+    {
+      "id": 35,
+      "type": "quay_plank_var2"
+    },
+    {
+      "id": 36,
+      "type": "quay_plank_var3"
+    },
+    {
+      "id": 37,
+      "type": "dirt_var2"
+    },
+    {
+      "id": 38,
+      "type": "sand_wet"
+    },
+    {
+      "id": 39,
+      "type": "stone_to_plank_n"
+    }
+  ]
+}

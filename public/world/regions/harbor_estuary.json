@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "regionId": "harbor_estuary",
+  "tileSize": 32,
+  "width": 96,
+  "height": 54,
+  "hubLocationId": "loc-harbor-docks",
+  "chunks": [{ "locationId": "loc-harbor-docks", "chunkX": 1, "chunkY": 1 }],
+  "spawns": {
+    "default": { "tileX": 45, "tileY": 29 },
+    "from:loc-rivervale": { "tileX": 42, "tileY": 32 }
+  },
+  "warps": [
+    {
+      "id": "warp-harbor-rivervale",
+      "tileX": 42,
+      "tileY": 32,
+      "toRegionId": "rivervale",
+      "toSpawnKey": "from:loc-harbor-docks",
+      "turns": 1,
+      "label": "Sail upriver to Rivervale",
+      "travelToLocationId": "loc-lantern-bridge"
+    }
+  ],
+  "hotspots": [],
+  "triggers": []
+}

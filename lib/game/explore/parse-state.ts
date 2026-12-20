@@ -3,6 +3,12 @@ export type ExplorePersistedState = {
   shops: Record<string, unknown>
   takenLoot: string[]
   mode: "explore" | "read" | "text"
+  world2d?: {
+    regionId: "harbor_estuary" | "rivervale"
+    tileX: number
+    tileY: number
+    facing?: "down" | "left" | "right" | "up"
+  }
 }
 
 const DEFAULT: ExplorePersistedState = {
@@ -42,5 +48,27 @@ export function parseExploreState(raw: unknown): ExplorePersistedState {
   const mode =
     raw.mode === "read" || raw.mode === "text" || raw.mode === "explore" ? raw.mode : DEFAULT.mode
 
-  return { pos, shops, takenLoot, mode }
+  let world2d: ExplorePersistedState["world2d"]
+  if (isRecord(raw.world2d)) {
+    const w = raw.world2d
+    if (
+      (w.regionId === "harbor_estuary" || w.regionId === "rivervale") &&
+      typeof w.tileX === "number" &&
+      typeof w.tileY === "number"
+    ) {
+      world2d = {
+        regionId: w.regionId,
+        tileX: w.tileX,
+        tileY: w.tileY,
+        ...(w.facing === "down" ||
+        w.facing === "left" ||
+        w.facing === "right" ||
+        w.facing === "up"
+          ? { facing: w.facing }
+          : {}),
+      }
+    }
+  }
+
+  return { pos, shops, takenLoot, mode, ...(world2d ? { world2d } : {}) }
 }

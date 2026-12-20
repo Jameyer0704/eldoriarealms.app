@@ -1,0 +1,49 @@
+import manifest from "@/public/world/manifest.json"
+
+export type WorldTilesetManifest = {
+  pack: string
+  tilesets: Record<string, string>
+}
+
+export type WorldManifest = {
+  schema: number
+  tileSizeLogical: number
+  tileSizeArt: number
+  tilesetPack: string
+  tilesets: Record<string, string>
+  sprites: { player: string; npc: string }
+  regions: Record<string, string>
+  maps: Record<string, string>
+}
+
+const m = manifest as WorldManifest
+
+export function getWorldManifest(): WorldManifest {
+  return m
+}
+
+export function tilesetUrl(name: keyof WorldManifest["tilesets"] | string): string {
+  const path = m.tilesets[name]
+  if (!path) throw new Error(`world_tileset_missing:${name}`)
+  return path
+}
+
+/** PNG sibling of a manifest `.tsj` path (swap water.tsj only in manifest for v1.2). */
+export function tilesetImageUrl(tsjPath: string): string {
+  return tsjPath.replace(/\.tsj$/i, ".png")
+}
+
+export function manifestTilesetEntries(): Array<{ name: string; tsj: string; image: string }> {
+  return Object.entries(m.tilesets).map(([name, tsj]) => ({
+    name,
+    tsj,
+    image: tilesetImageUrl(tsj),
+  }))
+}
+
+/** Optional overlay tile layers (painted when present in a `.tmj`). */
+export const WORLD2D_OVERLAY_LAYERS = ["decals", "shadows_and_decals"] as const
+
+export function regionMapUrl(regionId: string): string | undefined {
+  return m.maps[regionId]
+}

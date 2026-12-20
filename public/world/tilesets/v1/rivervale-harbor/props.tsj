@@ -1,0 +1,145 @@
+{
+  "columns": 8,
+  "image": "props.png",
+  "imageheight": 256,
+  "imagewidth": 512,
+  "margin": 0,
+  "name": "props",
+  "spacing": 0,
+  "tilecount": 32,
+  "tiledversion": "1.11.0",
+  "tileheight": 64,
+  "tilewidth": 64,
+  "type": "tileset",
+  "version": "1.10",
+  "tiles": [
+    {
+      "id": 0,
+      "type": "crate"
+    },
+    {
+      "id": 1,
+      "type": "barrel"
+    },
+    {
+      "id": 2,
+      "type": "lamp_top"
+    },
+    {
+      "id": 3,
+      "type": "lamp_bottom"
+    },
+    {
+      "id": 4,
+      "type": "fence_h"
+    },
+    {
+      "id": 5,
+      "type": "fence_v"
+    },
+    {
+      "id": 6,
+      "type": "fence_post"
+    },
+    {
+      "id": 7,
+      "type": "rope_coil"
+    },
+    {
+      "id": 8,
+      "type": "dock_left"
+    },
+    {
+      "id": 9,
+      "type": "dock_mid"
+    },
+    {
+      "id": 10,
+      "type": "dock_right"
+    },
+    {
+      "id": 11,
+      "type": "piling_cap"
+    },
+    {
+      "id": 12,
+      "type": "boat_left"
+    },
+    {
+      "id": 13,
+      "type": "boat_right"
+    },
+    {
+      "id": 14,
+      "type": "stall_tl"
+    },
+    {
+      "id": 15,
+      "type": "stall_tr"
+    },
+    {
+      "id": 16,
+      "type": "orchard_tree_tl"
+    },
+    {
+      "id": 17,
+      "type": "orchard_tree_tr"
+    },
+    {
+      "id": 18,
+      "type": "pear_tree_tl"
+    },
+    {
+      "id": 19,
+      "type": "pear_tree_tr"
+    },
+    {
+      "id": 20,
+      "type": "stall_bl"
+    },
+    {
+      "id": 21,
+      "type": "stall_br"
+    },
+    {
+      "id": 22,
+      "type": "bush_small"
+    },
+    {
+      "id": 23,
+      "type": "treaty_stone"
+    },
+    {
+      "id": 24,
+      "type": "orchard_tree_bl"
+    },
+    {
+      "id": 25,
+      "type": "orchard_tree_br"
+    },
+    {
+      "id": 26,
+      "type": "pear_tree_bl"
+    },
+    {
+      "id": 27,
+      "type": "pear_tree_br"
+    },
+    {
+      "id": 28,
+      "type": "crate_stack"
+    },
+    {
+      "id": 29,
+      "type": "barrel_pair"
+    },
+    {
+      "id": 30,
+      "type": "signpost"
+    },
+    {
+      "id": 31,
+      "type": "lantern_glow_pool"
+    }
+  ]
+}
