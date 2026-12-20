@@ -57,6 +57,7 @@ import {
   formatModifier,
   STAT_KEYS,
 } from "@/lib/character-creator/ability-scores"
+import { AncestryRaceCard } from "@/components/character-creator/ancestry-race-card"
 import { RaceAbilityBonusLine } from "@/components/character-creator/race-ability-bonus-line"
 import { cn } from "@/lib/utils"
 
@@ -555,21 +556,13 @@ export function AdvancedCharacterFlow({ sessionId, onBackToGuided, onComplete }:
               <FormSection title="Choose your ancestry">
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                   {CHARACTER_RACES.map((race) => (
-                    <button
+                    <AncestryRaceCard
                       key={race}
-                      type="button"
-                      onClick={() => setSelectedRace(race)}
-                      className={cn(
-                        "min-h-11 rounded-xl border p-3 text-left transition-all",
-                        selectedRace === race
-                          ? "border-primary bg-primary/10 ring-2 ring-primary"
-                          : "border-border hover:border-primary/50 hover:bg-muted/50",
-                      )}
-                    >
-                      <div className="text-sm font-semibold">{race}</div>
-                      <RaceAbilityBonusLine race={race} className="mt-0.5 block" />
-                      <div className="line-clamp-2 text-[11px] text-muted-foreground">{RACE_INFO[race]?.description}</div>
-                    </button>
+                      race={race}
+                      description={RACE_INFO[race]?.description}
+                      selected={selectedRace === race}
+                      onSelect={() => setSelectedRace(race)}
+                    />
                   ))}
                 </div>
                 {selectedRace && RACE_INFO[selectedRace] ? (
