@@ -6,6 +6,10 @@ export function sceneFallbackCompositeUrl(spec: SceneSpec): string {
   const plate = eldoriaLocationPlatePath(spec.locationId, spec.timeOfDay)
   const npcs = spec.characters.filter((c) => c.id !== "player").slice(0, 2)
   if (npcs.length === 0) return plate
-  const portraits = npcs.map((c) => eldoriaPortraitPath(c.id, c.mood)).join(",")
+  const portraits = npcs
+    .map((c) => eldoriaPortraitPath(c.id, c.mood))
+    .filter((path) => path.length > 0)
+    .join(",")
+  if (!portraits) return plate
   return `${plate}#portraits=${portraits}`
 }

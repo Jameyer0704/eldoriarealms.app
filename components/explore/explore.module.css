@@ -216,6 +216,16 @@
   display: grid;
   grid-template-columns: repeat(3, 44px);
   gap: 4px;
+  z-index: 4;
+}
+
+.dpad[data-visible="false"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.dpad[data-visible="false"] .dpadButton {
+  pointer-events: none;
 }
 
 .dpadButton {
@@ -247,8 +257,7 @@
 }
 
 .readPanel {
-  position: absolute;
-  inset: 0;
+  position: relative;
   overflow-y: auto;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
@@ -275,6 +284,32 @@
 .readPanel svg {
   flex: none;
   color: #f4bf76;
+}
+
+.sceneBand[data-read="true"] {
+  flex: 0 0 0;
+  min-height: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.exploreStage[data-view-mode="read"] .readPanel {
+  flex: 1 1 auto;
+  min-height: 8rem;
+}
+
+@media (max-width: 767px) {
+  .exploreStage[data-view-mode="read"] {
+    min-height: 0;
+    height: 100%;
+    padding-bottom: 4.5rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  .exploreStage {
+    padding-right: min(28rem, 42vw);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

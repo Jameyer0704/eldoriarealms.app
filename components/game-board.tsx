@@ -1927,8 +1927,12 @@ export function GameBoard({
         harborLook={character?.harborLook}
         ancestry={character?.appearance?.lineage}
         allowMature={initialSession.content_mode === "mature" && nsfwMode}
-        disabled={isSending || isWaitingForRoll || muted || reading}
+        disabled={isSending || isWaitingForRoll || muted}
         persistProgress={!devThreadFixture}
+        playerGold={currentPlayer.gold}
+        onViewModeChange={(mode) => {
+          if (mode === "read") setReading(false)
+        }}
         onSubmitExploreTurn={submitExploreTurn}
       />
     ) : null
@@ -1946,7 +1950,7 @@ export function GameBoard({
         harborLook={character?.harborLook}
         ancestry={character?.appearance?.lineage}
         allowMature={initialSession.content_mode === "mature" && nsfwMode}
-        disabled={isSending || isWaitingForRoll || muted || reading}
+        disabled={isSending || isWaitingForRoll || muted}
         persistProgress={!devThreadFixture}
         onSubmitExploreTurn={submitExploreTurn}
         fallback={exploreBoardMount}
@@ -2752,6 +2756,25 @@ export function GameBoard({
           <DrawerDescription className="sr-only">
             Open Story for your journal, Items for keepsakes, or Bonds for companions.
           </DrawerDescription>
+          <div className="flex items-center justify-between gap-2 px-3 pt-2 shrink-0">
+            <button
+              type="button"
+              className="min-h-11 px-2 text-sm font-medium text-primary"
+              onClick={() => setMobileDrawerOpen(false)}
+            >
+              Back to play
+            </button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="min-h-11 min-w-11 size-11"
+              aria-label="Close menu"
+              onClick={() => setMobileDrawerOpen(false)}
+            >
+              <X className="size-4" />
+            </Button>
+          </div>
           <MobileDrawerContent
             mobileDrawerTab={mobileDrawerTab}
             storyMemory={readerMemory}
@@ -2832,7 +2855,8 @@ export function GameBoard({
                 {rightPanelContent === "spellbook" && "Spellbook"}
               </span>
             </div>
-            <Button variant="ghost" size="icon" onClick={() => setRightPanelContent(null)} className="min-h-11 min-w-11 size-11" aria-label="Close panel">
+            <Button variant="ghost" onClick={() => setRightPanelContent(null)} className="min-h-11 min-w-11 gap-1 px-2" aria-label="Close panel">
+              <span className="text-sm">Back to play</span>
               <X className="size-4" />
             </Button>
           </div>

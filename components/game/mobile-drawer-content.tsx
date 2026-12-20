@@ -194,7 +194,6 @@ export function MobileDrawerContent({
           <CompanionCodex memory={storyMemory} onSpeak={onSpeakCompanion} />
         </TabsContent>
         <TabsContent value="inventory" className="m-0 p-3 space-y-3">
-          <KeepsakesPanel conditions={currentPlayer.conditions} />
           <InventoryPanel
             items={inventory}
             gold={currentPlayer.gold}
@@ -203,6 +202,7 @@ export function MobileDrawerContent({
             onUseItem={onUseItem}
             onDropItem={onDropItem}
           />
+          <KeepsakesPanel conditions={currentPlayer.conditions} />
         </TabsContent>
         <TabsContent value="party" className="m-0 p-3 space-y-3 overflow-x-hidden">
           {allPlayers.length > 1 && (

@@ -1,3 +1,5 @@
+import { isBlockedSpeakerName } from "@/lib/game/speaker-guard"
+
 /** Static Eldoria location plates and NPC portrait paths (committed WebP under public/images/eldoria). */
 
 export type TimeOfDay = "dawn" | "morning" | "afternoon" | "dusk" | "night"
@@ -147,6 +149,7 @@ export function eldoriaPortraitPath(
   mood: PortraitMood = "neutral",
 ): string {
   const slug = portraitSlugForNpc(npcSlug)
+  if (isBlockedSpeakerName(npcSlug) || isBlockedSpeakerName(slug)) return ""
   return `/images/eldoria/portraits/portrait-${slug}-${mood}.webp`
 }
 

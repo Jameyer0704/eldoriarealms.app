@@ -9,8 +9,18 @@ const SHORT_SPEECH_TAG =
 const NAMED_SPEECH_TAG =
   /^"([^"]+)"\s*,?\s*([A-Za-z][A-Za-z\s.'-]{0,30}?)\s+(says|said|asks|asked|whispers|whispered|murmurs|murmured|replies|replied|shouts|shouted)\s*\.?\s*$/i
 
+const STRAY_PRONOUN_LINE = /^(?:she|he|they|it)$/i
+
+/** Drop lines that are only a pronoun token. Sentences that use the pronoun stay. */
+export function stripStrayPronounTokens(narration: string): string {
+  return narration
+    .split("\n")
+    .filter((line) => !STRAY_PRONOUN_LINE.test(line.trim()))
+    .join("\n")
+}
+
 export function parseStoryBeat(narration: string): StoryBlock[] {
-  const stripped = narration.replace(CHOICES_TAIL, "").trim()
+  const stripped = stripStrayPronounTokens(narration.replace(CHOICES_TAIL, "")).trim()
   const rawBlocks = stripped
     .split(/\n{2,}/)
     .map((block) => block.trim())

@@ -1,6 +1,7 @@
 import { quoteShareState } from "@/lib/game/quote-share"
 import { parseRollRequest } from "@/lib/game/roll-request"
 import { PLAYABLE_FALLBACK_PHRASES, expandQuickAction } from "@/lib/game/quick-actions"
+import { stripStrayPronounTokens } from "@/lib/game/story-text/parse-beat"
 
 const CHOICE_BLOCK = /\[CHOICES\]\s*([\s\S]*)$/i
 const STAKE_PREFIX = /^\s*(risk|heart|wit)\s*:\s*(.*)$/i
@@ -166,7 +167,7 @@ export function playableNarration(message: string) {
   const cleaned = splitChoicesFromDmText(saved.narration)
   const stored = withoutPronounTalk(ensureDistinctChoices(saved.choices))
   const parsed = withoutPronounTalk(cleaned.choices.length ? cleaned.choices : stored)
-  const narration = stripInlineChoiceProse(cleaned.narration, parsed.length > 0)
+  const narration = stripStrayPronounTokens(stripInlineChoiceProse(cleaned.narration, parsed.length > 0))
   if (parseRollRequest(narration) || parseRollRequest(saved.narration)) {
     return { narration, choices: [] as string[] }
   }
