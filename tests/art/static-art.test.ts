@@ -35,6 +35,6 @@ describe("static library art", () => {
     const art = await readStaticArtForKey("moment.opening_inn")
     expect(art?.path).toBe(LIBRARY_ART_PLACEHOLDER_PATH)
     expect(art?.bytes.byteLength).toBeGreaterThan(0)
-    expect(art?.contentType).toBe("image/png")
+    expect(art?.contentType).toBe("image/webp")
   })
 })
