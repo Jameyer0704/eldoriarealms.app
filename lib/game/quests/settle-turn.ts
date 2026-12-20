@@ -20,12 +20,55 @@ export interface SettleAuthoredTurnInput {
   timeOfDay?: string
 }
 
+function settleLocationId(memory: StoryMemory, locationId: string): string {
+  const where = memory.scene?.where ?? ""
+  const rivervaleStart = memory.quests?.some((quest) => quest.id === "main_hollow_crown")
+  const harborFallback =
+    !locationId || locationId === "loc_harbor_docks" || locationId === "loc-harbor-docks"
+  if (rivervaleStart && /rivervale/i.test(where) && harborFallback) {
+    return "loc_rivervale_quays"
+  }
+  return locationId
+}
+
+function personTrusted(person: {
+  trust?: number
+  affection?: number
+  spokeRecently?: boolean
+  recruited?: boolean
+}): boolean {
+  const trust = person.trust ?? 0
+  const affection = person.affection ?? 0
+  if (person.recruited) return true
+  if (trust >= 3 || affection >= 3) return true
+  return Boolean(person.spokeRecently && (trust >= 2 || affection >= 2))
+}
+
+/** Advance the seeded Rivervale main quest from facts and trust already on the save. */
+export function settleHollowCrownObjectives(memory: StoryMemory): StoryMemory {
+  const facts = [...(memory.facts ?? []), ...(memory.secrets ?? [])].join(" ").toLowerCase()
+  const learnedWhyNamesVanish =
+    /names?/.test(facts) && /(vanish|fad|forget|eras|hollow crown)/.test(facts)
+  const earnedTrust = [...(memory.npcs ?? []), ...(memory.companions ?? [])].some(personTrusted)
+  const quests = (memory.quests ?? []).map((quest) => {
+    if (quest.id !== "main_hollow_crown" || quest.status !== "active") return quest
+    const objectives = quest.objectives.map((objective) => {
+      if (objective.done) return objective
+      if (objective.id === "arrive" && learnedWhyNamesVanish) return { ...objective, done: true }
+      if (objective.id === "ally" && earnedTrust) return { ...objective, done: true }
+      return objective
+    })
+    return { ...quest, objectives }
+  })
+  return { ...memory, quests }
+}
+
 /** Settle authored quest progress and reward keys onto the existing save JSON. */
 export function settleAuthoredTurnOnSave(memory: StoryMemory, input: SettleAuthoredTurnInput) {
   const pack = loadQuestPack()
   const turn: AuthoredTurn = {
     memory,
-    locationId: input.locationId,
+    locationId: settleLocationId(memory, input.locationId),
     turn: input.turn,
     presentNpcIds: input.presentNpcIds,
     storyItemIds: input.storyItemIds,
@@ -38,5 +81,9 @@ export function settleAuthoredTurnOnSave(memory: StoryMemory, input: SettleAutho
     roomId: input.roomId,
     timeOfDay: input.timeOfDay ?? memory.scene?.timeOfDay,
   }
-  return resolveAuthoredTurn(turn, pack)
+  const settled = resolveAuthoredTurn(turn, pack)
+  return {
+    ...settled,
+    memory: settleHollowCrownObjectives(settled.memory),
+  }
 }

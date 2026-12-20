@@ -48,17 +48,40 @@ function paths(memory: StoryMemory, quests: JournalQuest[]) {
       reward: typeof pinnedQuest.reward === "string" ? pinnedQuest.reward.trim() : undefined,
     })
   }
-  for (const quest of quests) {
-    if (pinned && pinned.id === quest.id) continue
+  const seen = new Set(result.map((route) => route.id))
+  const addQuest = (quest: {
+    id: string
+    title: string
+    kind: string
+    status: string
+    objectives?: StoryMemoryQuestObjective[]
+    reward?: string
+  }) => {
+    if (seen.has(quest.id)) return
+    if (quest.status !== "active" && quest.status !== "complete") return
+    seen.add(quest.id)
     const source = memory.quests?.find((q) => q.id === quest.id && q.status === quest.status)
     result.push({
       id: quest.id,
       title: quest.title,
       kind: quest.kind === "main" ? "Main quest" : "Side quest",
       complete: quest.status === "complete",
-      objectives: source?.objectives ?? [],
-      reward: typeof source?.reward === "string" ? source.reward.trim() : undefined,
+      objectives: source?.objectives ?? quest.objectives ?? [],
+      reward:
+        typeof source?.reward === "string"
+          ? source.reward.trim()
+          : typeof quest.reward === "string"
+            ? quest.reward.trim()
+            : undefined,
     })
+  }
+  for (const quest of quests) {
+    if (pinned && pinned.id === quest.id) continue
+    addQuest(quest)
+  }
+  for (const quest of memory.quests ?? []) {
+    if (pinned && pinned.id === quest.id) continue
+    addQuest(quest)
   }
   return result.sort((a, b) => Number(a.complete) - Number(b.complete))
 }

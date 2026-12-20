@@ -78,7 +78,7 @@ export function questPromptContext(memory: unknown, budgetChars = 300): string {
     if (line) lines.push(line)
   }
 
-  if (progress.length === 0 && memory && typeof memory === "object") {
+  if (memory && typeof memory === "object") {
     const quests = (memory as { quests?: unknown }).quests
     if (Array.isArray(quests)) {
       for (const row of quests) {

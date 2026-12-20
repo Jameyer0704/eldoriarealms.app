@@ -91,7 +91,7 @@ import { BondChangeNote } from "@/components/bonds/bond-change-note"
 import { MilestoneCard } from "@/components/bonds/milestone-card"
 import { LocationScene } from "@/components/locations/location-scene"
 import { LOCATIONS, locationById, resolveLocationId } from "@/lib/game/locations"
-import { composerDraftBlocksTravel } from "@/lib/game/composer-travel-guard"
+import { composerDraftBlocksTravel, travelBlockMessage } from "@/lib/game/composer-travel-guard"
 import { isStoryAdvancingEventType, pinEligibleD20Roll } from "@/lib/game/d20-banner-pin"
 import type { JournalTabId } from "@/components/journal/journal-tabs"
 import type { RomanceStage } from "@/lib/game/bonds/types"
@@ -1410,6 +1410,12 @@ export function GameBoard({
   )
   const mapBlocked = travelPrefillDisabled || unsentDraftBlocksTravel || streamingNarration !== null ||
     (!!currentTurnPlayerId && currentTurnPlayerId !== currentPlayer.id)
+  const travelBlockedCopy = travelBlockMessage({
+    draft: playerAction,
+    failedDraft: failedAction?.text,
+    pendingRoll: isWaitingForRoll,
+    busy: mapBlocked && !isWaitingForRoll && !unsentDraftBlocksTravel,
+  })
 
   const locationChipDisabled =
     mapBlocked || isSending || streamingNarration !== null || isWaitingForRoll
@@ -2163,6 +2169,7 @@ export function GameBoard({
                   travel={initialSession.max_players === 1 ? prefillComposer : undefined}
                   inventory={inventory.filter((item) => item.player_id === currentPlayer.id)}
                   blocked={mapBlocked}
+                  blockedMessage={travelBlockedCopy}
                   location={scene.location}
                   timeOfDay={
                     storyMemory
@@ -2500,6 +2507,7 @@ export function GameBoard({
             discoveredLocations={discoveredLocations}
             onPrefillTravel={prefillComposer}
             travelDisabled={mapBlocked}
+            travelBlockedMessage={travelBlockedCopy}
             diceMessages={events}
             storyMemory={readerMemory as unknown as Record<string, unknown> | null}
             roomLocationId={roomLocationId}
@@ -2646,6 +2654,7 @@ export function GameBoard({
                 discoveredLocations={discoveredLocations}
                 onPrefillTravel={prefillComposer}
                 travelDisabled={mapBlocked}
+                travelBlockedMessage={travelBlockedCopy}
                 diceMessages={events}
                 storyMemory={readerMemory as unknown as Record<string, unknown> | null}
                 roomLocationId={roomLocationId}

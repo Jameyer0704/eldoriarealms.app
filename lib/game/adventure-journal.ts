@@ -332,29 +332,30 @@ export function buildQuestJournalView(memory: StoryMemory | null | undefined): Q
     })
   }
 
-  if (cards.length === 0) {
-    for (const quest of memory?.quests ?? []) {
-      if (quest.status !== "active" && quest.status !== "complete") continue
-      const steps: QuestJournalStepView[] = (quest.objectives ?? []).map((objective) => ({
-        id: objective.id,
-        journalText: objective.text,
-        state: objective.done ? "done" : "pending",
-      }))
-      const open = steps.find((step) => step.state !== "done")
-      if (open) open.state = "now"
-      const kind: QuestKind = quest.kind === "main" ? "main" : "world"
-      cards.push({
-        questId: quest.id,
-        title: quest.title,
-        kind,
-        status: quest.status === "complete" ? "complete" : "active",
-        currentJournalText: open?.journalText ?? quest.objectives?.[0]?.text ?? quest.title,
-        doneCount: steps.filter((step) => step.state === "done").length,
-        totalSteps: steps.length,
-        steps,
-        tracked: pinId === quest.id,
-      })
-    }
+  const seenQuestIds = new Set(cards.map((card) => card.questId))
+  for (const quest of memory?.quests ?? []) {
+    if (quest.status !== "active" && quest.status !== "complete") continue
+    if (seenQuestIds.has(quest.id)) continue
+    const steps: QuestJournalStepView[] = (quest.objectives ?? []).map((objective) => ({
+      id: objective.id,
+      journalText: objective.text,
+      state: objective.done ? "done" : "pending",
+    }))
+    const open = steps.find((step) => step.state !== "done")
+    if (open) open.state = "now"
+    const kind: QuestKind = quest.kind === "main" ? "main" : "world"
+    cards.push({
+      questId: quest.id,
+      title: quest.title,
+      kind,
+      status: quest.status === "complete" ? "complete" : "active",
+      currentJournalText: open?.journalText ?? quest.objectives?.[0]?.text ?? quest.title,
+      doneCount: steps.filter((step) => step.state === "done").length,
+      totalSteps: steps.length,
+      steps,
+      tracked: pinId === quest.id,
+    })
+    seenQuestIds.add(quest.id)
   }
 
   return {

@@ -37,6 +37,7 @@ export interface ToolPanelBodyProps {
   discoveredLocations?: DiscoveredLocation[]
   onPrefillTravel?: (placeName: string) => void
   travelDisabled?: boolean
+  travelBlockedMessage?: string | null
   /** Inventory is offered as a panel on desktop but not in the mobile sheet. */
   includeInventory?: boolean
   diceMessages?: unknown
@@ -76,6 +77,7 @@ export function ToolPanelBody({
   discoveredLocations,
   onPrefillTravel,
   travelDisabled,
+  travelBlockedMessage,
   includeInventory = false,
   diceMessages,
   storyMemory = null,
@@ -142,6 +144,7 @@ export function ToolPanelBody({
             ancestry={character?.appearance?.lineage}
             inventory={playerItems}
             blocked={travelDisabled}
+            blockedMessage={travelBlockedMessage}
             travel={travelHarborStop}
           />
           {exploreRegionMap ? (
@@ -172,6 +175,7 @@ export function ToolPanelBody({
               ancestry={character?.appearance?.lineage}
               inventory={playerItems}
               blocked={travelDisabled}
+              blockedMessage={travelBlockedMessage}
               travel={onTravel}
             />
           </div>

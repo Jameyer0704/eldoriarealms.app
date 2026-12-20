@@ -127,7 +127,7 @@ export function StoryStage({travel, blocked, inventory, exploreBand, ...props}: 
   )
 }
 
-export function TravelGuide({ hero, location, look, ancestry, inventory = [], travel, blocked, part = "all" }: {
+export function TravelGuide({ hero, location, look, ancestry, inventory = [], travel, blocked, blockedMessage, part = "all" }: {
   hero: string
   location: string
   look?: string
@@ -135,6 +135,7 @@ export function TravelGuide({ hero, location, look, ancestry, inventory = [], tr
   inventory?: readonly InventoryItem[]
   travel: (destination: string) => void
   blocked?: boolean
+  blockedMessage?: string | null
   /** Map panel shows destinations first, then the region chart, then the rest. */
   part?: "all" | "destinations" | "details"
 }) {
@@ -143,15 +144,16 @@ export function TravelGuide({ hero, location, look, ancestry, inventory = [], tr
   const [notice, setNotice] = useState<string | null>(null)
   const stop = (["tower", "garden", "quay", "tavern"] as const).find(id => savedPlace(location) === stops[id])
   const carried = inventory.filter(item => item.quantity > 0)
+  const blockedHint = blockedMessage?.trim() || "Travel is paused. Finish the moment you're in."
   const chooseDestination = (destination: string) => {
     if (blocked) {
-      setNotice("Finish your current move or clear your draft to travel.")
+      setNotice(blockedHint)
       return
     }
     setNotice(`Ready to go to ${placeLabel(destination)}. Send the move when you are ready.`)
     travel(destination)
   }
-  const hint = notice ?? (blocked ? "Finish your current move or clear your draft to travel."
+  const hint = notice ?? (blocked ? blockedHint
     : "Choose a destination to prepare your move. Send it when ready.")
   if (part === "destinations") {
     return (

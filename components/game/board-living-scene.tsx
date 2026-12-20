@@ -32,6 +32,7 @@ export interface BoardLivingSceneProps {
   inventory?: readonly InventoryItem[]
   travel?: (location: string) => void
   blocked?: boolean
+  blockedMessage?: string | null
   onBossStance?: (stance: string) => void
 }
 
@@ -46,6 +47,7 @@ export function BoardLivingScene({
   inventory,
   travel,
   blocked,
+  blockedMessage,
   onBossStance,
 }: BoardLivingSceneProps) {
   const [folded, setFolded] = useState(false)
@@ -121,6 +123,7 @@ export function BoardLivingScene({
                 ancestry={ancestry}
                 inventory={inventory}
                 blocked={blocked}
+                blockedMessage={blockedMessage}
                 travel={(name) => {
                   chart.current?.close()
                   travel(name)
