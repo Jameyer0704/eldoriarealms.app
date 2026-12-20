@@ -77,6 +77,35 @@ export function signupRedirect(returnPath: string): string {
   return authSwitchHref("signup", returnPath)
 }
 
+export function parseSocialProvider(
+  raw: string | null | undefined,
+): "google" | "apple" | null {
+  return raw === "google" || raw === "apple" ? raw : null
+}
+
+/** Login OAuth failures land here so first-time users can be sent through signup age. */
+export function buildSocialAuthErrorCallbackURL(
+  returnPath: string,
+  provider: "google" | "apple",
+): string {
+  const next = sanitizeAuthReturnPath(returnPath)
+  const params = new URLSearchParams({ social: provider })
+  if (next !== "/") params.set("next", next)
+  return `/login?${params.toString()}`
+}
+
+export function signupSocialResumeHref(
+  returnPath: string,
+  provider: "google" | "apple",
+): string {
+  const next = sanitizeAuthReturnPath(returnPath)
+  const params = new URLSearchParams({ social: provider })
+  if (next !== "/") params.set("next", next)
+  return `/signup?${params.toString()}`
+}
+
+export const SOCIAL_SIGNUP_AGE_ERROR = "unable_to_create_user"
+
 export function guestContinueHref(returnPath: string): string {
   return authSwitchHref("signup", returnPath)
 }
