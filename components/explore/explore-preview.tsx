@@ -5,7 +5,7 @@ import { requireExploreSceneByLocationId } from "@/lib/game/explore/load-scenes"
 export function ExplorePreview() {
   const scene = sceneForRenderer(requireExploreSceneByLocationId("loc-harbor-docks"))
   return (
-    <main style={{ maxWidth: 480, margin: "0 auto", minHeight: "100dvh" }}>
+    <main className="mx-auto h-dvh max-w-[480px] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
       <ExploreStage scene={scene} timeOfDay="dusk" />
     </main>
   )

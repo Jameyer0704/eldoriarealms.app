@@ -16,6 +16,7 @@ import type { CombatActionResult, ExploreCombatPhase } from "@/lib/game/explore/
 import { hotspotTargetKind } from "@/lib/game/explore/hotspot-target"
 import { parseExploreState, type ExplorePersistedState } from "@/lib/game/explore/parse-state"
 import type { ExploreHotspot, ExploreScene, PlayerAction } from "@/lib/game/explore/schema"
+import type { NormPoint } from "@/lib/game/explore/path"
 import { normToWalkCell } from "@/lib/game/explore/schema"
 import type { RadialActionVerb } from "@/lib/game/explore/radial-actions"
 import { readWorldClock } from "@/lib/game/world-clock"
@@ -32,6 +33,7 @@ export type ExploreBoardMountProps = {
   ancestry?: string
   allowMature: boolean
   disabled?: boolean
+  persistProgress?: boolean
   className?: string
   onSubmitExploreTurn: (payload: ExploreActionRequest, hint: string) => Promise<void>
 }
@@ -44,6 +46,7 @@ export function ExploreBoardMount({
   ancestry,
   allowMature,
   disabled = false,
+  persistProgress = true,
   className,
   onSubmitExploreTurn,
 }: ExploreBoardMountProps) {
@@ -76,22 +79,24 @@ export function ExploreBoardMount({
 
   const schedulePersist = useCallback(
     (patch: Partial<ExplorePersistedState>) => {
+      if (!persistProgress) return
       if (persistTimer.current) clearTimeout(persistTimer.current)
       persistTimer.current = setTimeout(() => {
         void patchExploreState(sessionId, patch).catch(() => undefined)
       }, 400)
     },
-    [sessionId],
+    [persistProgress, sessionId],
   )
 
   const persistCombat = useCallback(
     (next: ExploreCombatPhase | null) => {
+      if (!persistProgress) return
       if (combatTimer.current) clearTimeout(combatTimer.current)
       combatTimer.current = setTimeout(() => {
         void patchExploreCombat(sessionId, next).catch(() => undefined)
       }, 200)
     },
-    [sessionId],
+    [persistProgress, sessionId],
   )
 
   const buildRequest = useCallback(
@@ -136,14 +141,12 @@ export function ExploreBoardMount({
   )
 
   const onArriveAtHotspot = useCallback(
-    (hotspotId: string) => {
-      const avatar = exploreState.pos[scene.locationId] ?? pos
+    (_hotspotId: string, avatar: NormPoint) => {
       schedulePersist({
         pos: { ...exploreState.pos, [scene.locationId]: avatar },
       })
-      void hotspotId
     },
-    [exploreState.pos, pos, scene.locationId, schedulePersist],
+    [exploreState.pos, scene.locationId, schedulePersist],
   )
 
   const runRadialToDm = useCallback(

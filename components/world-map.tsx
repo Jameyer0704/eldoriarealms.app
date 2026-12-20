@@ -126,7 +126,7 @@ export function WorldMap({
               variant="ghost"
               size="sm"
               onClick={() => setMapView("map")}
-              className={`rounded-none min-h-11 px-2 ${mapView === "map" ? "bg-stone-700" : ""}`}
+              className={`rounded-none min-h-11 min-w-11 px-2 ${mapView === "map" ? "bg-stone-700" : ""}`}
               aria-pressed={mapView === "map"}
             >
               Map
@@ -135,7 +135,7 @@ export function WorldMap({
               variant="ghost"
               size="sm"
               onClick={() => setMapView("list")}
-              className={`rounded-none min-h-11 px-2 ${mapView === "list" ? "bg-stone-700" : ""}`}
+              className={`rounded-none min-h-11 min-w-11 px-2 ${mapView === "list" ? "bg-stone-700" : ""}`}
               aria-pressed={mapView === "list"}
             >
               List
