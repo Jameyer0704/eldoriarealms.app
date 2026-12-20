@@ -17,7 +17,8 @@ describe("integration E1 mounts", () => {
 
   it("lobby hero uses eldoria title plates", () => {
     const lobby = read("components/game-lobby.tsx")
-    expect(lobby).toMatch(/eldoriaHeroPlatePath/)
+    expect(lobby).toMatch(/LandingHero/)
+    expect(read("components/landing/landing-hero.tsx")).toMatch(/fetchPriority="high"/)
     expect(read("lib/art/eldoria-plates.ts")).toMatch(/hero-eldoria-title/)
   })
 })
