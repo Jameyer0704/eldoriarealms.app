@@ -15,7 +15,14 @@ const TINTS: Record<World2dTimeOfDay, World2dTint> = {
 }
 
 export const WORLD2D_TINT_OVERLAY_KEY = "world2d-tod-tint"
-export const WORLD2D_TINT_DEPTH = 200_000
+/**
+ * Above the ground (0), decor (1) and hidden collision (2) layers, but below
+ * every y-sorted sprite, y-sorted building/prop footprint, fog (40) and the
+ * roof/canopy "above" layer (100 000). The tint is a normal-blend colour wash,
+ * so drawing it over figures lifted dark sprite pixels toward the tint colour
+ * (dusk 0xc46a62 at 0.28: rendered ~= 0.72*source + (55, 30, 27)).
+ */
+export const WORLD2D_TINT_DEPTH = 2.5
 
 export function normalizeWorld2dTimeOfDay(raw: unknown): World2dTimeOfDay {
   const value = String(raw ?? "")
