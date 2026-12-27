@@ -30,7 +30,7 @@ export const WORLD2D_SHEET_LAYOUT: Record<
 
 /** Kael readability pass: idle/walk load the derived -v2 sheets; originals stay on disk. */
 function kaelV2Sheet(characterId: string, anim: CharacterAnimName): string {
-  if (characterId === "kael-thornmantle" && (anim === "idle" || anim === "walk")) return `${anim}-v2`
+  if (characterId === "kael-thornmantle" && (anim === "idle" || anim === "walk")) return `${anim}-v2.5`
   return anim
 }
 

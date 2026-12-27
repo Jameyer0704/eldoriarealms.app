@@ -38,7 +38,7 @@ const V21_WALK_CELLS: Record<ExploreSpriteFacing, SheetCell> = {
 }
 
 function harborV21Sheet(stem: string): ExploreSheetLayout {
-  const src = `/images/eldoria/cartoon/explore/sprites/${stem}-v2.4-sheet.webp`
+  const src = `/images/eldoria/cartoon/explore/sprites/${stem}-v2.5-sheet.webp`
   const sheet = grid(src, 5, 4)
   return {
     idle: sheet,
