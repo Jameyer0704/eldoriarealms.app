@@ -34,7 +34,9 @@ const RIM = 1.0
 /** Rim width in source pixels (2-3). */
 const RIM_PX = 3
 /** Interior lift for Kael, so his coat colour reads inside the rim. */
-const KAEL_LIFT = 0.5
+const KAEL_LIFT = 0.95
+/** Kael saturation boost so the coat colour reads at that lift. */
+const KAEL_SAT = 1.6
 const RIM_COLOR = { r: 0.8, g: 0.88, b: 1.0 }
 
 const FRAG = [
@@ -48,6 +50,7 @@ const FRAG = [
   "uniform float uMoonAlpha;",
   "uniform vec3 uMoonColor;",
   "uniform float uLift;",
+  "uniform float uSat;",
   "uniform vec2 uTexel;",
   "uniform float uFlipX;",
   "varying vec2 outTexCoord;",
@@ -95,7 +98,7 @@ const FRAG = [
   "        vec3 hsv = rgb2hsv(straight);",
   "        float lift = strength * uLift;",
   "        hsv.z = hsv.z + (1.0 - hsv.z) * lift;",
-  "        hsv.y = hsv.y * mix(1.0, " + SAT_KEEP.toFixed(3) + ", strength);",
+  "        hsv.y = clamp(hsv.y * mix(1.0, " + SAT_KEEP.toFixed(3) + ", strength) * mix(1.0, uSat, strength), 0.0, 1.0);",
   "        float dh = " + COOL_HUE.toFixed(3) + " - hsv.x;",
   "        dh = dh - floor(dh + 0.5);",
   "        hsv.x = fract(hsv.x + dh * " + COOL_SHIFT.toFixed(3) + " * strength);",
@@ -163,7 +166,9 @@ export function ensureFigureMoonPipeline(
       super.onBind()
       const fig = gameObject as unknown as FigureLike | undefined
       const key = fig?.texture?.key ?? ""
-      const lift = /kael/i.test(key) ? KAEL_LIFT : LIFT
+      const isKael = /kael/i.test(key)
+      const lift = isKael ? KAEL_LIFT : LIFT
+      const sat = isKael ? KAEL_SAT : 1
       const src = fig?.texture?.source?.[0]
       const tw = src?.width && src.width > 0 ? src.width : 512
       const th = src?.height && src.height > 0 ? src.height : 384
@@ -173,6 +178,7 @@ export function ensureFigureMoonPipeline(
       this.set1f("uMoonAlpha", this.moonAlpha)
       this.set3f("uMoonColor", RIM_COLOR.r, RIM_COLOR.g, RIM_COLOR.b)
       this.set1f("uLift", lift)
+      this.set1f("uSat", sat)
       this.set2f("uTexel", 1 / tw, 1 / th)
       this.set1f("uFlipX", flip)
     }

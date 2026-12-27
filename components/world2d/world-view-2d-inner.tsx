@@ -910,6 +910,61 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           super("WorldScene")
         }
 
+        contactShadows = new Map<Phaser.GameObjects.Sprite, Phaser.GameObjects.Image>()
+
+        /**
+         * Soft contact shadow under each figure, only while the moonlight lift is
+         * active (dusk/night vignette). It sits under the vignette so it darkens
+         * with the scene, and is hidden by day so day renders unchanged.
+         */
+        syncContactShadows(moonAlpha: number) {
+          const figures: Phaser.GameObjects.Sprite[] = []
+          if (this.playerHandle?.sprite) figures.push(this.playerHandle.sprite)
+          for (const entry of this.npcFeet) if (entry.sprite) figures.push(entry.sprite)
+          const key = "world2d-contact-shadow"
+          if (moonAlpha > 0 && !this.textures.exists(key)) {
+            const w = 64, h = 32
+            const tex = this.textures.createCanvas(key, w, h)
+            if (tex) {
+              const ctx = tex.getContext()
+              ctx.save()
+              ctx.scale(1, h / w)
+              const g = ctx.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2)
+              g.addColorStop(0, "rgba(8,10,18,1)")
+              g.addColorStop(0.55, "rgba(8,10,18,0.75)")
+              g.addColorStop(1, "rgba(8,10,18,0)")
+              ctx.fillStyle = g
+              ctx.fillRect(0, 0, w, w)
+              ctx.restore()
+              tex.refresh()
+            }
+          }
+          const live = new Set(figures)
+          for (const [sprite, shadow] of this.contactShadows) {
+            if (!live.has(sprite)) {
+              shadow.destroy()
+              this.contactShadows.delete(sprite)
+            }
+          }
+          for (const sprite of figures) {
+            let shadow = this.contactShadows.get(sprite)
+            if (moonAlpha <= 0 || !sprite.visible) {
+              shadow?.setVisible(false)
+              continue
+            }
+            if (!shadow) {
+              shadow = this.add.image(sprite.x, sprite.y, key)
+              this.contactShadows.set(sprite, shadow)
+            }
+            const fw = sprite.displayWidth
+            shadow.setVisible(true)
+            shadow.setPosition(sprite.x, sprite.y - 1)
+            shadow.setDisplaySize(fw * 1.9, fw * 0.95)
+            shadow.setDepth(sprite.depth - 0.5)
+            shadow.setAlpha(0.85 * Math.min(1, moonAlpha))
+          }
+        }
+
         figureCamera?: Phaser.Cameras.Scene2D.Camera
 
         /**
@@ -1806,6 +1861,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
             }
           }
           const moonAlpha = syncFigureMoon(this.game, this.children.list as Array<{ texture?: { key?: string }; alpha?: number; visible?: boolean }>)
+          this.syncContactShadows(moonAlpha)
           this.syncFigureCamera(moonAlpha)
           const moonFigures: Array<{ setPipeline?: (name: string) => unknown; pipeline?: { name?: string } } | undefined> = [
             this.playerHandle?.sprite as { setPipeline?: (name: string) => unknown; pipeline?: { name?: string } } | undefined,
