@@ -4,6 +4,7 @@ import Link from "next/link"
 import type { GameSession, Player } from "@/lib/types"
 import { characterMetaFromConditions } from "@/lib/game/character-meta"
 import { CharacterCreator } from "./character-creator"
+import { CreatorHelpLabels, OnboardingHost } from "@/components/game/onboarding"
 import { WaitingRoom } from "./waiting-room"
 import { Tideglass } from "./game/tideglass"
 import { isTideComplete, readTide, type TideSave } from "@/lib/game/tideglass"
@@ -84,15 +85,18 @@ export function GameRoom({
   if (!player) {
     const scenarioId = session.story_memory?.starterScenarioId
     return (
-      <CharacterCreator
-        key={session.id}
-        sessionId={session.id}
-        tideglassOpening={authored && tide?.moves.length === 0}
-        recommendedId={
-          typeof scenarioId === "string" ? starterScenarioById(scenarioId)?.archetypeId : undefined
-        }
-        onComplete={setCreated}
-      />
+      <>
+        <CreatorHelpLabels />
+        <CharacterCreator
+          key={session.id}
+          sessionId={session.id}
+          tideglassOpening={authored && tide?.moves.length === 0}
+          recommendedId={
+            typeof scenarioId === "string" ? starterScenarioById(scenarioId)?.archetypeId : undefined
+          }
+          onComplete={setCreated}
+        />
+      </>
     )
   }
 
@@ -155,6 +159,12 @@ export function GameRoom({
         onDismiss={() => setGuestPromptDismissed(true)}
       />
     ) : null}
+    <OnboardingHost
+      sessionId={session.id}
+      locationId={player.location}
+      hitPoints={player.hit_points}
+      armorClass={player.armor_class}
+    />
     </>
   )
 }
