@@ -12,7 +12,7 @@ import {
   waterMaskFromMap,
   type SpawnMapJson,
 } from "@/lib/world2d/spawn"
-import { npcTilesFromMap } from "@/lib/world2d/spawn/exclusions"
+import { npcTilesFromMap, warpTilesFromMap } from "@/lib/world2d/spawn/exclusions"
 import { getOrCreateSessionSpawnSeed, mulberry32 } from "@/lib/world2d/spawn/rng"
 import { collisionGridFromLayerData } from "@/lib/world2d/player/collision"
 
@@ -245,6 +245,44 @@ describe("world2d spawn validity and determinism", () => {
         true,
       )
     }
+  })
+
+  it("lands Harbor and Rivervale travel arrivals outside the return warp", () => {
+    const arrivals = [
+      { regionId: "rivervale" as const, spawnKey: "from:loc-harbor-docks" },
+      { regionId: "harbor_estuary" as const, spawnKey: "from:loc-rivervale" },
+    ]
+    for (const arrival of arrivals) {
+      const catalog = shippedRegionCatalog(arrival.regionId)
+      const warps = warpTilesFromMap(catalog.map)
+      const picked = resolvePlayableSpawn({
+        sessionId: `travel-${arrival.regionId}`,
+        regionId: arrival.regionId,
+        persisted: null,
+        spawnKey: arrival.spawnKey,
+        seed: 7,
+      })
+      expect(isValidSpawnTile(catalog.collision, picked.tileX, picked.tileY, catalog.water)).toBe(true)
+      for (const warp of warps) {
+        const dist = Math.max(Math.abs(picked.tileX - warp.tileX), Math.abs(picked.tileY - warp.tileY))
+        expect(dist).toBeGreaterThanOrEqual(2)
+      }
+    }
+  })
+
+  it("keeps random new-game spawn independent of travel arrival nudges", () => {
+    const first = resolvePlayableSpawn({
+      sessionId: "random-still-seeded",
+      regionId: "rivervale",
+      seed: 7,
+    })
+    const second = resolvePlayableSpawn({
+      sessionId: "random-still-seeded",
+      regionId: "rivervale",
+      seed: 7,
+    })
+    expect(first).toEqual(second)
+    expect(first.tileX === 48 && first.tileY === 32).toBe(false)
   })
 
   it("changes the start tile across seeds instead of pinning one authored point", () => {

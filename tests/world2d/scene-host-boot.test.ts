@@ -55,8 +55,16 @@ describe("world2d scene host boot and persist", () => {
   it("places NPCs, doors, and warps from mapObjectPositions", () => {
     expect(src).toContain("desiredActorMarkersFromMap")
     expect(src).toContain("mapObjectPositions")
-    expect(src).toContain("findDoorAtStand")
+    expect(src).toContain("findDoorForInteract")
     expect(src).not.toContain("spawnFromSceneNorm")
   })
+
+  it("reads Shift as run and keeps travel disarmed until the player leaves the warp", () => {
+    expect(src).toContain("shiftKey")
+    expect(src).toContain("setRunning")
+    expect(src).toContain("warpArmed")
+    expect(src).toContain("Arm travel only after leaving that tile")
+  })
 })
+
 

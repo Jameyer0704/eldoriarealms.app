@@ -8,6 +8,7 @@ import type { CollisionGrid, World2dPersistedPosition, World2dSliceRegionId } fr
 import { getOrCreateSessionSpawnSeed, mulberry32 } from "@/lib/world2d/spawn/rng"
 import { PLAYER_SPAWN_CONFIG } from "@/lib/world2d/spawn/config"
 import {
+  chebyshev,
   collectSpawnExclusionTiles,
   isNearAnyTile,
   warpTilesFromMap,
@@ -229,6 +230,44 @@ function isTravelSpawnKey(spawnKey: string): boolean {
   return spawnKey.startsWith("from:")
 }
 
+/** One step off a travel landing must not stand on the return warp. */
+export const TRAVEL_ARRIVAL_WARP_CLEARANCE = 2
+
+function tileClearOfWarps(tile: SpawnTile, warps: readonly SpawnTile[], clearance: number): boolean {
+  return warps.every((warp) => chebyshev(tile, warp) >= clearance)
+}
+
+function travelArrivalTile(
+  catalog: RegionSpawnCatalog,
+  tileX: number,
+  tileY: number,
+): SpawnTile {
+  const warps = warpTilesFromMap(catalog.map)
+  const origin = { tileX, tileY }
+  if (
+    tileClearOfWarps(origin, warps, TRAVEL_ARRIVAL_WARP_CLEARANCE) &&
+    isValidSpawnTile(catalog.collision, tileX, tileY, catalog.water)
+  ) {
+    return origin
+  }
+
+  for (let radius = 1; radius <= 12; radius++) {
+    const candidates: SpawnTile[] = []
+    for (let dy = -radius; dy <= radius; dy++) {
+      for (let dx = -radius; dx <= radius; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== radius) continue
+        const next = { tileX: tileX + dx, tileY: tileY + dy }
+        if (!tileClearOfWarps(next, warps, TRAVEL_ARRIVAL_WARP_CLEARANCE)) continue
+        if (!isValidSpawnTile(catalog.collision, next.tileX, next.tileY, catalog.water)) continue
+        candidates.push(next)
+      }
+    }
+    candidates.sort((a, b) => a.tileY - b.tileY || Math.abs(a.tileX - tileX) - Math.abs(b.tileX - tileX) || a.tileX - b.tileX)
+    if (candidates[0]) return candidates[0]
+  }
+  return origin
+}
+
 export function collectPlayerSpawnCandidates(catalog: RegionSpawnCatalog): World2dSpawnPoint[] {
   const authored = validSpawnPoints(
     parseSpawnPointsFromMap(catalog.map, catalog.regionId).filter(
@@ -394,7 +433,10 @@ export function resolvePlayableSpawn(input: ResolvePlayableSpawnInput): World2dP
       (point) => point.regionId === input.regionId && point.spawnKey === spawnKey,
     )
     if (named && isSafePlayerSpawnTile(catalog, named.tileX, named.tileY)) {
-      return positionFromTile(input.regionId, named.tileX, named.tileY)
+      const arrival = isTravelSpawnKey(spawnKey)
+        ? travelArrivalTile(catalog, named.tileX, named.tileY)
+        : named
+      return positionFromTile(input.regionId, arrival.tileX, arrival.tileY)
     }
   }
 

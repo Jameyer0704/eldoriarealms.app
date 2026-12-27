@@ -79,6 +79,7 @@ import {
   type TiledMapJson,
 } from "@/lib/world2d/player/map-contract"
 import { pathSteerVector } from "@/lib/world2d/player/movement"
+import { sceneActorFactoryReady } from "@/lib/world2d/player/scene-actors"
 import { loadOptionalWorld2dModules, type OptionalWorld2dModules } from "@/lib/world2d/player/optional-modules"
 import {
   isFpsDebugEnabled,
@@ -87,7 +88,7 @@ import {
 } from "@/lib/world2d/player/performance"
 import {
   findDoorAt,
-  findDoorAtStand,
+  findDoorForInteract,
   persistedPositionAfterTransition,
   planDoorTransition,
   regionWarpAsTravel,
@@ -655,6 +656,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         tapCancelled = false
         cursors!: Phaser.Types.Input.Keyboard.CursorKeys
         wasd!: Record<string, Phaser.Input.Keyboard.Key>
+        shiftKey!: Phaser.Input.Keyboard.Key
         paintedLayers = new Map<string, Phaser.Tilemaps.TilemapLayer>()
         animatedCells: Array<AnimatedTileCell & { current: number }> = []
         animElapsed = 0
@@ -891,6 +893,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         }
 
         createNpcActor(snapshot: ActorMarkerSnapshot) {
+          if (!sceneActorFactoryReady(this)) return
           const character = spritesV1CharacterForNpc(snapshot.npcId)
           const facing = npcFacingToWalkDirection(snapshot.facing)
           const texture = character ? `${character}-walk` : NPC_MARKER_TEXTURE
@@ -946,6 +949,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         }
 
         reconcileFallbackNpcs() {
+          if (!sceneActorFactoryReady(this)) return
           const mapNpcs = npcsFromMapObjects(deps.region.regionId)
           const desired =
             mapNpcs.length > 0
@@ -997,9 +1001,11 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           this.spawnFallbackNpcs()
           const onActorsChanged = () => this.reconcileFallbackNpcs()
           window.addEventListener(WORLD2D_ACTORS_CHANGED_EVENT, onActorsChanged)
-          this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+          const stopActorSync = () => {
             window.removeEventListener(WORLD2D_ACTORS_CHANGED_EVENT, onActorsChanged)
-          })
+          }
+          this.events.once(Phaser.Scenes.Events.SHUTDOWN, stopActorSync)
+          this.events.once(Phaser.Scenes.Events.DESTROY, stopActorSync)
 
           this.markerPool = new ObjectPool(() =>
             this.add.image(0, 0, DOOR_TEXTURE).setVisible(false).setActive(false),
@@ -1008,6 +1014,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           this.input.addPointer(1)
           this.cursors = this.input.keyboard!.createCursorKeys()
           this.wasd = this.input.keyboard!.addKeys("W,A,S,D,E") as Record<string, Phaser.Input.Keyboard.Key>
+          this.shiftKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT)
 
           if (deps.optional.createInteractions) {
             this.interactHandle = deps.optional.createInteractions(this, deps.mapContract.objects.raw, {
@@ -1158,6 +1165,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
                 up: Boolean(this.cursors.up?.isDown || this.wasd.W?.isDown),
                 down: Boolean(this.cursors.down?.isDown || this.wasd.S?.isDown),
                 interact: Boolean(this.wasd.E && Phaser.Input.Keyboard.JustDown(this.wasd.E)),
+                run: Boolean(this.shiftKey?.isDown),
               },
               active,
             ),
@@ -1173,9 +1181,13 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           if (snap.interactPressed && deps.input.consumeInteract()) {
             deps.persistNow(this.currentPersistPos())
             const tile = feetTile(this.playerHandle.sprite.x, this.playerHandle.sprite.y)
-            const door =
-              findDoorAtStand(deps.doors, tile.col, tile.row) ??
-              findDoorAt(deps.doors, this.playerHandle.sprite.x, this.playerHandle.sprite.y, 18)
+            const door = findDoorForInteract(
+              deps.doors,
+              tile.col,
+              tile.row,
+              this.playerHandle.sprite.x,
+              this.playerHandle.sprite.y,
+            )
             if (door) this.openDoor(door)
             else {
               this.interactHandle?.trigger()
@@ -1211,6 +1223,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           }
 
           this.playerHandle.setInput(desired)
+          this.playerHandle.setRunning(Boolean(this.shiftKey?.isDown))
           this.playerHandle.update(delta)
           this.tickWaterAnimation(delta)
 

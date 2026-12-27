@@ -12,6 +12,7 @@ export type KeyboardLike = {
   up?: boolean
   down?: boolean
   interact?: boolean
+  run?: boolean
 }
 
 export function vectorFromKeyboard(keys: KeyboardLike): InputVector {

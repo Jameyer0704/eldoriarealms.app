@@ -1,12 +1,17 @@
 import type { WalkDirection } from "@/lib/world2d/constants"
 
 export const PLAYER_MAX_SPEED = 118
+export const PLAYER_RUN_SPEED = 177
 export const PLAYER_ACCEL = 780
 export const PLAYER_DECEL = 980
 export const PLAYER_FRICTION = PLAYER_DECEL
 export const PLAYER_PATH_ARRIVE_PX = 5
 
 export type Vec2 = { x: number; y: number }
+
+export function playerMoveSpeed(running: boolean): number {
+  return running ? PLAYER_RUN_SPEED : PLAYER_MAX_SPEED
+}
 
 export function normalizeMoveVector(x: number, y: number): Vec2 {
   const len = Math.hypot(x, y)

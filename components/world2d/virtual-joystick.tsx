@@ -1,7 +1,8 @@
 "use client"
 
-import { useCallback, useRef, useState, type PointerEvent } from "react"
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react"
 import { MIN_UI_TAP_TARGET_CSS_PX } from "@/lib/world2d/constants"
+import { virtualJoystickVisible } from "@/lib/world2d/input/joystick-visibility"
 
 const STICK_SIZE = 112
 const KNOB_SIZE = 48
@@ -16,6 +17,16 @@ export function VirtualJoystick({ onChange, disabled = false }: VirtualJoystickP
   const rootRef = useRef<HTMLDivElement>(null)
   const pointerId = useRef<number | null>(null)
   const [knob, setKnob] = useState({ x: 0, y: 0 })
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    const sync = () => {
+      setVisible(virtualJoystickVisible({ width: window.innerWidth, height: window.innerHeight }))
+    }
+    sync()
+    window.addEventListener("resize", sync)
+    return () => window.removeEventListener("resize", sync)
+  }, [])
 
   const emitFromEvent = useCallback(
     (event: PointerEvent<HTMLDivElement>) => {
@@ -53,8 +64,9 @@ export function VirtualJoystick({ onChange, disabled = false }: VirtualJoystickP
       data-testid="world2d-virtual-joystick"
       aria-label="Move"
       role="application"
-      className="pointer-events-auto absolute z-30 touch-none select-none md:hidden"
+      className="pointer-events-auto absolute z-30 touch-none select-none"
       style={{
+        display: visible ? "block" : "none",
         left: "max(12px, env(safe-area-inset-left))",
         bottom: "max(7.5rem, calc(env(safe-area-inset-bottom) + 6.5rem))",
         width: STICK_SIZE,

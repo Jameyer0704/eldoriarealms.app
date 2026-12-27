@@ -18,6 +18,7 @@ import {
   facingFromVector,
   integrateVelocity,
   normalizeMoveVector,
+  playerMoveSpeed,
   type Vec2,
 } from "@/lib/world2d/player/movement"
 import { COLLISION_BODY_HEIGHT, COLLISION_BODY_WIDTH } from "@/lib/world2d/player/collision"
@@ -32,6 +33,7 @@ export type PlayerHandle = {
   sprite: Phaser.Physics.Arcade.Sprite
   update: (dt: number) => void
   setInput: (v: Vec2) => void
+  setRunning: (running: boolean) => void
   getFacing: () => WalkDirection
   getVelocity: () => Vec2
 }
@@ -76,11 +78,15 @@ export function createPlayer(
   let input: Vec2 = { x: 0, y: 0 }
   let velocity: Vec2 = { x: 0, y: 0 }
   let facing: WalkDirection = facing0
+  let running = false
 
   return {
     sprite,
     setInput(v) {
       input = normalizeMoveVector(v.x, v.y)
+    },
+    setRunning(next) {
+      running = next
     },
     getFacing() {
       return facing
@@ -90,7 +96,7 @@ export function createPlayer(
     },
     update(dtMs: number) {
       const dt = Math.min(0.05, Math.max(0, dtMs / 1000))
-      velocity = integrateVelocity(velocity, input, dt)
+      velocity = integrateVelocity(velocity, input, dt, playerMoveSpeed(running))
       sprite.setVelocity(velocity.x, velocity.y)
       const moving = Math.hypot(velocity.x, velocity.y) > 8 || input.x !== 0 || input.y !== 0
       if (moving) {

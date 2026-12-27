@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import {
   findDoorAt,
+  findDoorForInteract,
   parseMapObjects,
   persistedPositionAfterTransition,
   planDoorTransition,
@@ -58,6 +59,18 @@ describe("world2d door and travel transitions", () => {
       regionId: "rivervale",
       locked: false,
     })
+  })
+
+  it("lets E travel only from the travel stand tile", () => {
+    const travel = objects.doors.find((door) => door.kind === "travel")!
+    const standX = Math.floor((travel.x + 8) / 32)
+    const standY = Math.floor((travel.y + 8) / 32)
+    const travelDoors = objects.doors.map((door) =>
+      door.kind === "travel" ? { ...door, tileX: standX, tileY: standY } : door,
+    )
+    expect(findDoorForInteract(travelDoors, standX, standY, travel.x + 8, travel.y + 8)?.id).toBe(travel.id)
+    expect(findDoorForInteract(travelDoors, standX, standY - 1, travel.x + 8, travel.y - 10)).toBeNull()
+    expect(findDoorAt(travelDoors, travel.x + 8, travel.y - 10, 18)?.id).toBe(travel.id)
   })
 
   it("writes the destination into the existing world2d save shape", () => {

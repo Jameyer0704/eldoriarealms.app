@@ -338,6 +338,26 @@ export function findDoorAt(doors: WorldDoor[], x: number, y: number, pad = 6): W
   return doors.find((door) => doorContainsPoint(door, x, y, pad)) ?? null
 }
 
+/**
+ * E opens a location door from its stand tile or a short pad.
+ * Travel warps fire only from the stand tile so a return landing cannot
+ * immediately sail back with a nearby E press.
+ */
+export function findDoorForInteract(
+  doors: WorldDoor[],
+  tileX: number,
+  tileY: number,
+  x: number,
+  y: number,
+  pad = 18,
+): WorldDoor | null {
+  const stand = findDoorAtStand(doors, tileX, tileY)
+  if (stand) return stand
+  return (
+    doors.find((door) => door.kind !== "travel" && doorContainsPoint(door, x, y, pad)) ?? null
+  )
+}
+
 /** Location doors sit on blocked tiles. Interact from the adjacent stand tile. */
 export function findDoorAtStand(doors: WorldDoor[], tileX: number, tileY: number): WorldDoor | null {
   return (

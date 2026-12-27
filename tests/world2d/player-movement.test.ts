@@ -5,6 +5,8 @@ import {
   normalizeMoveVector,
   pathSteerVector,
   PLAYER_MAX_SPEED,
+  PLAYER_RUN_SPEED,
+  playerMoveSpeed,
   stepPosition,
 } from "@/lib/world2d/player/movement"
 import { combineMoveVectors, vectorFromKeyboard } from "@/lib/world2d/input"
@@ -37,6 +39,22 @@ describe("world2d player movement", () => {
       velocity = integrateVelocity(velocity, { x: 0, y: 0 }, 1 / 60)
     }
     expect(Math.hypot(velocity.x, velocity.y)).toBeLessThan(1)
+  })
+
+  it("runs faster than walk speed while Shift is held", () => {
+    expect(PLAYER_RUN_SPEED).toBeGreaterThan(PLAYER_MAX_SPEED)
+    expect(playerMoveSpeed(false)).toBe(PLAYER_MAX_SPEED)
+    expect(playerMoveSpeed(true)).toBe(PLAYER_RUN_SPEED)
+
+    let walk = { x: 0, y: 0 }
+    let run = { x: 0, y: 0 }
+    for (let i = 0; i < 40; i++) {
+      walk = integrateVelocity(walk, { x: 1, y: 0 }, 1 / 60, playerMoveSpeed(false))
+      run = integrateVelocity(run, { x: 1, y: 0 }, 1 / 60, playerMoveSpeed(true))
+    }
+    expect(walk.x).toBeCloseTo(PLAYER_MAX_SPEED, 4)
+    expect(run.x).toBeCloseTo(PLAYER_RUN_SPEED, 4)
+    expect(run.x).toBeGreaterThan(walk.x)
   })
 
   it("picks facing from the dominant axis", () => {
