@@ -28,11 +28,6 @@ export const WORLD2D_SHEET_LAYOUT: Record<
   death: { framesPerDirection: WORLD2D_DEATH_FRAMES, frameRate: 6, repeat: 0 },
 }
 
-/** Kael readability pass: idle/walk load the derived -v2 sheets; originals stay on disk. */
-function kaelV2Sheet(characterId: string, anim: CharacterAnimName): string {
-  if (characterId === "kael-thornmantle" && (anim === "idle" || anim === "walk")) return `${anim}-v2`
-  return anim
-}
 
 export function world2dSheetGrid(
   characterId: string,
@@ -40,7 +35,7 @@ export function world2dSheetGrid(
 ): CharacterAnimSheet {
   const layout = WORLD2D_SHEET_LAYOUT[anim]
   return {
-    src: `/game/sprites/characters/${characterId}/${kaelV2Sheet(characterId, anim)}.png`,
+    src: `/game/sprites/characters/${characterId}/${anim}.png`,
     cols: layout.framesPerDirection,
     rows: WALK_DIRECTIONS.length,
     frameW: WORLD2D_FRAME_WIDTH,
