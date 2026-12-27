@@ -106,7 +106,7 @@ import { pathSteerVector } from "@/lib/world2d/player/movement"
 import { sceneActorFactoryReady } from "@/lib/world2d/player/scene-actors"
 import { canvasShowsWorld2dScene, paintWorld2dSceneCover } from "@/lib/world2d/player/scene-cover"
 import { loadOptionalWorld2dModules, type OptionalWorld2dModules } from "@/lib/world2d/player/optional-modules"
-import { isFpsDebugEnabled, ObjectPool } from "@/lib/world2d/player/performance"
+import { isFpsDebugEnabled, ObjectPool, renderScaleForViewport } from "@/lib/world2d/player/performance"
 import {
   applyWorld2dCanvasScale,
   buildDefaultWorld2dAssetManifest,
@@ -122,7 +122,6 @@ import {
   sortActorsByDepth,
   tilesetSliceSize,
   world2dCameraZoomForDpr,
-  world2dRenderDpr,
 } from "@/lib/world2d/render"
 import {
   findDoorAt,
@@ -220,7 +219,7 @@ function measureParentSize(el: HTMLElement): { width: number; height: number } {
 }
 
 function applyWorldCanvas(game: import("phaser").Game, cssWidth: number, cssHeight: number) {
-  const dpr = world2dRenderDpr(cssWidth, typeof window === "undefined" ? 1 : window.devicePixelRatio)
+  const dpr = renderScaleForViewport(cssWidth, typeof window === "undefined" ? 1 : window.devicePixelRatio)
   const backing = applyWorld2dCanvasScale(game, cssWidth, cssHeight, dpr)
   const scene = game.scene.getScene("WorldScene") as {
     cameras?: { main?: { setSize: (w: number, h: number) => void } }
@@ -881,7 +880,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         applyCameraZoom() {
           const canvas = this.game.canvas
           const cssWidth = canvas?.clientWidth || this.scale.width
-          const dpr = world2dRenderDpr(
+          const dpr = renderScaleForViewport(
             cssWidth,
             typeof window === "undefined" ? 1 : window.devicePixelRatio,
           )
