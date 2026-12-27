@@ -82,11 +82,24 @@ import { pathSteerVector } from "@/lib/world2d/player/movement"
 import { sceneActorFactoryReady } from "@/lib/world2d/player/scene-actors"
 import { canvasShowsWorld2dScene, paintWorld2dSceneCover } from "@/lib/world2d/player/scene-cover"
 import { loadOptionalWorld2dModules, type OptionalWorld2dModules } from "@/lib/world2d/player/optional-modules"
+import { isFpsDebugEnabled, ObjectPool } from "@/lib/world2d/player/performance"
 import {
-  isFpsDebugEnabled,
-  ObjectPool,
-  renderScaleForViewport,
-} from "@/lib/world2d/player/performance"
+  applyWorld2dCanvasScale,
+  buildDefaultWorld2dAssetManifest,
+  createWorld2dBootGuard,
+  ensureNamedPlaceholder,
+  ensurePlaceholderTextures,
+  ensureSpritesheetFrames,
+  ensureTextureOrPlaceholder,
+  queueWorld2dManifestLoads,
+  resizeTimeOfDayTint,
+  setTimeOfDayTint,
+  shouldAcceptWorld2dBoot,
+  sortActorsByDepth,
+  tilesetSliceSize,
+  world2dCameraZoomForDpr,
+  world2dRenderDpr,
+} from "@/lib/world2d/render"
 import {
   findDoorAt,
   findDoorForInteract,
@@ -170,6 +183,8 @@ type SceneDeps = {
   input: ReturnType<typeof createWorld2dInput>
   joystickRef: { current: { x: number; y: number } }
   fpsRef: { current: number }
+  getTimeOfDay: () => string
+  setLoadProgress: (value: number) => void
 }
 
 function measureParentSize(el: HTMLElement): { width: number; height: number } {
@@ -178,28 +193,14 @@ function measureParentSize(el: HTMLElement): { width: number; height: number } {
   return { width, height }
 }
 
-function applyPixelRatioCap(game: import("phaser").Game, cssWidth: number, cssHeight: number) {
-  const ratio = renderScaleForViewport(cssWidth, typeof window === "undefined" ? 1 : window.devicePixelRatio)
-  const canvas = game.canvas
-  if (!canvas) return
-  const targetW = Math.max(1, Math.round(cssWidth * ratio))
-  const targetH = Math.max(1, Math.round(cssHeight * ratio))
-  if (ratio < 1) {
-    canvas.width = targetW
-    canvas.height = targetH
-    canvas.style.width = `${cssWidth}px`
-    canvas.style.height = `${cssHeight}px`
-    game.renderer.resize(targetW, targetH)
-    game.scale.gameSize.setSize(targetW, targetH)
-    game.scale.baseSize.setSize(targetW, targetH)
-    game.scale.displaySize.setSize(cssWidth, cssHeight)
-    const scene = game.scene.getScene("WorldScene") as { cameras?: { main?: { setSize: (w: number, h: number) => void } } } | null
-    scene?.cameras?.main?.setSize(targetW, targetH)
-  } else if (canvas.width > targetW * 1.05 || canvas.height > targetH * 1.05) {
-    canvas.width = targetW
-    canvas.height = targetH
-  }
-  canvas.dataset.pixelRatioCap = String(ratio)
+function applyWorldCanvas(game: import("phaser").Game, cssWidth: number, cssHeight: number) {
+  const dpr = world2dRenderDpr(cssWidth, typeof window === "undefined" ? 1 : window.devicePixelRatio)
+  const backing = applyWorld2dCanvasScale(game, cssWidth, cssHeight, dpr)
+  const scene = game.scene.getScene("WorldScene") as {
+    cameras?: { main?: { setSize: (w: number, h: number) => void } }
+  } | null
+  scene?.cameras?.main?.setSize(backing.width, backing.height)
+  return backing
 }
 
 async function fetchMapJson(url: string): Promise<TiledMapJson> {
@@ -334,7 +335,10 @@ export default function WorldView2DInner(props: WorldView2DProps) {
   const visibleNpcSpawnsRef = useRef<HubNpcSpawn[]>([])
   const nearHotspotRef = useRef<string | null>(null)
   const bootCountRef = useRef(0)
+  const bootGuardRef = useRef(createWorld2dBootGuard())
+  const timeOfDayRef = useRef("afternoon")
   const [loadFailed, setLoadFailed] = useState(false)
+  const [loadProgress, setLoadProgress] = useState(0)
   const [warpRegionId, setWarpRegionId] = useState<LoadedWorldRegion["regionId"] | null>(null)
   const [nearHotspot, setNearHotspot] = useState<string | null>(null)
   const [interactPrompt, setInteractPrompt] = useState<string | null>(null)
@@ -551,6 +555,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
   hubChunkRef.current = hubChunk
   storyMemoryRef.current = storyMemory
   visibleNpcSpawnsRef.current = visibleNpcSpawns
+  timeOfDayRef.current = conditionContext.time
   onWarpRef.current = (warp) => {
     void onWarp(warp)
   }
@@ -587,6 +592,10 @@ export default function WorldView2DInner(props: WorldView2DProps) {
     if (!el) return
 
     let destroyed = false
+    const bootGuard = bootGuardRef.current
+    const bootId = bootGuard.next()
+    setLoadProgress(0)
+    setLoadFailed(false)
 
     const boot = async () => {
       let Phaser: typeof import("phaser")
@@ -597,7 +606,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         setLoadFailed(true)
         return
       }
-      if (destroyed) return
+      if (!shouldAcceptWorld2dBoot({ destroyed, bootId, guard: bootGuard })) return
 
       const mapUrl = regionMapUrl(region.regionId)
       if (!mapUrl) {
@@ -613,17 +622,17 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         setLoadFailed(true)
         return
       }
-      if (destroyed) return
+      if (!shouldAcceptWorld2dBoot({ destroyed, bootId, guard: bootGuard })) return
 
       const idleV14Present = await probePlayerIdleV14Present()
-      if (destroyed) return
+      if (!shouldAcceptWorld2dBoot({ destroyed, bootId, guard: bootGuard })) return
       setActivePlayerIdleSheet(resolvePlayerIdleSheet(idleV14Present))
 
       const mapContract = readMapContract(mapJson)
       const collision = region.collision
       const doors = doorsFromRegion(region, mapContract)
       const optional = await loadOptionalWorld2dModules()
-      if (destroyed) return
+      if (!shouldAcceptWorld2dBoot({ destroyed, bootId, guard: bootGuard })) return
 
       const initialSize = measureParentSize(el)
       const zoomState = { base: cameraZoomForViewport(initialSize.width) }
@@ -672,6 +681,10 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         input: inputRef.current,
         joystickRef: joystickVec,
         fpsRef,
+        getTimeOfDay: () => timeOfDayRef.current,
+        setLoadProgress: (value) => {
+          if (!destroyed) setLoadProgress(value)
+        },
       }
 
       class WorldScene extends Phaser.Scene {
@@ -721,16 +734,23 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         applyCameraZoom() {
           const canvas = this.game.canvas
           const cssWidth = canvas?.clientWidth || this.scale.width
-          const scale = renderScaleForViewport(
+          const dpr = world2dRenderDpr(
             cssWidth,
             typeof window === "undefined" ? 1 : window.devicePixelRatio,
           )
           this.cameras.main.setZoom(
-            cameraZoomWithUserMultiplier(deps.getBaseZoom(), this.userZoomMult) * (scale < 1 ? scale : 1),
+            world2dCameraZoomForDpr(cameraZoomWithUserMultiplier(deps.getBaseZoom(), this.userZoomMult), dpr),
           )
         }
 
         preload() {
+          deps.setLoadProgress(0.05)
+          this.load.on(Phaser.Loader.Events.PROGRESS, (value: number) => {
+            deps.setLoadProgress(Math.max(0.05, Math.min(0.95, value)))
+          })
+          this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: { key?: string; url?: string }) => {
+            logger.warn("world2d_asset_failed", { key: file?.key ?? null, url: file?.url ?? null })
+          })
           const mapPath = regionMapUrl(deps.region.regionId)
           if (mapPath) this.load.tilemapTiledJSON("region-map", mapPath)
           for (const tileset of deps.mapJson.tilesets) {
@@ -744,6 +764,25 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           queueExploreWorldSpriteLoads(this.load)
           this.load.image(DOOR_TEXTURE, "/world/sprites/slice-markers/door-entrance-day.png")
           this.load.image(TRAVEL_TEXTURE, "/world/sprites/slice-markers/door-threshold-day.png")
+          const queued = new Set<string>([
+            "region-map",
+            DOOR_TEXTURE,
+            TRAVEL_TEXTURE,
+            PLAYER_WALK_TEXTURE,
+            PLAYER_IDLE_TEXTURE,
+            NPC_MARKER_TEXTURE,
+            WORLD_UI_ATLAS_KEY,
+            ...deps.mapJson.tilesets.map((tileset) => tileset.name),
+            ...Object.keys(getSpritesV1Textures()).flatMap((character) => [
+              `${character}-walk`,
+              `${character}-idle`,
+            ]),
+          ])
+          queueWorld2dManifestLoads(
+            this.load,
+            buildDefaultWorld2dAssetManifest({ regionId: deps.region.regionId, mapJson: deps.mapJson }),
+            (key) => queued.has(key) || this.textures.exists(key) || this.cache.tilemap.exists(key),
+          )
         }
 
         create() {
@@ -756,7 +795,18 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         }
 
         applyTextureFilters() {
+          ensurePlaceholderTextures(this.textures)
           for (const tileset of deps.mapJson.tilesets) {
+            if (!this.textures.exists(tileset.name)) {
+              const slice = tilesetSliceSize({
+                tileWidth: tileset.tilewidth,
+                tileHeight: tileset.tileheight,
+                tileMargin: tileset.margin,
+                tileSpacing: tileset.spacing,
+              })
+              ensureNamedPlaceholder(this.textures, tileset.name, slice.tileWidth, slice.tileHeight, "tile")
+              logger.warn("world2d_tileset_placeholder", { key: tileset.name })
+            }
             if (!this.textures.exists(tileset.name)) continue
             this.textures.get(tileset.name).setFilter(Phaser.Textures.FilterMode.LINEAR)
           }
@@ -770,20 +820,50 @@ export default function WorldView2DInner(props: WorldView2DProps) {
             ...authoredWorldTextureKeys(),
           ]
           for (const key of crispKeys) {
+            if (!this.textures.exists(key)) {
+              ensureNamedPlaceholder(this.textures, key, 64, 96, "actor")
+              logger.warn("world2d_sprite_placeholder", { key })
+            }
             if (!this.textures.exists(key)) continue
+            const sliced = ensureSpritesheetFrames(this.textures, key)
+            if (sliced.warning) logger.warn(sliced.warning, { key })
             this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST)
           }
         }
 
+        paintPlaceholderGround() {
+          const tile = ensureTextureOrPlaceholder(this.textures, "world2d-placeholder-tile")
+          for (let row = 0; row < deps.mapContract.rows; row++) {
+            for (let col = 0; col < deps.mapContract.cols; col++) {
+              const image = this.add.image(
+                col * LOGICAL_TILE_PX + LOGICAL_TILE_PX / 2,
+                row * LOGICAL_TILE_PX + LOGICAL_TILE_PX / 2,
+                tile,
+              )
+              image.setDisplaySize(LOGICAL_TILE_PX, LOGICAL_TILE_PX)
+              image.setDepth(0)
+            }
+          }
+        }
+
         paintMapLayers() {
-          if (!this.cache.tilemap.exists("region-map")) return
+          if (!this.cache.tilemap.exists("region-map")) {
+            logger.warn("world2d_tilemap_missing", { regionId: deps.region.regionId })
+            this.paintPlaceholderGround()
+            return
+          }
           const map = this.make.tilemap({ key: "region-map" })
           const tilesets = map.tilesets
-            .map((ts) =>
-              map.addTilesetImage(ts.name, ts.name, ts.tileWidth, ts.tileHeight, ts.tileMargin, ts.tileSpacing),
-            )
+            .map((ts) => {
+              const slice = tilesetSliceSize(ts)
+              return map.addTilesetImage(ts.name, ts.name, slice.tileWidth, slice.tileHeight, slice.tileMargin, slice.tileSpacing)
+            })
             .filter((t): t is Phaser.Tilemaps.Tileset => t !== null)
-          if (!tilesets.length) return
+          if (!tilesets.length) {
+            logger.warn("world2d_tilesets_unbound", { regionId: deps.region.regionId })
+            this.paintPlaceholderGround()
+            return
+          }
 
           for (const layerInfo of deps.mapContract.visualLayers) {
             if (map.getLayerIndex(layerInfo.name) === null) continue
@@ -970,15 +1050,14 @@ export default function WorldView2DInner(props: WorldView2DProps) {
                   snapshot.y,
                   facing,
                 )
+          const fallbackTexture = ensureTextureOrPlaceholder(
+            this.textures,
+            character ? `${character}-walk` : "explore-npc-neutral-humanoid-idle",
+          )
           const sprite =
             (authored as Phaser.GameObjects.Sprite | null) ??
             (exploreSprite as Phaser.GameObjects.Sprite | null) ??
-            this.add.sprite(
-              snapshot.x,
-              snapshot.y,
-              character ? `${character}-walk` : "explore-npc-neutral-humanoid-idle",
-              0,
-            )
+            this.add.sprite(snapshot.x, snapshot.y, fallbackTexture, 0)
           if (!authored && !exploreSprite) {
             sprite.setScale(0.5)
             sprite.setOrigin(0.5, 1)
@@ -1116,6 +1195,8 @@ export default function WorldView2DInner(props: WorldView2DProps) {
 
           this.applyTextureFilters()
           this.paintMapLayers()
+          setTimeOfDayTint(this, deps.getTimeOfDay())
+          deps.setLoadProgress(1)
           this.buildArcadeColliders()
           this.physics.world.on(Phaser.Physics.Arcade.Events.WORLD_STEP, () => {
             this.clampPlayerToArcadeGrid()
@@ -1163,8 +1244,9 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           cam.setBounds(0, 0, worldW, worldH)
           cam.setRoundPixels(true)
           const canvas = this.game.canvas
-          applyPixelRatioCap(this.game, canvas.clientWidth || this.scale.width, canvas.clientHeight || this.scale.height)
+          applyWorldCanvas(this.game, canvas.clientWidth || this.scale.width, canvas.clientHeight || this.scale.height)
           this.applyCameraZoom()
+          resizeTimeOfDayTint(this)
           this.camScroll = {
             scrollX: this.playerHandle.sprite.x - cam.width / cam.zoom / 2,
             scrollY: this.playerHandle.sprite.y - cam.height / cam.zoom / 2,
@@ -1175,9 +1257,10 @@ export default function WorldView2DInner(props: WorldView2DProps) {
             const canvas = this.game.canvas
             const cssWidth = canvas?.clientWidth || this.scale.width
             const cssHeight = canvas?.clientHeight || this.scale.height
-            applyPixelRatioCap(this.game, cssWidth, cssHeight)
+            applyWorldCanvas(this.game, cssWidth, cssHeight)
             deps.setBaseZoom(cameraZoomForViewport(cssWidth))
             this.applyCameraZoom()
+            resizeTimeOfDayTint(this)
           })
 
           this.input.on(
@@ -1352,7 +1435,9 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           this.playerHandle.update(delta)
           this.tickWaterAnimation(delta)
 
-          for (const { sprite } of this.npcFeet) sprite.setDepth(sprite.y)
+          sortActorsByDepth(this.npcFeet.map((entry) => entry.sprite))
+          if (this.playerHandle?.sprite) this.playerHandle.sprite.setDepth(this.playerHandle.sprite.y)
+          setTimeOfDayTint(this, deps.getTimeOfDay())
           this.npcHandle?.update(delta, this.playerHandle.sprite)
           this.syncNpcMotionAnims()
           this.interactHandle?.update(this.playerHandle.sprite)
@@ -1490,12 +1575,17 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           default: "arcade",
           arcade: { gravity: { x: 0, y: 0 }, debug: false },
         },
-        render: { pixelArt: true, roundPixels: true, antialias: false, preserveDrawingBuffer: true },
+        render: { pixelArt: false, roundPixels: true, antialias: true, preserveDrawingBuffer: true },
         fps: { target: 60, min: 30 },
         scene: WorldScene,
         audio: { noAudio: false },
       })
 
+      if (!shouldAcceptWorld2dBoot({ destroyed, bootId, guard: bootGuard })) {
+        phaserGame.destroy(true)
+        return
+      }
+      gameRef.current?.destroy(true)
       gameRef.current = phaserGame
       bootCountRef.current += 1
       const releaseCoverWhenScenePainted = () => {
@@ -1506,7 +1596,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         phaserGame?.events.off(Phaser.Core.Events.POST_RENDER, releaseCoverWhenScenePainted)
       }
       phaserGame.events.on(Phaser.Core.Events.POST_RENDER, releaseCoverWhenScenePainted)
-      applyPixelRatioCap(phaserGame, initialSize.width, initialSize.height)
+      applyWorldCanvas(phaserGame, initialSize.width, initialSize.height)
       const unbindTypingGuard = bindWorld2dTypingGuard(() => phaserGame?.input.keyboard ?? null)
 
       const onVisibility = () => {
@@ -1526,7 +1616,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         const next = measureParentSize(el)
         phaserGame?.scale.resize(next.width, next.height)
         zoomState.base = cameraZoomForViewport(next.width)
-        if (phaserGame) applyPixelRatioCap(phaserGame, next.width, next.height)
+        if (phaserGame) applyWorldCanvas(phaserGame, next.width, next.height)
       })
       ro.observe(el)
 
@@ -1575,12 +1665,17 @@ export default function WorldView2DInner(props: WorldView2DProps) {
 
     let cleanup: (() => void) | undefined
     void boot().then((fn) => {
+      if (destroyed || !bootGuard.isCurrent(bootId)) {
+        fn?.()
+        return
+      }
       cleanup = fn
     })
 
     return () => {
       destroyed = true
       holdWorld2dSceneCover()
+      bootGuard.invalidate()
       cleanup?.()
       gameRef.current?.destroy(true)
       gameRef.current = null
@@ -1632,6 +1727,18 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         data-testid="world2d-scene-cover"
         className="pointer-events-none absolute inset-0 z-10 h-full w-full"
       />
+      {loadProgress < 1 && (
+        <div
+          data-testid="world2d-loading-bar"
+          className="pointer-events-none absolute inset-x-0 top-0 z-30 h-1.5 bg-black/40"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(loadProgress * 100)}
+        >
+          <div className="h-full bg-amber-300" style={{ width: `${Math.round(loadProgress * 100)}%` }} />
+        </div>
+      )}
       <VirtualJoystick
         disabled={disabled}
         onChange={(vector) => {
