@@ -1,3 +1,4 @@
+import { romanceCompanionById } from "./companions"
 import type { NpcEventKind } from "./types"
 
 type TasteLists = {
@@ -37,7 +38,8 @@ const TASTES: Record<string, TasteLists> = {
 const LIKE_TAGS = ["honey", "music", "pear", "star", "lantern", "ink", "art"]
 
 export function resolveGiftKind(npcId: string, itemId: string): NpcEventKind {
-  const taste = TASTES[npcId]
+  const companion = romanceCompanionById(npcId)
+  const taste = companion?.giftTaste ?? TASTES[npcId]
   if (!taste) return "gift_liked"
   if (taste.loved.includes(itemId)) return "gift_loved"
   if (taste.liked.includes(itemId)) return "gift_liked"

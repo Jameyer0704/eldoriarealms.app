@@ -1,3 +1,4 @@
+import { applyCompanionJealousy } from "@/lib/game/bonds/companion-romance"
 import { applyCompanionTalk, romanceCompanionById } from "@/lib/game/bonds/companions"
 import type { RomanceStage } from "@/lib/game/bonds/types"
 import { readWorldClock, type WorldClock } from "@/lib/game/world-clock"
@@ -174,6 +175,7 @@ export function applyTalkBondToMemory(
       wrote = true
     }
   }
+  applyJealousyToMemory(root, npcId)
   if (wrote) return
   const cast = npcDefinitionById(resolveNpcContentId(npcId)) ?? npcDefinitionById(npcId)
   const companion = romanceCompanionById(npcId) ?? romanceCompanionById(resolveNpcContentId(npcId))
@@ -195,6 +197,28 @@ export function applyTalkBondToMemory(
     lastSeen: "",
   })
   root.npcs = npcs
+  applyJealousyToMemory(root, npcId)
+}
+
+function applyJealousyToMemory(root: Record<string, unknown>, focusNpcId: string): void {
+  const rows = [...rowsOf(root, "npcs"), ...rowsOf(root, "companions")]
+  const next = applyCompanionJealousy({
+    focusNpcId,
+    companions: rows.map((row) => ({
+      npcId: String(row.id ?? ""),
+      affinity: typeof row.affection === "number" ? row.affection : 0,
+      trust: typeof row.trust === "number" ? row.trust : 0,
+      tension: typeof row.tension === "number" ? row.tension : 0,
+      stage: row.stage ?? "stranger",
+    })),
+  })
+  for (const row of rows) {
+    const updated = next.find((item) => item.npcId === String(row.id ?? ""))
+    if (!updated) continue
+    row.tension = updated.tension
+    row.affection = updated.affinity
+    row.trust = updated.trust
+  }
 }
 
 /** Talk handoff used by the 2D host: persona payload plus affinity write-back. */

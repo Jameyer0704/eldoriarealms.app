@@ -22,6 +22,7 @@ import {
   type NpcSheetKey,
 } from "@/lib/world2d/npc/sprites"
 import { collisionGridFromMap } from "@/lib/world2d/npc/tiled"
+import { companionIsFollowing } from "@/lib/game/bonds/companion-romance"
 import { buildNpcTalkContext, type NpcTalkContext } from "@/lib/world2d/npc/context"
 import { defaultWorldClock, readWorldClock, type WorldClock } from "@/lib/game/world-clock"
 import {
@@ -287,6 +288,7 @@ export function spawnNpcs(scene: SceneLike, map: unknown, objects: unknown): Spa
 
   const applySchedules = () => {
     for (const actor of actors) {
+      if (companionIsFollowing(scene.storyMemory, actor.npcId)) continue
       if (!hasAuthoredSchedule(actor.npcId)) continue
       const slot = resolveNpcSchedule(actor.npcId, clock)
       const home = scheduleHomePx(slot)
@@ -325,6 +327,19 @@ export function spawnNpcs(scene: SceneLike, map: unknown, objects: unknown): Spa
         applySchedules()
       }
       for (const actor of actors) {
+        if (companionIsFollowing(scene.storyMemory, actor.npcId)) {
+          actor.state.behavior = "wander"
+          actor.state.homeX = player.x
+          actor.state.homeY = player.y
+          actor.state.radiusTiles = 10
+          const dist = Math.hypot(player.x - actor.x, player.y - actor.y)
+          if (dist > 36) {
+            actor.state.targetX = player.x
+            actor.state.targetY = player.y
+            actor.state.pauseMs = 0
+            actor.state.mode = "walk"
+          }
+        }
         actor.state = stepNpcBehavior(actor.state, {
           dtMs: dt,
           player,

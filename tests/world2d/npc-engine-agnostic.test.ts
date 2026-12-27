@@ -15,6 +15,7 @@ const ENGINE_AGNOSTIC = [
   "lib/world2d/npc/proximity.ts",
   "lib/game/bonds/companions.ts",
   "lib/game/bonds/relationship-save.ts",
+  "lib/game/bonds/companion-romance.ts",
 ]
 
 describe("NPC and bond logic stays engine-agnostic", () => {

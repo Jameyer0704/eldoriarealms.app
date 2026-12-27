@@ -54,3 +54,16 @@ export {
   type RelationshipCompanionSave,
   type RelationshipSaveV1,
 } from "./relationship-save"
+export {
+  COMPANION_MILESTONE_IDS,
+  applyCompanionGift,
+  applyCompanionJealousy,
+  companionIsFollowing,
+  companionMilestoneBeat,
+  setCompanionFollow,
+  unlockCompanionMilestones,
+  type CompanionGiftInput,
+  type CompanionJealousyRow,
+  type CompanionMilestoneBeat,
+  type CompanionMilestoneId,
+} from "./companion-romance"
