@@ -23,8 +23,8 @@ const MOON = { r: 0.86, g: 0.92, b: 1.0 }
  * darkened ground: at night the ring sits near luminance 0.08, and a figure
  * that stays darker than its ring cannot reach 3:1.
  */
-const NIGHT_LIFT = 1
-const DUSK_LIFT = 0.96
+const NIGHT_LIFT = 0.82
+const DUSK_LIFT = 0.82
 
 const FRAG = [
   "#define SHADER_NAME PHASER_MULTI_FS",
