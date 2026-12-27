@@ -37,8 +37,8 @@ const V21_WALK_CELLS: Record<ExploreSpriteFacing, SheetCell> = {
   up: { col: 1, row: 3 },
 }
 
-function harborV21Sheet(stem: string): ExploreSheetLayout {
-  const src = `/images/eldoria/cartoon/explore/sprites/${stem}-v2.5-sheet.webp`
+function harborV21Sheet(stem: string, version = "v2.5"): ExploreSheetLayout {
+  const src = `/images/eldoria/cartoon/explore/sprites/${stem}-${version}-sheet.webp`
   const sheet = grid(src, 5, 4)
   return {
     idle: sheet,
@@ -84,7 +84,7 @@ function npcFiveByThree(stem: string): ExploreSheetLayout {
  * - Other npc-*-sheet.webp: 800x576 = 5x3
  */
 export const EXPLORE_SPRITE_SHEETS = {
-  "avatar-player": harborV21Sheet("avatar-player-sample"),
+  "avatar-player": harborV21Sheet("avatar-player-sample", "v2.4"),
   "npc-ysra-venn": harborV21Sheet("npc-ysra-venn"),
   "npc-orren-vale": harborV21Sheet("npc-orren-vale"),
   "npc-miri": npcFiveByThree("npc-miri"),
