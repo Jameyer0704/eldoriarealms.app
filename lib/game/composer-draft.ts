@@ -19,6 +19,7 @@ const GAME_ERRORS = new Set([
   "AI_NOT_CONFIGURED",
   "NO_PENDING_ROLL",
   "ROLL_ALREADY_RESOLVED",
+  "GUEST_TURN_LIMIT",
 ])
 
 export function isTransportTurnFailure(message: string): boolean {

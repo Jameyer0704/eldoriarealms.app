@@ -34,3 +34,8 @@ export function claimMatches(turn: ReturnType<typeof rollTurn>, claim: RollClaim
   return turn?.requestId === claim.requestId && turn.saved?.id === claim.id &&
     turn.saved.data.attempt === claim.attempt
 }
+
+/** Drop the in-flight lease without forgetting which attempt still owns the check. */
+export function releaseSavedCheck(data: SavedCheck, claim: RollClaim): SavedCheck {
+  return { ...data, requestId: claim.requestId, attempt: claim.attempt, expires: 0 }
+}

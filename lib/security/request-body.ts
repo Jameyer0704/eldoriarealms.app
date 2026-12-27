@@ -2,6 +2,7 @@ export const DM_STREAM_MAX_BYTES = 12_000
 export const BROADCAST_MAX_BYTES = 4_096
 export const ACTION_MAX_CHARS = 2000
 export const APPROACH_MAX_CHARS = 32
+export const ACTION_ID_MAX_CHARS = 80
 export const SESSION_ID_MAX_CHARS = 80
 export const BROADCAST_DATA_MAX_CHARS = 2000
 
@@ -84,6 +85,7 @@ export interface DmStreamBody {
   requestId?: string
   opening?: boolean
   approach?: string
+  actionId?: string
   exploreAction?: DmStreamExploreAction
 }
 
@@ -109,6 +111,16 @@ export function parseDmStreamFields(
       return { ok: false, status: 400, error: "Invalid request" }
     }
     body.approach = value.approach
+  }
+  if (value.actionId !== undefined) {
+    if (
+      typeof value.actionId !== "string" ||
+      !value.actionId.trim() ||
+      value.actionId.length > ACTION_ID_MAX_CHARS
+    ) {
+      return { ok: false, status: 400, error: "Invalid request" }
+    }
+    body.actionId = value.actionId.trim()
   }
   if (value.roll !== undefined) {
     if (typeof value.roll !== "boolean") return { ok: false, status: 400, error: "Invalid request" }

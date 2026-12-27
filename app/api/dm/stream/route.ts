@@ -124,6 +124,7 @@ export async function POST(req: Request) {
             onNarrationReady,
             onStreamReset,
             approach: body.approach,
+            actionId: body.actionId,
             exploreTurn: body.exploreAction
               ? {
                   action: body.exploreAction.action as ExploreActionRequest["action"],
