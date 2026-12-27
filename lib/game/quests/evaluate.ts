@@ -114,7 +114,14 @@ function campaignStartEligible(memory: unknown, locationId: string): boolean {
         : "",
     ) ||
     ""
-  return resolved === "loc_harbor_docks"
+  // PROVISIONAL (Wren, pending Jaden)
+  // Turn-1 hook replaces the Docks-only start gate: the main quest may start from
+  // any Harbor/Rivervale location once the hook's heart choice accepted it
+  // (story memory provisionalTurn1Hook.answered === "heart"), or as before at the Docks.
+  // The hook itself only marks the quest "available" (offered); see lib/game/hook/first-turn-hook.ts.
+  if (resolved === "loc_harbor_docks") return true
+  const hook = (memory as { provisionalTurn1Hook?: { answered?: unknown } } | null)?.provisionalTurn1Hook
+  return hook?.answered === "heart"
 }
 
 function startConditionMet(def: QuestDef, memory: unknown, ctx: QuestTurnInput): boolean {
