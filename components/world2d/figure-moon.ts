@@ -25,12 +25,12 @@ const NIGHT_LIFT = 1
 
 /** Fraction of the remaining value added at full strength. */
 const LIFT = 1.0
-const SAT_KEEP = 1.0
+const SAT_KEEP = 0.85
 /** Fraction of the hue moved toward cool blue. */
 const COOL_SHIFT = 0.06
 const COOL_HUE = 0.61
 /** Soft rim on the moon side (upper left), on the figure's own edge pixels. */
-const RIM = 0.45
+const RIM = 0.8
 const RIM_COLOR = { r: 0.8, g: 0.88, b: 1.0 }
 
 const FRAG = [
