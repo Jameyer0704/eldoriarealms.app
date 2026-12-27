@@ -303,16 +303,25 @@ export function CreatorFlow<T extends CreatorArchetypeRow>({
     onBegin(archetype, decision.name, draftMeta())
   }
 
+  const [lastStart, setLastStart] = useState<[T, string, CharacterMeta] | null>(null)
   const playNow = (id: string) => {
+    if (submitting) return
     const arch = archetypes.find((a) => a.id === id) ?? archetypes[0]!
     const presetLabel = presetNameFor(id) || arch.title
     const current = name.trim()
     const customized = Boolean(current) && current !== lastPresetNameRef.current && current !== presetLabel
     const label = customized ? current : presetLabel
     const decision = heroNameDecision(label)
-    if (decision.blocked || !decision.name) return
+    if (decision.blocked || !decision.name) {
+      setNameError("Choose a different hero name.")
+      document.getElementById("hero-name-start")?.focus()
+      return
+    }
+    setNameError(null)
     applyPreset(id)
-    onBegin(arch, decision.name, metaFromArchetypePreset(id, arch.title))
+    const submission: [T, string, CharacterMeta] = [arch, decision.name, metaFromArchetypePreset(id, arch.title)]
+    setLastStart(submission)
+    onBegin(...submission)
   }
 
   const nameBlocked = heroNameDecision(name).blocked || !name.trim()
@@ -455,6 +464,7 @@ export function CreatorFlow<T extends CreatorArchetypeRow>({
           <button
             type="button"
             className="mb-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-primary/35 text-base text-primary"
+            disabled={submitting}
             onClick={onAdvanced}
           >
             <SlidersHorizontal className="size-4" aria-hidden />
@@ -465,6 +475,8 @@ export function CreatorFlow<T extends CreatorArchetypeRow>({
           </label>
           <Input
             id="hero-name-start"
+            aria-invalid={Boolean(nameError)}
+            aria-describedby={nameError ? "hero-name-start-error" : undefined}
             maxLength={60}
             autoComplete="nickname"
             value={name}
@@ -475,6 +487,15 @@ export function CreatorFlow<T extends CreatorArchetypeRow>({
               setNameError(null)
             }}
           />
+          {nameError && <p id="hero-name-start-error" role="alert" className="mb-2 text-sm">{nameError}</p>}
+          {saveFailed && lastStart && (
+            <CreatorSaveErrorCard
+              className="mb-2"
+              disabled={submitting}
+              retryName={lastStart[1]}
+              onRetry={() => { if (!submitting) onBegin(...lastStart) }}
+            />
+          )}
           <div className="grid min-h-0 flex-1 grid-cols-2 gap-2 overflow-y-auto overflow-x-hidden pb-4 lg:grid-cols-3">
             {archetypes.map((row) => (
               <ArchetypeCard
