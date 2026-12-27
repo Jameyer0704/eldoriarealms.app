@@ -2,6 +2,10 @@ import { LOGICAL_TILE_PX, PLAYER_BODY_HEIGHT, PLAYER_BODY_WIDTH } from "@/lib/wo
 import { isWalkableTile } from "@/lib/world2d/collision-grid"
 import type { CollisionGrid } from "@/lib/world2d/types"
 
+/** Skin so a 32px body can walk 32px corridors without catching on neighbor walls. */
+export const COLLISION_BODY_WIDTH = PLAYER_BODY_WIDTH - 8
+export const COLLISION_BODY_HEIGHT = PLAYER_BODY_HEIGHT - 2
+
 export type CollisionRect = { x: number; y: number; width: number; height: number }
 
 export type TiledLayerLike = {
@@ -79,10 +83,10 @@ export function mergeBlockedRects(
 
 export function playerBodyAabb(feetX: number, feetY: number): CollisionRect {
   return {
-    x: feetX - PLAYER_BODY_WIDTH / 2,
-    y: feetY - PLAYER_BODY_HEIGHT,
-    width: PLAYER_BODY_WIDTH,
-    height: PLAYER_BODY_HEIGHT,
+    x: feetX - COLLISION_BODY_WIDTH / 2,
+    y: feetY - COLLISION_BODY_HEIGHT,
+    width: COLLISION_BODY_WIDTH,
+    height: COLLISION_BODY_HEIGHT,
   }
 }
 
@@ -177,6 +181,33 @@ export function clampFeetMove(
 }
 
 /** Axis-separated slide against blocked tiles. Used by tests and as a physics fallback. */
+/**
+ * If the player is overlapping a blocked tile, step to the nearest safe feet
+ * position so movement cannot remain stuck inside a wall or water.
+ */
+export function unstickFeet(
+  grid: CollisionGrid,
+  feetX: number,
+  feetY: number,
+  tilePx = LOGICAL_TILE_PX,
+): { x: number; y: number } {
+  if (!feetStepBlocked(grid, feetX, feetY, tilePx)) return { x: feetX, y: feetY }
+  const start = feetTile(feetX, feetY, tilePx)
+  for (let radius = 0; radius <= 6; radius++) {
+    for (let dr = -radius; dr <= radius; dr++) {
+      for (let dc = -radius; dc <= radius; dc++) {
+        if (Math.max(Math.abs(dc), Math.abs(dr)) !== radius) continue
+        const col = start.col + dc
+        const row = start.row + dr
+        const x = col * tilePx + tilePx / 2
+        const y = row * tilePx + tilePx / 2
+        if (!feetStepBlocked(grid, x, y, tilePx)) return { x, y }
+      }
+    }
+  }
+  return { x: feetX, y: feetY }
+}
+
 export function resolveMoveAgainstGrid(
   grid: CollisionGrid,
   from: { x: number; y: number },

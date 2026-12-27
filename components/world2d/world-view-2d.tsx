@@ -17,6 +17,7 @@ export type WorldView2DProps = {
   allowMature: boolean
   disabled?: boolean
   persistProgress?: boolean
+  spawnSeed?: number
   className?: string
   onSubmitExploreTurn: (payload: ExploreActionRequest, hint: string) => Promise<void>
   fallback?: ReactNode

@@ -53,5 +53,7 @@ describe("world2d position save guards", () => {
     expect(action).toContain("canPersistWorld2dPosition")
     expect(action).toContain("normalizeWorld2dSavePosition")
     expect(action).toContain("owner_user_id")
+    expect(action).toContain("world2dPositionStoryMemorySql")
+    expect(action).not.toContain("mergeExploreIntoStoryMemory")
   })
 })

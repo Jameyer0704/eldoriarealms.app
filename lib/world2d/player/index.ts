@@ -1,8 +1,6 @@
 import type Phaser from "phaser"
 import {
   ART_SPRITE_SCALE,
-  PLAYER_BODY_HEIGHT,
-  PLAYER_BODY_WIDTH,
   WALK_FRAME_HEIGHT,
   WALK_FRAME_WIDTH,
   type WalkDirection,
@@ -22,6 +20,7 @@ import {
   normalizeMoveVector,
   type Vec2,
 } from "@/lib/world2d/player/movement"
+import { COLLISION_BODY_HEIGHT, COLLISION_BODY_WIDTH } from "@/lib/world2d/player/collision"
 
 export type PlayerSpawn = {
   x: number
@@ -54,8 +53,8 @@ export function applyPlayerBody(sprite: Phaser.Physics.Arcade.Sprite): void {
   sprite.setOrigin(0.5, 1)
   const body = sprite.body
   if (!body) return
-  const bw = PLAYER_BODY_WIDTH / ART_SPRITE_SCALE
-  const bh = PLAYER_BODY_HEIGHT / ART_SPRITE_SCALE
+  const bw = COLLISION_BODY_WIDTH / ART_SPRITE_SCALE
+  const bh = COLLISION_BODY_HEIGHT / ART_SPRITE_SCALE
   body.setSize(bw, bh)
   // Body sits on the feet so arcade colliders stop the occupied tile, including water.
   body.setOffset((WALK_FRAME_WIDTH - bw) / 2, WALK_FRAME_HEIGHT - bh)

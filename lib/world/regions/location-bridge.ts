@@ -23,8 +23,11 @@ export function regionIdForGameLocation(locationId: string): RegionId {
   if (hay.includes("silvergale") || hay.includes("starfall")) return "silvergale"
   if (hay.includes("frosthold") || hay.includes("blackmere")) return "frosthold"
   if (hay.includes("emberforge") || hay.includes("ironspire")) return "emberforge"
-  if (hay.includes("silkwood")) return "silkwood"
+  if (hay.includes("silkwood") || hay.includes("whisperwood")) return "silkwood"
   if (hay.includes("ashbound") || hay.includes("cinderwatch")) return "ashbound_marches"
+  // Unknown locations are not the Harbor docks player spawn. 2D play resolves
+  // a valid tile through lib/world2d/spawn. Classic travel still needs a region
+  // id; keep harbor_estuary as the deterministic catalog fallback.
   return "harbor_estuary"
 }
 

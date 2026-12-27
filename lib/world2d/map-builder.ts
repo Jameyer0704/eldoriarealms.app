@@ -22,6 +22,7 @@ import {
   regionTiledMap,
   spawnsFromTiledMap,
 } from "@/lib/world2d/map-objects"
+import { fallbackSpawnTiles } from "@/lib/world2d/spawn"
 import type {
   CollisionGrid,
   LoadedWorldRegion,
@@ -148,11 +149,16 @@ export function loadWorldRegion(
   return { ...json, spawns, hotspots, collision }
 }
 
-/** Harbor default spawn from the authored map object. */
+/** Deterministic fallback spawn for a slice region. Play uses the seeded picker. */
+export function defaultSpawnTiles(
+  regionId: "harbor_estuary" | "rivervale" = "harbor_estuary",
+): { tileX: number; tileY: number } {
+  return fallbackSpawnTiles(regionId)
+}
+
+/** Harbor default spawn from the authored map object, validated against collision and water. */
 export function harborDefaultSpawnTiles(): { tileX: number; tileY: number } {
-  const spawn = spawnsFromTiledMap(regionTiledMap("harbor_estuary")).default
-  if (!spawn) throw new Error("world2d_harbor_spawn_missing")
-  return spawn
+  return defaultSpawnTiles("harbor_estuary")
 }
 
 export function spawnFromSceneNorm(

@@ -1,6 +1,6 @@
 import type { World2dPersistedPosition } from "@/lib/world2d/types"
 
-export const WORLD2D_PERSIST_MAX_INTERVAL_MS = 2000
+export const WORLD2D_PERSIST_MAX_INTERVAL_MS = 5000
 export const WORLD2D_NEAR_HOTSPOT_EVENT = "eldoria-world2d-near-hotspot"
 
 export type World2dPersistSave = (pos: World2dPersistedPosition) => void
@@ -19,7 +19,7 @@ function persistKey(pos: World2dPersistedPosition): string {
 
 /**
  * Position saves stay off the Phaser frame loop.
- * Flush on stop, on demand (warp / interact / hide), or at most every 2s while walking.
+ * Flush on stop, on demand (warp / interact / hide), or at most every 5s while walking.
  */
 export function createWorld2dPersistScheduler(options: {
   save: World2dPersistSave
@@ -66,5 +66,50 @@ export function createWorld2dPersistScheduler(options: {
     flush,
     lastSaved: () => lastSaved,
     saveCount: () => saves,
+  }
+}
+
+export type World2dPersistClient = {
+  save: (pos: World2dPersistedPosition) => Promise<void>
+  lastAcceptedSeq: () => number
+}
+
+/**
+ * Serializes position writes and drops stale responses so an older in-flight
+ * save cannot land after a newer stop / region-change write.
+ */
+export function createWorld2dPersistClient(options: {
+  persist: (pos: World2dPersistedPosition) => Promise<unknown>
+}): World2dPersistClient {
+  let seq = 0
+  let accepted = 0
+  let inFlight = false
+  let queued: World2dPersistedPosition | null = null
+
+  const run = async (pos: World2dPersistedPosition): Promise<void> => {
+    const mySeq = ++seq
+    inFlight = true
+    try {
+      await options.persist(pos)
+      if (mySeq >= accepted) accepted = mySeq
+    } catch {
+      // Keep walking even if a save fails.
+    } finally {
+      inFlight = false
+      const next = queued
+      queued = null
+      if (next) await run(next)
+    }
+  }
+
+  return {
+    async save(pos) {
+      if (inFlight) {
+        queued = pos
+        return
+      }
+      await run(pos)
+    },
+    lastAcceptedSeq: () => accepted,
   }
 }

@@ -4,12 +4,12 @@ import { and, eq } from "drizzle-orm"
 import { requirePlayUser } from "@/lib/auth"
 import { db } from "@/lib/db/index"
 import { gameSessions, players } from "@/lib/db/schema"
-import { mergeExploreIntoStoryMemory } from "@/lib/game/explore/merge-explore-memory"
 import { parseExploreState, type ExplorePersistedState } from "@/lib/game/explore/parse-state"
 import {
   canPersistWorld2dPosition,
   normalizeWorld2dSavePosition,
 } from "@/lib/world2d/position"
+import { world2dPositionStoryMemorySql } from "@/lib/world2d/player/position-write"
 import type { World2dPersistedPosition } from "@/lib/world2d/types"
 
 /**
@@ -42,12 +42,19 @@ export async function persistWorld2dPosition(
     throw new Error("WORLD2D_POSITION_FORBIDDEN")
   }
 
-  const raw = (session.story_memory ?? {}) as Record<string, unknown>
-  const merged = mergeExploreIntoStoryMemory(raw, { world2d: safePos })
   await db
     .update(gameSessions)
-    .set({ story_memory: merged, updated_at: new Date() })
+    .set({
+      story_memory: world2dPositionStoryMemorySql(safePos),
+      updated_at: new Date(),
+    })
     .where(eq(gameSessions.id, sessionId))
 
-  return parseExploreState(merged.explore)
+  const [updated] = await db
+    .select({ story_memory: gameSessions.story_memory })
+    .from(gameSessions)
+    .where(eq(gameSessions.id, sessionId))
+    .limit(1)
+
+  return parseExploreState((updated?.story_memory as Record<string, unknown> | null)?.explore)
 }

@@ -39,7 +39,7 @@ import {
   world2dActorMarkerKey,
   type ActorMarkerSnapshot,
 } from "@/lib/world2d/player/actor-markers"
-import { clampFeetMove, feetStepBlocked, feetTile, mergeBlockedRects } from "@/lib/world2d/player/collision"
+import { clampFeetMove, feetStepBlocked, feetTile, mergeBlockedRects, unstickFeet } from "@/lib/world2d/player/collision"
 import {
   ABOVE_LAYER_DEPTH,
   YSORT_TILE_LAYERS,
@@ -57,10 +57,19 @@ import {
   sliceRegionIdForExploreLocation,
 } from "@/lib/world2d/location-id"
 import {
+  createWorld2dPersistClient,
   createWorld2dPersistScheduler,
   WORLD2D_NEAR_HOTSPOT_EVENT,
   type World2dPersistScheduler,
 } from "@/lib/world2d/player/persist"
+import { createInteractRegistry } from "@/lib/world2d/player/interact-registry"
+import { createWorld2dGameplayHooks } from "@/lib/world2d/player/hooks"
+import { resolvePlayableSpawn } from "@/lib/world2d/spawn"
+import {
+  encounterTriggerTiles,
+  encounterTriggersFromExploreScenes,
+  encounterTriggersFromRegionJson,
+} from "@/lib/world2d/encounters"
 import { mapObjectPositions } from "@/lib/world2d/map-objects"
 import {
   readMapContract,
@@ -79,7 +88,6 @@ import {
 import {
   findDoorAt,
   findDoorAtStand,
-  findSpawnPoint,
   persistedPositionAfterTransition,
   planDoorTransition,
   regionWarpAsTravel,
@@ -92,7 +100,7 @@ import {
   isWorld2dDmVerb,
 } from "@/lib/world2d/dm-handoff"
 import { canonicalHotspotId } from "@/lib/world2d/hotspot-ids"
-import { parseWorld2dPosition, resolveSpawnPosition } from "@/lib/world2d/position"
+import { parseWorld2dPosition } from "@/lib/world2d/position"
 import { questMarkerFrame } from "@/lib/world2d/quest-markers"
 import { loadSliceRegion } from "@/lib/world2d/region-loader"
 import { regionMapUrl } from "@/lib/world2d/tile-manifest"
@@ -253,18 +261,10 @@ function npcsFromMapObjects(regionId: LoadedWorldRegion["regionId"]) {
 }
 
 function spawnPixels(
-  region: LoadedWorldRegion,
-  contract: LoadedMapContract,
+  _region: LoadedWorldRegion,
+  _contract: LoadedMapContract,
   spawn: World2dPersistedPosition,
 ): { x: number; y: number } {
-  const named = findSpawnPoint(contract.objects.spawns, "default")
-  if (named && spawn.tileX === region.spawns.default?.tileX && spawn.tileY === region.spawns.default?.tileY) {
-    if (typeof named.tileX === "number" && typeof named.tileY === "number") {
-      return tileCenterPx(named.tileX, named.tileY)
-    }
-    const scale = contract.layerScale
-    return { x: named.x * scale, y: named.y * scale }
-  }
   return tileCenterPx(spawn.tileX, spawn.tileY)
 }
 
@@ -278,6 +278,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
     allowMature,
     disabled = false,
     persistProgress = true,
+    spawnSeed,
     className,
     onSubmitExploreTurn,
     fallback,
@@ -291,6 +292,14 @@ export default function WorldView2DInner(props: WorldView2DProps) {
   const persistNoteRef = useRef<(pos: World2dPersistedPosition, moving: boolean) => void>(() => undefined)
   const persistNowRef = useRef<(pos: World2dPersistedPosition) => void>(() => undefined)
   const persistSchedulerRef = useRef<World2dPersistScheduler | null>(null)
+  const persistClientRef = useRef(createWorld2dPersistClient({
+    persist: (pos) =>
+      persistProgress ? persistWorld2dPosition(sessionId, pos) : Promise.resolve(),
+  }))
+  const interactRegistryRef = useRef(createInteractRegistry())
+  const interactPromptRef = useRef<string | null>(null)
+  const nearestInteractRef = useRef<{ kind: string; payload?: unknown } | null>(null)
+  const gameplayHooksRef = useRef(createWorld2dGameplayHooks())
   const persistSaveCountRef = useRef(0)
   const runInteractRef = useRef<() => void>(() => undefined)
   const interactGateRef = useRef(createInteractSubmitGate())
@@ -308,6 +317,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
   const [loadFailed, setLoadFailed] = useState(false)
   const [warpRegionId, setWarpRegionId] = useState<LoadedWorldRegion["regionId"] | null>(null)
   const [nearHotspot, setNearHotspot] = useState<string | null>(null)
+  const [interactPrompt, setInteractPrompt] = useState<string | null>(null)
   const [clientTurn, setClientTurn] = useState(0)
   const [fps, setFps] = useState(0)
   const [showFps, setShowFps] = useState(false)
@@ -331,18 +341,39 @@ export default function WorldView2DInner(props: WorldView2DProps) {
     [exploreScenesByLocationId, region.hubLocationId, scene],
   )
 
+  const spawnExclusionTiles = useMemo(
+    () =>
+      encounterTriggerTiles([
+        ...encounterTriggersFromRegionJson(region.regionId, region.triggers),
+        ...encounterTriggersFromExploreScenes(
+          region.regionId,
+          region.chunks,
+          exploreScenesByLocationId,
+        ),
+      ]),
+    [exploreScenesByLocationId, region.chunks, region.regionId, region.triggers],
+  )
+
   const spawn = useMemo(
-    () => resolveSpawnPosition(region, parseWorld2dPosition(exploreState), pendingSpawnKeyRef.current),
-    [exploreState, region],
+    () =>
+      resolvePlayableSpawn({
+        sessionId,
+        regionId: region.regionId,
+        persisted: parseWorld2dPosition(exploreState),
+        spawnKey: pendingSpawnKeyRef.current,
+        exclusionTiles: spawnExclusionTiles,
+        ...(spawnSeed !== undefined ? { seed: spawnSeed } : {}),
+      }),
+    [exploreState, region, sessionId, spawnExclusionTiles, spawnSeed],
   )
 
   const persistSave = useCallback(
     (pos: World2dPersistedPosition) => {
       persistSaveCountRef.current += 1
       if (!persistProgress) return
-      void persistWorld2dPosition(sessionId, pos).catch(() => undefined)
+      void persistClientRef.current.save(pos)
     },
-    [persistProgress, sessionId],
+    [persistProgress],
   )
 
   useEffect(() => {
@@ -396,7 +427,21 @@ export default function WorldView2DInner(props: WorldView2DProps) {
     async (warp: WorldRegionWarp) => {
       const nextRegion = warp.toRegionId
       const nextLoaded = loadSliceRegion(nextRegion, sceneMap)
-      const nextSpawn = resolveSpawnPosition(nextLoaded, null, warp.toSpawnKey)
+      const nextSpawn = resolvePlayableSpawn({
+        sessionId,
+        regionId: nextRegion,
+        persisted: null,
+        spawnKey: warp.toSpawnKey,
+        exclusionTiles: encounterTriggerTiles([
+          ...encounterTriggersFromRegionJson(nextRegion, nextLoaded.triggers),
+          ...encounterTriggersFromExploreScenes(
+            nextRegion,
+            nextLoaded.chunks,
+            exploreScenesByLocationId,
+          ),
+        ]),
+        ...(spawnSeed !== undefined ? { seed: spawnSeed } : {}),
+      })
       persistNowRef.current({ ...nextSpawn, regionId: nextRegion })
       pendingSpawnKeyRef.current = warp.toSpawnKey
       setWarpRegionId(nextRegion)
@@ -406,7 +451,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         .then(() => setClientTurn((t) => t + 1))
         .catch(() => undefined)
     },
-    [dmCtx, exploreScenesByLocationId, hubScene, onSubmitExploreTurn, region, sceneMap],
+    [dmCtx, exploreScenesByLocationId, hubScene, onSubmitExploreTurn, region, sceneMap, sessionId, spawnSeed],
   )
 
   const onDoorTravel = useCallback(
@@ -422,7 +467,21 @@ export default function WorldView2DInner(props: WorldView2DProps) {
       }
       if (plan.regionId && plan.regionId !== region.regionId) {
         const nextLoaded = loadSliceRegion(plan.regionId, sceneMap)
-        const nextSpawn = resolveSpawnPosition(nextLoaded, null, plan.targetSpawn)
+        const nextSpawn = resolvePlayableSpawn({
+          sessionId,
+          regionId: plan.regionId,
+          persisted: null,
+          spawnKey: plan.targetSpawn,
+          exclusionTiles: encounterTriggerTiles([
+            ...encounterTriggersFromRegionJson(plan.regionId, nextLoaded.triggers),
+            ...encounterTriggersFromExploreScenes(
+              plan.regionId,
+              nextLoaded.chunks,
+              exploreScenesByLocationId,
+            ),
+          ]),
+          ...(spawnSeed !== undefined ? { seed: spawnSeed } : {}),
+        })
         persistNowRef.current(
           persistedPositionAfterTransition({
             currentRegionId: region.regionId,
@@ -436,7 +495,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         setWarpRegionId(plan.regionId)
       }
     },
-    [onWarp, region.regionId, region.warps, sceneMap],
+    [exploreScenesByLocationId, onWarp, region.regionId, region.warps, sceneMap, sessionId, spawnSeed],
   )
 
   persistNoteRef.current = (pos, moving) => persistSchedulerRef.current?.note(pos, moving)
@@ -453,7 +512,10 @@ export default function WorldView2DInner(props: WorldView2DProps) {
   onDoorTravelRef.current = onDoorTravel
 
   const runInteract = useCallback(async () => {
-    const hotspotId = nearHotspotRef.current
+    const nearest = nearestInteractRef.current
+    const hotspotId =
+      nearHotspotRef.current ??
+      (typeof nearest?.payload === "string" ? nearest.payload : null)
     if (disabled || !hotspotId) return
     if (!interactGateRef.current.tryBegin()) return
     const hs = hubScene.hotspots.find((h) => h.id === hotspotId)
@@ -788,7 +850,14 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           createSpritesV1Animations(this.anims)
           this.reconcileFallbackNpcs()
           if (deps.optional.spawnNpcs) {
-            this.npcHandle = deps.optional.spawnNpcs(this, deps.mapJson, deps.mapContract.objects.raw)
+            // Host actors already own textured NPC sprites. Passing only npcActors
+            // keeps the NPC stream's wander/schedule updates and skips textureless
+            // add.sprite calls that would duplicate or ghost the cast.
+            this.npcHandle = deps.optional.spawnNpcs(
+              { npcActors: this.npcActors },
+              deps.mapJson,
+              deps.mapContract.objects.raw,
+            )
           }
         }
 
@@ -1045,6 +1114,13 @@ export default function WorldView2DInner(props: WorldView2DProps) {
             this.lastSafeFeet = { x: sprite.x, y: sprite.y }
             return
           }
+          const rescued = unstickFeet(deps.collision, sprite.x, sprite.y)
+          sprite.setPosition(rescued.x, rescued.y)
+          sprite.body?.updateFromGameObject()
+          if (!feetStepBlocked(deps.collision, rescued.x, rescued.y)) {
+            this.lastSafeFeet = { x: rescued.x, y: rescued.y }
+            return
+          }
           sprite.setPosition(this.lastSafeFeet.x, this.lastSafeFeet.y)
           sprite.body?.updateFromGameObject()
           sprite.setVelocity(0, 0)
@@ -1111,8 +1187,9 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           if (tap) {
             const goalCol = Math.floor(tap.x / LOGICAL_TILE_PX)
             const goalRow = Math.floor(tap.y / LOGICAL_TILE_PX)
-            const startCol = Math.floor(this.playerHandle.sprite.x / LOGICAL_TILE_PX)
-            const startRow = Math.floor(this.playerHandle.sprite.y / LOGICAL_TILE_PX)
+            const startTile = feetTile(this.playerHandle.sprite.x, this.playerHandle.sprite.y)
+            const startCol = startTile.col
+            const startRow = startTile.row
             const goal = nearestWalkableTile(deps.collision, { col: goalCol, row: goalRow })
             this.path = goal
               ? findPath(deps.collision, { col: startCol, row: startRow }, goal)
@@ -1141,6 +1218,50 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           this.npcHandle?.update(delta, this.playerHandle.sprite)
           this.interactHandle?.update(this.playerHandle.sprite)
           this.ambientHandle?.update(delta, this.playerHandle.sprite)
+          const registry = interactRegistryRef.current
+          registry.clear()
+          for (const actor of this.npcActors.values()) {
+            registry.register({
+              id: `npc:${actor.snapshot.npcId}`,
+              kind: "talk",
+              prompt: "Talk",
+              x: actor.sprite.x,
+              y: actor.sprite.y,
+              payload: actor.snapshot.hotspotId,
+            })
+          }
+          for (const door of deps.doors) {
+            registry.register({
+              id: `door:${door.id}`,
+              kind: "open",
+              prompt: "Open",
+              x: door.x + door.width / 2,
+              y: door.y + door.height,
+              payload: door.id,
+            })
+          }
+          for (const hotspot of deps.mapContract.objects.hotspots) {
+            registry.register({
+              id: `hotspot:${hotspot.hotspotId}`,
+              kind: "use",
+              prompt: "Use",
+              x: hotspot.tileX * LOGICAL_TILE_PX + LOGICAL_TILE_PX / 2,
+              y: hotspot.tileY * LOGICAL_TILE_PX + LOGICAL_TILE_PX / 2,
+              payload: hotspot.hotspotId,
+            })
+          }
+          const nearest = registry.nearest({
+            x: this.playerHandle.sprite.x,
+            y: this.playerHandle.sprite.y,
+          })
+          nearestInteractRef.current = nearest
+            ? { kind: nearest.kind, payload: nearest.payload }
+            : null
+          const nextPrompt = nearest?.prompt ?? null
+          if (nextPrompt !== interactPromptRef.current) {
+            interactPromptRef.current = nextPrompt
+            setInteractPrompt(nextPrompt)
+          }
 
           const cam = this.cameras.main
           const zoom = cam.zoom
@@ -1289,6 +1410,8 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         getNearHotspot: () => nearHotspotRef.current,
         getPersistSaveCount: () => persistSaveCountRef.current,
         getHubLocationId: () => hubSceneRef.current?.locationId ?? null,
+        getInteractRegistry: () => interactRegistryRef.current,
+        getGameplayHooks: () => gameplayHooksRef.current,
       }
 
       return () => {
@@ -1368,7 +1491,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           {fps.toFixed(1)} fps
         </div>
       )}
-      {nearHotspot && (
+      {(nearHotspot || interactPrompt) && (
         <button
           type="button"
           className="absolute bottom-4 right-4 z-20 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-lg"
@@ -1376,7 +1499,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           disabled={disabled}
           onClick={() => void runInteract()}
         >
-          Interact (E)
+          {interactPrompt ?? "Interact"} (E)
         </button>
       )}
     </div>
