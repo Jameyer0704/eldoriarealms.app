@@ -218,9 +218,36 @@ function measureParentSize(el: HTMLElement): { width: number; height: number } {
   return { width, height }
 }
 
+/**
+ * Phaser centres its zoom on scroll + camera size / 2, and the camera size is the
+ * backing store. When the backing store is smaller than the CSS size (desktop
+ * render scale < 1), the visible world shifts. Offset the scroll so the framing
+ * matches a full-CSS-resolution backing store (da6e79a).
+ */
+function phaserScrollForBacking(
+  cam: { width: number; height: number },
+  canvas: HTMLCanvasElement | null | undefined,
+  scrollX: number,
+  scrollY: number,
+): { x: number; y: number } {
+  if (!canvas || canvas.width <= 0 || canvas.height <= 0) return { x: scrollX, y: scrollY }
+  if (canvas.width >= (canvas.clientWidth || canvas.width)) return { x: scrollX, y: scrollY }
+  const cssW = canvas.clientWidth || canvas.width
+  const cssH = canvas.clientHeight || canvas.height
+  return {
+    x: scrollX + ((cssW - cam.width) / 2),
+    y: scrollY + ((cssH - cam.height) / 2),
+  }
+}
+
 function applyWorldCanvas(game: import("phaser").Game, cssWidth: number, cssHeight: number) {
   const dpr = renderScaleForViewport(cssWidth, typeof window === "undefined" ? 1 : window.devicePixelRatio)
   const backing = applyWorld2dCanvasScale(game, cssWidth, cssHeight, dpr)
+  // A desktop backing store below the CSS size is stretched by the browser.
+  // Nearest-neighbour upscaling keeps edges sharp instead of blurring them.
+  if (game.canvas) {
+    game.canvas.style.imageRendering = backing.width < cssWidth ? "pixelated" : ""
+  }
   const scene = game.scene.getScene("WorldScene") as {
     cameras?: { main?: { setSize: (w: number, h: number) => void } }
   } | null
@@ -1521,7 +1548,10 @@ export default function WorldView2DInner(props: WorldView2DProps) {
             worldH,
             cam.zoom,
           )
-          cam.setScroll(this.camScroll.scrollX, this.camScroll.scrollY)
+          {
+            const ps = phaserScrollForBacking(cam, this.game.canvas, this.camScroll.scrollX, this.camScroll.scrollY)
+            cam.setScroll(ps.x, ps.y)
+          }
 
           this.scale.on(Phaser.Scale.Events.RESIZE, () => {
             const canvas = this.game.canvas
@@ -1774,7 +1804,10 @@ export default function WorldView2DInner(props: WorldView2DProps) {
             mapHeight: deps.mapContract.worldHeight,
             zoom,
           })
-          cam.setScroll(this.camScroll.scrollX, this.camScroll.scrollY)
+          {
+            const ps = phaserScrollForBacking(cam, this.game.canvas, this.camScroll.scrollX, this.camScroll.scrollY)
+            cam.setScroll(ps.x, ps.y)
+          }
 
           const tile = feetTile(this.playerHandle.sprite.x, this.playerHandle.sprite.y)
           const col = tile.col

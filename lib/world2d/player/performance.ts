@@ -15,7 +15,7 @@ export function pixelRatioForViewport(cssWidth: number, devicePixelRatio: number
 
 /** Wide canvases render at half backing resolution, then stretch to the parent CSS size. */
 export function renderScaleForViewport(cssWidth: number, devicePixelRatio: number | undefined): number {
-  if (cssWidth >= 1200) return 0.5
+  if (cssWidth >= 1200) return 0.55
   return pixelRatioForViewport(cssWidth, devicePixelRatio)
 }
 

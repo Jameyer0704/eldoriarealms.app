@@ -11,6 +11,6 @@ describe("world2d viewport fps budget", () => {
     expect(pixelRatioForViewport(390, 2)).toBe(1.5)
     expect(pixelRatioForViewport(1440, 2)).toBe(1)
     expect(renderScaleForViewport(390, 2)).toBe(1.5)
-    expect(renderScaleForViewport(1440, 1)).toBe(0.5)
+    expect(renderScaleForViewport(1440, 1)).toBe(0.55)
   })
 })
