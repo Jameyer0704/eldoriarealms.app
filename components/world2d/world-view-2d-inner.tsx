@@ -105,6 +105,7 @@ import {
 import { pathSteerVector } from "@/lib/world2d/player/movement"
 import { sceneActorFactoryReady } from "@/lib/world2d/player/scene-actors"
 import { canvasShowsWorld2dScene, paintWorld2dSceneCover } from "@/lib/world2d/player/scene-cover"
+import { markTravelPhase } from "@/lib/world2d/player/travel-timing"
 import { loadOptionalWorld2dModules, type OptionalWorld2dModules } from "@/lib/world2d/player/optional-modules"
 import { isFpsDebugEnabled, ObjectPool, renderScaleForViewport } from "@/lib/world2d/player/performance"
 import {
@@ -467,9 +468,11 @@ export default function WorldView2DInner(props: WorldView2DProps) {
     holdWorld2dSceneCover()
     const cover = coverRef.current
     if (cover && cover.width > 1 && cover.height > 1) coverFrameHeld.current = true
+    markTravelPhase("cover-shown")
   }
   const releaseWorld2dSceneCover = () => {
     coverFrameHeld.current = false
+    if (coverRef.current && !coverRef.current.hidden) markTravelPhase("cover-hidden")
     if (coverRef.current) coverRef.current.hidden = true
   }
 
@@ -837,6 +840,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         freezeWorld2dSceneCover: () => freezeWorld2dSceneCover(),
         noteSceneReady: () => {
           sceneReadyForCover = true
+          markTravelPhase("scene-ready")
         },
         getBaseZoom: () => zoomState.base,
         setBaseZoom: (z) => {
@@ -917,6 +921,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         }
 
         preload() {
+          markTravelPhase("scene-create")
           deps.setLoadProgress(0.05)
           this.load.on(Phaser.Loader.Events.PROGRESS, (value: number) => {
             deps.setLoadProgress(Math.max(0.05, Math.min(0.95, value)))
@@ -1907,6 +1912,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         if (!sceneReadyForCover) return
         const canvas = phaserGame?.canvas ?? null
         if (!canvasShowsWorld2dScene(canvas)) return
+        markTravelPhase("first-frame")
         releaseWorld2dSceneCover()
         phaserGame?.events.off(Phaser.Core.Events.POST_RENDER, releaseCoverWhenScenePainted)
       }
@@ -1972,6 +1978,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         document.removeEventListener("visibilitychange", onVisibility)
         ro.disconnect()
         holdWorld2dSceneCover()
+        markTravelPhase("scene-teardown")
         phaserGame?.destroy(true)
         phaserGame = null
         gameRef.current = null
