@@ -9,7 +9,7 @@ import {
 } from "@/lib/game/explore/conditions"
 import type { ExploreActionRequest } from "@/lib/game/explore/action-types"
 import { hotspotTargetKind, rejectNonWalkableHotspot } from "@/lib/game/explore/hotspot-target"
-import type { LocationId } from "@/lib/game/locations"
+import { resolveLocationId, type LocationId } from "@/lib/game/locations"
 import { travelMapHotspot } from "@/lib/game/explore/map-travel-action"
 import { readExploreTravelWorldState, resolveTravel } from "@/lib/game/explore/travel-resolve"
 import {
@@ -157,13 +157,13 @@ export function validateExplorePlayerAction(
     action.source === "map" &&
     action.target?.kind === "location"
   ) {
-    const to = action.target.id as LocationId
+    const to = (resolveLocationId(action.target.id) ?? action.target.id) as LocationId
     const memory: Record<string, unknown> = {
       ...(options?.memory ?? {}),
       questFlags: ctx.questFlags,
       explore: reqForValidation.exploreState ? { ...reqForValidation.exploreState } : {},
     }
-    const from = reqForValidation.locationId as LocationId
+    const from = (resolveLocationId(reqForValidation.locationId) ?? reqForValidation.locationId) as LocationId
     const state = readExploreTravelWorldState(memory, from)
     const mode = action.choiceId === "fast" ? "fast" : "walk"
     const result = resolveTravel({ from, to, mode }, state, memory)

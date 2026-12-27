@@ -541,8 +541,8 @@ describe("world2d map layer contract", () => {
           const locationId = prop(object, key)
           if (typeof locationId === "string") {
             const canonical = canonicalLocationId(locationId)
-            expect(canonical.startsWith("loc-"), `${file}:${locationId}`).toBe(true)
-            expect(locationIds.has(canonical), `${file}:${locationId}`).toBe(true)
+            expect(canonical?.startsWith("loc-"), `${file}:${locationId}`).toBe(true)
+            expect(Boolean(canonical && locationIds.has(canonical)), `${file}:${locationId}`).toBe(true)
           }
         }
       }

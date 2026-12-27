@@ -22,6 +22,8 @@
     ],
     "connection_ids": [
       "loc-lantern-lark",
+      "loc-lantern-bridge",
+      "loc-rivervale",
       "loc-moon-garden",
       "loc-tide-observatory",
       "loc-salt-market",
@@ -33,6 +35,16 @@
       {
         "to": "loc-lantern-lark",
         "turns": 0
+      },
+      {
+        "to": "loc-lantern-bridge",
+        "turns": 1,
+        "locked_until": "chapter_2_complete"
+      },
+      {
+        "to": "loc-rivervale",
+        "turns": 1,
+        "locked_until": "chapter_2_complete"
       },
       {
         "to": "loc-moon-garden",
@@ -187,6 +199,10 @@
         "from:loc-harbor-vaults": {
           "x": 0.2656,
           "y": 0.8611
+        },
+        "from:loc-lantern-bridge": {
+          "x": 0.55,
+          "y": 0.75
         }
       },
       "hotspots": [
@@ -206,6 +222,28 @@
             "y": 0.6
           },
           "refId": "loc-harbor-docks->loc-lantern-lark",
+          "defaultAction": "go_through",
+          "actions": [
+            "go_through",
+            "inspect"
+          ]
+        },
+        {
+          "id": "hs-exit-lantern-bridge",
+          "type": "door",
+          "label": "Lantern Bridge",
+          "shape": {
+            "kind": "rect",
+            "x": 0.51,
+            "y": 0.62,
+            "w": 0.08,
+            "h": 0.12
+          },
+          "standAt": {
+            "x": 0.55,
+            "y": 0.75
+          },
+          "refId": "loc-harbor-docks->loc-lantern-bridge",
           "defaultAction": "go_through",
           "actions": [
             "go_through",
@@ -743,6 +781,18 @@
           "arriveAt": {
             "x": 0.29,
             "y": 0.6
+          }
+        },
+        {
+          "hotspotId": "hs-exit-lantern-bridge",
+          "to": "loc-lantern-bridge",
+          "exitKey": "loc-harbor-docks->loc-lantern-bridge",
+          "label": "Lantern Bridge",
+          "turns": 1,
+          "lockedUntil": "chapter_2_complete",
+          "arriveAt": {
+            "x": 0.55,
+            "y": 0.75
           }
         },
         {
@@ -1601,6 +1651,41 @@
           }
         },
         {
+          "id": "hs-npc-ysra-venn",
+          "type": "npc",
+          "label": "Ysra Venn",
+          "shape": {
+            "kind": "rect",
+            "x": 0.6056,
+            "y": 0.3733,
+            "w": 0.07,
+            "h": 0.22
+          },
+          "standAt": {
+            "x": 0.6406,
+            "y": 0.6389
+          },
+          "refId": "ysra-venn",
+          "defaultAction": "talk",
+          "actions": [
+            "talk",
+            "flirt",
+            "give_gift",
+            "inspect",
+            "attack",
+            "steal"
+          ],
+          "visibleWhen": {
+            "time": [
+              "night"
+            ],
+            "bondMin": {
+              "npcId": "ysra-venn",
+              "stage": "spark"
+            }
+          }
+        },
+        {
           "id": "hs-oldest-pear",
           "type": "object",
           "label": "Oldest pear tree",
@@ -1749,6 +1834,31 @@
             "night": null
           },
           "hotspotId": "hs-npc-cael-maren"
+        },
+        {
+          "npcId": "ysra-venn",
+          "at": {
+            "x": 0.6406,
+            "y": 0.5833
+          },
+          "facing": "left",
+          "schedule": {
+            "dawn": null,
+            "morning": null,
+            "afternoon": null,
+            "dusk": null,
+            "night": {
+              "x": 0.6406,
+              "y": 0.5833
+            }
+          },
+          "hotspotId": "hs-npc-ysra-venn",
+          "visibleWhen": {
+            "bondMin": {
+              "npcId": "ysra-venn",
+              "stage": "spark"
+            }
+          }
         }
       ],
       "exits": [

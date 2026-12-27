@@ -1,4 +1,6 @@
 import type { ExploreCombatPhase } from "@/lib/game/explore/combat-types"
+import { bossById } from "@/lib/game/bosses/catalog"
+import { mergeQuestFlags } from "@/lib/game/quests/progress"
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v)
@@ -68,6 +70,21 @@ export function readCombatFromMemory(memory: unknown): ExploreCombatPhase | null
   const explore = memory.explore
   if (!isRecord(explore)) return null
   return parseExploreCombatState(explore.combat)
+}
+
+/** A won boss fight writes its story flag before the combat block is cleared. */
+export function recordBossVictoryFlags(
+  memory: Record<string, unknown>,
+  combat: ExploreCombatPhase | null,
+): void {
+  if (combat?.status !== "victory") return
+  const flags: string[] = []
+  for (const fighter of combat.fighters) {
+    if (fighter.team !== "enemy" || fighter.hp > 0 || !fighter.bossId) continue
+    const flag = bossById(fighter.bossId)?.storyFlags[0]
+    if (flag) flags.push(flag)
+  }
+  if (flags.length) memory.questFlags = mergeQuestFlags(memory, flags)
 }
 
 export function writeCombatToMemory(memory: Record<string, unknown>, combat: ExploreCombatPhase | null): void {

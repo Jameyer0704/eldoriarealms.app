@@ -33,6 +33,9 @@ import {
   trustWord,
 } from "@/lib/game/bonds/meter-words"
 import type { NpcBondFields, RomanceStage } from "@/lib/game/bonds/types"
+import { questPromptContext } from "@/lib/game/quests/prompt-context"
+
+export { questPromptContext }
 
 export interface StoryMemoryThread {
   id: string
@@ -165,6 +168,8 @@ export interface StoryMemory {
   knownPowerIds?: string[]
   activeQuestId?: string
   doneObjectiveIds?: string[]
+  /** Journal track pin. Persisted on story_memory JSON; no schema migration. */
+  trackedQuestId?: string
   /** Stream O — canon state v2 (persisted in jsonb, no migration). */
   canonVersion?: CanonFields["canonVersion"]
   heroine?: CanonFields["heroine"]
@@ -173,15 +178,51 @@ export interface StoryMemory {
   rollingSummary?: CanonFields["rollingSummary"]
 }
 
-export function createEmptyStoryMemory(input: {
-  pronouns: string
-  loveInterest: LoveInterestPreference
-  lookVibe?: string
-  companion?: CustomCompanion
-  pacingNote?: string
-}): StoryMemory {
-  const memory: StoryMemory = {
-    version: 1,
+export type StoryStartRegion = "harbor" | "rivervale"
+
+const HARBOR_START_QUEST_ID = "q_harbor_names_that_fade"
+const HARBOR_START_PLACE = "Harbor Docks"
+const HARBOR_START_SUMMARY =
+  "Twelve names fade from the ferry list as you sign it. Trace the forged wax to Maren Manor, learn who really used Lord Cael Maren's seal, and survive Harbor Bailiff Vane."
+
+function startSeed(start: StoryStartRegion): Pick<StoryMemory, "threads" | "quests" | "places" | "scene"> {
+  if (start === "harbor") {
+    return {
+      threads: [
+        {
+          id: HARBOR_START_QUEST_ID,
+          title: "The Names That Fade",
+          stakes: HARBOR_START_SUMMARY,
+          status: "open",
+        },
+      ],
+      quests: [
+        {
+          id: HARBOR_START_QUEST_ID,
+          title: "The Names That Fade",
+          kind: "main",
+          objectives: [
+            {
+              id: "sign_list",
+              text: "Sign the ferry list at the pier and see twelve names fade beneath your ink.",
+              done: false,
+            },
+          ],
+          reward: "Hollow Crown signet; the Crown's standing toward you changes with your answer.",
+          status: "active",
+        },
+      ],
+      places: [HARBOR_START_PLACE],
+      scene: {
+        where: HARBOR_START_PLACE,
+        present: [],
+        timeOfDay: "dusk",
+        tension: 2,
+        beat: "rising",
+      },
+    }
+  }
+  return {
     threads: [
       {
         id: "hollow_crown",
@@ -203,6 +244,30 @@ export function createEmptyStoryMemory(input: {
         status: "active",
       },
     ],
+    places: ["Rivervale"],
+    scene: {
+      where: "Rivervale",
+      present: [],
+      timeOfDay: "dusk",
+      tension: 2,
+      beat: "rising",
+    },
+  }
+}
+
+export function createEmptyStoryMemory(input: {
+  pronouns: string
+  loveInterest: LoveInterestPreference
+  lookVibe?: string
+  companion?: CustomCompanion
+  pacingNote?: string
+  start?: StoryStartRegion
+}): StoryMemory {
+  const seed = startSeed(input.start === "harbor" ? "harbor" : "rivervale")
+  const memory: StoryMemory = {
+    version: 1,
+    threads: seed.threads,
+    quests: seed.quests,
     companions: [
       {
         id: "companion_wolf",
@@ -231,14 +296,8 @@ export function createEmptyStoryMemory(input: {
     ],
     npcs: initialNpcStates(),
     facts: [],
-    places: ["Rivervale"],
-    scene: {
-      where: "Rivervale",
-      present: [],
-      timeOfDay: "dusk",
-      tension: 2,
-      beat: "rising",
-    },
+    places: seed.places,
+    scene: seed.scene,
     recentOpeners: [],
     promises: [],
     secrets: [],
@@ -295,6 +354,22 @@ export function createEmptyStoryMemory(input: {
   }
 
   return memory
+}
+
+/** Keep a Harbor tide start on The Names That Fade and Harbor Docks after scenario setup. */
+export function applyHarborCampaignStart(memory: StoryMemory): StoryMemory {
+  const harbor = createEmptyStoryMemory({
+    pronouns: memory.player.pronouns,
+    loveInterest: memory.player.loveInterest,
+    start: "harbor",
+  })
+  return {
+    ...memory,
+    threads: harbor.threads,
+    quests: harbor.quests,
+    places: harbor.places,
+    scene: { ...memory.scene, where: harbor.scene.where },
+  }
 }
 
 const JOURNAL_KINDS = new Set(["loyalty", "jealousy", "rivalry", "confession"])
@@ -393,9 +468,18 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
   if (!raw || typeof raw !== "object") return null
   const o = raw as StoryMemory
   if (o.version !== 1 || !Array.isArray(o.npcs)) return null
+  const starterRaw = (o as { starterScenarioId?: unknown }).starterScenarioId
+  const starterScenarioId =
+    typeof starterRaw === "string" && /^[a-z0-9-]{1,40}$/.test(starterRaw) ? starterRaw : undefined
+  const tideglass = starterScenarioId === "sunken-court" ? readTide(o.tideglass) : undefined
+  const pronouns =
+    typeof o.player?.pronouns === "string" && o.player.pronouns.trim()
+      ? o.player.pronouns
+      : "they/them"
   const empty = createEmptyStoryMemory({
-    pronouns: o.player?.pronouns ?? "she/her",
+    pronouns,
     loveInterest: o.player?.loveInterest ?? "anyone",
+    start: starterScenarioId === "sunken-court" || tideglass ? "harbor" : "rivervale",
   })
   const playerCraft = parseMatureCraft(o.player?.craft)
   const rawPlayer = o.player as StoryMemory["player"] | undefined
@@ -418,10 +502,6 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
   const journal = parseJournal(o.journal)
   const partyGate = parsePartyGate((o as { partyGate?: unknown }).partyGate)
   const lastTurn = sanitizeTurnSnapshot((o as { lastTurn?: unknown }).lastTurn)
-  const starterRaw = (o as { starterScenarioId?: unknown }).starterScenarioId
-  const starterScenarioId =
-    typeof starterRaw === "string" && /^[a-z0-9-]{1,40}$/.test(starterRaw) ? starterRaw : undefined
-  const tideglass = starterScenarioId === "sunken-court" ? readTide(o.tideglass) : undefined
   const courtRecord = readCourtRecord(o.courtRecord, tideglass)
   const parsedBookmarks = parseBookmarks((o as { bookmarks?: unknown }).bookmarks)
   const archivedAt = parseArchivedAt((o as { archivedAt?: unknown }).archivedAt)
@@ -464,6 +544,11 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     Boolean(lookupPower(id)),
   )
   const activeQuestId = parseActiveQuestId((o as { activeQuestId?: unknown }).activeQuestId)
+  const trackedQuestIdRaw = (o as { trackedQuestId?: unknown }).trackedQuestId
+  const trackedQuestId =
+    typeof trackedQuestIdRaw === "string" && trackedQuestIdRaw.trim()
+      ? trackedQuestIdRaw.trim().slice(0, 80)
+      : undefined
   const doneObjectiveIds = parseLibraryIdList(
     (o as { doneObjectiveIds?: unknown }).doneObjectiveIds,
     24,
@@ -487,6 +572,7 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     knownPowerIds: _omitPowers,
     activeQuestId: _omitQuest,
     doneObjectiveIds: _omitDone,
+    trackedQuestId: _omitTracked,
     ...oRest
   } = o as StoryMemory & {
     starterScenarioId?: string
@@ -503,6 +589,7 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     knownPowerIds?: unknown
     activeQuestId?: unknown
     doneObjectiveIds?: unknown
+    trackedQuestId?: unknown
   }
   const merged: StoryMemory = {
     ...empty,
@@ -518,7 +605,10 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     avoidPhrases: Array.isArray(o.avoidPhrases) ? o.avoidPhrases.slice(0, 12) : [],
     lookVibe: typeof o.lookVibe === "string" ? o.lookVibe.slice(0, 400) : o.lookVibe,
     player: {
-      pronouns: o.player?.pronouns ?? empty.player.pronouns,
+      pronouns:
+        typeof o.player?.pronouns === "string" && o.player.pronouns.trim()
+          ? o.player.pronouns
+          : empty.player.pronouns,
       loveInterest: o.player?.loveInterest ?? empty.player.loveInterest,
       ...(playerCraft ? { craft: playerCraft } : {}),
       ...(difficulty !== undefined ? { difficulty } : {}),
@@ -541,6 +631,7 @@ export function parseStoryMemory(raw: unknown): StoryMemory | null {
     ...(knownPowerIds ? { knownPowerIds } : {}),
     ...(activeQuestId ? { activeQuestId } : {}),
     ...(doneObjectiveIds ? { doneObjectiveIds } : {}),
+    ...(trackedQuestId ? { trackedQuestId } : {}),
     ...(o.canonVersion === 2 ? { canonVersion: 2 as const } : {}),
     ...(o.heroine ? { heroine: o.heroine } : {}),
     ...(o.world ? { world: o.world } : {}),

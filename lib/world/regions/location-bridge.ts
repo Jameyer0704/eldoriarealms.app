@@ -1,3 +1,4 @@
+import { aliasLocationId, canonicalLocationId } from "@/lib/game/location-id"
 import type { LocationId } from "@/lib/game/locations"
 import type { RegionId } from "@/lib/world/regions/types"
 
@@ -13,12 +14,27 @@ const HARBOR_LOCATION_IDS: readonly LocationId[] = [
   "loc_salt_archive",
 ] as const
 
+const RIVERVALE_LOCATION_IDS = new Set([
+  "loc-rivervale",
+  "loc-lantern-bridge",
+  "loc-tarnished-flagon",
+  "loc-cider-cellar",
+  "loc-rivervale-quays",
+  "loc-rivervale-priory",
+  "loc-hesk-orchard",
+])
+
 const harborSet = new Set<string>(HARBOR_LOCATION_IDS)
 
 export function regionIdForGameLocation(locationId: string): RegionId {
-  if (harborSet.has(locationId)) return "harbor_estuary"
+  const alias = aliasLocationId(locationId)
+  const canonical = canonicalLocationId(locationId)
+  if ((alias && harborSet.has(alias)) || harborSet.has(locationId)) return "harbor_estuary"
+  if (canonical && RIVERVALE_LOCATION_IDS.has(canonical)) return "rivervale"
   const hay = locationId.toLowerCase()
-  if (hay.includes("rivervale")) return "rivervale"
+  if (hay.includes("rivervale") || hay.includes("lantern-bridge") || hay.includes("lantern_bridge")) {
+    return "rivervale"
+  }
   if (hay.includes("llerivalen") || hay.includes("court")) return "llerivalen"
   if (hay.includes("silvergale") || hay.includes("starfall")) return "silvergale"
   if (hay.includes("frosthold") || hay.includes("blackmere")) return "frosthold"

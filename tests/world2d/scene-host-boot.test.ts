@@ -9,7 +9,7 @@ const src = readFileSync(
 
 describe("world2d scene host boot and persist", () => {
   it("boots Phaser once per region and keeps proximity out of boot deps", () => {
-    expect(src).toMatch(/\}, \[regionId\]\)/)
+    expect(src).toMatch(/\}, \[regionId, mapBootKey\]\)/)
     expect(src).not.toMatch(/\[regionId, runInteract/)
     expect(src).toContain("nearHotspotRef")
     expect(src).toContain("WORLD2D_NEAR_HOTSPOT_EVENT")
@@ -32,7 +32,7 @@ describe("world2d scene host boot and persist", () => {
   })
 
   it("does not rebuild Phaser when storyMemory changes", () => {
-    expect(src).toMatch(/\}, \[regionId\]\)/)
+    expect(src).toMatch(/\}, \[regionId, mapBootKey\]\)/)
     expect(src).not.toMatch(/\[regionId,[^\]]*storyMemory/)
     expect(src).not.toMatch(/\}, \[[^\]]*storyMemory/)
   })

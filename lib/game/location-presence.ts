@@ -17,9 +17,17 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export function readQuestFlags(memory: Record<string, unknown> | null | undefined): Record<string, boolean> {
-  if (!memory || !isRecord(memory.questFlags)) return {}
+  if (!memory) return {}
+  const raw = memory.questFlags
   const out: Record<string, boolean> = {}
-  for (const [key, value] of Object.entries(memory.questFlags)) {
+  if (Array.isArray(raw)) {
+    for (const flag of raw) {
+      if (typeof flag === "string" && flag) out[flag] = true
+    }
+    return out
+  }
+  if (!isRecord(raw)) return {}
+  for (const [key, value] of Object.entries(raw)) {
     if (value) out[key] = true
   }
   return out

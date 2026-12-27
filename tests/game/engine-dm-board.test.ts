@@ -93,12 +93,15 @@ type LocationPromptExpect =
 const regionCases = [
   ...ELDORIA_REGIONS.map((region) => {
     const place = PLACES.find((p) => p.regionId === region.id)!
+    const rivervaleHub = region.id === "rivervale"
     return {
       label: region.id,
       location: place.name,
       npcId: place.anchors[0]!.npcId,
       questId: questForRegion(region.id),
-      locationPrompt: { mode: "absent", reason: REGIONAL_LOCATION_PROMPT_ABSENT } satisfies LocationPromptExpect,
+      locationPrompt: (rivervaleHub
+        ? { mode: "block", locationId: "loc_lantern_bridge" }
+        : { mode: "absent", reason: REGIONAL_LOCATION_PROMPT_ABSENT }) satisfies LocationPromptExpect,
     }
   }),
   {
