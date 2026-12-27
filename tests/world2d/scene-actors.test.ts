@@ -31,6 +31,15 @@ describe("world2d scene actor factory", () => {
     expect(sceneActorFactoryReady({ add: null, sys: null })).toBe(false)
   })
 
+  it("allows NPC sprite creates while Phaser is still inside create()", () => {
+    expect(
+      sceneActorFactoryReady({
+        add: { sprite() {}, displayList: { add() {} } },
+        sys: { displayList: { add() {} }, isActive: () => false },
+      }),
+    ).toBe(true)
+  })
+
   it("guards fallback NPC reconcile during region remount", () => {
     expect(src).toContain("sceneActorFactoryReady")
     expect(src).toContain("reconcileFallbackNpcs")

@@ -80,6 +80,7 @@ import {
 } from "@/lib/world2d/player/map-contract"
 import { pathSteerVector } from "@/lib/world2d/player/movement"
 import { sceneActorFactoryReady } from "@/lib/world2d/player/scene-actors"
+import { paintWorld2dSceneCover } from "@/lib/world2d/player/scene-cover"
 import { loadOptionalWorld2dModules, type OptionalWorld2dModules } from "@/lib/world2d/player/optional-modules"
 import {
   isFpsDebugEnabled,
@@ -115,6 +116,14 @@ import {
   npcFacingToWalkDirection,
 } from "@/lib/world2d/sprites-v1"
 import { queueWorld2dSpriteLoads, createSpritesV1Animations } from "@/lib/world2d/phaser-assets"
+import {
+  authoredWorldTextureKeys,
+  createAuthoredWorldCharacterAnimations,
+  playAuthoredWorldNpcAnim,
+  queueAuthoredWorldCharacterLoads,
+  spawnAuthoredWorldNpc,
+} from "@/lib/world2d/models/characters/phaser-adapter"
+import { authoredWorldCharacter } from "@/lib/world2d/models/characters/world-visual"
 import type { LoadedWorldRegion, World2dPersistedPosition, WorldRegionWarp } from "@/lib/world2d/types"
 import type { WorldView2DProps } from "@/components/world2d/world-view-2d"
 import { VirtualJoystick } from "@/components/world2d/virtual-joystick"
@@ -286,6 +295,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
   } = props
 
   const containerRef = useRef<HTMLDivElement>(null)
+  const coverRef = useRef<HTMLCanvasElement>(null)
   const gameRef = useRef<import("phaser").Game | null>(null)
   const joystickVec = useRef({ x: 0, y: 0 })
   const fpsRef = useRef(0)
@@ -354,6 +364,20 @@ export default function WorldView2DInner(props: WorldView2DProps) {
       ]),
     [exploreScenesByLocationId, region.chunks, region.regionId, region.triggers],
   )
+
+  const holdWorld2dSceneCover = () => {
+    const cover = coverRef.current
+    if (!cover) return
+    const source = containerRef.current?.querySelector("canvas") ?? null
+    paintWorld2dSceneCover(
+      cover as unknown as Parameters<typeof paintWorld2dSceneCover>[0],
+      source,
+    )
+    cover.hidden = false
+  }
+  const releaseWorld2dSceneCover = () => {
+    if (coverRef.current) coverRef.current.hidden = true
+  }
 
   const spawn = useMemo(
     () =>
@@ -589,6 +613,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         phaserGame?.destroy(true)
         phaserGame = null
         gameRef.current = null
+        releaseWorld2dSceneCover()
         setLoadFailed(true)
       }
 
@@ -687,6 +712,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           }
           queueWorld2dSpriteLoads(this.load)
           queuePlayerSpriteLoads(this.load)
+          queueAuthoredWorldCharacterLoads(this.load)
           this.load.image(DOOR_TEXTURE, "/world/sprites/slice-markers/door-entrance-day.png")
           this.load.image(TRAVEL_TEXTURE, "/world/sprites/slice-markers/door-threshold-day.png")
         }
@@ -713,6 +739,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
               `${character}-walk`,
               `${character}-idle`,
             ]),
+            ...authoredWorldTextureKeys(),
           ]
           for (const key of crispKeys) {
             if (!this.textures.exists(key)) continue
@@ -850,6 +877,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
 
         spawnFallbackNpcs() {
           createSpritesV1Animations(this.anims)
+          createAuthoredWorldCharacterAnimations(this.anims)
           this.reconcileFallbackNpcs()
           if (deps.optional.spawnNpcs) {
             // Host actors already own textured NPC sprites. Passing only npcActors
@@ -894,15 +922,24 @@ export default function WorldView2DInner(props: WorldView2DProps) {
 
         createNpcActor(snapshot: ActorMarkerSnapshot) {
           if (!sceneActorFactoryReady(this)) return
-          const character = spritesV1CharacterForNpc(snapshot.npcId)
           const facing = npcFacingToWalkDirection(snapshot.facing)
+          const authored = spawnAuthoredWorldNpc(
+            this as unknown as Parameters<typeof spawnAuthoredWorldNpc>[0],
+            snapshot.npcId,
+            snapshot.x,
+            snapshot.y,
+            facing,
+          )
+          const character = authored ? null : spritesV1CharacterForNpc(snapshot.npcId)
           const texture = character ? `${character}-walk` : NPC_MARKER_TEXTURE
-          const sprite = this.add.sprite(snapshot.x, snapshot.y, texture, 0)
-          sprite.setScale(0.5)
-          sprite.setOrigin(0.5, 1)
-          sprite.setDepth(sprite.y)
-          const idleKey = character ? spritesV1IdleAnimKey(character, facing) : null
-          if (idleKey && this.anims.exists(idleKey)) sprite.anims.play(idleKey)
+          const sprite = (authored as Phaser.GameObjects.Sprite | null) ?? this.add.sprite(snapshot.x, snapshot.y, texture, 0)
+          if (!authored) {
+            sprite.setScale(0.5)
+            sprite.setOrigin(0.5, 1)
+            sprite.setDepth(sprite.y)
+            const idleKey = character ? spritesV1IdleAnimKey(character, facing) : null
+            if (idleKey && this.anims.exists(idleKey)) sprite.anims.play(idleKey)
+          }
           const hit = worldUiHitAreaLogicalPx("talk-bubble")
           const zone = this.add.zone(snapshot.x, snapshot.y - 12, hit.width, hit.height)
           zone.setInteractive({ useHandCursor: true })
@@ -921,9 +958,10 @@ export default function WorldView2DInner(props: WorldView2DProps) {
             this.createNpcActor(snapshot)
             return
           }
+          const stepped =
+            actor.snapshot.x !== snapshot.x || actor.snapshot.y !== snapshot.y
           const moved =
-            actor.snapshot.x !== snapshot.x ||
-            actor.snapshot.y !== snapshot.y ||
+            stepped ||
             actor.snapshot.facing !== snapshot.facing ||
             actor.snapshot.hotspotId !== snapshot.hotspotId
           actor.snapshot = snapshot
@@ -931,11 +969,21 @@ export default function WorldView2DInner(props: WorldView2DProps) {
             actor.sprite.setPosition(snapshot.x, snapshot.y)
             actor.sprite.setDepth(snapshot.y)
             actor.zone.setPosition(snapshot.x, snapshot.y - 12)
-            const character = spritesV1CharacterForNpc(snapshot.npcId)
-            const idleKey = character
-              ? spritesV1IdleAnimKey(character, npcFacingToWalkDirection(snapshot.facing))
-              : null
-            if (idleKey && this.anims.exists(idleKey)) actor.sprite.anims.play(idleKey)
+            const facing = npcFacingToWalkDirection(snapshot.facing)
+            if (authoredWorldCharacter(snapshot.npcId)) {
+              playAuthoredWorldNpcAnim(actor.sprite, snapshot.npcId, stepped ? "walk" : "idle", facing)
+            } else {
+              const character = spritesV1CharacterForNpc(snapshot.npcId)
+              const idleKey = character ? spritesV1IdleAnimKey(character, facing) : null
+              if (idleKey && this.anims.exists(idleKey)) actor.sprite.anims.play(idleKey)
+            }
+          } else if (authoredWorldCharacter(snapshot.npcId)) {
+            playAuthoredWorldNpcAnim(
+              actor.sprite,
+              snapshot.npcId,
+              "idle",
+              npcFacingToWalkDirection(snapshot.facing),
+            )
           }
           this.placeQuestPin(actor)
         }
@@ -1364,7 +1412,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           default: "arcade",
           arcade: { gravity: { x: 0, y: 0 }, debug: false },
         },
-        render: { pixelArt: true, roundPixels: true, antialias: false },
+        render: { pixelArt: true, roundPixels: true, antialias: false, preserveDrawingBuffer: true },
         fps: { target: 60, min: 30 },
         scene: WorldScene,
         audio: { noAudio: false },
@@ -1372,6 +1420,9 @@ export default function WorldView2DInner(props: WorldView2DProps) {
 
       gameRef.current = phaserGame
       bootCountRef.current += 1
+      phaserGame.events.once(Phaser.Core.Events.POST_RENDER, () => {
+        releaseWorld2dSceneCover()
+      })
       applyPixelRatioCap(phaserGame, initialSize.width, initialSize.height)
       const unbindTypingGuard = bindWorld2dTypingGuard(() => phaserGame?.input.keyboard ?? null)
 
@@ -1432,6 +1483,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         window.clearInterval(fpsTimer)
         document.removeEventListener("visibilitychange", onVisibility)
         ro.disconnect()
+        holdWorld2dSceneCover()
         phaserGame?.destroy(true)
         phaserGame = null
         gameRef.current = null
@@ -1445,6 +1497,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
 
     return () => {
       destroyed = true
+      holdWorld2dSceneCover()
       cleanup?.()
       gameRef.current?.destroy(true)
       gameRef.current = null
@@ -1490,6 +1543,12 @@ export default function WorldView2DInner(props: WorldView2DProps) {
   return (
     <div className={cn("relative h-full min-h-[38dvh] w-full overflow-hidden", className)}>
       <div ref={containerRef} className="h-full w-full touch-none" aria-label="World map" />
+      <canvas
+        ref={coverRef}
+        hidden
+        data-testid="world2d-scene-cover"
+        className="pointer-events-none absolute inset-0 z-10 h-full w-full"
+      />
       <VirtualJoystick
         disabled={disabled}
         onChange={(vector) => {

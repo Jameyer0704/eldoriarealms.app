@@ -247,6 +247,56 @@ describe("world2d spawn validity and determinism", () => {
     }
   })
 
+  it("keeps persisted and travel spawns at least one tile clear of every NPC", () => {
+    for (const regionId of ["rivervale", "harbor_estuary"] as const) {
+      const catalog = shippedRegionCatalog(regionId)
+      const npcs = npcTilesFromMap(catalog.map)
+      const assertClear = (tileX: number, tileY: number, label: string) => {
+        for (const npc of npcs) {
+          const dist = Math.max(Math.abs(tileX - npc.tileX), Math.abs(tileY - npc.tileY))
+          expect(dist, `${label} vs ${npc.tileX},${npc.tileY}`).toBeGreaterThan(1)
+        }
+      }
+
+      for (const npc of npcs) {
+        const onNpc = resolvePlayableSpawn({
+          sessionId: `persist-on-${regionId}-${npc.tileX}-${npc.tileY}`,
+          regionId,
+          persisted: { regionId, tileX: npc.tileX, tileY: npc.tileY, facing: "down" },
+          seed: 2,
+        })
+        assertClear(onNpc.tileX, onNpc.tileY, `persisted-on ${regionId}`)
+
+        const beside = resolvePlayableSpawn({
+          sessionId: `persist-beside-${regionId}-${npc.tileX}-${npc.tileY}`,
+          regionId,
+          persisted: { regionId, tileX: npc.tileX - 1, tileY: npc.tileY, facing: "down" },
+          seed: 2,
+        })
+        assertClear(beside.tileX, beside.tileY, `persisted-beside ${regionId}`)
+      }
+    }
+
+    const arrivals = [
+      { regionId: "rivervale" as const, spawnKey: "from:loc-harbor-docks" },
+      { regionId: "harbor_estuary" as const, spawnKey: "from:loc-rivervale" },
+    ]
+    for (const arrival of arrivals) {
+      const catalog = shippedRegionCatalog(arrival.regionId)
+      const picked = resolvePlayableSpawn({
+        sessionId: `travel-npc-${arrival.regionId}`,
+        regionId: arrival.regionId,
+        persisted: null,
+        spawnKey: arrival.spawnKey,
+        seed: 7,
+      })
+      for (const npc of npcTilesFromMap(catalog.map)) {
+        const dist = Math.max(Math.abs(picked.tileX - npc.tileX), Math.abs(picked.tileY - npc.tileY))
+        expect(dist).toBeGreaterThan(1)
+      }
+    }
+  })
+
   it("lands Harbor and Rivervale travel arrivals outside the return warp", () => {
     const arrivals = [
       { regionId: "rivervale" as const, spawnKey: "from:loc-harbor-docks" },

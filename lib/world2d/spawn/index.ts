@@ -11,6 +11,7 @@ import {
   chebyshev,
   collectSpawnExclusionTiles,
   isNearAnyTile,
+  npcTilesFromMap,
   warpTilesFromMap,
   type SpawnTile,
 } from "@/lib/world2d/spawn/exclusions"
@@ -214,6 +215,43 @@ export function isSafePlayerSpawnTile(
   return true
 }
 
+/** Spawn tiles stay off every NPC tile and its eight neighbors. */
+export function isClearOfNpcTiles(
+  catalog: RegionSpawnCatalog,
+  tileX: number,
+  tileY: number,
+): boolean {
+  return !isNearAnyTile({ tileX, tileY }, npcTilesFromMap(catalog.map))
+}
+
+function nearestNpcClearSpawnTile(
+  catalog: RegionSpawnCatalog,
+  tileX: number,
+  tileY: number,
+): SpawnTile | null {
+  const maxRadius = Math.max(catalog.collision.cols, catalog.collision.rows)
+  for (let radius = 1; radius <= maxRadius; radius++) {
+    const candidates: SpawnTile[] = []
+    for (let dy = -radius; dy <= radius; dy++) {
+      for (let dx = -radius; dx <= radius; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== radius) continue
+        const next = { tileX: tileX + dx, tileY: tileY + dy }
+        if (!isValidSpawnTile(catalog.collision, next.tileX, next.tileY, catalog.water)) continue
+        if (!isClearOfNpcTiles(catalog, next.tileX, next.tileY)) continue
+        candidates.push(next)
+      }
+    }
+    candidates.sort(
+      (a, b) =>
+        a.tileY - b.tileY ||
+        Math.abs(a.tileX - tileX) - Math.abs(b.tileX - tileX) ||
+        a.tileX - b.tileX,
+    )
+    if (candidates[0]) return candidates[0]
+  }
+  return null
+}
+
 export function validSpawnPoints(
   points: World2dSpawnPoint[],
   catalog: RegionSpawnCatalog,
@@ -246,7 +284,8 @@ function travelArrivalTile(
   const origin = { tileX, tileY }
   if (
     tileClearOfWarps(origin, warps, TRAVEL_ARRIVAL_WARP_CLEARANCE) &&
-    isValidSpawnTile(catalog.collision, tileX, tileY, catalog.water)
+    isValidSpawnTile(catalog.collision, tileX, tileY, catalog.water) &&
+    isClearOfNpcTiles(catalog, tileX, tileY)
   ) {
     return origin
   }
@@ -259,13 +298,15 @@ function travelArrivalTile(
         const next = { tileX: tileX + dx, tileY: tileY + dy }
         if (!tileClearOfWarps(next, warps, TRAVEL_ARRIVAL_WARP_CLEARANCE)) continue
         if (!isValidSpawnTile(catalog.collision, next.tileX, next.tileY, catalog.water)) continue
+        if (!isClearOfNpcTiles(catalog, next.tileX, next.tileY)) continue
         candidates.push(next)
       }
     }
     candidates.sort((a, b) => a.tileY - b.tileY || Math.abs(a.tileX - tileX) - Math.abs(b.tileX - tileX) || a.tileX - b.tileX)
     if (candidates[0]) return candidates[0]
   }
-  return origin
+  if (isClearOfNpcTiles(catalog, origin.tileX, origin.tileY)) return origin
+  return nearestNpcClearSpawnTile(catalog, origin.tileX, origin.tileY) ?? origin
 }
 
 export function collectPlayerSpawnCandidates(catalog: RegionSpawnCatalog): World2dSpawnPoint[] {
@@ -423,7 +464,11 @@ export function resolvePlayableSpawn(input: ResolvePlayableSpawnInput): World2dP
     persisted.regionId === input.regionId &&
     isValidSpawnTile(catalog.collision, persisted.tileX, persisted.tileY, catalog.water)
   ) {
-    return persisted
+    if (isClearOfNpcTiles(catalog, persisted.tileX, persisted.tileY)) return persisted
+    const cleared = nearestNpcClearSpawnTile(catalog, persisted.tileX, persisted.tileY)
+    if (cleared) {
+      return positionFromTile(input.regionId, cleared.tileX, cleared.tileY, persisted.facing)
+    }
   }
 
   const spawnKey = input.spawnKey ?? "default"
