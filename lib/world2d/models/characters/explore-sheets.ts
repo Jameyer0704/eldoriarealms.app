@@ -11,36 +11,42 @@ export type ExploreSheetLayout = {
   walk: SpriteSheetGrid
   idleCell: Record<ExploreSpriteFacing, SheetCell>
   walkCell: Record<ExploreSpriteFacing, SheetCell>
+  walkFrameCount: number
   mirrorLeft: boolean
 }
 
-export const EXPLORE_SPRITE_FRAME = { frameW: 160, frameH: 192 } as const
-const EXPLORE_FRAME = EXPLORE_SPRITE_FRAME
+const EXPLORE_FRAME = { frameW: 160, frameH: 192 } as const
 
 function grid(src: string, cols: number, rows: number): SpriteSheetGrid {
   return { src, cols, rows, ...EXPLORE_FRAME }
 }
 
-const PLAYER_IDLE_CELLS: Record<ExploreSpriteFacing, SheetCell> = {
+/** 5x4 Harbor v2.1 sheets: row 0 down, row 1 left, row 2 right, row 3 up. Col 0 idle, cols 1..4 walk. */
+const V21_IDLE_CELLS: Record<ExploreSpriteFacing, SheetCell> = {
   down: { col: 0, row: 0 },
-  left: { col: 1, row: 0 },
-  right: { col: 2, row: 0 },
-  up: { col: 3, row: 0 },
+  left: { col: 0, row: 1 },
+  right: { col: 0, row: 2 },
+  up: { col: 0, row: 3 },
 }
 
-/** 5x4 walk sheet rows: down, three-quarter, side, back. Column 0 is the rest pose. */
-const PLAYER_WALK_CELLS: Record<ExploreSpriteFacing, SheetCell> = {
+const V21_WALK_CELLS: Record<ExploreSpriteFacing, SheetCell> = {
   down: { col: 1, row: 0 },
-  left: { col: 1, row: 2 },
+  left: { col: 1, row: 1 },
   right: { col: 1, row: 2 },
   up: { col: 1, row: 3 },
 }
 
-const YSRA_IDLE_CELLS: Record<ExploreSpriteFacing, SheetCell> = {
-  down: { col: 0, row: 0 },
-  right: { col: 1, row: 0 },
-  left: { col: 2, row: 0 },
-  up: { col: 0, row: 0 },
+function harborV21Sheet(stem: string): ExploreSheetLayout {
+  const src = `/images/eldoria/cartoon/explore/sprites/${stem}-v2.3-sheet.webp`
+  const sheet = grid(src, 5, 4)
+  return {
+    idle: sheet,
+    walk: sheet,
+    idleCell: V21_IDLE_CELLS,
+    walkCell: V21_WALK_CELLS,
+    walkFrameCount: 4,
+    mirrorLeft: false,
+  }
 }
 
 /** 5x3 NPC sheets: row 0 down, row 1 three-quarter, row 2 side profile. Column 0 is idle. */
@@ -66,37 +72,24 @@ function npcFiveByThree(stem: string): ExploreSheetLayout {
     walk: sheet,
     idleCell: NPC_FIVE_BY_THREE_IDLE,
     walkCell: NPC_FIVE_BY_THREE_WALK,
+    walkFrameCount: 4,
     mirrorLeft: true,
   }
 }
 
 /**
  * Classic Explore DOM sheets. Grids are measured from the shipped files:
- * - avatar idle 640x192 = 4x1
- * - avatar walk 800x768 = 5x4
- * - ysra idle 480x192 = 3x1
- * - ysra walk and every other npc-*-sheet.webp 800x576 = 5x3
+ * - Harbor Docks v2.1 cast (player, Ysra, Orren, Corwin): 800x768 = 5x4 (row 0 down, 1 left, 2 right, 3 up)
+ * - Other npc-*-sheet.webp: 800x576 = 5x3
  */
 export const EXPLORE_SPRITE_SHEETS = {
-  "avatar-player": {
-    idle: grid("/images/eldoria/cartoon/explore/sprites/avatar-player-sample-sheet.webp", 4, 1),
-    walk: grid("/images/eldoria/cartoon/explore/sprites/avatar-player-sample-anim-sheet.webp", 5, 4),
-    idleCell: PLAYER_IDLE_CELLS,
-    walkCell: PLAYER_WALK_CELLS,
-    mirrorLeft: true,
-  },
-  "npc-ysra-venn": {
-    idle: grid("/images/eldoria/cartoon/explore/sprites/npc-ysra-venn-sheet.webp", 3, 1),
-    walk: grid("/images/eldoria/cartoon/explore/sprites/npc-ysra-venn-anim-sheet.webp", 5, 3),
-    idleCell: YSRA_IDLE_CELLS,
-    walkCell: NPC_FIVE_BY_THREE_WALK,
-    mirrorLeft: true,
-  },
-  "npc-orren-vale": npcFiveByThree("npc-orren-vale"),
+  "avatar-player": harborV21Sheet("avatar-player-sample"),
+  "npc-ysra-venn": harborV21Sheet("npc-ysra-venn"),
+  "npc-orren-vale": harborV21Sheet("npc-orren-vale"),
   "npc-miri": npcFiveByThree("npc-miri"),
   "npc-cael-maren": npcFiveByThree("npc-cael-maren"),
   "npc-nerissa-solis": npcFiveByThree("npc-nerissa-solis"),
-  "npc-corwin-tamsell": npcFiveByThree("npc-corwin-tamsell"),
+  "npc-corwin-tamsell": harborV21Sheet("npc-corwin-tamsell"),
   "npc-pell-ashby": npcFiveByThree("npc-pell-ashby"),
   "npc-mara": npcFiveByThree("npc-mara"),
   "npc-nyx-arden": npcFiveByThree("npc-nyx-arden"),
@@ -124,10 +117,15 @@ export function exploreSpritePaint(
   facing: ExploreSpriteFacing,
   walking: boolean,
   displayHeightPx: number,
+  walkFrame = 0,
 ) {
   const layout = EXPLORE_SPRITE_SHEETS[sheet]
   const grid = walking ? layout.walk : layout.idle
-  const cell = walking ? layout.walkCell[facing] : layout.idleCell[facing]
+  const baseCell = walking ? layout.walkCell[facing] : layout.idleCell[facing]
+  const stepCount = Math.max(1, layout.walkFrameCount)
+  const cell: SheetCell = walking
+    ? { col: baseCell.col + (((walkFrame % stepCount) + stepCount) % stepCount), row: baseCell.row }
+    : baseCell
   const metrics = sheetBackgroundMetrics(grid, cell, displayHeightPx)
   const mirror = facing === "left" && layout.mirrorLeft
   return { grid, cell, metrics, mirror }
