@@ -6,6 +6,8 @@ import { beginGuestSoloPlay } from "@/app/actions/guest-actions"
 import { GUEST_LEGAL_CHECKBOX_TEXT } from "@/lib/legal/guest-consent-copy"
 import { guestAgeGateLimitCopy } from "@/lib/game/guest-limit-copy"
 
+const UNCONFIRMED_START = "Couldn’t confirm your adventure started. Return to the lobby to check your saved adventures."
+
 type Props = {
   difficulty?: string
   onContinue: (sessionId: string, playTicket: string) => void | Promise<void>
@@ -36,13 +38,13 @@ export function GuestAgeGate({ difficulty, onContinue }: Props) {
           setAccepted(false)
           setError("Review the agreement and check the box to confirm you’re 13 or older.")
         } else {
-          setError("Couldn’t confirm your adventure started. Check the lobby or try again.")
+          setLobbyMessage(UNCONFIRMED_START)
         }
         return
       }
       await onContinue(result.sessionId, result.playTicket)
     } catch {
-      setError("Couldn’t confirm your adventure started. Check the lobby or try again.")
+      setLobbyMessage(UNCONFIRMED_START)
     } finally {
       setBusy(false)
     }
