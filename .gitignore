@@ -15,3 +15,7 @@ coverage/
 dev-server.*.log
 
 .vercel
+
+# Blender backups and bytecode from the art pipeline
+*.blend1
+**/__pycache__/

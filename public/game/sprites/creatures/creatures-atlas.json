@@ -1,0 +1,28 @@
+{
+  "frameWidth": 96,
+  "frameHeight": 96,
+  "columns": 4,
+  "directions": [
+    "down",
+    "left",
+    "right",
+    "up"
+  ],
+  "anims": [
+    "idle",
+    "move",
+    "attack",
+    "hurt",
+    "death"
+  ],
+  "framesPerAnim": 4,
+  "origin": {
+    "x": 0.5,
+    "y": 1
+  },
+  "displayScale": 0.5,
+  "creatures": [
+    "goblin",
+    "wolf"
+  ]
+}
