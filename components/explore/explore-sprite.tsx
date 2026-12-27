@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
 import {
   exploreSpritePaint,
@@ -10,6 +11,8 @@ import styles from "./explore.module.css"
 
 export type { ExploreSpriteFacing, ExploreSpriteSheet }
 export { exploreSpritePaint }
+
+const WALK_FRAME_MS = 140
 
 export type ExploreSpriteProps = {
   sheet: ExploreSpriteSheet
@@ -23,13 +26,26 @@ export type ExploreSpriteProps = {
 export function ExploreSprite({
   sheet,
   facing = "down",
-  displayHeightPx = 56,
+  displayHeightPx = 112,
   walking = false,
   reducedMotion = false,
   className,
 }: ExploreSpriteProps) {
   const useWalk = walking && !reducedMotion
-  const paint = exploreSpritePaint(sheet, facing, useWalk, displayHeightPx)
+  const [walkFrame, setWalkFrame] = useState(0)
+
+  useEffect(() => {
+    if (!useWalk) {
+      setWalkFrame(0)
+      return
+    }
+    const id = window.setInterval(() => {
+      setWalkFrame((prev) => (prev + 1) % 4)
+    }, WALK_FRAME_MS)
+    return () => window.clearInterval(id)
+  }, [useWalk])
+
+  const paint = exploreSpritePaint(sheet, facing, useWalk, displayHeightPx, walkFrame)
 
   return (
     <div
@@ -46,6 +62,8 @@ export function ExploreSprite({
         backgroundPosition: paint.metrics.backgroundPosition,
         transform: paint.mirror ? "scaleX(-1)" : undefined,
       }}
+      data-facing={facing}
+      data-walk-frame={useWalk ? paint.cell.col : 0}
       role="presentation"
     />
   )

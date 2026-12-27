@@ -22,14 +22,13 @@ export type ExploreNpcActorProps = {
   npcId: string
   x: number
   y: number
-  facing?: "left" | "right"
+  facing?: ExploreSpriteFacing
   size?: number
 }
 
-export function ExploreNpcActor({ npcId, x, y, facing = "left", size = 52 }: ExploreNpcActorProps) {
+export function ExploreNpcActor({ npcId, x, y, facing = "left", size = 104 }: ExploreNpcActorProps) {
   const sheet = NPC_SHEETS[npcId]
   if (!sheet) return null
-  const spriteFacing: ExploreSpriteFacing = facing === "right" ? "right" : "left"
 
   return (
     <div
@@ -42,7 +41,7 @@ export function ExploreNpcActor({ npcId, x, y, facing = "left", size = 52 }: Exp
       aria-hidden
     >
       <div className={styles.spriteShadow} />
-      <ExploreSprite sheet={sheet} facing={spriteFacing} displayHeightPx={size} />
+      <ExploreSprite sheet={sheet} facing={facing} displayHeightPx={size} />
     </div>
   )
 }

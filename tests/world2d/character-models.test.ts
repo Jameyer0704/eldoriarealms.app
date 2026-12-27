@@ -184,8 +184,8 @@ describe("character registry lookups", () => {
 describe("explore sprite sheet grids", () => {
   it("records the measured cols/rows/frame size for every classic sheet", () => {
     expect(EXPLORE_SPRITE_SHEETS["avatar-player"].idle).toMatchObject({
-      cols: 4,
-      rows: 1,
+      cols: 5,
+      rows: 4,
       frameW: 160,
       frameH: 192,
     })
@@ -195,9 +195,9 @@ describe("explore sprite sheet grids", () => {
       frameW: 160,
       frameH: 192,
     })
-    expect(EXPLORE_SPRITE_SHEETS["npc-ysra-venn"].idle).toMatchObject({ cols: 3, rows: 1 })
-    expect(EXPLORE_SPRITE_SHEETS["npc-ysra-venn"].walk).toMatchObject({ cols: 5, rows: 3 })
-    expect(EXPLORE_SPRITE_SHEETS["npc-orren-vale"].idle).toMatchObject({ cols: 5, rows: 3 })
+    expect(EXPLORE_SPRITE_SHEETS["npc-ysra-venn"].idle).toMatchObject({ cols: 5, rows: 4 })
+    expect(EXPLORE_SPRITE_SHEETS["npc-ysra-venn"].walk).toMatchObject({ cols: 5, rows: 4 })
+    expect(EXPLORE_SPRITE_SHEETS["npc-orren-vale"].idle).toMatchObject({ cols: 5, rows: 4 })
     expect(EXPLORE_SPRITE_SHEETS["npc-miri"].walk).toMatchObject({ cols: 5, rows: 3 })
   })
 
@@ -211,17 +211,19 @@ describe("explore sprite sheet grids", () => {
   })
 
   it("paints one frame instead of squashing a multi-row sheet into one row", () => {
-    const idle = exploreSpritePaint("npc-orren-vale", "down", false, 56)
+    const idle = exploreSpritePaint("npc-orren-vale", "down", false, 104)
     expect(idle.metrics.backgroundSize).toBe(
-      `${160 * 5 * (56 / 192)}px ${192 * 3 * (56 / 192)}px`,
+      `${160 * 5 * (104 / 192)}px ${192 * 4 * (104 / 192)}px`,
     )
     expect(idle.metrics.backgroundPosition).toBe("0px 0px")
 
-    const walk = exploreSpritePaint("avatar-player", "right", true, 56)
-    expect(walk.grid.cols).toBe(5)
-    expect(walk.grid.rows).toBe(4)
-    expect(walk.cell).toEqual({ col: 1, row: 2 })
-    expect(walk.metrics.backgroundSize).toContain(`${192 * 4 * (56 / 192)}px`)
+    const walk0 = exploreSpritePaint("avatar-player", "right", true, 112, 0)
+    const walk2 = exploreSpritePaint("avatar-player", "left", true, 112, 2)
+    expect(walk0.grid.cols).toBe(5)
+    expect(walk0.grid.rows).toBe(4)
+    expect(walk0.cell).toEqual({ col: 1, row: 2 })
+    expect(walk2.cell).toEqual({ col: 3, row: 1 })
+    expect(walk2.mirror).toBe(false)
   })
 })
 

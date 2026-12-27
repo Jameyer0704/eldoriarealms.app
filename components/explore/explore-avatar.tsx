@@ -8,7 +8,7 @@ import styles from "./explore.module.css"
 export type ExploreAvatarProps = {
   x: number
   y: number
-  facing?: "left" | "right"
+  facing?: ExploreSpriteFacing
   walking?: boolean
   reducedMotion?: boolean
   look?: string
@@ -16,10 +16,6 @@ export type ExploreAvatarProps = {
   size?: number
   useSheetSprite?: boolean
   className?: string
-}
-
-function facingToSprite(facing: "left" | "right"): ExploreSpriteFacing {
-  return facing === "left" ? "left" : "right"
 }
 
 export function ExploreAvatar({
@@ -30,7 +26,7 @@ export function ExploreAvatar({
   reducedMotion = false,
   look,
   ancestry,
-  size = 56,
+  size = 112,
   useSheetSprite = true,
   className,
 }: ExploreAvatarProps) {
@@ -54,7 +50,7 @@ export function ExploreAvatar({
       {useSheetSprite ? (
         <ExploreSprite
           sheet="avatar-player"
-          facing={facingToSprite(facing)}
+          facing={facing}
           displayHeightPx={size}
           walking={walking}
           reducedMotion={reducedMotion}

@@ -12,6 +12,7 @@ import {
 } from "react"
 import { defaultHarborLook } from "@/components/character/harbor-sprite"
 import { ExploreAvatar } from "@/components/explore/explore-avatar"
+import type { ExploreSpriteFacing } from "@/components/explore/explore-sprite"
 import { ExploreNpcActor } from "@/components/explore/explore-npc-actor"
 import { ExploreActionBanner } from "@/components/explore/explore-action-banner"
 import { ExplorePlate } from "@/components/explore/explore-plate"
@@ -142,7 +143,7 @@ export function ExploreStage({
   const reducedMotion = useReducedMotion()
   const spawn = initialPosition ?? scene.spawns.default
   const [avatar, setAvatar] = useState<NormPoint>(spawn)
-  const [facing, setFacing] = useState<"left" | "right">("right")
+  const [facing, setFacing] = useState<ExploreSpriteFacing>("right")
   const [walking, setWalking] = useState(false)
   const [viewMode, setViewMode] = useState<ExploreViewMode>("explore")
   const [dpadVisible, setDpadVisible] = useState(false)
@@ -219,7 +220,9 @@ export function ExploreStage({
       const goal = snapToNearestWalkable(scene.walkable, target.x, target.y)
       const path = findWalkPath(scene.walkable, avatar, goal)
       if (!path.length) return
-      setFacing(goal.x >= avatar.x ? "right" : "left")
+      const fdx = goal.x - avatar.x
+      const fdy = goal.y - avatar.y
+      setFacing(Math.abs(fdy) > Math.abs(fdx) ? (fdy >= 0 ? "down" : "up") : fdx >= 0 ? "right" : "left")
       setWalking(true)
 
       const plateWidth = bandRef.current?.clientWidth ?? 390
