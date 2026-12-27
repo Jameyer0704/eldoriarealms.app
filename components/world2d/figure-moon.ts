@@ -24,19 +24,20 @@ const DUSK_LIFT = 1
 const NIGHT_LIFT = 1
 
 /** Fraction of the remaining value added at full strength. */
-const LIFT = 1.0
-const SAT_KEEP = 0.85
+const LIFT = 0.15
+const SAT_KEEP = 1.0
 /** Fraction of the hue moved toward cool blue. */
-const COOL_SHIFT = 0.06
+const COOL_SHIFT = 0.0
 const COOL_HUE = 0.61
 /** Soft rim on the moon side (upper left), on the figure's own edge pixels. */
-const RIM = 1.0
+const RIM = 0.5
 /** Rim width in source pixels (2-3). */
-const RIM_PX = 3
+const RIM_PX = 2
 /** Interior lift for Kael, so his coat colour reads inside the rim. */
-const KAEL_LIFT = 0.95
+const KAEL_LIFT = 0.15
 /** Kael saturation boost so the coat colour reads at that lift. */
-const KAEL_SAT = 1.6
+const KAEL_SAT = 1.0
+export const POOL_ALPHA = 0.55
 const RIM_COLOR = { r: 0.8, g: 0.88, b: 1.0 }
 
 const FRAG = [

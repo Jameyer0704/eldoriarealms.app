@@ -7,7 +7,7 @@ import { parseExploreState } from "@/lib/game/explore/parse-state"
 import { logger } from "@/lib/logger"
 import { cn } from "@/lib/utils"
 import { applyMoodWash, ensureMoodWashPipeline, syncMoodWash, WORLD2D_MOOD_WASH_PIPELINE } from "@/components/world2d/mood-wash"
-import { applyFigureMoon, ensureFigureMoonPipeline, syncFigureMoon, WORLD2D_FIGURE_MOON_PIPELINE } from "@/components/world2d/figure-moon"
+import { POOL_ALPHA, applyFigureMoon, ensureFigureMoonPipeline, syncFigureMoon, WORLD2D_FIGURE_MOON_PIPELINE } from "@/components/world2d/figure-moon"
 import {
   cameraZoomForViewport,
   cameraZoomWithUserMultiplier,
@@ -910,6 +910,69 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           super("WorldScene")
         }
 
+        lightPools = new Map<Phaser.GameObjects.Sprite, Phaser.GameObjects.Image>()
+
+        /** Ground light pool under each figure at dusk/night, additive, below figures and above terrain. */
+        syncLightPools(moonAlpha: number) {
+          const figures: Phaser.GameObjects.Sprite[] = []
+          if (this.playerHandle?.sprite) figures.push(this.playerHandle.sprite)
+          for (const entry of this.npcFeet) if (entry.sprite) figures.push(entry.sprite)
+          const key = "world2d-light-pool"
+          if (moonAlpha > 0 && !this.textures.exists(key)) {
+            const size = 128
+            const tex = this.textures.createCanvas(key, size, size)
+            if (tex) {
+              const ctx = tex.getContext()
+              const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2)
+              g.addColorStop(0, "rgba(255,255,255,1)")
+              g.addColorStop(0.45, "rgba(255,255,255,0.6)")
+              g.addColorStop(0.8, "rgba(255,255,255,0.15)")
+              g.addColorStop(1, "rgba(255,255,255,0)")
+              ctx.fillStyle = g
+              ctx.fillRect(0, 0, size, size)
+              tex.refresh()
+            }
+          }
+          const weights = (() => {
+            let dusk = 0, night = 0
+            for (const child of this.children.list as unknown as Array<{ texture?: { key?: string }; alpha?: number; visible?: boolean }>) {
+              const k = child.texture?.key
+              if (child.visible === false) continue
+              if (k === "world2d-overlay-dusk") dusk = Math.max(dusk, child.alpha ?? 0)
+              if (k === "world2d-overlay-night") night = Math.max(night, child.alpha ?? 0)
+            }
+            return { dusk: dusk / 0.55, night: night / 0.72 }
+          })()
+          const live = new Set(figures)
+          for (const [sprite, pool] of this.lightPools) {
+            if (!live.has(sprite)) {
+              pool.destroy()
+              this.lightPools.delete(sprite)
+            }
+          }
+          for (const sprite of figures) {
+            let pool = this.lightPools.get(sprite)
+            if (moonAlpha <= 0 || !sprite.visible) {
+              pool?.setVisible(false)
+              continue
+            }
+            if (!pool) {
+              pool = this.add.image(sprite.x, sprite.y, key)
+              pool.setBlendMode(Phaser.BlendModes.ADD)
+              this.lightPools.set(sprite, pool)
+            }
+            const fw = sprite.displayWidth
+            const fh = sprite.displayHeight
+            pool.setVisible(true)
+            pool.setPosition(sprite.x, sprite.y - fh * 0.3)
+            pool.setDisplaySize(fw * 1.6, fw * 1.6 * 0.6)
+            pool.setDepth(sprite.depth - 0.8)
+            if (weights.night >= weights.dusk) pool.setTint(0xc8d3e4)
+            else pool.setTint(0xe6cfa6)
+            pool.setAlpha(POOL_ALPHA * Math.min(1, moonAlpha))
+          }
+        }
+
         contactShadows = new Map<Phaser.GameObjects.Sprite, Phaser.GameObjects.Image>()
 
         /**
@@ -959,9 +1022,9 @@ export default function WorldView2DInner(props: WorldView2DProps) {
             const fw = sprite.displayWidth
             shadow.setVisible(true)
             shadow.setPosition(sprite.x, sprite.y - 1)
-            shadow.setDisplaySize(fw * 1.9, fw * 0.95)
+            shadow.setDisplaySize(fw * 1.1, fw * 0.4)
             shadow.setDepth(sprite.depth - 0.5)
-            shadow.setAlpha(0.85 * Math.min(1, moonAlpha))
+            shadow.setAlpha(0.6 * Math.min(1, moonAlpha))
           }
         }
 
@@ -1861,6 +1924,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
             }
           }
           const moonAlpha = syncFigureMoon(this.game, this.children.list as Array<{ texture?: { key?: string }; alpha?: number; visible?: boolean }>)
+          this.syncLightPools(moonAlpha)
           this.syncContactShadows(moonAlpha)
           this.syncFigureCamera(moonAlpha)
           const moonFigures: Array<{ setPipeline?: (name: string) => unknown; pipeline?: { name?: string } } | undefined> = [
