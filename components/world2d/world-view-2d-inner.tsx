@@ -106,6 +106,14 @@ import {
   npcFacingToWalkDirection,
 } from "@/lib/world2d/sprites-v1"
 import { queueWorld2dSpriteLoads, createSpritesV1Animations } from "@/lib/world2d/phaser-assets"
+import {
+  authoredWorldTextureKeys,
+  createAuthoredWorldCharacterAnimations,
+  playAuthoredWorldNpcAnim,
+  queueAuthoredWorldCharacterLoads,
+  spawnAuthoredWorldNpc,
+} from "@/lib/world2d/models/characters/phaser-adapter"
+import { authoredWorldCharacter } from "@/lib/world2d/models/characters/world-visual"
 import type { LoadedWorldRegion, World2dPersistedPosition, WorldRegionWarp } from "@/lib/world2d/types"
 import type { WorldView2DProps } from "@/components/world2d/world-view-2d"
 import { VirtualJoystick } from "@/components/world2d/virtual-joystick"
@@ -623,6 +631,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           }
           queueWorld2dSpriteLoads(this.load)
           queuePlayerSpriteLoads(this.load)
+          queueAuthoredWorldCharacterLoads(this.load)
           this.load.image(DOOR_TEXTURE, "/world/sprites/slice-markers/door-entrance-day.png")
           this.load.image(TRAVEL_TEXTURE, "/world/sprites/slice-markers/door-threshold-day.png")
         }
@@ -649,6 +658,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
               `${character}-walk`,
               `${character}-idle`,
             ]),
+            ...authoredWorldTextureKeys(),
           ]
           for (const key of crispKeys) {
             if (!this.textures.exists(key)) continue
@@ -786,6 +796,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
 
         spawnFallbackNpcs() {
           createSpritesV1Animations(this.anims)
+          createAuthoredWorldCharacterAnimations(this.anims)
           this.reconcileFallbackNpcs()
           if (deps.optional.spawnNpcs) {
             this.npcHandle = deps.optional.spawnNpcs(this, deps.mapJson, deps.mapContract.objects.raw)
@@ -822,15 +833,24 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         }
 
         createNpcActor(snapshot: ActorMarkerSnapshot) {
-          const character = spritesV1CharacterForNpc(snapshot.npcId)
           const facing = npcFacingToWalkDirection(snapshot.facing)
+          const authored = spawnAuthoredWorldNpc(
+            this as unknown as Parameters<typeof spawnAuthoredWorldNpc>[0],
+            snapshot.npcId,
+            snapshot.x,
+            snapshot.y,
+            facing,
+          )
+          const character = authored ? null : spritesV1CharacterForNpc(snapshot.npcId)
           const texture = character ? `${character}-walk` : NPC_MARKER_TEXTURE
-          const sprite = this.add.sprite(snapshot.x, snapshot.y, texture, 0)
-          sprite.setScale(0.5)
-          sprite.setOrigin(0.5, 1)
-          sprite.setDepth(sprite.y)
-          const idleKey = character ? spritesV1IdleAnimKey(character, facing) : null
-          if (idleKey && this.anims.exists(idleKey)) sprite.anims.play(idleKey)
+          const sprite = (authored as Phaser.GameObjects.Sprite | null) ?? this.add.sprite(snapshot.x, snapshot.y, texture, 0)
+          if (!authored) {
+            sprite.setScale(0.5)
+            sprite.setOrigin(0.5, 1)
+            sprite.setDepth(sprite.y)
+            const idleKey = character ? spritesV1IdleAnimKey(character, facing) : null
+            if (idleKey && this.anims.exists(idleKey)) sprite.anims.play(idleKey)
+          }
           const hit = worldUiHitAreaLogicalPx("talk-bubble")
           const zone = this.add.zone(snapshot.x, snapshot.y - 12, hit.width, hit.height)
           zone.setInteractive({ useHandCursor: true })
@@ -849,9 +869,10 @@ export default function WorldView2DInner(props: WorldView2DProps) {
             this.createNpcActor(snapshot)
             return
           }
+          const stepped =
+            actor.snapshot.x !== snapshot.x || actor.snapshot.y !== snapshot.y
           const moved =
-            actor.snapshot.x !== snapshot.x ||
-            actor.snapshot.y !== snapshot.y ||
+            stepped ||
             actor.snapshot.facing !== snapshot.facing ||
             actor.snapshot.hotspotId !== snapshot.hotspotId
           actor.snapshot = snapshot
@@ -859,11 +880,21 @@ export default function WorldView2DInner(props: WorldView2DProps) {
             actor.sprite.setPosition(snapshot.x, snapshot.y)
             actor.sprite.setDepth(snapshot.y)
             actor.zone.setPosition(snapshot.x, snapshot.y - 12)
-            const character = spritesV1CharacterForNpc(snapshot.npcId)
-            const idleKey = character
-              ? spritesV1IdleAnimKey(character, npcFacingToWalkDirection(snapshot.facing))
-              : null
-            if (idleKey && this.anims.exists(idleKey)) actor.sprite.anims.play(idleKey)
+            const facing = npcFacingToWalkDirection(snapshot.facing)
+            if (authoredWorldCharacter(snapshot.npcId)) {
+              playAuthoredWorldNpcAnim(actor.sprite, snapshot.npcId, stepped ? "walk" : "idle", facing)
+            } else {
+              const character = spritesV1CharacterForNpc(snapshot.npcId)
+              const idleKey = character ? spritesV1IdleAnimKey(character, facing) : null
+              if (idleKey && this.anims.exists(idleKey)) actor.sprite.anims.play(idleKey)
+            }
+          } else if (authoredWorldCharacter(snapshot.npcId)) {
+            playAuthoredWorldNpcAnim(
+              actor.sprite,
+              snapshot.npcId,
+              "idle",
+              npcFacingToWalkDirection(snapshot.facing),
+            )
           }
           this.placeQuestPin(actor)
         }
