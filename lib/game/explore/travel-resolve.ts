@@ -306,6 +306,27 @@ export function confirmMapArrivalInMemory(
   to: LocationId,
 ): Record<string, unknown> {
   const record = arrivalRecord(to)
+  const rawFrom = isRecord(memory.world) && typeof memory.world.currentLocationId === "string"
+    ? memory.world.currentLocationId
+    : undefined
+  const fromId = rawFrom ? (resolveLocationId(rawFrom) ?? (rawFrom as LocationId)) : null
+  if (fromId && !sameLocationId(fromId, record.id)) {
+    const directEdge = neighbors(fromId, memory).find(
+      (n) => n.to === record.id || sameLocationId(n.to, record.id),
+    )
+    if (directEdge?.exit.lockedUntil && !hasQuestFlag(memory, directEdge.exit.lockedUntil)) {
+      return memory
+    }
+    const route = shortestTravelPath(fromId, record.id, memory)
+    if (route) {
+      for (let i = 0; i < route.path.length - 1; i += 1) {
+        const edge = neighbors(route.path[i]!, memory).find((n) => n.to === route.path[i + 1])
+        if (edge?.exit.lockedUntil && !hasQuestFlag(memory, edge.exit.lockedUntil)) {
+          return memory
+        }
+      }
+    }
+  }
   const label = record.stop ?? record.name
   const world = isRecord(memory.world) ? { ...memory.world } : {}
   world.currentLocationId = record.id

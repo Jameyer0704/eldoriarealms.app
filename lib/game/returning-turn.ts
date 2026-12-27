@@ -1,6 +1,7 @@
 import type { GameEvent } from "@/lib/types"
 import { parseStakedChoice } from "./dm-choices"
 import { formatPlayerActionMessage } from "./events"
+import { PENDING_TURN_PREFIX } from "./pending-turn"
 
 // A player action may be the only retained conversation while the narrator
 // finishes. Derive the panel anew from the current rows on every render.
@@ -25,7 +26,7 @@ function isNarratorFailure(event: GameEvent) {
 // Scope to this tab. The existing draft is the only copy of the player's words.
 export function markTurn(session: string, events?: GameEvent[]) {
   try {
-    const key = "eldoria:turn:" + session
+    const key = PENDING_TURN_PREFIX + session
     // A reported failure ends an attempt, even if the player retries with
     // identical words. An unconfirmed action alone is not a new boundary.
     // Older mobile browsers lack findLast. A runtime error here silently
@@ -48,7 +49,7 @@ export function markTurn(session: string, events?: GameEvent[]) {
 
 export function readTurn(session: string): Anchor | null {
   try {
-    const anchor = JSON.parse(sessionStorage.getItem("eldoria:turn:" + session) ?? "null")
+    const anchor = JSON.parse(sessionStorage.getItem(PENDING_TURN_PREFIX + session) ?? sessionStorage.getItem("eldoria:turn:" + session) ?? "null")
     if (typeof anchor?.after === "string" && Number.isFinite(anchor.started)) return anchor
   } catch {
     // A missing marker cannot authorize clearing a draft.

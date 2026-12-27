@@ -330,7 +330,7 @@ export function hookFerryOffer(memory: unknown): FerryOffer {
   const state = readHookState(memory)
   if (!state) return { offered: false, reason: "no hook state" }
   if (state.startKind !== "rivervale") return { offered: false, reason: "ferry is for Rivervale starts" }
-  if (state.ferryUsed) return { offered: false, reason: "ferry spent: already carried you to the Docks" }
+  if (state.ferryUsed && questActiveOrDone(memory)) return { offered: false, reason: "ferry spent: already carried you to the Docks" }
   if (questActiveOrDone(memory)) return { offered: false, reason: "ferry spent: main quest already accepted" }
   if (state.answered === null) return { offered: false, reason: "answer the turn-1 hook first" }
   if (state.answered === "heart") return { offered: false, reason: "ferry spent: already carried you to the Docks" }
@@ -343,7 +343,7 @@ function rideHookFerry(
   state: HookState,
 ): { ok: boolean; state: HookState; reason?: string } {
   if (state.startKind !== "rivervale") return { ok: false, state, reason: "ferry is for Rivervale starts" }
-  if (state.ferryUsed) return { ok: false, state, reason: "ferry spent: already carried you to the Docks" }
+  if (state.ferryUsed && questActiveOrDone(memory)) return { ok: false, state, reason: "ferry spent: already carried you to the Docks" }
   if (questActiveOrDone(memory)) return { ok: false, state, reason: "ferry spent: main quest already accepted" }
   return { ok: true, state: { ...state, ferryUsed: true, currentLocationId: DOCKS } }
 }

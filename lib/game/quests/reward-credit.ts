@@ -12,6 +12,11 @@ import {
   recordGrantedQuestRewardKeys,
 } from "@/lib/game/quests/reward-grants"
 import { calculateQuestRewards } from "@/lib/game/quests/rewards"
+import {
+  QUEST_REWARD_LEDGER_KEY,
+  questCompletionId,
+  readQuestRewardLedger,
+} from "@/lib/game/quests/credit-completion"
 import type { QuestDef } from "@/lib/game/quests/types"
 
 let cachedPack: QuestPack | undefined
@@ -108,13 +113,23 @@ export function planQuestRewardGrant(input: QuestRewardPlanInput): QuestRewardPl
     characterId: input.characterId,
   })
   const paid = readGrantedQuestRewardKeys(input.memory)
+  const ledger = readQuestRewardLedger(input.memory)
+  const stageNum =
+    progress.completionCount && progress.completionCount > 0 ? progress.completionCount : 1
+  const numericKey = questCompletionId(def.id, stageNum, input.characterId)
+  const paysQuestReward =
+    progress.status === "complete" && completingStageId(progress.doneStepIds) === input.stageId
   const computed = rewardForStage(
     def,
     input.stageId,
     progress.doneStepIds,
     progress.status === "complete",
   )
-  if (paid.has(completionId)) {
+  if (
+    paid.has(completionId) ||
+    ledger[completionId] ||
+    (paysQuestReward && (paid.has(numericKey) || ledger[numericKey]))
+  ) {
     return {
       ok: true,
       alreadyPaid: true,
@@ -128,6 +143,20 @@ export function planQuestRewardGrant(input: QuestRewardPlanInput): QuestRewardPl
           : {},
     }
   }
+  const recordedKeys = paysQuestReward ? [completionId, numericKey] : [completionId]
+  const nextMem = recordGrantedQuestRewardKeys(input.memory, recordedKeys)
+  const mergedLedger = paysQuestReward
+    ? {
+        ...ledger,
+        [numericKey]: {
+          questId: def.id,
+          stage: stageNum,
+          characterId: input.characterId,
+          xp: computed.xp,
+          gold: computed.gold,
+        },
+      }
+    : ledger
   return {
     ok: true,
     alreadyPaid: false,
@@ -135,7 +164,7 @@ export function planQuestRewardGrant(input: QuestRewardPlanInput): QuestRewardPl
     xp: computed.xp,
     gold: computed.gold,
     itemKeys: computed.itemKeys,
-    memory: recordGrantedQuestRewardKeys(input.memory, [completionId]),
+    memory: paysQuestReward ? { ...nextMem, [QUEST_REWARD_LEDGER_KEY]: mergedLedger } : nextMem,
   }
 }
 

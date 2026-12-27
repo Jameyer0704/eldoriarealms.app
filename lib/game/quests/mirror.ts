@@ -47,7 +47,6 @@ export function mirrorQuestsToStoryMemory(
 ): StoryMemoryQuest[] {
   const out: MirroredQuest[] = []
   for (const p of progressList) {
-    if (p.status === "available") continue
     const def = lookup(p.questId)
     if (!def) continue
     const objectives = visibleSteps(def, p).map((step) => ({
@@ -73,11 +72,15 @@ export function mirrorQuestsToStoryMemory(
   return out
 }
 
+const CANONICAL_QUEST_ID_ALIAS: Record<string, string> = {
+  q_harbor_names_that_fade: "q_names_that_fade",
+}
+
 export function mergeMirroredQuests(
   existing: StoryMemoryQuest[] | undefined,
   mirrored: StoryMemoryQuest[],
 ): StoryMemoryQuest[] {
-  const replaced = new Set(mirrored.map((q) => q.id))
-  const kept = (existing ?? []).filter((q) => !replaced.has(q.id))
+  const replaced = new Set(mirrored.map((q) => CANONICAL_QUEST_ID_ALIAS[q.id] ?? q.id))
+  const kept = (existing ?? []).filter((q) => !replaced.has(CANONICAL_QUEST_ID_ALIAS[q.id] ?? q.id))
   return [...kept, ...mirrored]
 }

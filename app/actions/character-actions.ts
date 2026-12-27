@@ -86,8 +86,16 @@ async function createHeroInSeat(
   const appearanceLineage = data.character_meta?.appearance?.lineage
   const [campaign] = await tx.select({ memory: gameSessions.story_memory, seats: gameSessions.max_players })
     .from(gameSessions).where(eq(gameSessions.id, data.session_id))
-  const tide = campaign?.seats === 1 && campaign.memory?.starterScenarioId === "sunken-court"
-    ? readTide(campaign.memory.tideglass) : undefined
+  const campaignStartRegion =
+    campaign?.memory && typeof campaign.memory === "object"
+      ? (campaign.memory as Record<string, unknown>).startRegion
+      : undefined
+  const tide =
+    campaign?.seats === 1 &&
+    campaign.memory?.starterScenarioId === "sunken-court" &&
+    campaignStartRegion !== "rivervale"
+      ? readTide(campaign.memory.tideglass)
+      : undefined
   const origin = tide && !tide.moves.length && !tide.outing && !campaign.memory?.lastTurn
     ? arrivals[firstPort(classKey, appearanceLineage ?? "")] : undefined
   const resolvedRace = data.character_race

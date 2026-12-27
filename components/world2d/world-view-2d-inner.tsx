@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils"
 import {
   cameraZoomForViewport,
   cameraZoomWithUserMultiplier,
+  clampCameraScroll,
   clampCameraUserZoomMultiplier,
   followCameraWithDeadzone,
 } from "@/lib/world2d/camera"
@@ -82,6 +83,10 @@ import {
 import { createWorld2dDmHandlers } from "@/lib/world2d/interact/handoff"
 import { queueMarkerLoads } from "@/lib/world2d/interact"
 import { createNpcAnimations, queueNpcSpriteLoads } from "@/lib/world2d/npc"
+import {
+  createCreatureAnimations,
+  queueCreatureSpriteLoads,
+} from "@/lib/world2d/models/creatures/phaser-adapter"
 import { playWorld2dInteractSfx } from "@/lib/world2d/interact/sfx"
 import { type NpcTalkContext } from "@/lib/world2d/npc/context"
 import { commitNpcTalk } from "@/lib/world2d/npc/talk"
@@ -908,6 +913,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           queueExploreWorldSpriteLoads(this.load)
           queueNpcSpriteLoads(this.load)
           queueMarkerLoads(this.load)
+          const creatureKeys = queueCreatureSpriteLoads(this.load)
           this.load.image(DOOR_TEXTURE, "/world/sprites/slice-markers/door-entrance-day.png")
           this.load.image(TRAVEL_TEXTURE, "/world/sprites/slice-markers/door-threshold-day.png")
           const queued = new Set<string>([
@@ -919,6 +925,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
             NPC_MARKER_TEXTURE,
             WORLD_UI_ATLAS_KEY,
             ...deps.mapJson.tilesets.map((tileset) => tileset.name),
+            ...creatureKeys,
             ...Object.keys(getSpritesV1Textures()).flatMap((character) => [
               `${character}-walk`,
               `${character}-idle`,
@@ -1134,6 +1141,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           createAuthoredWorldCharacterAnimations(this.anims)
           createExploreWorldSpriteAnimations(this as unknown as Parameters<typeof createExploreWorldSpriteAnimations>[0])
           createNpcAnimations(this.anims)
+          createCreatureAnimations(this.anims)
           this.reconcileFallbackNpcs()
           this.storyMemory = deps.getStoryMemory()
           this.worldClock = readWorldClock(
@@ -1507,10 +1515,15 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           applyWorldCanvas(this.game, canvas.clientWidth || this.scale.width, canvas.clientHeight || this.scale.height)
           this.applyCameraZoom()
           resizeTimeOfDayTint(this)
-          this.camScroll = {
-            scrollX: this.playerHandle.sprite.x - cam.width / cam.zoom / 2,
-            scrollY: this.playerHandle.sprite.y - cam.height / cam.zoom / 2,
-          }
+          this.camScroll = clampCameraScroll(
+            this.playerHandle.sprite.x - cam.width / cam.zoom / 2,
+            this.playerHandle.sprite.y - cam.height / cam.zoom / 2,
+            cam.width,
+            cam.height,
+            worldW,
+            worldH,
+            cam.zoom,
+          )
           cam.setScroll(this.camScroll.scrollX, this.camScroll.scrollY)
 
           this.scale.on(Phaser.Scale.Events.RESIZE, () => {
@@ -1616,10 +1629,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           deps.persistNow(this.currentPersistPos())
           this.fading = true
           deps.freezeWorld2dSceneCover()
-          this.cameras.main.fadeOut(280, 8, 10, 14)
-          this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-            deps.onDoorTravel(door)
-          })
+          deps.onDoorTravel(door)
         }
 
         readKeyboard() {

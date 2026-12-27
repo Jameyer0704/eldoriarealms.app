@@ -1,6 +1,10 @@
 import { questDefById } from "@/lib/game/quests/authored"
 import { readQuestProgress } from "@/lib/game/quests/progress"
 import { calculateQuestRewards } from "@/lib/game/quests/rewards"
+import {
+  readGrantedQuestRewardKeys,
+  recordGrantedQuestRewardKeys,
+} from "@/lib/game/quests/reward-grants"
 
 export const QUEST_REWARD_LEDGER_KEY = "questRewardLedger"
 
@@ -80,8 +84,11 @@ export function planQuestCompletionCredit(input: {
   const gold = rewards.gold ?? 0
   const memory = asRecord(input.memory)
   const ledger = readQuestRewardLedger(memory)
+  const grantedKeys = readGrantedQuestRewardKeys(memory)
+  const finalStepId = progress.doneStepIds[progress.doneStepIds.length - 1]
+  const stepKey = finalStepId ? `${def.id}:${finalStepId}:${input.characterId}` : null
 
-  if (ledger[completionId]) {
+  if (ledger[completionId] || grantedKeys.has(completionId) || (stepKey && grantedKeys.has(stepKey))) {
     return {
       ok: true,
       alreadyPaid: true,
@@ -92,6 +99,10 @@ export function planQuestCompletionCredit(input: {
     }
   }
 
+  const nextWithKeys = recordGrantedQuestRewardKeys(
+    memory,
+    stepKey ? [completionId, stepKey] : [completionId],
+  )
   return {
     ok: true,
     alreadyPaid: false,
@@ -99,7 +110,7 @@ export function planQuestCompletionCredit(input: {
     xp,
     gold,
     nextMemory: {
-      ...memory,
+      ...nextWithKeys,
       [QUEST_REWARD_LEDGER_KEY]: {
         ...ledger,
         [completionId]: {

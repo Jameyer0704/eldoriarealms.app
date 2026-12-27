@@ -200,7 +200,13 @@ export const ALL_QUEST_DEFS: QuestDef[] = [
   ...QUESTLINE_COMPANION_QUESTS,
 ]
 
+const QUEST_ID_ALIASES: Record<string, string> = {
+  q_harbor_names_that_fade: "q_names_that_fade",
+  "q-harbor-names-that-fade": "q_names_that_fade",
+}
+
 export function questDefById(id: string): QuestDef | undefined {
+  id = QUEST_ID_ALIASES[id] ?? id
   return ALL_QUEST_DEFS.find((q) => q.id === id)
 }
 

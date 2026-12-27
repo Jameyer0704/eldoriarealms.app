@@ -401,9 +401,13 @@ export function ExploreStage({
       ? { x: (pointer.x - 0.5) * 12, y: (pointer.y - 0.5) * 8 }
       : undefined
 
-  const cameraTransform =
+  const clampedCameraNorm = Math.max(0, Math.min(1 - MOBILE_VISIBLE_PLATE_WIDTH, cameraNorm))
+  const plateInnerStyle =
     mobileLayout && viewMode === "explore"
-      ? `translateX(${-cameraNorm * ((1 / MOBILE_VISIBLE_PLATE_WIDTH - 1) * 100)}%)`
+      ? {
+          width: `${(1 / MOBILE_VISIBLE_PLATE_WIDTH) * 100}%`,
+          transform: `translateX(${-clampedCameraNorm * 100}%)`,
+        }
       : undefined
 
   return (
@@ -473,7 +477,7 @@ export function ExploreStage({
           hidden={viewMode === "read"}
           aria-hidden={viewMode === "read"}
         >
-          <div className={styles.plateInner} style={{ transform: cameraTransform }}>
+          <div className={styles.plateInner} style={plateInnerStyle}>
             <ExplorePlate scene={scene} timeOfDay={ctx.time} parallax={parallax} />
             <button type="button" className={styles.walkPlane} aria-label="Walk in scene" onClick={handlePlateClick} />
             {visibleNpcSpawns.map((spawn) => (

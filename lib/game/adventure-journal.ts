@@ -293,7 +293,7 @@ export function buildQuestJournalView(memory: StoryMemory | null | undefined): Q
   const pinId = trackedQuestId ?? memory?.activeQuestId
   const cards: QuestJournalCardView[] = []
   for (const row of progress) {
-    if (row.status !== "active" && row.status !== "complete") continue
+    if (row.status !== "active" && row.status !== "complete" && row.status !== "available") continue
     const mirror = memory?.quests?.find((q) => q.id === row.questId)
     const def = journalQuestDefinition(mirror) ?? questDefById(row.questId)
     if (!def) continue

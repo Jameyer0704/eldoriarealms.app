@@ -18,6 +18,7 @@ import {
   type ResolvedExploreArrival,
 } from "@/lib/game/explore/travel-resolve"
 import { completeOpeningScene } from "@/lib/game/quests/opening-complete"
+import { serializeRelationshipState } from "@/lib/game/bonds/relationship-save"
 import { locationById, resolveLocationId } from "@/lib/game/locations"
 import { sameLocationId } from "@/lib/game/location-id"
 import { settleAuthoredTurnOnSave } from "@/lib/game/quests/settle-turn"
@@ -2807,9 +2808,26 @@ async function persistStoryMemoryAfterTurn(
       }
       const credited = creditQuestCompletions(updated, settled.completions)
       updated = withCanon(credited.memory)
+      const relationshipClock = readWorldClock(updated as unknown as Record<string, unknown>)
+      const serializedRelationships = serializeRelationshipState({
+        clockDay: relationshipClock.day,
+        companions: (updated.companions ?? []).map((comp) => ({
+          npcId: comp.id,
+          affinity: comp.affection ?? 0,
+          approval: comp.affection ?? 0,
+          trust: comp.trust ?? 0,
+          tension: comp.tension ?? 0,
+          stage: comp.stage ?? "stranger",
+          giftsReceived: [],
+          milestonesUnlocked: [],
+          following: false,
+          recruited: comp.recruited === true,
+        })),
+      })
       let storyPayload: Record<string, unknown> = keepFreshClientActionId(freshRow.story_memory, {
         ...(freshRow.story_memory as Record<string, unknown>),
         ...(updated as unknown as Record<string, unknown>),
+        relationships: serializedRelationships,
       })
       const heldLocation = resolveLocationId(freshMemory.world?.currentLocationId)
       const sceneLocation = resolveLocationId(freshMemory.scene?.where)

@@ -37,6 +37,7 @@ import { eq, and, desc, sql, inArray } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
 import { tideStart, tidePlaces } from "@/lib/game/tideglass"
 import { randomUUID } from "crypto"
+import { pickSliceStartRegion } from "@/lib/world2d/spawn/start-region"
 import { z } from "zod"
 import { resolveLeaveAction } from "@/lib/game/leave"
 import { omitPlayerNotesFromMemory } from "@/lib/game/player-notes"
@@ -155,11 +156,14 @@ export async function createGameWithEmptyPlayer(
   const sessionId = randomUUID()
   const mode = parseDifficultyMode(playInput.difficulty)
   const scenario = starterScenarioById(sanitizeStarterScenarioId(playInput.scenarioId))
-  const harborStart =
+  const sliceStartEligible =
     Boolean(playInput.tideglass) &&
     scenario?.id === "sunken-court" &&
     playInput.isSinglePlayer &&
     !playInput.matureMode
+  const startPick = sliceStartEligible ? pickSliceStartRegion(sessionId) : null
+  const harborStart = sliceStartEligible && startPick?.regionId === "harbor_estuary"
+  const rivervaleStart = sliceStartEligible && startPick?.regionId === "rivervale"
   const seedMemory = createEmptyStoryMemory({
     pronouns: "she/her",
     loveInterest: "anyone",
@@ -188,6 +192,13 @@ export async function createGameWithEmptyPlayer(
 
   if (harborStart) {
     memory.tideglass = tideStart()
+  } else if (rivervaleStart && startPick) {
+    memory.scene = { ...memory.scene, where: startPick.label }
+    ;(memory as unknown as Record<string, unknown>).world = {
+      ...(((memory as unknown as Record<string, unknown>).world as Record<string, unknown> | undefined) ?? {}),
+      currentLocationId: startPick.locationId,
+    }
+    ;(memory as unknown as Record<string, unknown>).startRegion = startPick.regionId
   }
 
   // Session + empty player are one atomic unit: a half-created game (session
@@ -212,8 +223,10 @@ export async function createGameWithEmptyPlayer(
       session_id: sessionId,
       ...(memory.tideglass
         ? { location: tidePlaces[0] }
-        : scenario
-          ? { location: scenario.location }
+        : rivervaleStart && startPick
+          ? { location: startPick.label }
+          : scenario
+            ? { location: scenario.location }
           : custom
             ? { location: custom.location }
             : {}),
