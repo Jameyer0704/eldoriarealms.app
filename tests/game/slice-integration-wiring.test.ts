@@ -53,7 +53,7 @@ describe("Eldoria playable slice integration wiring", () => {
       scene: { where: "Harbor Docks" },
       questFlags: [],
     }
-    const next = confirmMapArrivalInMemory(mem, "loc_lantern_bridge")
+    const next = confirmMapArrivalInMemory(mem, "loc_lantern_bridge", { respectLocks: true })
     expect((next.world as { currentLocationId?: string }).currentLocationId).toBe("loc_harbor_docks")
   })
 

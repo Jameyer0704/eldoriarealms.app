@@ -2831,9 +2831,9 @@ async function persistStoryMemoryAfterTurn(
       })
       const heldLocation = resolveLocationId(freshMemory.world?.currentLocationId)
       const sceneLocation = resolveLocationId(freshMemory.scene?.where)
-      if (arrivalLocId) storyPayload = confirmMapArrivalInMemory(storyPayload, arrivalLocId)
+      if (arrivalLocId) storyPayload = confirmMapArrivalInMemory(storyPayload, arrivalLocId, { respectLocks: true })
       else if (heldLocation && (!sceneLocation || !sameLocationId(heldLocation, sceneLocation))) {
-        storyPayload = confirmMapArrivalInMemory(storyPayload, heldLocation)
+        storyPayload = confirmMapArrivalInMemory(storyPayload, heldLocation, { respectLocks: true })
       }
       await tx.update(gameSessions)
         .set({ story_memory: storyPayload, updated_at: new Date() })

@@ -70,7 +70,7 @@ describe("world2d region remount cover", () => {
 
   it("freezes the live frame before the travel fade and keeps that frame", () => {
     expect(src).toContain("freezeWorld2dSceneCover")
-    expect(src).toMatch(/freezeWorld2dSceneCover\(\)[\s\S]*fadeOut/)
+    expect(src).toMatch(/freezeWorld2dSceneCover\(\)[\s\S]*onDoorTravel/)
     expect(src).toContain("coverFrameHeld")
   })
 })

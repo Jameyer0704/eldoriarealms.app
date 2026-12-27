@@ -304,13 +304,14 @@ function arrivalRecord(to: LocationId) {
 export function confirmMapArrivalInMemory(
   memory: Record<string, unknown>,
   to: LocationId,
+  opts?: { respectLocks?: boolean },
 ): Record<string, unknown> {
   const record = arrivalRecord(to)
   const rawFrom = isRecord(memory.world) && typeof memory.world.currentLocationId === "string"
     ? memory.world.currentLocationId
     : undefined
   const fromId = rawFrom ? (resolveLocationId(rawFrom) ?? (rawFrom as LocationId)) : null
-  if (fromId && !sameLocationId(fromId, record.id)) {
+  if (opts?.respectLocks && fromId && !sameLocationId(fromId, record.id)) {
     const directEdge = neighbors(fromId, memory).find(
       (n) => n.to === record.id || sameLocationId(n.to, record.id),
     )

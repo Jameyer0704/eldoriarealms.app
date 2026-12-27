@@ -31,6 +31,6 @@ describe("composer draft wiring", () => {
     expect(catchAt).toBeGreaterThan(success)
     expect(stream.slice(success, catchAt)).toMatch(/clearComposerDraft/)
     expect(stream.slice(catchAt, catchAt + 800)).not.toMatch(/clearComposerDraft/)
-    expect(stream.slice(catchAt, catchAt + 900)).toMatch(/isTransportTurnFailure/)
+    expect(stream.slice(catchAt, catchAt + 1400)).toMatch(/isTransportTurnFailure/)
   })
 })

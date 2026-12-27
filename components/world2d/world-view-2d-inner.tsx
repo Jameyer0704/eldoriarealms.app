@@ -153,7 +153,6 @@ import {
   WORLD_UI_ATLAS_KEY,
   worldUiHitAreaLogicalPx,
   npcFacingToWalkDirection,
-  NPC_MARKER_TEXTURE,
 } from "@/lib/world2d/sprites-v1"
 import {
   createExploreWorldSpriteAnimations,
@@ -922,7 +921,6 @@ export default function WorldView2DInner(props: WorldView2DProps) {
             TRAVEL_TEXTURE,
             PLAYER_WALK_TEXTURE,
             PLAYER_IDLE_TEXTURE,
-            NPC_MARKER_TEXTURE,
             WORLD_UI_ATLAS_KEY,
             ...deps.mapJson.tilesets.map((tileset) => tileset.name),
             ...creatureKeys,
