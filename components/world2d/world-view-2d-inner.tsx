@@ -6,6 +6,7 @@ import { conditionsForLocation, filterHotspotsForView } from "@/lib/game/explore
 import { parseExploreState } from "@/lib/game/explore/parse-state"
 import { logger } from "@/lib/logger"
 import { cn } from "@/lib/utils"
+import { applyMoodWash, ensureMoodWashPipeline, syncMoodWash, WORLD2D_MOOD_WASH_PIPELINE } from "@/components/world2d/mood-wash"
 import {
   cameraZoomForViewport,
   cameraZoomWithUserMultiplier,
@@ -1055,7 +1056,10 @@ export default function WorldView2DInner(props: WorldView2DProps) {
             layer.setScale(deps.mapContract.layerScale)
             if (layerInfo.band === "ground") layer.setDepth(0)
             else if (layerInfo.band === "decor") layer.setDepth(1)
-            else if (layerInfo.band === "above") layer.setDepth(ABOVE_DEPTH)
+            else if (layerInfo.band === "above") {
+              layer.setDepth(ABOVE_DEPTH)
+              applyMoodWash(layer)
+            }
             this.paintedLayers.set(layerInfo.name, layer)
           }
 
@@ -1105,6 +1109,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
               .setOrigin(0.5, 1)
               .setScale(0.5)
               .setDepth(door.y + door.height)
+            applyMoodWash(img)
             img.setData("doorId", door.id)
           }
         }
@@ -1148,6 +1153,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
                 image.setOrigin(0, 0)
                 image.setScale(deps.mapContract.layerScale)
                 image.setDepth(tileFeetDepth(row))
+                applyMoodWash(image)
               }
             }
           }
@@ -1217,6 +1223,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
             .setScale(0.5)
             .setOrigin(0.5, 1)
             .setDepth(actor.sprite.y + 1)
+          applyMoodWash(actor.pin)
         }
 
         createNpcActor(snapshot: ActorMarkerSnapshot) {
@@ -1408,8 +1415,10 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           this.lastSafeFeet = { x: start.x, y: start.y }
 
           this.applyTextureFilters()
+          ensureMoodWashPipeline(Phaser, this.game)
           this.paintMapLayers()
           setTimeOfDayTint(this, deps.getTimeOfDay())
+          syncMoodWash(this.game, deps.getTimeOfDay())
           deps.setLoadProgress(1)
           this.buildArcadeColliders()
           this.physics.world.on(Phaser.Physics.Arcade.Events.WORLD_STEP, () => {
@@ -1739,6 +1748,19 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           sortActorsByDepth(this.npcFeet.map((entry) => entry.sprite))
           if (this.playerHandle?.sprite) this.playerHandle.sprite.setDepth(this.playerHandle.sprite.y)
           setTimeOfDayTint(this, deps.getTimeOfDay())
+          syncMoodWash(this.game, deps.getTimeOfDay())
+          for (const child of this.children.list) {
+            const obj = child as Phaser.GameObjects.GameObject & {
+              texture?: { key?: string }
+              pipeline?: { name?: string }
+              depth: number
+            }
+            const fog = obj.texture?.key === "world2d-overlay-fog" || (obj.type === "TileSprite" && Math.round(obj.depth) === 40)
+            const marker = obj.texture?.key === "slice-markers"
+            if ((fog || marker) && obj.pipeline?.name !== WORLD2D_MOOD_WASH_PIPELINE) {
+              applyMoodWash(obj as { setPipeline?: (name: string) => unknown })
+            }
+          }
           this.storyMemory = deps.getStoryMemory()
           this.worldClock = readWorldClock(
             this.storyMemory && typeof this.storyMemory === "object"
