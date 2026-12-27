@@ -68,7 +68,24 @@ export {
   type QuestSaveSlice,
   type QuestCombatHook,
 } from "@/lib/game/quests/hooks"
-export { SLICE_MAIN_QUEST, SLICE_MAIN_QUEST_ID } from "@/lib/game/content/quests"
+export {
+  SLICE_MAIN_QUEST,
+  SLICE_MAIN_QUEST_ID,
+  QUESTLINE_MAIN_QUESTS,
+  QUESTLINE_COMPANION_QUESTS,
+  QUESTLINE_SIDE_TEMPLATES,
+  instantiateSideQuest,
+  instantiateSideQuests,
+} from "@/lib/game/content/quests"
+export { validateQuestGraph, type QuestGraphIssue, type QuestGraphValidation } from "@/lib/game/quests/graph"
+export {
+  questNarratorContext,
+  validateDmQuestProposal,
+  parseDmQuestProposalTags,
+  DM_QUEST_PROPOSAL_INSTRUCTION,
+  type DmQuestProposalInput,
+  type DmQuestProposalResult,
+} from "@/lib/game/quests/dm-proposal"
 export { canonicalQuestLocationId } from "@/lib/game/quests/world-stub"
 export {
   readQuestLocationId,
