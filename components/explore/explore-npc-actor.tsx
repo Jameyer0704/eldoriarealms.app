@@ -1,23 +1,11 @@
 "use client"
 
-import { ExploreSprite, type ExploreSpriteFacing, type ExploreSpriteSheet } from "@/components/explore/explore-sprite"
-import { EXPLORE_NPC_DISPLAY_HEIGHT_PX } from "@/lib/game/explore/start-clearance"
+import { ExploreSprite, type ExploreSpriteFacing } from "@/components/explore/explore-sprite"
+import { EXPLORE_NPC_DISPLAY_HEIGHT_PX } from "@/lib/game/explore/sprite-display"
+import { EXPLORE_NPC_SHEET_BY_ID } from "@/lib/world2d/models/characters/explore-world-sprites"
 import styles from "./explore.module.css"
 
-const NPC_SHEETS: Record<string, ExploreSpriteSheet> = {
-  "ysra-venn": "npc-ysra-venn",
-  "orren-vale": "npc-orren-vale",
-  miri: "npc-miri",
-  "miri-lark": "npc-miri",
-  "cael-maren": "npc-cael-maren",
-  "nerissa-solis": "npc-nerissa-solis",
-  "nerissa-tide": "npc-nerissa-solis",
-  "corwin-tamsell": "npc-corwin-tamsell",
-  "pell-ashby": "npc-pell-ashby",
-  mara: "npc-mara",
-  "nyx-arden": "npc-nyx-arden",
-  "dame-ilsa-brennick": "npc-dame-ilsa-brennick",
-}
+const NPC_SHEETS = EXPLORE_NPC_SHEET_BY_ID
 
 export type ExploreNpcActorProps = {
   npcId: string

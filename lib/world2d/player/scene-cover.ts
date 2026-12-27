@@ -59,3 +59,34 @@ export function paintWorld2dSceneCover(
   ctx.fillRect(0, 0, Math.max(cover.width, 1), Math.max(cover.height, 1))
   return "color"
 }
+
+const SCENE_CLEAR_RGB = [26, 31, 40] as const
+
+/** True when a canvas readback is still the Phaser clear color, not a painted scene. */
+export function canvasShowsWorld2dScene(source: CoverSource | null): boolean {
+  if (!source || source.width < 2 || source.height < 2) return false
+  if (typeof document === "undefined") return false
+  const canvas = document.createElement("canvas")
+  canvas.width = source.width
+  canvas.height = source.height
+  const ctx = canvas.getContext("2d")
+  if (!ctx) return false
+  try {
+    ctx.drawImage(source as CanvasImageSource, 0, 0)
+  } catch {
+    return false
+  }
+  const points = [
+    [2, 2],
+    [Math.floor(canvas.width / 2), Math.floor(canvas.height / 2)],
+    [canvas.width - 3, canvas.height - 3],
+  ] as const
+  return points.some(([x, y]) => {
+    const pixel = ctx.getImageData(x, y, 1, 1).data
+    return (
+      Math.abs((pixel[0] ?? 0) - SCENE_CLEAR_RGB[0]) > 6 ||
+      Math.abs((pixel[1] ?? 0) - SCENE_CLEAR_RGB[1]) > 6 ||
+      Math.abs((pixel[2] ?? 0) - SCENE_CLEAR_RGB[2]) > 6
+    )
+  })
+}

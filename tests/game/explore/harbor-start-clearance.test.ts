@@ -4,9 +4,15 @@ import { sceneForRenderer } from "@/lib/game/explore/hotspot-overlays"
 import { requireExploreSceneByLocationId } from "@/lib/game/explore/load-scenes"
 import { isWalkableCell, normToWalkCell } from "@/lib/game/explore/schema"
 import {
+  EXPLORE_NPC_DISPLAY_HEIGHT_PX,
+  EXPLORE_PLAYER_DISPLAY_HEIGHT_PX,
   exploreStartClearsNpcs,
   resolveExploreStart,
 } from "@/lib/game/explore/start-clearance"
+import {
+  EXPLORE_NPC_DISPLAY_HEIGHT_PX as RENDERED_NPC_HEIGHT_PX,
+  EXPLORE_PLAYER_DISPLAY_HEIGHT_PX as RENDERED_PLAYER_HEIGHT_PX,
+} from "@/lib/game/explore/sprite-display"
 
 /** Overlay start that QA saw stacked on Orren during a fresh /dev/explore load. */
 const OLD_HARBOR_START = { x: 0.42, y: 0.66 }
@@ -36,6 +42,22 @@ describe("Harbor Docks explore start clearance", () => {
     expect(exploreStartClearsNpcs(scene, start, larger)).toBe(true)
 
     const cell = normToWalkCell(start.x, start.y)
+    expect(isWalkableCell(scene.walkable, cell.row, cell.col)).toBe(true)
+  })
+
+  it("reads the same sprite heights the explore renderer draws", () => {
+    expect(EXPLORE_PLAYER_DISPLAY_HEIGHT_PX).toBe(RENDERED_PLAYER_HEIGHT_PX)
+    expect(EXPLORE_NPC_DISPLAY_HEIGHT_PX).toBe(RENDERED_NPC_HEIGHT_PX)
+  })
+
+  it("keeps the Harbor start clear of Orren at Lyra sizes 112 and 104", () => {
+    const scene = harbor()
+    const lyra = { playerHeightPx: 112, npcHeightPx: 104 }
+    const round3Start = { x: 0.265625, y: 0.5833333333333334 }
+    expect(exploreStartClearsNpcs(scene, round3Start, lyra)).toBe(false)
+    expect(exploreStartClearsNpcs(scene, scene.spawns.default, lyra)).toBe(true)
+
+    const cell = normToWalkCell(scene.spawns.default.x, scene.spawns.default.y)
     expect(isWalkableCell(scene.walkable, cell.row, cell.col)).toBe(true)
   })
 })

@@ -4,7 +4,15 @@ import { z } from "zod"
 
 import type { ExploreHotspot, ExploreScene } from "@/lib/game/explore/schema"
 import { hotspotShapeSchema, pointSchema } from "@/lib/game/explore/schema"
-import { resolveExploreStart } from "@/lib/game/explore/start-clearance"
+import {
+  exploreStartClearsNpcs,
+  resolveExploreStart,
+} from "@/lib/game/explore/start-clearance"
+import {
+  EXPLORE_LYRA_NPC_DISPLAY_HEIGHT_PX,
+  EXPLORE_LYRA_PLAYER_DISPLAY_HEIGHT_PX,
+  exploreRendererSpriteSizes,
+} from "@/lib/game/explore/sprite-display"
 
 const overlayDir = path.join(process.cwd(), "content/eldoria/explore/hotspot-overlays")
 
@@ -88,11 +96,20 @@ export function sceneForRenderer(scene: ExploreScene): ExploreScene {
   const merged = applyHotspotOverlay(scene, loadHotspotOverlay(scene.locationId))
   // Keep the Harbor start clear of every NPC sprite footprint.
   if (merged.locationId !== "loc-harbor-docks") return merged
+  const rendered = exploreRendererSpriteSizes()
+  const renderedStart = resolveExploreStart(merged, merged.spawns.default, rendered)
+  const lyra = {
+    playerHeightPx: Math.max(rendered.playerHeightPx, EXPLORE_LYRA_PLAYER_DISPLAY_HEIGHT_PX),
+    npcHeightPx: Math.max(rendered.npcHeightPx, EXPLORE_LYRA_NPC_DISPLAY_HEIGHT_PX),
+  }
+  const start = exploreStartClearsNpcs(merged, renderedStart, lyra)
+    ? renderedStart
+    : resolveExploreStart(merged, renderedStart, lyra)
   return {
     ...merged,
     spawns: {
       ...merged.spawns,
-      default: resolveExploreStart(merged, merged.spawns.default),
+      default: start,
     },
   }
 }

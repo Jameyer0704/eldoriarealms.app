@@ -12,6 +12,7 @@ export type NpcActorState = {
   path: Array<{ x: number; y: number }>
   phase: number
   facing: "left" | "right" | "down" | "up"
+  moving: boolean
   sprite?: NpcSpriteLike
 }
 
@@ -61,6 +62,16 @@ function faceToward(actor: NpcActorState, player: { x: number; y: number }) {
   actor.sprite?.setFlipX?.(actor.facing === "left")
 }
 
+function faceTravel(actor: NpcActorState, dx: number, dy: number) {
+  if (Math.abs(dx) < 0.01 && Math.abs(dy) < 0.01) {
+    actor.moving = false
+    return
+  }
+  actor.moving = true
+  if (Math.abs(dx) > Math.abs(dy)) actor.facing = dx < 0 ? "left" : "right"
+  else actor.facing = dy < 0 ? "up" : "down"
+}
+
 function placeActor(actor: NpcActorState, host?: HostNpcActor) {
   const sprite = host?.sprite ?? actor.sprite
   if (!sprite) return
@@ -103,6 +114,7 @@ export function spawnNpcs(scene: unknown, map: unknown, objects: unknown) {
       path: parsePath(propValue(source ?? { x: 0, y: 0 }, "path")),
       phase: index * 0.7,
       facing: "down",
+      moving: false,
       sprite,
     }
   })
@@ -120,6 +132,7 @@ export function spawnNpcs(scene: unknown, map: unknown, objects: unknown) {
         path: [],
         phase: actors.length * 0.7,
         facing: "down",
+        moving: false,
       })
     }
   }
@@ -141,6 +154,7 @@ export function spawnNpcs(scene: unknown, map: unknown, objects: unknown) {
             path: [],
             phase: actors.length * 0.7,
             facing: "down",
+            moving: false,
           })
         }
       }
@@ -151,6 +165,8 @@ export function spawnNpcs(scene: unknown, map: unknown, objects: unknown) {
           actor.homeX = host.snapshot?.x ?? host.sprite.x
           actor.homeY = host.snapshot?.y ?? host.sprite.y
         }
+        const prevX = actor.x
+        const prevY = actor.y
         if (actor.behavior === "patrol" && actor.path.length > 1) {
           const span = actor.path.length
           const idx = Math.floor(actor.phase) % span
@@ -163,10 +179,14 @@ export function spawnNpcs(scene: unknown, map: unknown, objects: unknown) {
           actor.x = actor.homeX + Math.sin(actor.phase) * Math.min(actor.radiusPx, 24)
           actor.y = actor.homeY + Math.cos(actor.phase * 0.8) * Math.min(actor.radiusPx, 16)
         }
+        faceTravel(actor, actor.x - prevX, actor.y - prevY)
         const nearPlayer = Math.hypot(player.x - actor.x, player.y - actor.y) <= 72
-        if (nearPlayer) faceToward(actor, player)
+        if (nearPlayer && !actor.moving) faceToward(actor, player)
         placeActor(actor, host)
       }
+    },
+    actors() {
+      return actors
     },
     nearest(player: { x: number; y: number }, rangePx: number) {
       let best: NpcActorState | null = null

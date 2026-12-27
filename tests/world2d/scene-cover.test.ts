@@ -63,7 +63,14 @@ describe("world2d region remount cover", () => {
     expect(src).toContain("releaseWorld2dSceneCover")
     expect(src).toMatch(/holdWorld2dSceneCover\(\)[\s\S]*phaserGame\?\.destroy\(true\)/)
     expect(src).toContain("POST_RENDER")
+    expect(src).toContain("canvasShowsWorld2dScene")
     expect(src).toContain("preserveDrawingBuffer")
     expect(src).toContain('data-testid="world2d-scene-cover"')
+  })
+
+  it("freezes the live frame before the travel fade and keeps that frame", () => {
+    expect(src).toContain("freezeWorld2dSceneCover")
+    expect(src).toMatch(/freezeWorld2dSceneCover\(\)[\s\S]*fadeOut/)
+    expect(src).toContain("coverFrameHeld")
   })
 })

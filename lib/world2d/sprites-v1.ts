@@ -89,8 +89,11 @@ export function spritesV1WalkAnimKey(character: string, facing: WalkDirection): 
   return `${character}-walk-${facing}`
 }
 
-export function npcFacingToWalkDirection(facing: "left" | "right" | undefined): WalkDirection {
-  return facing === "left" ? "left" : facing === "right" ? "right" : "down"
+export function npcFacingToWalkDirection(
+  facing: "left" | "right" | "up" | "down" | undefined,
+): WalkDirection {
+  if (facing === "left" || facing === "right" || facing === "up" || facing === "down") return facing
+  return "down"
 }
 
 export function worldUiHitAreaLogicalPx(frame: keyof typeof uiAtlas.elements): {

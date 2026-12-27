@@ -7,11 +7,13 @@ import {
 } from "@/lib/game/explore/schema"
 import { cellCenterNorm, type NormPoint } from "@/lib/game/explore/path"
 import { EXPLORE_SPRITE_FRAME } from "@/lib/world2d/models/characters/explore-sheets"
+import {
+  EXPLORE_NPC_DISPLAY_HEIGHT_PX,
+  EXPLORE_PLAYER_DISPLAY_HEIGHT_PX,
+  exploreRendererSpriteSizes,
+} from "@/lib/game/explore/sprite-display"
 
-/** Shipped explore avatar display height. Width follows the 160x192 sheet frame. */
-export const EXPLORE_PLAYER_DISPLAY_HEIGHT_PX = 56
-/** Shipped explore NPC display height. Width follows the 160x192 sheet frame. */
-export const EXPLORE_NPC_DISPLAY_HEIGHT_PX = 52
+export { EXPLORE_NPC_DISPLAY_HEIGHT_PX, EXPLORE_PLAYER_DISPLAY_HEIGHT_PX }
 
 /**
  * Conservative /dev/explore plate. The preview is at most 480px wide, and a
@@ -58,9 +60,10 @@ function boxesClearWithTileGap(player: SpriteBox, npc: SpriteBox): boolean {
 }
 
 function resolvedOptions(options?: ExploreClearanceOptions) {
+  const rendered = exploreRendererSpriteSizes()
   return {
-    playerHeightPx: options?.playerHeightPx ?? EXPLORE_PLAYER_DISPLAY_HEIGHT_PX,
-    npcHeightPx: options?.npcHeightPx ?? EXPLORE_NPC_DISPLAY_HEIGHT_PX,
+    playerHeightPx: options?.playerHeightPx ?? rendered.playerHeightPx,
+    npcHeightPx: options?.npcHeightPx ?? rendered.npcHeightPx,
     plate: options?.plate ?? EXPLORE_CLEARANCE_PLATE,
   }
 }
