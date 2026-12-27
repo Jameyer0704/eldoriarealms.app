@@ -1,4 +1,25 @@
+const QUEST_LOCATION_ALIASES: Record<string, string> = {
+  loc_lantern_bridge: "loc_rv_lantern_bridge",
+  loc_tarnished_flagon: "loc_rv_tarnished_flagon",
+  loc_cider_cellar: "loc_rv_cider_cellar",
+  loc_rivervale_quays: "loc_rv_quays",
+  loc_rivervale_priory: "loc_rv_priory",
+  loc_hesk_orchard: "loc_rv_hesk_orchard",
+}
+
+/** Engine ids are underscored. World2d hyphen ids and Rivervale short ids resolve here. */
+export function canonicalQuestLocationId(raw: string | undefined): string {
+  if (!raw) return ""
+  const underscored = raw.trim().toLowerCase().replaceAll("-", "_")
+  return QUEST_LOCATION_ALIASES[underscored] ?? underscored
+}
+
 const HARBOR_ALIASES: Record<string, string> = {
+  "lantern bridge": "loc_rv_lantern_bridge",
+  "the lantern bridge": "loc_rv_lantern_bridge",
+  "tarnished flagon": "loc_rv_tarnished_flagon",
+  "the tarnished flagon": "loc_rv_tarnished_flagon",
+  "cider cellar": "loc_rv_cider_cellar",
   "lantern quay": "loc_harbor_docks",
   "harbor docks": "loc_harbor_docks",
   "the lantern & lark": "loc_lantern_lark",

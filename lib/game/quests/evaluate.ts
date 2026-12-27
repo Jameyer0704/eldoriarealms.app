@@ -24,7 +24,6 @@ import {
   readQuestProgress,
   readRumours,
   readStoryBeats,
-  readTrackedQuestId,
   writeQuestFlags,
   writeQuestProgress,
 } from "@/lib/game/quests/progress"
@@ -37,10 +36,12 @@ import type {
 } from "@/lib/game/quests/types"
 import { romanceStageAtLeast } from "@/lib/game/quests/types"
 import {
+  canonicalQuestLocationId,
   readQuestLocationId,
   readStarterScenarioId,
   resolvePlaceAlias,
 } from "@/lib/game/quests/world-stub"
+import { pinQuest, readPinnedQuestId } from "@/lib/game/quests/journal-pin"
 import { hearRumour } from "@/lib/game/rumours/hear"
 import { recordStoryBeat } from "@/lib/game/story-beats/record"
 import type { StoryMemoryQuest } from "@/lib/game/story-memory"
@@ -77,6 +78,7 @@ export interface QuestTurnInput {
   beatTags: string[]
   lastChoiceText?: string
   dice?: { skill: string; dc: number; success: boolean }
+  defeatedTargetIds?: string[]
 }
 
 export interface QuestTurnResult {
@@ -130,7 +132,7 @@ function startConditionMet(def: QuestDef, memory: unknown, ctx: QuestTurnInput):
 
 function stepLocationOk(step: QuestStep, locationId: string): boolean {
   if (!step.locationId) return true
-  return step.locationId === locationId
+  return canonicalQuestLocationId(step.locationId) === canonicalQuestLocationId(locationId)
 }
 
 function stepAvailable(
@@ -172,7 +174,7 @@ function conditionMet(
     case "any":
       return cond.conditions.some((part) => conditionMet(part, def, step, memory, ctx))
     case "visit":
-      return ctx.locationId === cond.locationId
+      return canonicalQuestLocationId(ctx.locationId) === canonicalQuestLocationId(cond.locationId)
     case "talk":
       if (!ctx.presentNpcIds.includes(cond.npcId)) return false
       if (ctx.interactedNpcId && ctx.interactedNpcId !== cond.npcId) return false
@@ -204,6 +206,21 @@ function conditionMet(
           .split("/")
           .some((s) => s.trim() === skill || s === "any")
       )
+    }
+    case "defeat": {
+      const defeated = new Set([
+        ...(ctx.defeatedTargetIds ?? []),
+        ...ctx.flags
+          .filter((flag) => flag.startsWith("defeated_"))
+          .map((flag) => flag.slice("defeated_".length)),
+      ])
+      if (memory && typeof memory === "object") {
+        const raw = (memory as { defeatedTargetIds?: unknown }).defeatedTargetIds
+        if (Array.isArray(raw)) {
+          for (const id of raw) if (typeof id === "string") defeated.add(id)
+        }
+      }
+      return defeated.has(cond.targetId) || tagged
     }
     case "choice": {
       const pick = ctx.selection
@@ -390,8 +407,9 @@ export function evaluateQuestTurn(input: QuestTurnInput): QuestTurnResult {
   const worldFlags = readWorldFlags(mem)
   const ctxBase = {
     ...input,
-    locationId: input.locationId || readQuestLocationId(mem),
+    locationId: canonicalQuestLocationId(input.locationId || readQuestLocationId(mem)),
     flags: [...flags, ...worldFlags],
+    defeatedTargetIds: input.defeatedTargetIds,
   }
 
   for (const rumourId of input.rumourTags) {
@@ -455,6 +473,16 @@ export function evaluateQuestTurn(input: QuestTurnInput): QuestTurnResult {
         const step = def.steps.find((s) => s.id === stepId)
         if (!step || row.doneStepIds.includes(stepId)) continue
         if (!stepAvailable(def, step, ctxBase, blocked)) continue
+        if (step.failWhen && conditionMet(step.failWhen, def, step, mem, ctxBase)) {
+          progress[i] = {
+            ...row,
+            status: "failed",
+            failHint: step.failHint ?? step.journalText,
+            updatedTurn: input.turn,
+          }
+          updatedThisPass = true
+          break
+        }
         if (!conditionMet(step.completeWhen, def, step, mem, ctxBase)) continue
         let choiceKey: string | undefined
         let failForwardHint =
@@ -536,7 +564,15 @@ export function evaluateQuestTurn(input: QuestTurnInput): QuestTurnResult {
   const quests = mergeMirroredQuests(existingQuests, mirrored)
   mem = { ...mem, quests }
 
-  const trackedQuestId = readTrackedQuestId(mem)
+  if (!readPinnedQuestId(mem)) {
+    const startedMain = progress.find((row) => {
+      if (row.status !== "active") return false
+      return catalog.defById(row.questId)?.kind === "main"
+    })
+    if (startedMain) mem = pinQuest(mem, startedMain.questId)
+  }
+
+  const trackedQuestId = readPinnedQuestId(mem)
 
   return {
     memoryPatch: {
@@ -545,7 +581,7 @@ export function evaluateQuestTurn(input: QuestTurnInput): QuestTurnResult {
       rumours: readRumours(mem),
       storyBeats: readStoryBeats(mem),
       quests,
-      ...(trackedQuestId ? { trackedQuestId } : {}),
+      ...(trackedQuestId ? { trackedQuestId, activeQuestId: trackedQuestId } : {}),
     },
     notes,
     decisions,

@@ -1,3 +1,4 @@
+import { SLICE_MAIN_QUEST } from "@/lib/game/content/quests"
 import { LIBRARY_QUEST_DEFS } from "@/lib/game/quests/library-quests"
 import type { QuestDef } from "@/lib/game/quests/types"
 
@@ -187,7 +188,7 @@ export const AUTHORED_QUESTS: QuestDef[] = [
   },
 ]
 
-export const ALL_QUEST_DEFS: QuestDef[] = [...AUTHORED_QUESTS, ...LIBRARY_QUEST_DEFS]
+export const ALL_QUEST_DEFS: QuestDef[] = [...AUTHORED_QUESTS, ...LIBRARY_QUEST_DEFS, SLICE_MAIN_QUEST]
 
 export function questDefById(id: string): QuestDef | undefined {
   return ALL_QUEST_DEFS.find((q) => q.id === id)

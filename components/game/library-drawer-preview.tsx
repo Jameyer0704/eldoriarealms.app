@@ -4,6 +4,7 @@ import { useEffect } from "react"
 import { MobileDrawerContent } from "@/components/game/mobile-drawer-content"
 import { lookupItem } from "@/lib/content/items"
 import { devThreadFixturePlayer } from "@/lib/game/dev-thread-fixture"
+import { SLICE_MAIN_QUEST_ID } from "@/lib/game/content/quests"
 import { createEmptyStoryMemory, type StoryMemoryNpc } from "@/lib/game/story-memory"
 import type { InventoryItem } from "@/lib/types"
 
@@ -63,8 +64,20 @@ export function LibraryDrawerPreview({ tab }: { tab: LibraryDrawerPreviewTab }) 
       want: "Keep the bridge honest.",
     }),
   ]
-  memory.activeQuestId = "rivervale_lantern_debt"
-  memory.doneObjectiveIds = ["rivervale_lantern_debt_1"]
+  memory.activeQuestId = SLICE_MAIN_QUEST_ID
+  Object.assign(memory, {
+    trackedQuestId: SLICE_MAIN_QUEST_ID,
+    questProgress: [
+      {
+        questId: SLICE_MAIN_QUEST_ID,
+        status: "active",
+        currentStepIds: ["ask_gran"],
+        doneStepIds: ["meet_kael"],
+        branchChoices: {},
+        updatedTurn: 2,
+      },
+    ],
+  })
   memory.knownPowerIds = ["rivervale_bridge_light", "rivervale_ferry_silence"]
   memory.heldItemIds = ["lantern_bullseye", "potion_of_healing"]
 

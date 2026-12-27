@@ -53,6 +53,24 @@ export {
 } from "@/lib/game/quests/progress"
 export { npcRomanceStage } from "@/lib/game/quests/bond-stage-stub"
 export {
+  pinQuest,
+  unpinQuest,
+  readPinnedQuestId,
+  journalPinView,
+  type JournalPinView,
+} from "@/lib/game/quests/journal-pin"
+export {
+  QUEST_ITEM_HOOK,
+  QUEST_SAVE_HOOK,
+  QUEST_COMBAT_HOOK,
+  type QuestItemRewardHook,
+  type QuestSaveHook,
+  type QuestSaveSlice,
+  type QuestCombatHook,
+} from "@/lib/game/quests/hooks"
+export { SLICE_MAIN_QUEST, SLICE_MAIN_QUEST_ID } from "@/lib/game/content/quests"
+export { canonicalQuestLocationId } from "@/lib/game/quests/world-stub"
+export {
   readQuestLocationId,
   memoryHasStoryItem,
   readClockDay,
