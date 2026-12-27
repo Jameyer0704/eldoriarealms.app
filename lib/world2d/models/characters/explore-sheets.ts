@@ -15,7 +15,8 @@ export type ExploreSheetLayout = {
   mirrorLeft: boolean
 }
 
-const EXPLORE_FRAME = { frameW: 160, frameH: 192 } as const
+export const EXPLORE_SPRITE_FRAME = { frameW: 160, frameH: 192 } as const
+const EXPLORE_FRAME = EXPLORE_SPRITE_FRAME
 
 function grid(src: string, cols: number, rows: number): SpriteSheetGrid {
   return { src, cols, rows, ...EXPLORE_FRAME }

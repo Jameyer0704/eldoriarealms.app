@@ -121,6 +121,7 @@ import {
 } from "@/lib/world2d/render"
 import {
   findDoorAt,
+  findSpawnPoint,
   findDoorForInteract,
   persistedPositionAfterTransition,
   planDoorTransition,
@@ -147,6 +148,7 @@ import {
   WORLD_UI_ATLAS_KEY,
   worldUiHitAreaLogicalPx,
   npcFacingToWalkDirection,
+  NPC_MARKER_TEXTURE,
 } from "@/lib/world2d/sprites-v1"
 import {
   createExploreWorldSpriteAnimations,

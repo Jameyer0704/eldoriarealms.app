@@ -65,7 +65,7 @@ export function createMemoryDb(state: MemoryDbState) {
         return chain
       },
     }),
-    update: (table: unknown) => ({
+    update: (table?: unknown) => ({
       set: (data: MemoryRow) => ({
         where: () => {
           const rows = tableRows(state, table)
@@ -81,7 +81,7 @@ export function createMemoryDb(state: MemoryDbState) {
         },
       }),
     }),
-    delete: (table: unknown) => ({
+    delete: (table?: unknown) => ({
       where: () => {
         if (table === inventory) state.items = []
         return Promise.resolve()
@@ -90,7 +90,7 @@ export function createMemoryDb(state: MemoryDbState) {
     insert: () => ({
       values: () => Promise.resolve(),
     }),
-    transaction: async (run: (tx: typeof api) => Promise<unknown>) => {
+    transaction: async (run: (tx: unknown) => Promise<unknown>) => {
       const runLocked = txChain.then(() => run(api))
       txChain = runLocked.then(
         () => undefined,

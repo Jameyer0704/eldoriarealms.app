@@ -40,9 +40,9 @@ describe("world2d NPC motion", () => {
     const seen = new Set<string>()
     for (let i = 0; i < 24; i++) {
       npcs.update(180, { x: 400, y: 400 })
-      const actor = npcs.actors()[0]
-      expect(actor?.moving).toBe(true)
-      if (actor?.facing) seen.add(actor.facing)
+      const actor = npcs.actors[0]
+      expect(actor?.state.mode === "walk").toBe(true)
+      if (actor?.state.facing) seen.add(actor.state.facing)
     }
     expect(seen.has("left") || seen.has("right")).toBe(true)
     expect(seen.has("up") || seen.has("down")).toBe(true)

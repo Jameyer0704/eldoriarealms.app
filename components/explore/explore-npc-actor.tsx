@@ -11,7 +11,7 @@ export type ExploreNpcActorProps = {
   npcId: string
   x: number
   y: number
-  facing?: "left" | "right"
+  facing?: ExploreSpriteFacing
   size?: number
 }
 
@@ -24,7 +24,7 @@ export function ExploreNpcActor({
 }: ExploreNpcActorProps) {
   const sheet = NPC_SHEETS[npcId]
   if (!sheet) return null
-  const spriteFacing: ExploreSpriteFacing = facing === "right" ? "right" : "left"
+  const spriteFacing: ExploreSpriteFacing = facing
 
   return (
     <div

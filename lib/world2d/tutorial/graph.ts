@@ -131,6 +131,8 @@ export function tutorialConditionMet(
       return snapshot.flags.includes(condition.flag)
     case "choice":
       return false
+    default:
+      return false
   }
 }
 
