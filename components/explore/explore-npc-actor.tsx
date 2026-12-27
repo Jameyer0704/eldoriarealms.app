@@ -1,6 +1,7 @@
 "use client"
 
 import { ExploreSprite, type ExploreSpriteFacing, type ExploreSpriteSheet } from "@/components/explore/explore-sprite"
+import { EXPLORE_NPC_DISPLAY_HEIGHT_PX } from "@/lib/game/explore/start-clearance"
 import styles from "./explore.module.css"
 
 const NPC_SHEETS: Record<string, ExploreSpriteSheet> = {
@@ -26,7 +27,13 @@ export type ExploreNpcActorProps = {
   size?: number
 }
 
-export function ExploreNpcActor({ npcId, x, y, facing = "left", size = 52 }: ExploreNpcActorProps) {
+export function ExploreNpcActor({
+  npcId,
+  x,
+  y,
+  facing = "left",
+  size = EXPLORE_NPC_DISPLAY_HEIGHT_PX,
+}: ExploreNpcActorProps) {
   const sheet = NPC_SHEETS[npcId]
   if (!sheet) return null
   const spriteFacing: ExploreSpriteFacing = facing === "right" ? "right" : "left"

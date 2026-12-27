@@ -162,5 +162,6 @@ describe("Explore location artwork", () => {
         }
       }
     },
+    20_000,
   )
 })

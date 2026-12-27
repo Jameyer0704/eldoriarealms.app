@@ -2,6 +2,7 @@
 
 import { HarborSprite } from "@/components/character/harbor-sprite"
 import { ExploreSprite, type ExploreSpriteFacing } from "@/components/explore/explore-sprite"
+import { EXPLORE_PLAYER_DISPLAY_HEIGHT_PX } from "@/lib/game/explore/start-clearance"
 import { cn } from "@/lib/utils"
 import styles from "./explore.module.css"
 
@@ -30,7 +31,7 @@ export function ExploreAvatar({
   reducedMotion = false,
   look,
   ancestry,
-  size = 56,
+  size = EXPLORE_PLAYER_DISPLAY_HEIGHT_PX,
   useSheetSprite = true,
   className,
 }: ExploreAvatarProps) {

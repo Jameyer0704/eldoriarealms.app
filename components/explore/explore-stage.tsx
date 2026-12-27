@@ -23,6 +23,7 @@ import { ExploreLootToast } from "@/components/explore/loot/explore-loot-popup"
 import { ExploreShopSheet } from "@/components/explore/shop/explore-shop-sheet"
 import type { ActionResult } from "@/lib/game/explore/action-types"
 import { isStandAtWalkable } from "@/lib/game/explore/hotspot-target"
+import { resolveExploreStart } from "@/lib/game/explore/start-clearance"
 import {
   radialActionLabel,
   radialActionsForHotspot,
@@ -140,7 +141,11 @@ export function ExploreStage({
   onRequestCombat,
 }: ExploreStageProps) {
   const reducedMotion = useReducedMotion()
-  const spawn = initialPosition ?? scene.spawns.default
+  const requestedStart = initialPosition ?? scene.spawns.default
+  const spawn =
+    !initialPosition && scene.locationId === "loc-harbor-docks"
+      ? resolveExploreStart(scene, requestedStart)
+      : requestedStart
   const [avatar, setAvatar] = useState<NormPoint>(spawn)
   const [facing, setFacing] = useState<"left" | "right">("right")
   const [walking, setWalking] = useState(false)

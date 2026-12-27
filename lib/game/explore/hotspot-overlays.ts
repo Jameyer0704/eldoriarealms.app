@@ -4,6 +4,7 @@ import { z } from "zod"
 
 import type { ExploreHotspot, ExploreScene } from "@/lib/game/explore/schema"
 import { hotspotShapeSchema, pointSchema } from "@/lib/game/explore/schema"
+import { resolveExploreStart } from "@/lib/game/explore/start-clearance"
 
 const overlayDir = path.join(process.cwd(), "content/eldoria/explore/hotspot-overlays")
 
@@ -84,5 +85,14 @@ export function applyHotspotOverlay(scene: ExploreScene, overlay: HotspotOverlay
 }
 
 export function sceneForRenderer(scene: ExploreScene): ExploreScene {
-  return applyHotspotOverlay(scene, loadHotspotOverlay(scene.locationId))
+  const merged = applyHotspotOverlay(scene, loadHotspotOverlay(scene.locationId))
+  // Keep the Harbor start clear of every NPC sprite footprint.
+  if (merged.locationId !== "loc-harbor-docks") return merged
+  return {
+    ...merged,
+    spawns: {
+      ...merged.spawns,
+      default: resolveExploreStart(merged, merged.spawns.default),
+    },
+  }
 }
