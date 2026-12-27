@@ -7,24 +7,31 @@ import type Phaser from "phaser"
  * so dark figures lose mask contrast.
  *
  * Figures (player, NPCs, creatures such as Kael) get this pipeline, which
- * applies a normal-blend cool moonlight lift to the figure's own pixels:
- *   rgb = rgb * (1 - a) + moon * a
+ * lifts each pixel's value while keeping its hue and most of its saturation,
+ * plus a thin rim on the moon-facing edge of the figure's own pixels.
  * The lift is scaled by the vignette actually on screen, and is zero while no
  * vignette is showing, so day and the plain dusk wash are unchanged.
  * No halo, plaque or full-screen rectangle is added.
  */
 export const WORLD2D_FIGURE_MOON_PIPELINE = "world2d-figure-moon"
 
-/** Cool moonlight. */
-const MOON = { r: 0.86, g: 0.92, b: 1.0 }
-
 /**
- * Lift at full vignette strength. Night needs the figure lifted past the
- * darkened ground: at night the ring sits near luminance 0.08, and a figure
- * that stays darker than its ring cannot reach 3:1.
+ * Hue-preserving moonlight lift. Each pixel keeps its hue; value is raised and
+ * saturation is mostly kept, with only a slight cool shift. uMoonAlpha is the
+ * vignette-scaled strength (0 by day).
  */
-const NIGHT_LIFT = 0.82
-const DUSK_LIFT = 0.82
+const DUSK_LIFT = 1
+const NIGHT_LIFT = 1
+
+/** Fraction of the remaining value added at full strength. */
+const LIFT = 1.0
+const SAT_KEEP = 1.0
+/** Fraction of the hue moved toward cool blue. */
+const COOL_SHIFT = 0.06
+const COOL_HUE = 0.61
+/** Soft rim on the moon side (upper left), on the figure's own edge pixels. */
+const RIM = 0.45
+const RIM_COLOR = { r: 0.8, g: 0.88, b: 1.0 }
 
 const FRAG = [
   "#define SHADER_NAME PHASER_MULTI_FS",
@@ -40,6 +47,26 @@ const FRAG = [
   "varying float outTexId;",
   "varying float outTintEffect;",
   "varying vec4 outTint;",
+  "vec3 rgb2hsv (vec3 c)",
+  "{",
+  "    vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);",
+  "    vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));",
+  "    vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r));",
+  "    float d = q.x - min(q.w, q.y);",
+  "    float e = 1.0e-10;",
+  "    return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + e)), d / (q.x + e), q.x);",
+  "}",
+  "vec3 hsv2rgb (vec3 c)",
+  "{",
+  "    vec4 K = vec4(1.0, 2.0 / 3.0, 1.0 / 3.0, 3.0);",
+  "    vec3 p = abs(fract(c.xxx + K.xyz) * 6.0 - K.www);",
+  "    return c.z * mix(K.xxx, clamp(p - K.xxx, 0.0, 1.0), c.y);",
+  "}",
+  "vec4 sampleSrc (vec2 uv)",
+  "{",
+  "    vec4 texture = texture2D(uMainSampler[0], uv);",
+  "    return texture;",
+  "}",
   "void main ()",
   "{",
   "    vec4 texture;",
@@ -54,7 +81,27 @@ const FRAG = [
   "    {",
   "        color = texel;",
   "    }",
-  "    color.rgb = color.rgb * (1.0 - uMoonAlpha) + uMoonColor * color.a * uMoonAlpha;",
+  "    float strength = clamp(uMoonAlpha, 0.0, 1.0);",
+  "    if (strength > 0.0 && color.a > 0.0)",
+  "    {",
+  "        vec3 straight = color.rgb / color.a;",
+  "        vec3 hsv = rgb2hsv(straight);",
+  "        float lift = strength * " + LIFT.toFixed(3) + ";",
+  "        hsv.z = hsv.z + (1.0 - hsv.z) * lift;",
+  "        hsv.y = hsv.y * mix(1.0, " + SAT_KEEP.toFixed(3) + ", strength);",
+  "        float dh = " + COOL_HUE.toFixed(3) + " - hsv.x;",
+  "        dh = dh - floor(dh + 0.5);",
+  "        hsv.x = fract(hsv.x + dh * " + COOL_SHIFT.toFixed(3) + " * strength);",
+  "        vec3 lifted = hsv2rgb(hsv);",
+  "        vec2 px = vec2(1.0 / 512.0, 1.0 / 384.0);",
+  "        float left = texture2D(uMainSampler[0], outTexCoord + vec2(-px.x, 0.0)).a;",
+  "        float up = texture2D(uMainSampler[0], outTexCoord + vec2(0.0, -px.y)).a;",
+  "        float diag = texture2D(uMainSampler[0], outTexCoord + vec2(-px.x, -px.y)).a;",
+  "        float edge = max(max(1.0 - left, 1.0 - up), 1.0 - diag);",
+  "        edge = smoothstep(0.35, 0.9, edge) * step(0.5, texture.a);",
+  "        lifted = mix(lifted, uMoonColor, edge * " + RIM.toFixed(3) + " * strength);",
+  "        color.rgb = lifted * color.a;",
+  "    }",
   "    gl_FragColor = color;",
   "}",
 ].join("\n")
@@ -94,7 +141,7 @@ export function ensureFigureMoonPipeline(
     onBind() {
       super.onBind()
       this.set1f("uMoonAlpha", this.moonAlpha)
-      this.set3f("uMoonColor", MOON.r, MOON.g, MOON.b)
+      this.set3f("uMoonColor", RIM_COLOR.r, RIM_COLOR.g, RIM_COLOR.b)
     }
   }
   const pipeline = new FigureMoonPipeline({ game, fragShader: FRAG }) as MoonPipeline
