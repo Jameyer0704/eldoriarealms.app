@@ -1,12 +1,14 @@
 "use client"
 
 import { useMemo, useState } from "react"
+import { usePathname } from "next/navigation"
 import {
   buildQuestJournalView,
   type QuestJournalCardView,
 } from "@/lib/game/adventure-journal"
 import type { StoryMemory } from "@/lib/game/story-memory"
 import { pinQuest, unpinQuest } from "@/lib/game/quests/journal-pin"
+import { persistTrackedQuestAction } from "@/app/actions/quest-track-actions"
 import { QuestCard } from "@/components/journal/quest-card"
 import { QuestFilters, type QuestFilter } from "@/components/journal/quest-filters"
 import { QuestNoteStack } from "@/components/journal/quest-note"
@@ -54,6 +56,7 @@ export function JournalQuests({
   questNotes?: readonly QuestNotePayload[]
   onDismissQuestNote?: (index: number) => void
 }) {
+  const pathname = usePathname()
   const [filter, setFilter] = useState<QuestFilter>("All")
   const [trackedOverride, setTrackedOverride] = useState<string | undefined>()
   const view = useMemo(() => buildQuestJournalView(memory), [memory])
@@ -83,6 +86,8 @@ export function JournalQuests({
     if (memory && typeof memory === "object") {
       Object.assign(memory, nextId ? pinQuest(memory, nextId) : unpinQuest(memory))
     }
+    const sessionId = pathname?.split("/game/")[1]?.split("/")[0]
+    if (sessionId && nextId) void persistTrackedQuestAction(sessionId, nextId)
   }
 
   const activeCards = withTracked(cards.active)

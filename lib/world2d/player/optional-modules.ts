@@ -6,6 +6,8 @@ export type NpcHandle = {
 export type InteractHandle = {
   update: (player: { x: number; y: number }) => void
   trigger: () => void
+  nearest?: () => { kind?: string; hotspotId?: string; id?: string; npcId?: string } | null
+  prompt?: () => { visible: boolean; verb: string; mobile: boolean }
 }
 
 export type AmbientHandle = {

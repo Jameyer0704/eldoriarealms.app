@@ -290,6 +290,7 @@ export function buildQuestJournalView(memory: StoryMemory | null | undefined): Q
     .filter((x): x is NonNullable<typeof x> => Boolean(x))
   const storyBeats = readStoryBeats(raw)
 
+  const pinId = trackedQuestId ?? memory?.activeQuestId
   const cards: QuestJournalCardView[] = []
   for (const row of progress) {
     if (row.status !== "active" && row.status !== "complete") continue
@@ -327,8 +328,34 @@ export function buildQuestJournalView(memory: StoryMemory | null | undefined): Q
       doneCount: row.doneStepIds.length,
       totalSteps: def.steps.length,
       steps,
-      tracked: trackedQuestId === def.id,
+      tracked: pinId === def.id,
     })
+  }
+
+  const seenQuestIds = new Set(cards.map((card) => card.questId))
+  for (const quest of memory?.quests ?? []) {
+    if (quest.status !== "active" && quest.status !== "complete") continue
+    if (seenQuestIds.has(quest.id)) continue
+    const steps: QuestJournalStepView[] = (quest.objectives ?? []).map((objective) => ({
+      id: objective.id,
+      journalText: objective.text,
+      state: objective.done ? "done" : "pending",
+    }))
+    const open = steps.find((step) => step.state !== "done")
+    if (open) open.state = "now"
+    const kind: QuestKind = quest.kind === "main" ? "main" : "world"
+    cards.push({
+      questId: quest.id,
+      title: quest.title,
+      kind,
+      status: quest.status === "complete" ? "complete" : "active",
+      currentJournalText: open?.journalText ?? quest.objectives?.[0]?.text ?? quest.title,
+      doneCount: steps.filter((step) => step.state === "done").length,
+      totalSteps: steps.length,
+      steps,
+      tracked: pinId === quest.id,
+    })
+    seenQuestIds.add(quest.id)
   }
 
   return {
@@ -339,7 +366,7 @@ export function buildQuestJournalView(memory: StoryMemory | null | undefined): Q
       (c) => (c.kind === "world" || c.kind === "repeatable") && c.status === "active",
     ),
     completed: cards.filter((c) => c.status === "complete"),
-    ...(trackedQuestId ? { trackedQuestId } : {}),
+    ...(pinId ? { trackedQuestId: pinId } : {}),
     rumours,
     storyBeats: [...storyBeats].reverse(),
   }

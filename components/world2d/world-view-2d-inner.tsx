@@ -12,7 +12,7 @@ import {
   clampCameraUserZoomMultiplier,
   followCameraWithDeadzone,
 } from "@/lib/world2d/camera"
-import { LOGICAL_TILE_PX, MIN_UI_TAP_TARGET_CSS_PX, PHONE_REFERENCE_CSS_WIDTH } from "@/lib/world2d/constants"
+import { LOGICAL_TILE_PX, PHONE_REFERENCE_CSS_WIDTH } from "@/lib/world2d/constants"
 import { tileCenterPx } from "@/lib/world2d/collision-grid"
 import {
   bindWorld2dTypingGuard,
@@ -71,6 +71,25 @@ import {
   encounterTriggersFromRegionJson,
 } from "@/lib/world2d/encounters"
 import { mapObjectPositions } from "@/lib/world2d/map-objects"
+import { resolveWorld2dHotspot } from "@/lib/world2d/interact/resolve"
+import {
+  interiorMapIdForDoor,
+  interiorMapIdForLocation,
+  interiorMapUrl,
+  isWorld2dInteriorMapId,
+  type World2dInteriorMapId,
+} from "@/lib/world2d/interior-maps"
+import { createWorld2dDmHandlers } from "@/lib/world2d/interact/handoff"
+import { queueMarkerLoads } from "@/lib/world2d/interact"
+import { createNpcAnimations, queueNpcSpriteLoads } from "@/lib/world2d/npc"
+import { playWorld2dInteractSfx } from "@/lib/world2d/interact/sfx"
+import { type NpcTalkContext } from "@/lib/world2d/npc/context"
+import { commitNpcTalk } from "@/lib/world2d/npc/talk"
+import { readWorldClock } from "@/lib/game/world-clock"
+import { canonicalNpcId } from "@/lib/world2d/hotspot-ids"
+import { DialoguePanel } from "@/components/world2d/dialogue-panel"
+import { InteractPrompt } from "@/components/world2d/interact-prompt"
+import type { PromptVerb } from "@/lib/world2d/interact/objects"
 import {
   readMapContract,
   resolveEmbeddedTilesetFrame,
@@ -106,6 +125,7 @@ import {
   persistedPositionAfterTransition,
   planDoorTransition,
   regionWarpAsTravel,
+  sliceRegionFromTargetMap,
   type WorldDoor,
 } from "@/lib/world2d/player/transitions"
 import {
@@ -222,7 +242,11 @@ function doorsFromRegion(region: LoadedWorldRegion, contract: LoadedMapContract)
       y: door.tileY * LOGICAL_TILE_PX,
       width: LOGICAL_TILE_PX,
       height: LOGICAL_TILE_PX,
-      targetMap: source?.targetMap ?? "",
+      targetMap:
+        source?.targetMap ||
+        interiorMapIdForDoor({ id: door.name, locationId: source?.locationId }) ||
+        source?.locationId ||
+        "",
       targetSpawn: source?.targetSpawn ?? "default",
       locked: source?.locked ?? false,
       label: source?.label ?? door.name,
@@ -243,7 +267,7 @@ function doorsFromRegion(region: LoadedWorldRegion, contract: LoadedMapContract)
       y: warp.tileY * LOGICAL_TILE_PX,
       width: source?.width ?? LOGICAL_TILE_PX,
       height: source?.height ?? LOGICAL_TILE_PX,
-      targetMap: warp.toRegionId ?? source?.targetMap ?? regionWarp?.toRegionId ?? "",
+      targetMap: warp.toRegionId ?? source?.targetMap ?? regionWarp?.toRegionId ?? source?.locationId ?? "",
       targetSpawn: source?.targetSpawn ?? regionWarp?.toSpawnKey ?? "default",
       locked: source?.locked ?? false,
       label: source?.label ?? regionWarp?.label ?? warp.name,
@@ -345,9 +369,23 @@ export default function WorldView2DInner(props: WorldView2DProps) {
   const [clientTurn, setClientTurn] = useState(0)
   const [fps, setFps] = useState(0)
   const [showFps, setShowFps] = useState(false)
+  const [interiorMapId, setInteriorMapId] = useState<World2dInteriorMapId | null>(
+    () => interiorMapIdForLocation(scene.locationId),
+  )
+  const [promptVerb, setPromptVerb] = useState<PromptVerb>("Talk")
+  const [promptMobile, setPromptMobile] = useState(false)
+  const [dialogue, setDialogue] = useState<NpcTalkContext | null>(null)
+  const [signText, setSignText] = useState<string | null>(null)
+  const [chromeInsetPx, setChromeInsetPx] = useState(16)
+  const interiorMapIdRef = useRef<World2dInteriorMapId | null>(interiorMapId)
+  const setDialogueRef = useRef(setDialogue)
+  const setSignTextRef = useRef(setSignText)
+  const setPromptVerbRef = useRef(setPromptVerb)
+  const setInteriorMapIdRef = useRef(setInteriorMapId)
 
   const sceneRegionId = sliceRegionIdForExploreLocation(scene.locationId)
   const regionId = warpRegionId ?? sceneRegionId ?? initialRegionId
+  const mapBootKey = interiorMapId ?? regionId
 
   const exploreState = useMemo(() => parseExploreState(storyMemory?.explore), [storyMemory])
   const conditionContext = useMemo(
@@ -437,7 +475,14 @@ export default function WorldView2DInner(props: WorldView2DProps) {
 
   useEffect(() => {
     setWarpRegionId(null)
+    setInteriorMapId(interiorMapIdForLocation(scene.locationId))
   }, [scene.locationId])
+
+  interiorMapIdRef.current = interiorMapId
+  setDialogueRef.current = setDialogue
+  setSignTextRef.current = setSignText
+  setPromptVerbRef.current = setPromptVerb
+  setInteriorMapIdRef.current = setInteriorMapId
 
   const dmCtx = useMemo(
     () => ({
@@ -507,6 +552,28 @@ export default function WorldView2DInner(props: WorldView2DProps) {
     (door: WorldDoor) => {
       const plan = planDoorTransition(door)
       if (!plan || plan.locked) return
+      if (isWorld2dInteriorMapId(plan.targetMap)) {
+        pendingSpawnKeyRef.current = plan.targetSpawn || "entry"
+        setInteriorMapId(plan.targetMap)
+        const hotspotId = door.locationId
+          ? hubScene.hotspots.find((h) => h.id === door.id || h.refId === door.locationId)?.id ?? door.id
+          : door.id
+        const resolved = resolveWorld2dHotspot(hotspotId, hubScene, sceneMap)
+        if (resolved) {
+          const req = buildWorld2dHotspotRequest(
+            { ...dmCtx, scene: resolved.scene },
+            "go_through",
+            resolved.hotspotId,
+          )
+          void onSubmitExploreTurn(req, hintForHotspotAction(resolved.scene, req, resolved.hotspotId)).catch(
+            () => undefined,
+          )
+        }
+        return
+      }
+      if (interiorMapIdRef.current && (plan.regionId || plan.targetMap === "harbor_estuary" || plan.targetMap === "rivervale")) {
+        setInteriorMapId(null)
+      }
       const warp = region.warps.find(
         (w) => w.toRegionId === plan.regionId || w.id === door.id || w.toSpawnKey === plan.targetSpawn,
       )
@@ -542,9 +609,23 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         )
         pendingSpawnKeyRef.current = plan.targetSpawn
         setWarpRegionId(plan.regionId)
+        return
       }
+      const hotspotId = door.locationId
+        ? hubScene.hotspots.find((h) => h.id === door.id || h.refId === door.locationId)?.id ?? door.id
+        : door.id
+      const resolved = resolveWorld2dHotspot(hotspotId, hubScene, sceneMap)
+      if (!resolved) return
+      const req = buildWorld2dHotspotRequest(
+        { ...dmCtx, scene: resolved.scene },
+        "go_through",
+        resolved.hotspotId,
+      )
+      void onSubmitExploreTurn(req, hintForHotspotAction(resolved.scene, req, resolved.hotspotId)).catch(
+        () => undefined,
+      )
     },
-    [exploreScenesByLocationId, onWarp, region.regionId, region.warps, sceneMap, sessionId, spawnSeed],
+    [dmCtx, exploreScenesByLocationId, hubScene, onSubmitExploreTurn, onWarp, region.regionId, region.warps, sceneMap, sessionId, spawnSeed],
   )
 
   persistNoteRef.current = (pos, moving) => persistSchedulerRef.current?.note(pos, moving)
@@ -568,24 +649,74 @@ export default function WorldView2DInner(props: WorldView2DProps) {
       (typeof nearest?.payload === "string" ? nearest.payload : null)
     if (disabled || !hotspotId) return
     if (!interactGateRef.current.tryBegin()) return
-    const hs = hubScene.hotspots.find((h) => h.id === hotspotId)
-    const verb = hs?.defaultAction ?? "inspect"
-    const useVerb = isWorld2dDmVerb(verb as never) ? verb : "inspect"
-    const req = buildWorld2dHotspotRequest(dmCtx, useVerb as never, hotspotId)
+    const handlers = createWorld2dDmHandlers({
+      dmCtx,
+      submit: onSubmitExploreTurn,
+      mapId: region.regionId,
+      memory: storyMemoryRef.current,
+      scenes: sceneMap,
+    })
     try {
-      await onSubmitExploreTurn(req, hintForHotspotAction(hubScene, req, hotspotId))
+      const resolved = resolveWorld2dHotspot(hotspotId, hubScene, sceneMap)
+      if (resolved?.verb === "talk") {
+        const talk = commitNpcTalk({
+          npcId: canonicalNpcId(resolved.hotspotId),
+          mapId: region.regionId,
+          locationId: resolved.scene.locationId,
+          memory: storyMemoryRef.current,
+          hotspotId: resolved.hotspotId,
+        })
+        setDialogue(talk)
+        window.dispatchEvent(new Event("eldoria-world2d-talk"))
+        await handlers.onTalk(talk)
+      } else if (resolved) {
+        await handlers.onHotspot(resolved.hotspotId)
+      } else {
+        const hs = hubScene.hotspots.find((h) => h.id === hotspotId)
+        const verb = hs?.defaultAction ?? "inspect"
+        const useVerb = isWorld2dDmVerb(verb as never) ? verb : "inspect"
+        const req = buildWorld2dHotspotRequest(dmCtx, useVerb as never, hotspotId)
+        await onSubmitExploreTurn(req, hintForHotspotAction(hubScene, req, hotspotId))
+      }
       setClientTurn((t) => t + 1)
     } finally {
       interactGateRef.current.end()
     }
-  }, [disabled, dmCtx, hubScene, onSubmitExploreTurn])
+  }, [disabled, dmCtx, hubScene, onSubmitExploreTurn, region.regionId, sceneMap])
   runInteractRef.current = () => {
     void runInteract()
   }
 
   useEffect(() => {
     setShowFps(isFpsDebugEnabled(window.location.search))
+    const mobile =
+      window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= PHONE_REFERENCE_CSS_WIDTH
+    setPromptMobile(mobile)
   }, [])
+
+  useEffect(() => {
+    if (!promptMobile) return
+    const measure = () => {
+      const sheet = document.querySelector<HTMLElement>('[data-testid="play-narration-sheet"]')
+      if (!sheet) {
+        setChromeInsetPx(16)
+        return
+      }
+      const top = sheet.getBoundingClientRect().top
+      setChromeInsetPx(Math.max(16, Math.round(window.innerHeight - top + 12)))
+    }
+    measure()
+    const sheet = document.querySelector('[data-testid="play-narration-sheet"]')
+    const observer = new MutationObserver(measure)
+    if (sheet) observer.observe(sheet, { attributes: true, attributeFilter: ["data-expanded", "class"] })
+    window.addEventListener("resize", measure)
+    const timer = window.setInterval(measure, 300)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener("resize", measure)
+      window.clearInterval(timer)
+    }
+  }, [promptMobile, dialogue, signText, nearHotspot])
 
   useEffect(() => {
     const el = containerRef.current
@@ -608,7 +739,8 @@ export default function WorldView2DInner(props: WorldView2DProps) {
       }
       if (!shouldAcceptWorld2dBoot({ destroyed, bootId, guard: bootGuard })) return
 
-      const mapUrl = regionMapUrl(region.regionId)
+      const interiorId = interiorMapIdRef.current
+      const mapUrl = interiorId ? interiorMapUrl(interiorId) : regionMapUrl(region.regionId)
       if (!mapUrl) {
         setLoadFailed(true)
         return
@@ -629,8 +761,9 @@ export default function WorldView2DInner(props: WorldView2DProps) {
       setActivePlayerIdleSheet(resolvePlayerIdleSheet(idleV14Present))
 
       const mapContract = readMapContract(mapJson)
-      const collision = region.collision
-      const doors = doorsFromRegion(region, mapContract)
+      let collision = region.collision
+      if (interiorId && mapContract.collision) collision = mapContract.collision
+      const doors = interiorId ? mapContract.objects.doors : doorsFromRegion(region, mapContract)
       const optional = await loadOptionalWorld2dModules()
       if (!shouldAcceptWorld2dBoot({ destroyed, bootId, guard: bootGuard })) return
 
@@ -709,10 +842,18 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         camScroll = { scrollX: 0, scrollY: 0 }
         npcHandle: {
           update: (dt: number, player: { x: number; y: number }) => void
-          actors?: () => Array<{ npcId: string; facing: "left" | "right" | "up" | "down"; moving: boolean }>
+          actors?:
+            | (() => Array<{ npcId: string; facing: "left" | "right" | "up" | "down"; moving: boolean }>)
+            | Array<{ npcId: string; state: { facing: "left" | "right" | "up" | "down"; mode: string } }>
         } | null = null
-        interactHandle: { update: (player: { x: number; y: number }) => void; trigger: () => void } | null =
-          null
+        worldClock = readWorldClock(undefined)
+        storyMemory: unknown = null
+        interactHandle: {
+          update: (player: { x: number; y: number }) => void
+          trigger: () => void
+          nearest?: () => { kind?: string; hotspotId?: string; id?: string; npcId?: string } | null
+          prompt?: () => { visible: boolean; verb: string; mobile: boolean }
+        } | null = null
         ambientHandle: { update: (dt: number, player: { x: number; y: number }) => void; destroy: () => void } | null =
           null
         markerPool: ObjectPool<Phaser.GameObjects.Image> | null = null
@@ -751,7 +892,8 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: { key?: string; url?: string }) => {
             logger.warn("world2d_asset_failed", { key: file?.key ?? null, url: file?.url ?? null })
           })
-          const mapPath = regionMapUrl(deps.region.regionId)
+          const interiorId = interiorMapIdRef.current
+          const mapPath = interiorId ? interiorMapUrl(interiorId) : regionMapUrl(deps.region.regionId)
           if (mapPath) this.load.tilemapTiledJSON("region-map", mapPath)
           for (const tileset of deps.mapJson.tilesets) {
             if (!this.textures.exists(tileset.name)) {
@@ -762,6 +904,8 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           queuePlayerSpriteLoads(this.load)
           queueAuthoredWorldCharacterLoads(this.load)
           queueExploreWorldSpriteLoads(this.load)
+          queueNpcSpriteLoads(this.load)
+          queueMarkerLoads(this.load)
           this.load.image(DOOR_TEXTURE, "/world/sprites/slice-markers/door-entrance-day.png")
           this.load.image(TRAVEL_TEXTURE, "/world/sprites/slice-markers/door-threshold-day.png")
           const queued = new Set<string>([
@@ -987,7 +1131,14 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           createSpritesV1Animations(this.anims)
           createAuthoredWorldCharacterAnimations(this.anims)
           createExploreWorldSpriteAnimations(this as unknown as Parameters<typeof createExploreWorldSpriteAnimations>[0])
+          createNpcAnimations(this.anims)
           this.reconcileFallbackNpcs()
+          this.storyMemory = deps.getStoryMemory()
+          this.worldClock = readWorldClock(
+            this.storyMemory && typeof this.storyMemory === "object"
+              ? (this.storyMemory as Record<string, unknown>)
+              : undefined,
+          )
           if (deps.optional.spawnNpcs) {
             // Host actors already own textured NPC sprites. Passing only npcActors
             // keeps the NPC stream's wander/schedule updates and skips textureless
@@ -1023,7 +1174,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           const pinKind = actor.snapshot.pinKind
           if (!pinKind) return
           actor.pin = this.add
-            .image(actor.snapshot.x, actor.snapshot.y - 28, WORLD_UI_ATLAS_KEY, questMarkerFrame(pinKind))
+            .image(actor.snapshot.x, actor.snapshot.y - 52, WORLD_UI_ATLAS_KEY, questMarkerFrame(pinKind))
             .setScale(0.5)
             .setOrigin(0.5, 1)
             .setDepth(actor.sprite.y + 1)
@@ -1129,7 +1280,17 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         }
 
         syncNpcMotionAnims() {
-          const movers = this.npcHandle?.actors?.() ?? []
+          const rawActors = this.npcHandle?.actors
+          const movers =
+            typeof rawActors === "function"
+              ? rawActors()
+              : Array.isArray(rawActors)
+                ? rawActors.map((a) => ({
+                    npcId: a.npcId,
+                    facing: a.state.facing,
+                    moving: a.state.mode === "walk",
+                  }))
+                : []
           for (const mover of movers) {
             const actor = this.npcActors.get(mover.npcId)
             if (!actor) continue
@@ -1152,7 +1313,10 @@ export default function WorldView2DInner(props: WorldView2DProps) {
 
         reconcileFallbackNpcs() {
           if (!sceneActorFactoryReady(this)) return
-          const mapNpcs = npcsFromMapObjects(deps.region.regionId)
+          const interiorId = interiorMapIdRef.current
+          const mapNpcs = interiorId
+            ? deps.mapContract.objects.npcs
+            : npcsFromMapObjects(deps.region.regionId)
           const desired =
             mapNpcs.length > 0
               ? desiredActorMarkersFromMap(
@@ -1185,7 +1349,18 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           const worldH = deps.mapContract.worldHeight
           this.physics.world.setBounds(0, 0, worldW, worldH)
 
-          const start = spawnPixels(deps.region, deps.mapContract, deps.spawn)
+          const start = interiorMapIdRef.current
+            ? (() => {
+                const entry =
+                  findSpawnPoint(deps.mapContract.objects.spawns, pendingSpawnKeyRef.current) ??
+                  findSpawnPoint(deps.mapContract.objects.spawns, "entry") ??
+                  findSpawnPoint(deps.mapContract.objects.spawns, "default")
+                if (entry && typeof entry.tileX === "number" && typeof entry.tileY === "number") {
+                  return tileCenterPx(entry.tileX, entry.tileY)
+                }
+                return spawnPixels(deps.region, deps.mapContract, deps.spawn)
+              })()
+            : spawnPixels(deps.region, deps.mapContract, deps.spawn)
           this.playerHandle = createPlayer(this, deps.mapJson, {
             x: start.x,
             y: start.y,
@@ -1221,16 +1396,99 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           this.shiftKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT)
 
           if (deps.optional.createInteractions) {
+            const dmHandlers = createWorld2dDmHandlers({
+              dmCtx: {
+                sessionId: props.sessionId,
+                clientTurn: 0,
+                scene: deps.hubScene,
+                exploreState: parseExploreState(deps.getStoryMemory()?.explore),
+              },
+              submit: async (payload, hint) => {
+                await props.onSubmitExploreTurn(payload, hint)
+              },
+              mapId: interiorMapIdRef.current ?? deps.region.regionId,
+              memory: deps.getStoryMemory(),
+              scenes: indexExploreScenesByCanonicalId(props.exploreScenesByLocationId),
+            })
             this.interactHandle = deps.optional.createInteractions(this, deps.mapContract.objects.raw, {
-              onTalk: () => deps.requestInteract(),
-              onDoor: (door: WorldDoor) => this.openDoor(door),
-              onTravel: (door: WorldDoor) => this.beginTransition(door),
-              onSign: () => undefined,
-              onChest: () => undefined,
+              onTalk: async (ctx: NpcTalkContext) => {
+                setDialogueRef.current(ctx)
+                setSignTextRef.current(null)
+                window.dispatchEvent(new Event("eldoria-world2d-talk"))
+                deps.setNearHotspot(ctx.hotspotId ?? ctx.npc_id)
+                await dmHandlers.onTalk(ctx)
+              },
+              onDoor: (door: {
+                target_map: string
+                target_spawn: string
+                locked: boolean
+                label: string
+                hotspotId?: string
+              }) => {
+                const match =
+                  deps.doors.find((row) => row.label === door.label || row.id === door.hotspotId) ??
+                  ({
+                    kind: "door",
+                    id: door.hotspotId ?? door.label,
+                    x: 0,
+                    y: 0,
+                    width: LOGICAL_TILE_PX,
+                    height: LOGICAL_TILE_PX,
+                    targetMap: door.target_map,
+                    targetSpawn: door.target_spawn || "default",
+                    locked: door.locked,
+                    label: door.label,
+                  } satisfies WorldDoor)
+                const target = match.targetMap || door.target_map
+                playWorld2dInteractSfx("door-open")
+                this.openDoor({ ...match, targetMap: target, locked: door.locked || match.locked })
+              },
+              onTravel: (travel: { target_map: string; target_spawn: string; label: string; hotspotId?: string }) => {
+                const match =
+                  deps.doors.find(
+                    (row) =>
+                      row.kind === "travel" &&
+                      (row.label === travel.label || row.id === travel.hotspotId || row.targetMap === travel.target_map),
+                  ) ??
+                  ({
+                    kind: "travel",
+                    id: travel.hotspotId ?? travel.label,
+                    x: 0,
+                    y: 0,
+                    width: LOGICAL_TILE_PX,
+                    height: LOGICAL_TILE_PX,
+                    targetMap: travel.target_map,
+                    targetSpawn: travel.target_spawn || "default",
+                    locked: false,
+                    label: travel.label,
+                    hotspotId: travel.hotspotId,
+                  } as WorldDoor)
+                const target = match.targetMap || travel.target_map
+                const loadsMap =
+                  Boolean(sliceRegionFromTargetMap(target)) || isWorld2dInteriorMapId(target)
+                if (loadsMap) this.beginTransition({ ...match, targetMap: target })
+                else void dmHandlers.onTravel(travel)
+              },
+              onSign: (text: string) => {
+                setSignTextRef.current(text)
+                setDialogueRef.current(null)
+                window.dispatchEvent(new Event("eldoria-world2d-talk"))
+              },
+              onChest: async (loot: { loot_id: string; once?: boolean; chestId?: string } | string) => {
+                const opened = await dmHandlers.onChest(loot)
+                if (opened) playWorld2dInteractSfx("chest-open")
+                return opened
+              },
               onHotspot: (id: string) => {
                 deps.setNearHotspot(id)
                 deps.requestInteract()
               },
+              storyMemory: deps.getStoryMemory(),
+              mapId: interiorMapIdRef.current ?? deps.region.regionId,
+              locationId: deps.hubScene.locationId,
+              mobile:
+                typeof window !== "undefined" &&
+                (window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= 390),
             })
           }
           if (deps.optional.startAmbient) {
@@ -1396,11 +1654,10 @@ export default function WorldView2DInner(props: WorldView2DProps) {
               this.playerHandle.sprite.x,
               this.playerHandle.sprite.y,
             )
-            if (door) this.openDoor(door)
-            else {
-              this.interactHandle?.trigger()
-              deps.requestInteract()
-            }
+            const near = this.interactHandle?.nearest?.()
+            if (near) this.interactHandle?.trigger()
+            else if (door) this.openDoor(door)
+            else deps.requestInteract()
           }
 
           const tap = deps.input.consumeTapTarget()
@@ -1438,9 +1695,17 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           sortActorsByDepth(this.npcFeet.map((entry) => entry.sprite))
           if (this.playerHandle?.sprite) this.playerHandle.sprite.setDepth(this.playerHandle.sprite.y)
           setTimeOfDayTint(this, deps.getTimeOfDay())
+          this.storyMemory = deps.getStoryMemory()
+          this.worldClock = readWorldClock(
+            this.storyMemory && typeof this.storyMemory === "object"
+              ? (this.storyMemory as Record<string, unknown>)
+              : undefined,
+          )
           this.npcHandle?.update(delta, this.playerHandle.sprite)
           this.syncNpcMotionAnims()
           this.interactHandle?.update(this.playerHandle.sprite)
+          const prompt = this.interactHandle?.prompt?.()
+          if (prompt?.visible) setPromptVerbRef.current(prompt.verb as PromptVerb)
           this.ambientHandle?.update(delta, this.playerHandle.sprite)
           const registry = interactRegistryRef.current
           registry.clear()
@@ -1538,6 +1803,14 @@ export default function WorldView2DInner(props: WorldView2DProps) {
               closest = door.id
               closestD = 0
             }
+          }
+          const interactNear = this.interactHandle?.nearest?.()
+          if (interactNear) {
+            closest =
+              interactNear.hotspotId ??
+              interactNear.npcId ??
+              interactNear.id ??
+              closest
           }
           deps.setNearHotspot(closest)
 
@@ -1683,7 +1956,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
     // Boot once per region. Live callbacks and spawn data are read from refs so
     // hotspot state updates cannot remount Phaser and reset the player.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [regionId])
+  }, [regionId, mapBootKey])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -1753,17 +2026,43 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           {fps.toFixed(1)} fps
         </div>
       )}
-      {(nearHotspot || interactPrompt) && (
-        <button
-          type="button"
-          className="absolute bottom-4 right-4 z-20 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-lg"
-          style={{ minHeight: MIN_UI_TAP_TARGET_CSS_PX, minWidth: MIN_UI_TAP_TARGET_CSS_PX }}
-          disabled={disabled}
-          onClick={() => void runInteract()}
+      <InteractPrompt
+        visible={Boolean(nearHotspot || interactPrompt)}
+        verb={promptVerb}
+        mobile={promptMobile}
+        disabled={disabled}
+        overlayBottomPx={promptMobile ? chromeInsetPx : undefined}
+        onTrigger={() => {
+          const scene = gameRef.current?.scene.getScene("WorldScene") as
+            | { interactHandle?: { trigger: () => void; nearest?: () => unknown } }
+            | undefined
+          if (scene?.interactHandle?.nearest?.()) scene.interactHandle.trigger()
+          else void runInteract()
+        }}
+      />
+      {signText ? (
+        <section
+          data-testid="world2d-sign-text"
+          className={`${promptMobile ? "fixed" : "absolute bottom-3 md:right-[28rem]"} inset-x-3 z-40 rounded-lg border-2 border-[#2a1b33] bg-[#161e2c]/95 p-3 text-[#f6ecdc] shadow-xl`}
+          style={promptMobile ? { bottom: chromeInsetPx } : undefined}
         >
-          {interactPrompt ?? "Interact"} (E)
-        </button>
-      )}
+          <p className="text-[15px] leading-snug">{signText}</p>
+          <button
+            type="button"
+            className="mt-2 rounded px-2 text-sm text-[#f2be72]"
+            style={{ minHeight: 44, minWidth: 44 }}
+            onClick={() => setSignText(null)}
+          >
+            Close
+          </button>
+        </section>
+      ) : null}
+      <DialoguePanel
+        open={Boolean(dialogue)}
+        context={dialogue}
+        onClose={() => setDialogue(null)}
+        overlayBottomPx={promptMobile ? chromeInsetPx : undefined}
+      />
     </div>
   )
 }

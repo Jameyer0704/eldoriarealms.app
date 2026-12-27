@@ -1,0 +1,37 @@
+# Eldoria sprites-v1.4 (4-frame idle sheets): Provenance Log
+
+**Author:** Lyra Voss, Art & UI Director · **Date:** Dec 20, 2026  
+**Status:** Local only; no git commit, push, or deploy; no installs; $0. Written to the law bot's AI-assisted provenance template. Not attorney review.  
+**Rights:** **UNKNOWN.** Never claimed as original work. Adults 21+, PG-13, no third-party IP.
+
+## Origin & Method
+
+- No new AI image generation was performed. Each 256x384 (4 dirs x 4 frames, 64x96 each) idle sheet was derived by Python/NumPy/SciPy script from the corresponding existing 256x96 1-frame idle sheet in sprites-v1/ (matching the walk-v2 look in sprites-v1.1/) or sprites-v1.1/.
+- Motion: frame 0 is the exact original standing frame; frames 1-3 apply a smooth premultiplied-alpha upper-body breathing rise (up to 1.65 px at inhale peak), gentle shoulder/head sway (+/- 0.55 px), and subtle chest expansion, with legs and feet locked at feetY = 93 (bottom-center origin 0.5, 1.0).
+- Upstream AI generation provenance and C2PA raw sources live in sprites-v1/PROVENANCE.md and sprites-v1.1/PROVENANCE.md.
+
+## Rights Statement (Law Bot Template)
+
+- **player-idle.png** (64315 bytes, SHA-256 2a26898ce48cd8680b13186ef5076f0e000944afcf209501b24441b2ce20d746): AI-assisted illustration derived on 2026-12-20 from sprites-v1/player-idle.png (originally generated with the built-in image generation tool from a prompt written for ValidatedHire; see upstream PROVENANCE.md). Human/scripted edits: scripted 4-frame idle breathing and sway warp, feet anchored at y=93, PNG optimise. Used under the provider's terms as of 2026-12-20; provider terms on commercial use: not yet confirmed (Rights: UNKNOWN). No copyright is claimed in AI-generated elements; ValidatedHire claims rights only in its own human-authored selection, arrangement, and edits.
+- **doran-idle.png** (70338 bytes, SHA-256 07d7e5494fe0036bdb97dd89095b5b45bb45d137b4dfe8108e7bde806bfb972a): AI-assisted illustration derived on 2026-12-20 from sprites-v1/doran-idle.png (originally generated with the built-in image generation tool from a prompt written for ValidatedHire; see upstream PROVENANCE.md). Human/scripted edits: scripted 4-frame idle breathing and sway warp, feet anchored at y=93, PNG optimise. Used under the provider's terms as of 2026-12-20; provider terms on commercial use: not yet confirmed (Rights: UNKNOWN). No copyright is claimed in AI-generated elements; ValidatedHire claims rights only in its own human-authored selection, arrangement, and edits.
+- **mira-idle.png** (59931 bytes, SHA-256 f88afc1a7276d828ad6532dacc7d376dd862a05f53a031eb7ad7d6dea2920896): AI-assisted illustration derived on 2026-12-20 from sprites-v1/mira-idle.png (originally generated with the built-in image generation tool from a prompt written for ValidatedHire; see upstream PROVENANCE.md). Human/scripted edits: scripted 4-frame idle breathing and sway warp, feet anchored at y=93, PNG optimise. Used under the provider's terms as of 2026-12-20; provider terms on commercial use: not yet confirmed (Rights: UNKNOWN). No copyright is claimed in AI-generated elements; ValidatedHire claims rights only in its own human-authored selection, arrangement, and edits.
+- **selene-idle.png** (62773 bytes, SHA-256 ad1b88f8cfd683f92d66b81578e4f2414546e9eceac4d03da86f99dceee9bb82): AI-assisted illustration derived on 2026-12-20 from sprites-v1/selene-idle.png (originally generated with the built-in image generation tool from a prompt written for ValidatedHire; see upstream PROVENANCE.md). Human/scripted edits: scripted 4-frame idle breathing and sway warp, feet anchored at y=93, PNG optimise. Used under the provider's terms as of 2026-12-20; provider terms on commercial use: not yet confirmed (Rights: UNKNOWN). No copyright is claimed in AI-generated elements; ValidatedHire claims rights only in its own human-authored selection, arrangement, and edits.
+- **npc-gran-hesk-idle.png** (66516 bytes, SHA-256 419d914ccba5778ed51eaabb04a194e0b5dd1578bfb18865bb3c6bc211bab467): AI-assisted illustration derived on 2026-12-20 from sprites-v1.1/npc-gran-hesk-idle.png (originally generated with the built-in image generation tool from a prompt written for ValidatedHire; see upstream PROVENANCE.md). Human/scripted edits: scripted 4-frame idle breathing and sway warp, feet anchored at y=93, PNG optimise. Used under the provider's terms as of 2026-12-20; provider terms on commercial use: not yet confirmed (Rights: UNKNOWN). No copyright is claimed in AI-generated elements; ValidatedHire claims rights only in its own human-authored selection, arrangement, and edits.
+- **npc-prior-aldrin-idle.png** (64347 bytes, SHA-256 b45118903931ea4591d610f9c3f7fed630e90d10af1a5bade90ce44561a69898): AI-assisted illustration derived on 2026-12-20 from sprites-v1.1/npc-prior-aldrin-idle.png (originally generated with the built-in image generation tool from a prompt written for ValidatedHire; see upstream PROVENANCE.md). Human/scripted edits: scripted 4-frame idle breathing and sway warp, feet anchored at y=93, PNG optimise. Used under the provider's terms as of 2026-12-20; provider terms on commercial use: not yet confirmed (Rights: UNKNOWN). No copyright is claimed in AI-generated elements; ValidatedHire claims rights only in its own human-authored selection, arrangement, and edits.
+- **npc-seraphine-dumont-idle.png** (66068 bytes, SHA-256 92e85ae1305fc2a85ae56f76f0cd066f8638ab74c6f6b47dc83a10da63d79c5a): AI-assisted illustration derived on 2026-12-20 from sprites-v1.1/npc-seraphine-dumont-idle.png (originally generated with the built-in image generation tool from a prompt written for ValidatedHire; see upstream PROVENANCE.md). Human/scripted edits: scripted 4-frame idle breathing and sway warp, feet anchored at y=93, PNG optimise. Used under the provider's terms as of 2026-12-20; provider terms on commercial use: not yet confirmed (Rights: UNKNOWN). No copyright is claimed in AI-generated elements; ValidatedHire claims rights only in its own human-authored selection, arrangement, and edits.
+
+Contact sheet (sprites-v1.4-contact-sheet.png), animated preview (sprites-v1.4-idle-preview.gif), and sprites-v1.4-anims.json are scripted composites/metadata.
+
+## Files
+
+- CALL-LOG.md · 1341 bytes · SHA-256 fd67f50a2b323baba13f78dca1158f4c3e54cf1d89db4bc7ddeab2e891d3c1f4
+- doran-idle.png · 70338 bytes · SHA-256 07d7e5494fe0036bdb97dd89095b5b45bb45d137b4dfe8108e7bde806bfb972a
+- mira-idle.png · 59931 bytes · SHA-256 f88afc1a7276d828ad6532dacc7d376dd862a05f53a031eb7ad7d6dea2920896
+- npc-gran-hesk-idle.png · 66516 bytes · SHA-256 419d914ccba5778ed51eaabb04a194e0b5dd1578bfb18865bb3c6bc211bab467
+- npc-prior-aldrin-idle.png · 64347 bytes · SHA-256 b45118903931ea4591d610f9c3f7fed630e90d10af1a5bade90ce44561a69898
+- npc-seraphine-dumont-idle.png · 66068 bytes · SHA-256 92e85ae1305fc2a85ae56f76f0cd066f8638ab74c6f6b47dc83a10da63d79c5a
+- player-idle.png · 64315 bytes · SHA-256 2a26898ce48cd8680b13186ef5076f0e000944afcf209501b24441b2ce20d746
+- selene-idle.png · 62773 bytes · SHA-256 ad1b88f8cfd683f92d66b81578e4f2414546e9eceac4d03da86f99dceee9bb82
+- sprites-v1.4-anims.json · 14448 bytes · SHA-256 cd88bbbf7f48df08b46908c8952a7f1656c9870e9d3f8e416db9e9556fdcdc95
+- sprites-v1.4-contact-sheet.png · 187647 bytes · SHA-256 bdae9c08807f53ac81634571f0bb2cae95dd9b00e214714460cc848a5560dfae
+- sprites-v1.4-idle-preview.gif · 202358 bytes · SHA-256 07eeb16a26e6bf5e875df2862757357f43b7f03ea87f24846c0c5fcfb39b24c3

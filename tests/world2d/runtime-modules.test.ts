@@ -18,7 +18,7 @@ describe("world2d npc, interact, ambient, and audio modules", () => {
     expect(typeof modules.createAudio).toBe("function")
   })
 
-  it("wanders NPCs, faces the player, and exposes a Talk prompt in range", () => {
+  it("wanders NPCs, faces the player, and exposes a Talk prompt in range", async () => {
     const sprites: Array<{ x: number; y: number; facing: string }> = []
     const scene = {
       add: {
@@ -74,12 +74,12 @@ describe("world2d npc, interact, ambient, and audio modules", () => {
       },
     ])
     const start = { x: sprites[0]!.x, y: sprites[0]!.y }
-    npcs.update(500, { x: 80, y: 80 })
+    npcs.update(500, { x: 400, y: 400 })
     expect(sprites[0]!.x !== start.x || sprites[0]!.y !== start.y).toBe(true)
     const nearest = npcs.nearest({ x: sprites[0]!.x, y: sprites[0]!.y }, 48) as {
       npcId?: string
     } | null
-    expect(nearest?.npcId).toBe("ysra")
+    expect(nearest?.npcId).toBe("ysra-venn")
 
     const talks: string[] = []
     const interact = createInteractions(
@@ -93,7 +93,9 @@ describe("world2d npc, interact, ambient, and audio modules", () => {
         },
       ],
       {
-        onTalk: (ctx: { npcId?: string }) => talks.push(ctx.npcId ?? ""),
+        onTalk: (ctx: { npcId?: string }) => {
+          talks.push(ctx.npcId ?? "")
+        },
         onDoor: () => undefined,
         onTravel: () => undefined,
         onSign: () => undefined,
@@ -101,9 +103,9 @@ describe("world2d npc, interact, ambient, and audio modules", () => {
         onHotspot: () => undefined,
       },
     )
-    interact.update({ x: 64, y: 64 })
-    interact.trigger()
-    expect(talks).toEqual(["ysra"])
+    interact.update({ x: sprites[0]!.x, y: sprites[0]!.y })
+    await interact.trigger()
+    expect(talks).toEqual(["ysra-venn"])
   })
 
   it("starts ambient updates and respects audio mute", () => {

@@ -14,7 +14,8 @@ import { RegionMapView } from "@/components/explore/map"
 import { readExploreTravelWorldState } from "@/lib/game/explore/travel-resolve"
 import type { RomanceStage } from "@/lib/game/bonds/types"
 import { readWorldClock, timeLabel } from "@/lib/game/world-clock"
-import { locationById } from "@/lib/game/locations"
+import { locationById, resolveLocationId } from "@/lib/game/locations"
+import { sameLocationId } from "@/lib/game/location-id"
 
 type RightPanel = "dice" | "map" | "spellbook" | "inventory"
 
@@ -36,6 +37,7 @@ export interface ToolPanelBodyProps {
   discoveredLocations?: DiscoveredLocation[]
   onPrefillTravel?: (placeName: string) => void
   travelDisabled?: boolean
+  travelBlockedMessage?: string | null
   /** Inventory is offered as a panel on desktop but not in the mobile sheet. */
   includeInventory?: boolean
   diceMessages?: unknown
@@ -75,6 +77,7 @@ export function ToolPanelBody({
   discoveredLocations,
   onPrefillTravel,
   travelDisabled,
+  travelBlockedMessage,
   includeInventory = false,
   diceMessages,
   storyMemory = null,
@@ -93,6 +96,30 @@ export function ToolPanelBody({
     roomLocationId != null
       ? `${locationById(roomLocationId).name} · ${timeLabel(clock.time)}`
       : null
+  const travelHarborStop = (placeName: string) => {
+    const destinationId = resolveLocationId(placeName)
+    if (
+      destinationId &&
+      exploreRegionMap &&
+      !travelDisabled &&
+      !sameLocationId(destinationId, exploreRegionMap.currentLocationId)
+    ) {
+      exploreRegionMap.onTravelHere(destinationId)
+      return
+    }
+    onTravel(placeName)
+  }
+  const enterMapPlace = (locationId: LocationId) => {
+    if (
+      exploreRegionMap &&
+      !travelDisabled &&
+      !sameLocationId(locationId, exploreRegionMap.currentLocationId)
+    ) {
+      exploreRegionMap.onTravelHere(locationId)
+      return
+    }
+    onClose()
+  }
 
   return (
     <>
@@ -107,9 +134,21 @@ export function ToolPanelBody({
         />
       )}
       {content === "map" && (
-        <div className="min-h-0 flex-1 overflow-y-auto bg-[#0b2031] p-3">
+        <div className="min-h-0 flex-1 overflow-y-auto bg-[#0b2031] p-3" data-testid="world-map-panel">
+          <TravelGuide
+            key={`${currentLocation}-destinations`}
+            part="destinations"
+            hero={currentPlayer.character_name || "Hero"}
+            location={currentLocation}
+            look={character?.harborLook}
+            ancestry={character?.appearance?.lineage}
+            inventory={playerItems}
+            blocked={travelDisabled}
+            blockedMessage={travelBlockedMessage}
+            travel={travelHarborStop}
+          />
           {exploreRegionMap ? (
-            <div className="mb-4">
+            <div className="mt-3">
               <RegionMapView
                 state={readExploreTravelWorldState(
                   storyMemory,
@@ -119,23 +158,27 @@ export function ToolPanelBody({
                 layout="embedded"
                 selectedId={selectedLocation}
                 onSelectNode={setSelectedLocation}
-                onEnter={onClose}
+                onEnter={enterMapPlace}
                 travelBlocked={travelDisabled}
                 onTravelHere={exploreRegionMap.onTravelHere}
                 onFastTravel={exploreRegionMap.onFastTravel}
               />
             </div>
           ) : null}
-          <TravelGuide
-            key={currentLocation}
-            hero={currentPlayer.character_name || "Hero"}
-            location={currentLocation}
-            look={character?.harborLook}
-            ancestry={character?.appearance?.lineage}
-            inventory={playerItems}
-            blocked={travelDisabled}
-            travel={onTravel}
-          />
+          <div className="mt-3">
+            <TravelGuide
+              key={`${currentLocation}-details`}
+              part="details"
+              hero={currentPlayer.character_name || "Hero"}
+              location={currentLocation}
+              look={character?.harborLook}
+              ancestry={character?.appearance?.lineage}
+              inventory={playerItems}
+              blocked={travelDisabled}
+              blockedMessage={travelBlockedMessage}
+              travel={onTravel}
+            />
+          </div>
           <details className="mt-2 border-t border-amber-200/30">
             <summary className="min-h-11 cursor-pointer py-3 text-amber-100">Landmarks & discovered places</summary>
             <WorldMap

@@ -1,0 +1,805 @@
+{
+  "_comment": "sprites-v1.4: 4-frame idle sheets (256x384, 4 dirs x 4 frames, 64x96 each) for the 7 characters that previously had 1-frame 256x96 idles (player, doran, mira, selene, gran-hesk, prior-aldrin, seraphine-dumont). Rows: 0 down, 1 left, 2 right, 3 up. Origin (0.5, 1.0), feetY=93. Key style matches sprites-v1.2-anims.json.",
+  "frameWidth": 64,
+  "frameHeight": 96,
+  "origin": {
+    "x": 0.5,
+    "y": 1.0
+  },
+  "feetY": 93,
+  "textures": {
+    "player": {
+      "slug": "player",
+      "walk": {
+        "file": "../sprites-v1.1/player-walk-v2.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      },
+      "idle": {
+        "file": "player-idle.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    "doran": {
+      "slug": "doran",
+      "walk": {
+        "file": "../sprites-v1.1/doran-walk-v2.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      },
+      "idle": {
+        "file": "doran-idle.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    "mira": {
+      "slug": "mira",
+      "walk": {
+        "file": "../sprites-v1.1/mira-walk-v2.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      },
+      "idle": {
+        "file": "mira-idle.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    "selene": {
+      "slug": "selene",
+      "walk": {
+        "file": "../sprites-v1.1/selene-walk-v2.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      },
+      "idle": {
+        "file": "selene-idle.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    "gran-hesk": {
+      "slug": "gran-hesk",
+      "walk": {
+        "file": "../sprites-v1.1/npc-gran-hesk-walk.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      },
+      "idle": {
+        "file": "npc-gran-hesk-idle.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    "prior-aldrin": {
+      "slug": "prior-aldrin",
+      "walk": {
+        "file": "../sprites-v1.1/npc-prior-aldrin-walk.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      },
+      "idle": {
+        "file": "npc-prior-aldrin-idle.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      }
+    },
+    "seraphine-dumont": {
+      "slug": "seraphine-dumont",
+      "walk": {
+        "file": "../sprites-v1.1/npc-seraphine-dumont-walk.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      },
+      "idle": {
+        "file": "npc-seraphine-dumont-idle.png",
+        "frameWidth": 64,
+        "frameHeight": 96,
+        "columns": 4,
+        "rows": 4
+      }
+    }
+  },
+  "anims": [
+    {
+      "key": "player-walk-down",
+      "texture": "player-walk",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "player-idle-down",
+      "texture": "player-idle",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "player-walk-left",
+      "texture": "player-walk",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "player-idle-left",
+      "texture": "player-idle",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "player-walk-right",
+      "texture": "player-walk",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "player-idle-right",
+      "texture": "player-idle",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "player-walk-up",
+      "texture": "player-walk",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "player-idle-up",
+      "texture": "player-idle",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-doran-walk-down",
+      "texture": "npc-doran-walk",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-doran-idle-down",
+      "texture": "npc-doran-idle",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-doran-walk-left",
+      "texture": "npc-doran-walk",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-doran-idle-left",
+      "texture": "npc-doran-idle",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-doran-walk-right",
+      "texture": "npc-doran-walk",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-doran-idle-right",
+      "texture": "npc-doran-idle",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-doran-walk-up",
+      "texture": "npc-doran-walk",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-doran-idle-up",
+      "texture": "npc-doran-idle",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-mira-walk-down",
+      "texture": "npc-mira-walk",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-mira-idle-down",
+      "texture": "npc-mira-idle",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-mira-walk-left",
+      "texture": "npc-mira-walk",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-mira-idle-left",
+      "texture": "npc-mira-idle",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-mira-walk-right",
+      "texture": "npc-mira-walk",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-mira-idle-right",
+      "texture": "npc-mira-idle",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-mira-walk-up",
+      "texture": "npc-mira-walk",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-mira-idle-up",
+      "texture": "npc-mira-idle",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-selene-walk-down",
+      "texture": "npc-selene-walk",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-selene-idle-down",
+      "texture": "npc-selene-idle",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-selene-walk-left",
+      "texture": "npc-selene-walk",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-selene-idle-left",
+      "texture": "npc-selene-idle",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-selene-walk-right",
+      "texture": "npc-selene-walk",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-selene-idle-right",
+      "texture": "npc-selene-idle",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-selene-walk-up",
+      "texture": "npc-selene-walk",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-selene-idle-up",
+      "texture": "npc-selene-idle",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-gran-hesk-walk-down",
+      "texture": "npc-gran-hesk-walk",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-gran-hesk-idle-down",
+      "texture": "npc-gran-hesk-idle",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-gran-hesk-walk-left",
+      "texture": "npc-gran-hesk-walk",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-gran-hesk-idle-left",
+      "texture": "npc-gran-hesk-idle",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-gran-hesk-walk-right",
+      "texture": "npc-gran-hesk-walk",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-gran-hesk-idle-right",
+      "texture": "npc-gran-hesk-idle",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-gran-hesk-walk-up",
+      "texture": "npc-gran-hesk-walk",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-gran-hesk-idle-up",
+      "texture": "npc-gran-hesk-idle",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-prior-aldrin-walk-down",
+      "texture": "npc-prior-aldrin-walk",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-prior-aldrin-idle-down",
+      "texture": "npc-prior-aldrin-idle",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-prior-aldrin-walk-left",
+      "texture": "npc-prior-aldrin-walk",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-prior-aldrin-idle-left",
+      "texture": "npc-prior-aldrin-idle",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-prior-aldrin-walk-right",
+      "texture": "npc-prior-aldrin-walk",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-prior-aldrin-idle-right",
+      "texture": "npc-prior-aldrin-idle",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-prior-aldrin-walk-up",
+      "texture": "npc-prior-aldrin-walk",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-prior-aldrin-idle-up",
+      "texture": "npc-prior-aldrin-idle",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-seraphine-dumont-walk-down",
+      "texture": "npc-seraphine-dumont-walk",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-seraphine-dumont-idle-down",
+      "texture": "npc-seraphine-dumont-idle",
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-seraphine-dumont-walk-left",
+      "texture": "npc-seraphine-dumont-walk",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-seraphine-dumont-idle-left",
+      "texture": "npc-seraphine-dumont-idle",
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-seraphine-dumont-walk-right",
+      "texture": "npc-seraphine-dumont-walk",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-seraphine-dumont-idle-right",
+      "texture": "npc-seraphine-dumont-idle",
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    },
+    {
+      "key": "npc-seraphine-dumont-walk-up",
+      "texture": "npc-seraphine-dumont-walk",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    {
+      "key": "npc-seraphine-dumont-idle-up",
+      "texture": "npc-seraphine-dumont-idle",
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "frameRate": 3,
+      "repeat": -1
+    }
+  ]
+}

@@ -6,6 +6,7 @@ import { aiAuditLog, gameEvents, gameSessions, inventory, players } from "@/lib/
 import { grantCredits } from "@/lib/billing/quota"
 import { logger } from "@/lib/logger"
 import { parseStoryMemory } from "@/lib/game/story-memory"
+import { preserveArrivalAfterNarrationFailure } from "@/lib/game/explore/travel-resolve"
 import {
   memoryWithoutTurnSnapshot,
   rewindEventIds,
@@ -58,9 +59,14 @@ export async function voidFailedDmTurn(input: VoidFailedDmTurnInput): Promise<bo
 
       await tx.delete(gameEvents).where(inArray(gameEvents.id, selection.ids))
 
+      const live = (session.story_memory ?? {}) as Record<string, unknown>
+      const restoredMemory = preserveArrivalAfterNarrationFailure(
+        memoryWithoutTurnSnapshot(snap.memory) as unknown as Record<string, unknown>,
+        live,
+      )
       const restored =
-        parseStoryMemory(memoryWithoutTurnSnapshot(snap.memory)) ??
-        memoryWithoutTurnSnapshot(snap.memory)
+        parseStoryMemory(restoredMemory) ??
+        restoredMemory
       await tx
         .update(gameSessions)
         .set({
@@ -70,6 +76,10 @@ export async function voidFailedDmTurn(input: VoidFailedDmTurnInput): Promise<bo
         .where(eq(gameSessions.id, input.sessionId))
 
       const sheet = snap.player
+      const keptLocation =
+        typeof restoredMemory.location === "string" && restoredMemory.location
+          ? restoredMemory.location
+          : sheet.location
       await tx
         .update(players)
         .set({
@@ -78,7 +88,7 @@ export async function voidFailedDmTurn(input: VoidFailedDmTurnInput): Promise<bo
           experience_points: sheet.experience_points,
           level: sheet.level,
           gold: sheet.gold,
-          location: sheet.location,
+          location: keptLocation,
           spell_slots: sheet.spell_slots,
           spell_slots_max: sheet.spell_slots_max,
           conditions: sheet.conditions,

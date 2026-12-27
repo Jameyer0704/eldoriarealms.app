@@ -1,4 +1,5 @@
 import type { CanonFields, HeroineCanon, StoryMemoryWithCanon, WorldCanon } from "@/lib/game/canon/types"
+import { aliasLocationId } from "@/lib/game/location-id"
 import { resolveLocationId } from "@/lib/game/locations"
 import { defaultWorldClock, mapSceneTimeOfDay, readWorldClock } from "@/lib/game/world-clock"
 import type { StoryMemory } from "@/lib/game/story-memory"
@@ -108,8 +109,9 @@ function readWorld(
       turnCount,
     },
     currentLocationId:
-      typeof w.currentLocationId === "string"
-        ? w.currentLocationId
+      typeof w.currentLocationId === "string" && w.currentLocationId.length > 0
+        ? (resolveLocationId(aliasLocationId(w.currentLocationId) ?? w.currentLocationId) ??
+          w.currentLocationId)
         : resolveLocationId(memory.scene.where) ?? defaults.currentLocationId,
     currentRoomId: typeof w.currentRoomId === "string" ? w.currentRoomId : defaults.currentRoomId,
     discoveredLocationIds: Array.isArray(w.discoveredLocationIds)

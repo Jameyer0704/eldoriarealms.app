@@ -38,3 +38,32 @@ export {
   matureMilestoneAllowed,
 } from "./milestone-copy"
 export { applyBondTagsToMemory, type ApplyBondTagsOptions } from "./apply-bond-tags"
+export {
+  SLICE_ROMANCE_COMPANION_ID,
+  applyCompanionTalk,
+  assertRomanceCompanionAdult,
+  listRomanceCompanions,
+  romanceCompanionById,
+  type CompanionTalkInput,
+  type RomanceCompanionProfile,
+} from "./companions"
+export {
+  RELATIONSHIP_SAVE_VERSION,
+  hydrateRelationshipState,
+  serializeRelationshipState,
+  type RelationshipCompanionSave,
+  type RelationshipSaveV1,
+} from "./relationship-save"
+export {
+  COMPANION_MILESTONE_IDS,
+  applyCompanionGift,
+  applyCompanionJealousy,
+  companionIsFollowing,
+  companionMilestoneBeat,
+  setCompanionFollow,
+  unlockCompanionMilestones,
+  type CompanionGiftInput,
+  type CompanionJealousyRow,
+  type CompanionMilestoneBeat,
+  type CompanionMilestoneId,
+} from "./companion-romance"

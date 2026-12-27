@@ -1,4 +1,5 @@
 import { resolveExploreBoardLocationId } from "@/lib/game/explore/board-location"
+import { lookupByLocationId } from "@/lib/game/location-id"
 import type { ExploreScene } from "@/lib/game/explore/schema"
 import type { LocationId } from "@/lib/game/locations"
 
@@ -37,5 +38,5 @@ export function resolveActiveExploreScene(
   const pending = pendingTravelDestinationId(storyMemory)
   const targetId = optimisticLocationId ?? pending ?? memoryId ?? scene.locationId
   if (targetId === scene.locationId) return scene
-  return scenesByLocationId?.[targetId] ?? scenesByLocationId?.[targetId.replaceAll("_", "-")] ?? scene
+  return lookupByLocationId(scenesByLocationId, targetId) ?? scene
 }
