@@ -17,6 +17,10 @@ import { dmLengthPromptBlock } from "@/lib/game/dm-length"
 import { formatLibraryForPrompt, selectLibraryRows } from "@/lib/game/library-retrieve"
 import { playableNarration } from "@/lib/game/dm-choices"
 import { BOND_TAG_INSTRUCTION, buildBondPromptContext } from "@/lib/game/bonds/prompt-context"
+import {
+  DM_QUEST_PROPOSAL_INSTRUCTION,
+  questNarratorContext,
+} from "@/lib/game/quests/dm-proposal"
 import { buildCanonContext, CANON_TAG_PROMPT, type CanonHeroPromptSlice } from "@/lib/game/canon"
 import { buildLocationPromptContext } from "@/lib/game/location-presence"
 import { resolveLocationId } from "@/lib/game/locations"
@@ -199,11 +203,15 @@ export function buildDmVolatileTail(input: DmContextInput): string {
   const exploreBlock = input.exploreVolatile?.trim()
     ? `## EXPLORE\n${input.exploreVolatile.trim()}\n`
     : ""
+  const questBlock = questNarratorContext(memory)
+  const questPrompt = questBlock
+    ? `## QUESTS\n${questBlock}\n${DM_QUEST_PROPOSAL_INSTRUCTION}\n`
+    : ""
 
   return `${styleVolatile}${lengthBlock}
 ${formatWorldBibleForPrompt(location)}
 
-${libraryBlock}${canonBlock ? `${canonBlock}\n` : ""}${exploreBlock}${compactMemoryForPrompt(memory, memoryBudget)}
+${libraryBlock}${canonBlock ? `${canonBlock}\n` : ""}${exploreBlock}${questPrompt}${compactMemoryForPrompt(memory, memoryBudget)}
 ${locationBlock ? `## LOCATION\n${locationBlock}\n` : ""}${bondBlock ? `${bondBlock}\n` : ""}${bondInstruction}${pinnedBlock ? `${pinnedBlock}\n` : ""}
 ## CAST DIRECTION
 Use the NPCs in STORY MEMORY as recurring voices. Each has a want that may conflict with the party. Never flatten them into yes-men.

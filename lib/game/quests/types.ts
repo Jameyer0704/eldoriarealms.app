@@ -20,6 +20,7 @@ export type StepCondition =
   | { type: "check"; skill: string; dc: number }
   | { type: "flag"; flag: string }
   | { type: "choice"; decisionId: string }
+  | { type: "defeat"; targetId: string }
 
 export interface QuestChoice {
   branch: string
@@ -47,6 +48,8 @@ export interface QuestStep {
   failForwardText?: string
   grantItems?: string[]
   onComplete?: { type: "set_flag"; flag: string }[]
+  failWhen?: StepCondition
+  failHint?: string
 }
 
 export interface QuestRewards {
@@ -114,6 +117,32 @@ export const QUEST_LOCATION_LABELS: Record<string, string> = {
   loc_moonpetal_grove: "Moonpetal Grove",
   loc_salt_archive: "Salt Archive",
   loc_sunken_court: "The Sunken Court",
+  loc_harbor_vaults: "Harbor Vaults",
+  loc_ysras_cove: "Ysra's Cove",
+  loc_rv_lantern_bridge: "Lantern Bridge",
+  loc_rv_cider_cellar: "Cider Cellar",
+  loc_rv_tarnished_flagon: "The Tarnished Flagon",
+  loc_rv_quays: "Rivervale Quays",
+  loc_rv_priory: "Rivervale Priory",
+  loc_rv_hesk_orchard: "Hesk Orchard",
+  loc_ll_masked_gallery: "Masked Gallery",
+  loc_ll_palace_balcony: "Palace Balcony",
+  loc_ll_queen_hall: "Queen's Hall",
+  loc_sg_memory_vault: "Memory Vault",
+  loc_sg_moonwell: "Moonwell",
+  loc_sg_starfall_stacks: "Starfall Stacks",
+  loc_fh_wolf_gate: "Wolf Gate",
+  loc_fh_mead_hall: "Mead Hall",
+  loc_fh_battlements: "Frosthold Battlements",
+  loc_ef_ironspire: "Ironspire",
+  loc_ef_magma_terrace: "Magma Terrace",
+  loc_ef_forge_hearth: "Forge Hearth",
+  loc_sw_forest_edge: "Silkwood Edge",
+  loc_sw_briar_court: "Briar Court",
+  loc_sw_shifting_path: "Shifting Path",
+  loc_am_cinderwatch: "Cinderwatch",
+  loc_am_hollow_dais: "Hollow Dais",
+  loc_am_ridge: "Red Ridge",
 }
 
 const STAGE_ORDER: RomanceStage[] = [

@@ -6,7 +6,7 @@ import {
   type QuestJournalCardView,
 } from "@/lib/game/adventure-journal"
 import type { StoryMemory } from "@/lib/game/story-memory"
-import { setTrackedQuestId } from "@/lib/game/quests/progress"
+import { pinQuest, unpinQuest } from "@/lib/game/quests/journal-pin"
 import { QuestCard } from "@/components/journal/quest-card"
 import { QuestFilters, type QuestFilter } from "@/components/journal/quest-filters"
 import { QuestNoteStack } from "@/components/journal/quest-note"
@@ -78,8 +78,11 @@ export function JournalQuests({
     list.map((c) => ({ ...c, tracked: trackedId === c.questId }))
 
   const onTrack = (questId: string) => {
-    setTrackedOverride(questId)
-    setTrackedQuestId(memory as unknown, questId)
+    const nextId = trackedId === questId ? undefined : questId
+    setTrackedOverride(nextId ?? "")
+    if (memory && typeof memory === "object") {
+      Object.assign(memory, nextId ? pinQuest(memory, nextId) : unpinQuest(memory))
+    }
   }
 
   const activeCards = withTracked(cards.active)

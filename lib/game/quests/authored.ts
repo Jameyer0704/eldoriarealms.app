@@ -1,3 +1,8 @@
+import {
+  QUESTLINE_COMPANION_QUESTS,
+  QUESTLINE_MAIN_QUESTS,
+  SLICE_MAIN_QUEST,
+} from "@/lib/game/content/quests"
 import { LIBRARY_QUEST_DEFS } from "@/lib/game/quests/library-quests"
 import type { QuestDef } from "@/lib/game/quests/types"
 
@@ -187,7 +192,13 @@ export const AUTHORED_QUESTS: QuestDef[] = [
   },
 ]
 
-export const ALL_QUEST_DEFS: QuestDef[] = [...AUTHORED_QUESTS, ...LIBRARY_QUEST_DEFS]
+export const ALL_QUEST_DEFS: QuestDef[] = [
+  ...AUTHORED_QUESTS,
+  ...LIBRARY_QUEST_DEFS,
+  SLICE_MAIN_QUEST,
+  ...QUESTLINE_MAIN_QUESTS.filter((quest) => quest.id !== SLICE_MAIN_QUEST.id),
+  ...QUESTLINE_COMPANION_QUESTS,
+]
 
 export function questDefById(id: string): QuestDef | undefined {
   return ALL_QUEST_DEFS.find((q) => q.id === id)
