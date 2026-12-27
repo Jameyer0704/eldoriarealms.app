@@ -35,9 +35,19 @@ function readRegionId(scene: unknown): string {
   return typeof raw === "string" && raw ? raw : "rivervale"
 }
 
+/** Dev/QA only: `?ambientHour=22` pins the ambient clock so a phase can be measured. */
+function pinnedAmbientHour(): number | null {
+  if (typeof window === "undefined" || !window.location) return null
+  const raw = new URLSearchParams(window.location.search).get("ambientHour")
+  if (raw == null || raw.trim() === "") return null
+  const hour = Number(raw)
+  return Number.isFinite(hour) ? hour : null
+}
+
 /** Day/night clock, weather, and seeded event rolls used by startAmbient. */
 export function startLivingWorld(scene: unknown, seed = 1): LivingWorldHandle {
-  activeClock = createWorldClock(14)
+  const pinnedHour = pinnedAmbientHour()
+  activeClock = createWorldClock(pinnedHour ?? 14)
   let destroyed = false
   let lastEventHour = -1
 
@@ -73,7 +83,7 @@ export function startLivingWorld(scene: unknown, seed = 1): LivingWorldHandle {
     weather: () => activeWeather,
     update(dtMs: number) {
       if (destroyed) return activeClock.state()
-      const state = activeClock.advance(dtMs)
+      const state = pinnedHour == null ? activeClock.advance(dtMs) : activeClock.state()
       apply(state)
       return state
     },

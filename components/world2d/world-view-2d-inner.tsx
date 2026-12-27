@@ -7,6 +7,7 @@ import { parseExploreState } from "@/lib/game/explore/parse-state"
 import { logger } from "@/lib/logger"
 import { cn } from "@/lib/utils"
 import { applyMoodWash, ensureMoodWashPipeline, syncMoodWash, WORLD2D_MOOD_WASH_PIPELINE } from "@/components/world2d/mood-wash"
+import { applyFigureMoon, ensureFigureMoonPipeline, syncFigureMoon, WORLD2D_FIGURE_MOON_PIPELINE } from "@/components/world2d/figure-moon"
 import {
   cameraZoomForViewport,
   cameraZoomWithUserMultiplier,
@@ -909,6 +910,41 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           super("WorldScene")
         }
 
+        figureCamera?: Phaser.Cameras.Scene2D.Camera
+
+        /**
+         * The ambient dusk/night vignettes are multiply overlays at depth 9500+,
+         * above every figure, so a moonlight lift painted on a figure is darkened
+         * again by the vignette and cannot clear 3:1. While a lift is active, the
+         * figures are redrawn by this camera, which renders after the main camera
+         * and ignores everything except the figures. With no lift the camera is
+         * hidden, so day and the plain dusk wash render exactly as before.
+         */
+        syncFigureCamera(moonAlpha: number) {
+          const figures = new Set<unknown>([
+            this.playerHandle?.sprite,
+            ...this.npcFeet.map((entry) => entry.sprite),
+          ])
+          figures.delete(undefined)
+          if (moonAlpha <= 0) {
+            this.figureCamera?.setVisible(false)
+            return
+          }
+          if (!this.figureCamera) {
+            this.figureCamera = this.cameras.add(0, 0, this.scale.width, this.scale.height, false, "world2d-figures")
+          }
+          const cam = this.figureCamera
+          const main = this.cameras.main
+          cam.setVisible(true)
+          cam.setViewport(main.x, main.y, main.width, main.height)
+          cam.setZoom(main.zoom)
+          cam.setScroll(main.scrollX, main.scrollY)
+          cam.transparent = true
+          for (const child of this.children.list) {
+            if (!figures.has(child)) cam.ignore(child)
+          }
+        }
+
         applyCameraZoom() {
           const canvas = this.game.canvas
           const cssWidth = canvas?.clientWidth || this.scale.width
@@ -1423,6 +1459,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
 
           this.applyTextureFilters()
           ensureMoodWashPipeline(Phaser, this.game)
+          ensureFigureMoonPipeline(Phaser, this.game)
           this.paintMapLayers()
           setTimeOfDayTint(this, deps.getTimeOfDay())
           syncMoodWash(this.game, deps.getTimeOfDay())
@@ -1766,6 +1803,17 @@ export default function WorldView2DInner(props: WorldView2DProps) {
             const marker = obj.texture?.key === "slice-markers"
             if ((fog || marker) && obj.pipeline?.name !== WORLD2D_MOOD_WASH_PIPELINE) {
               applyMoodWash(obj as { setPipeline?: (name: string) => unknown })
+            }
+          }
+          const moonAlpha = syncFigureMoon(this.game, this.children.list as Array<{ texture?: { key?: string }; alpha?: number; visible?: boolean }>)
+          this.syncFigureCamera(moonAlpha)
+          const moonFigures: Array<{ setPipeline?: (name: string) => unknown; pipeline?: { name?: string } } | undefined> = [
+            this.playerHandle?.sprite as { setPipeline?: (name: string) => unknown; pipeline?: { name?: string } } | undefined,
+            ...this.npcFeet.map((entry) => entry.sprite as unknown as { setPipeline?: (name: string) => unknown; pipeline?: { name?: string } }),
+          ]
+          for (const figure of moonFigures) {
+            if (figure && figure.pipeline?.name !== WORLD2D_FIGURE_MOON_PIPELINE) {
+              applyFigureMoon(figure)
             }
           }
           this.storyMemory = deps.getStoryMemory()
