@@ -191,6 +191,14 @@ import {
   saveComposerDraft,
 } from "@/lib/game/composer-draft"
 import {
+  clearPendingTurn,
+  loadPendingTurn,
+  newClientActionId,
+  savePendingTurn,
+} from "@/lib/game/pending-turn"
+import { classifyPlayTurnFailure } from "@/lib/game/play-turn-failure"
+import { turnErrorCopy } from "@/lib/game/turn-error-copy"
+import {
   TRANSCRIPT_HIGHLIGHT_MS,
   type TranscriptSearchMessage,
 } from "@/lib/game/transcript-search"
@@ -222,6 +230,8 @@ interface GameBoardProps {
   playStreak?: number
   usPurchasesAllowed?: boolean
   exploreScenesByLocationId?: Record<string, ExploreScene>
+  onGuestTurnLimit?: () => void
+  onGuestTurnSettled?: () => void
 }
 
 function draftStorage(): Storage | null {
@@ -244,6 +254,8 @@ export function GameBoard({
   playStreak = 0,
   usPurchasesAllowed = true,
   exploreScenesByLocationId,
+  onGuestTurnLimit,
+  onGuestTurnSettled,
 }: GameBoardProps) {
   const gameSettings = useGameSettingsSafe()
   const searchParams = useSearchParams()
@@ -282,6 +294,7 @@ export function GameBoard({
   const [failedAction, setFailedAction] = useState<{
     text: string
     uncertain: boolean
+    actionId?: string
     refresh?: "checking" | "checked" | "failed"
   } | null>(null)
   const [toolsOpen, setToolsOpen] = useState(false)
@@ -480,6 +493,14 @@ export function GameBoard({
     playerActionRef.current = loaded
     setPlayerAction(loaded)
     setFailedAction(null)
+    const pending = loadPendingTurn(draftStorage(), nextId)
+    if (pending) {
+      setFailedAction({
+        text: pending.text,
+        uncertain: pending.uncertain,
+        actionId: pending.actionId,
+      })
+    }
   }, [initialSession.id, soloCourt, harborDraft])
 
   // A hard reload can land between committing the player's action and the
@@ -1014,6 +1035,9 @@ export function GameBoard({
       setError("It's not your turn yet — wait for your party member to finish their action.")
     } else if (message === "RATE_LIMITED") {
       setError("Slow down, adventurer — too many actions in the last minute.")
+    } else if (message === "GUEST_TURN_LIMIT") {
+      setError(turnErrorCopy({ code: "GUEST_TURN_LIMIT" }).message)
+      onGuestTurnLimit?.()
     } else if (message === "DM_UNAVAILABLE") {
       setError("The Dungeon Master is catching their breath — tap Send to try again.")
     } else if (message === "AI_NOT_CONFIGURED") {
@@ -1027,10 +1051,10 @@ export function GameBoard({
     } else {
       setError(restore ? "Something went wrong. Tap Send to try again." : "Failed to process roll")
     }
-  }, [currentPlayer.user_id, initialSession.owner_user_id, isMultiplayer])
+  }, [currentPlayer.user_id, initialSession.owner_user_id, isMultiplayer, onGuestTurnLimit])
 
   const streamTurn = useCallback(async (
-    body: { action?: string; roll?: boolean; requestId?: string; approach?: ApproachId; exploreAction?: ExploreActionRequest },
+    body: { action?: string; actionId?: string; roll?: boolean; requestId?: string; approach?: ApproachId; exploreAction?: ExploreActionRequest },
     restore?: string,
     opts?: { onRoll?: (roll: DiceRoll) => void; mapClick?: boolean },
   ) => {
@@ -1085,9 +1109,11 @@ export function GameBoard({
       if (typeof window !== "undefined" && (typeof restore === "string" || body.action)) {
         markTurn(initialSession.id)
         clearComposerDraft(draftStorage(), initialSession.id)
+        clearPendingTurn(draftStorage(), initialSession.id)
         setFailedAction(null)
       }
       void refreshQuota()
+      if (isGuest) onGuestTurnSettled?.()
     } catch (err) {
       if (err instanceof Error && err.name === "AbortError") {
         if (restore) setPlayerAction(restore)
@@ -1104,16 +1130,29 @@ export function GameBoard({
       if (raw) setStoryMemory(parseStoryMemory(raw) ?? null)
       if (body.roll) {
         if (message === "DM_UNAVAILABLE" || message === "TURN_UNCONFIRMED") {
-          setError("Narration paused. Continue the saved check or reload to sync.")
+          setError(classifyPlayTurnFailure({ roll: true, code: message }).message)
           return
         }
+      }
+      if (message === "GUEST_TURN_LIMIT") {
+        clearPendingTurn(draftStorage(), initialSession.id)
+        applyTurnError(err, restore)
+        return
       }
       if (restore && (!isTransportTurnFailure(message) || message === "DM_UNAVAILABLE")) markTurn(initialSession.id)
       if (restore && isTransportTurnFailure(message)) {
         clearComposerDraft(draftStorage(), initialSession.id)
         playerActionRef.current = ""
         setPlayerAction("")
-        setFailedAction({ text: restore, uncertain: message !== "DM_UNAVAILABLE" })
+        const pending = loadPendingTurn(draftStorage(), initialSession.id)
+        const actionId = body.actionId ?? pending?.actionId ?? newClientActionId()
+        const classified = classifyPlayTurnFailure({ code: message, guest: isGuest })
+        savePendingTurn(draftStorage(), initialSession.id, {
+          actionId,
+          text: restore,
+          uncertain: classified.uncertain,
+        })
+        setFailedAction({ text: restore, uncertain: classified.uncertain, actionId })
       } else if (restore && opts?.mapClick && (message === "AI_QUOTA_EXCEEDED" || message === "RATE_LIMITED")) {
         // A rejected pin click is not a player draft. Keep quota fulfillment's
         // explicit retry, but let the player choose a different destination.
@@ -1132,7 +1171,7 @@ export function GameBoard({
         setIsSending(false)
       }
     }
-  }, [applyTurnError, events, initialSession.id, loadGameData, refreshQuota])
+  }, [applyTurnError, events, initialSession.id, isGuest, loadGameData, onGuestTurnSettled, refreshQuota])
 
   const dismissPendingRollPanel = useCallback(() => {
     setRightPanelContent(panel => panel === "dice" ? null : panel)
@@ -1243,17 +1282,25 @@ export function GameBoard({
       sendInFlightRef.current = true
       // Preserve fast submissions too, before the normal debounce can run.
       saveComposerDraft(draftStorage(), initialSession.id, action)
+      const pending = loadPendingTurn(draftStorage(), initialSession.id)
+      const actionId =
+        failedAction?.text === action && failedAction.actionId
+          ? failedAction.actionId
+          : pending?.text === action
+            ? pending.actionId
+            : newClientActionId()
+      savePendingTurn(draftStorage(), initialSession.id, { actionId, text: action, uncertain: false })
       if (soloCourt) markTurn(initialSession.id, events)
       setPlayerAction("")
       setLiveRoll(null)
       setOptimisticAction(action)
       try {
-        await streamTurn({ action, approach: approach ?? undefined }, action, { mapClick })
+        await streamTurn({ action, actionId, approach: approach ?? undefined }, action, { mapClick })
       } finally {
         sendInFlightRef.current = false
       }
     },
-    [muted, isWaitingForRoll, playerAction, isSending, isInitializing, streamTurn, prefs.sfxEnabled, approach, initialSession.id, soloCourt, events],
+    [muted, isWaitingForRoll, playerAction, isSending, isInitializing, streamTurn, prefs.sfxEnabled, approach, initialSession.id, soloCourt, events, failedAction],
   )
 
   const rollBannerModel = liveRoll ? d20BannerModel(liveRoll) : null

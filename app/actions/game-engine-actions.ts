@@ -59,7 +59,9 @@ import { restoreCourtRecord } from "@/app/actions/tideglass-actions"
 import { isTideComplete, readTide, tideView } from "@/lib/game/tideglass"
 import { arrivalAt } from "@/lib/game/arrival"
 import { eq, and, desc, inArray, lt, or, sql as sqlOp } from "drizzle-orm"
-import { claimMatches, rollTurn, type RollClaim, type SavedCheck } from "@/lib/game/roll-turn"
+import { claimMatches, releaseSavedCheck, rollTurn, type RollClaim, type SavedCheck } from "@/lib/game/roll-turn"
+import { acceptDiceFollowUp, fallbackDiceOutcome } from "@/lib/game/dice-follow-up"
+import { clientActionAlreadyResolved, keepFreshClientActionId, readLastClientActionId } from "@/lib/game/client-action"
 import type { DiceRoll, GameEvent } from "@/lib/types"
 import { revalidatePath } from "next/cache"
 import { generateText, streamText } from "ai"
@@ -356,6 +358,63 @@ async function addGameEvent(
   })
 
   revalidatePath(`/game/${session_id}`)
+}
+
+async function latestPlayEventType(sessionId: string): Promise<string | null> {
+  const [row] = await db
+    .select({ event_type: gameEvents.event_type })
+    .from(gameEvents)
+    .where(and(
+      eq(gameEvents.session_id, sessionId),
+      inArray(gameEvents.event_type, ["narration", "player_action", "dice_roll"]),
+    ))
+    .orderBy(desc(gameEvents.created_at), desc(gameEvents.id))
+    .limit(1)
+  return row?.event_type ?? null
+}
+
+async function rememberClientActionId(sessionId: string, actionId: string | undefined): Promise<void> {
+  const id = actionId?.trim()
+  if (!id) return
+  await db.transaction(async (tx) => {
+    const [row] = await tx
+      .select({ story_memory: gameSessions.story_memory })
+      .from(gameSessions)
+      .where(eq(gameSessions.id, sessionId))
+      .for("update")
+    if (!row) return
+    const current =
+      row.story_memory && typeof row.story_memory === "object" && !Array.isArray(row.story_memory)
+        ? (row.story_memory as Record<string, unknown>)
+        : {}
+    await tx
+      .update(gameSessions)
+      .set({
+        story_memory: { ...current, lastClientActionId: id },
+        updated_at: new Date(),
+      })
+      .where(eq(gameSessions.id, sessionId))
+  })
+}
+
+async function persistDiceFallbackIfClaimed(
+  sessionId: string,
+  playerId: string,
+  claim: RollClaim,
+  roll: { purpose?: string; total: number; dc?: number; success?: boolean },
+): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    const { turn } = await lockedCheck(tx, sessionId)
+    if (!claimMatches(turn, claim)) return false
+    await tx.insert(gameEvents).values({
+      id: randomUUID(),
+      session_id: sessionId,
+      event_type: "narration",
+      message: fallbackDiceOutcome(roll),
+      player_id: playerId,
+    })
+    return true
+  })
 }
 
 /**
@@ -1039,6 +1098,7 @@ export async function sendPlayerAction(
     onNarrationReady?: () => void
     onStreamReset?: () => void
     approach?: string
+    actionId?: string
     exploreTurn?: ExploreActionRequest
   },
 ): Promise<void> {
@@ -1055,6 +1115,7 @@ export async function sendPlayerAction(
     onNarrationReady: opts?.onNarrationReady,
     onStreamReset: opts?.onStreamReset,
     approach: opts?.approach,
+    actionId: opts?.actionId,
     exploreTurn: opts?.exploreTurn,
   })
 }
@@ -1071,6 +1132,8 @@ interface ProcessActionOpts {
   onNarrationReady?: () => void
   onStreamReset?: () => void
   approach?: string
+  actionId?: string
+  diceOutcome?: { purpose?: string; total: number; dc?: number; success?: boolean }
   exploreTurn?: ExploreActionRequest
   exploreVolatile?: string
 }
@@ -1263,6 +1326,18 @@ async function processPlayerAction(
 
   const isDiceResult = opts.trustedDiceResult === true
 
+  if (!isDiceResult && opts.actionId) {
+    const latestEventType = await latestPlayEventType(session_id)
+    if (clientActionAlreadyResolved({
+      actionId: opts.actionId,
+      lastClientActionId: readLastClientActionId(session.story_memory),
+      latestEventType,
+    })) {
+      opts.onNarrationReady?.()
+      return
+    }
+  }
+
   // A Harbor save that already showed the ferry opening may still lack the flag
   // if the board never streamed narration. Write it before the turn settles.
   if (!isDiceResult) {
@@ -1380,6 +1455,7 @@ async function processPlayerAction(
   if (!isDiceResult && fictionLimitViolation(dmAction)) {
     await addGameEvent(session_id, "player_action", `**${player.character_name}:** ${dmAction}`, player.id)
     await addGameEvent(session_id, "narration", FICTION_SKIP_NARRATION, player.id)
+    await rememberClientActionId(session_id, opts.actionId)
     revalidatePath(`/game/${session_id}`, "page")
     return
   }
@@ -1388,6 +1464,7 @@ async function processPlayerAction(
     const doorRate = await checkRateLimit(`harbor-door:${userId}`, { limit: 24, windowSeconds: 60 })
     if (!doorRate.allowed) throw new Error("RATE_LIMITED")
     if (await crossHarborDoor(session_id, player.id, userId, dmAction)) {
+      await rememberClientActionId(session_id, opts.actionId)
       revalidatePath(`/game/${session_id}`)
       opts.onNarrationReady?.()
       return
@@ -1587,24 +1664,37 @@ async function processPlayerAction(
   // Parse structured tags before persisting anything
   // A model can echo the just-completed check verbatim. Never save that
   // echo as another required roll or count an empty reply as a resolution.
+  let acceptedDiceNarration = false
   if (opts.claim && !opts.suppressDeathSaveTags) {
     rawNarration = rawNarration.split("\n").filter(line => {
       const echo = parseRollRequest(line)
       return !echo || !action.startsWith(`[DICE ROLL RESULT] ${echo.purpose}:`)
     }).join("\n")
+    const accepted = acceptDiceFollowUp(rawNarration, action)
+    if (accepted) {
+      rawNarration = accepted.raw
+      acceptedDiceNarration = true
+    }
   }
-  const recovered = recoverDmOutput(rawNarration)
-  const parsed = recovered.parsed
+  let recovered = recoverDmOutput(rawNarration)
+  let parsed = recovered.parsed
   const moveTags = parseMoveTags(rawNarration)
-  const narrationRejected =
+  let narrationRejected =
     !rawNarration.trim() ||
     recovered.narration === "The scene holds." ||
-    isTruncatedDmCompletion(rawNarration) ||
+    (!acceptedDiceNarration && isTruncatedDmCompletion(rawNarration)) ||
     (parsed.diceRollRequested &&
       !opts.suppressDeathSaveTags &&
       !recovered.narration.replace(/^.*ROLL:.*$/gim, "").trim())
   if (opts.claim && narrationRejected) {
-    throw new Error("DM_UNAVAILABLE")
+    rawNarration = fallbackDiceOutcome(opts.diceOutcome ?? {
+      purpose: parseRollRequest(action)?.purpose,
+      total: 0,
+      success: /FAILURE/i.test(action) ? false : /SUCCESS/i.test(action) ? true : undefined,
+    })
+    recovered = recoverDmOutput(rawNarration)
+    parsed = recovered.parsed
+    narrationRejected = false
   }
   if (!opts.claim && !isDiceResult && narrationRejected) {
     if (auditId) {
@@ -2132,6 +2222,10 @@ async function processPlayerAction(
         .set({ current_turn_player_id: null, updated_at: new Date() })
         .where(eq(gameSessions.id, session_id))
     }
+  }
+
+  if (!isDiceResult) {
+    await rememberClientActionId(session_id, opts.actionId)
   }
 
   revalidatePath(`/game/${session_id}`, "page")
@@ -2713,10 +2807,10 @@ async function persistStoryMemoryAfterTurn(
       }
       const credited = creditQuestCompletions(updated, settled.completions)
       updated = withCanon(credited.memory)
-      let storyPayload: Record<string, unknown> = {
+      let storyPayload: Record<string, unknown> = keepFreshClientActionId(freshRow.story_memory, {
         ...(freshRow.story_memory as Record<string, unknown>),
         ...(updated as unknown as Record<string, unknown>),
-      }
+      })
       const heldLocation = resolveLocationId(freshMemory.world?.currentLocationId)
       const sceneLocation = resolveLocationId(freshMemory.scene?.where)
       if (arrivalLocId) storyPayload = confirmMapArrivalInMemory(storyPayload, arrivalLocId)
@@ -3267,6 +3361,12 @@ export async function resolvePendingRoll(
     const followUp = {
       claim,
       trustedDiceResult: true,
+      diceOutcome: {
+        purpose: request.purpose,
+        total: rollData.total,
+        dc: rollData.dc,
+        success: rollData.success,
+      },
       onDelta: opts?.onDelta,
       onNarrationReady: opts?.onNarrationReady,
       onStreamReset: opts?.onStreamReset,
@@ -3330,9 +3430,24 @@ export async function resolvePendingRoll(
     }
   } catch (error) {
     // Release only our own lease. Never clear a newer retry or replay a save.
-    await db.update(gameEvents).set({ dice_data: { ...rollData, requestId: claim.requestId, expires: 0 } })
+    const released = releaseSavedCheck(
+      { ...rollData, requestId: claim.requestId, attempt: claim.attempt },
+      claim,
+    )
+    await db.update(gameEvents).set({ dice_data: released })
       .where(and(eq(gameEvents.id, claim.id), sqlOp`${gameEvents.dice_data}->>'attempt' = ${claim.attempt}`))
       .catch(() => {})
+    const closed = await persistDiceFallbackIfClaimed(session_id, player.id, claim, {
+      purpose: request.purpose,
+      total: rollData.total,
+      dc: rollData.dc,
+      success: rollData.success,
+    }).catch(() => false)
+    if (closed) {
+      opts?.onNarrationReady?.()
+      revalidatePath(`/game/${session_id}`)
+      return rollData
+    }
     throw error
   }
   revalidatePath(`/game/${session_id}`)
