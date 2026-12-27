@@ -81,3 +81,12 @@ Licence: procedurally generated. Rights held as original project work product. P
 ## Planned after the slice PR
 
 Eight-plus creatures, new Blender props (campfire, banner, foliage sway), and a 40+ icon atlas, using the same Blender pipeline.
+
+## Kael v3e costume nudge (2026-12-27)
+
+- **Files:** `public/game/sprites/characters/kael-thornmantle/{idle,walk,attack,hurt,death}-v3e.png` (new; originals and -v2/-v2.5 sheets untouched)
+- **Source:** derived from the original #220 sheets `kael-thornmantle/{idle,walk,attack,hurt,death}.png`
+- **Process:** coat, trousers and boots multiplied by 0.80 toward Kael's own deep tones. Face, skin, hair, light shirt and outline unchanged. No plaque, no halo.
+- **Why:** on 308b32f the original walk-up frame (up facing, column 0) read 2.92 mask contrast at iPhone DPR3, under 3:1. v3e is the subtlest variant whose valid readings are all >= 3.0 at desk, iPhone DPR1 and iPhone DPR3.
+- **Mapping:** `lib/world2d/models/characters/anims.ts` loads `-v3e` for kael-thornmantle.
+- **Evidence:** `/workspace/company/eldoria/evidence-2026-12-26/art-kael-v3f/`

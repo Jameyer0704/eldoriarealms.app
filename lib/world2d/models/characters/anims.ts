@@ -34,8 +34,10 @@ export function world2dSheetGrid(
   anim: CharacterAnimName,
 ): CharacterAnimSheet {
   const layout = WORLD2D_SHEET_LAYOUT[anim]
+  // Kael v3e: costume darkened ~20% toward his own deep tones; originals stay on disk.
+  const sheet = characterId === "kael-thornmantle" ? `${anim}-v3e` : anim
   return {
-    src: `/game/sprites/characters/${characterId}/${anim}.png`,
+    src: `/game/sprites/characters/${characterId}/${sheet}.png`,
     cols: layout.framesPerDirection,
     rows: WALK_DIRECTIONS.length,
     frameW: WORLD2D_FRAME_WIDTH,
