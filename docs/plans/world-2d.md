@@ -24,6 +24,11 @@ Phase 1 vertical slice: **Harbor Estuary** and **Rivervale** as linked top-down 
 - `harbor_estuary` → explore scene `loc-harbor-docks` (runtime location `loc_harbor_docks`).
 - `rivervale` → explore scene `loc-lantern-bridge`.
 
+**Harbor spawns (keep distinct):**
+
+- Player spawn is the map `spawnKey=default` tile. Harbor restore uses `(45,28)` when no saved `world2d` position exists. Explore fallback uses `loc-harbor-docks` `spawns.default`.
+- The dock-thug encounter is a separate combat spawn (`enemyId: dock-thug`) on the quay. It is not the player start tile and must not be reused as a random player spawn.
+
 Each **scene** walk grid stays **32×18** ASCII (`.` / `#`). A **region** is **96×54** logical tiles, placing scenes on a 3×3 chunk grid. Walkable ASCII maps **1:1** to logical tiles within each chunk.
 
 **Region portals:** Extra object-layer markers on map edges. Crossing triggers the same DM travel flow as Explore `go_through` on `hs-exit-harbor-docks` (rivervale → harbor) or a structured `travel` action toward `loc-lantern-bridge` (harbor → rivervale), then updates `explore.world2d` region + spawn tile.
