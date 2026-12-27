@@ -2,9 +2,12 @@ import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it } from "vitest"
 import { regionMapUrl } from "@/lib/world2d/tile-manifest"
+import { existsSync } from "node:fs"
 import { createWorldClock, hourFromElapsed, timeOfDayFromHour, WORLD_DAY_LENGTH_MS } from "@/lib/world2d/ambient/clock"
 import { startLivingWorld } from "@/lib/world2d/ambient/living"
 import { findWorldTintHook, worldTintFor } from "@/lib/world2d/ambient/tint"
+import { weatherFor } from "@/lib/world2d/ambient/weather"
+import { wildlifeFor } from "@/lib/world2d/ambient/wildlife"
 import {
   clearWorldRegionCache,
   clearWorldRegionHooks,
@@ -21,9 +24,11 @@ import {
   requestWorldEncounter,
   requestWorldItemPickup,
   resolveRegionSpawn,
+  rollWorldEvent,
   streamWorldRegion,
   validateWorldRegionMap,
   worldRegionMapUrl,
+  worldRegionVisual,
   writeWorldRegionSave,
 } from "@/lib/world2d/regions"
 import { createPhaserFadeAdapter } from "@/lib/world2d/regions/phaser-fade-adapter"
@@ -32,7 +37,9 @@ import type { CollisionGrid } from "@/lib/world2d/types"
 
 const mapsDir = join(process.cwd(), "public/game/maps")
 
-function loadSliceMap(regionId: "rivervale" | "whisperwood"): TiledMapJson {
+const REGION_IDS = ["rivervale", "whisperwood", "harbor_estuary", "saltcrypt"] as const
+
+function loadSliceMap(regionId: (typeof REGION_IDS)[number]): TiledMapJson {
   return JSON.parse(readFileSync(join(mapsDir, `${regionId}.tmj`), "utf8")) as TiledMapJson
 }
 
@@ -82,9 +89,14 @@ describe("world region registry", () => {
   it("connects the slice gates both ways and leaves the shipped host maps first", () => {
     expect(regionsAreConnected("rivervale", "whisperwood")).toBe(true)
     expect(regionsAreConnected("whisperwood", "rivervale")).toBe(true)
+    expect(regionsAreConnected("whisperwood", "harbor_estuary")).toBe(true)
+    expect(regionsAreConnected("harbor_estuary", "whisperwood")).toBe(true)
+    expect(regionsAreConnected("rivervale", "saltcrypt")).toBe(true)
+    expect(regionsAreConnected("saltcrypt", "rivervale")).toBe(true)
     expect(regionsAreConnected("whisperwood", "saltcrypt")).toBe(false)
     expect(regionMapUrl("rivervale")).toBe("/world/maps/rivervale.tmj")
     expect(regionMapUrl("whisperwood")).toBe("/game/maps/whisperwood.tmj")
+    expect(regionMapUrl("saltcrypt")).toBe("/game/maps/saltcrypt.tmj")
   })
 })
 
@@ -94,6 +106,33 @@ describe("world region map validation", () => {
     const whisperwood = loadSliceMap("whisperwood")
     expect(validateWorldRegionMap(rivervale)).toEqual([])
     expect(validateWorldRegionMap(whisperwood)).toEqual([])
+  })
+
+  it("accepts Harbor and Saltcrypt and resolves every connected destination spawn", () => {
+    const maps = new Map(REGION_IDS.map((regionId) => [regionId, loadSliceMap(regionId)]))
+    for (const regionId of REGION_IDS) {
+      expect(validateWorldRegionMap(maps.get(regionId)!), regionId).toEqual([])
+      const issues = validateWorldRegionMap(maps.get(regionId)!, { destinationMaps: maps }).filter(
+        (issue) =>
+          issue.code !== "transition_dest_missing" ||
+          REGION_IDS.some((id) => issue.message.includes(` ${id}`)),
+      )
+      expect(issues, regionId).toEqual([])
+    }
+  })
+
+  it("keeps tileset images and required layers on disk for every region map", () => {
+    for (const regionId of REGION_IDS) {
+      const map = loadSliceMap(regionId)
+      for (const layer of ["ground", "decor", "collision", "above", "objects"]) {
+        expect(map.layers.some((entry) => entry.name === layer), `${regionId} ${layer}`).toBe(true)
+      }
+      for (const tileset of map.tilesets) {
+        const image = String(tileset.image ?? "").replace(/^\//, "")
+        expect(image, `${regionId} tileset image`).toBeTruthy()
+        expect(existsSync(join(process.cwd(), "public", image)), `${regionId} ${image}`).toBe(true)
+      }
+    }
   })
 
   it("rejects a destination spawn that lands in a wall", () => {
@@ -128,6 +167,23 @@ describe("world region map validation", () => {
       }
       for (const door of loaded.doors) {
         if (door.targetMap !== "whisperwood" && door.targetMap !== "rivervale") continue
+        const tileX = door.standTileX ?? door.tileX
+        const tileY = door.standTileY ?? door.tileY
+        expect(reachable.has(`${tileX},${tileY}`), `${regionId} warp ${door.id}`).toBe(true)
+      }
+    }
+  })
+
+  it("keeps Harbor and Saltcrypt spawns and region warps reachable", () => {
+    for (const regionId of REGION_IDS) {
+      const loaded = parseWorldRegionMap(regionId, loadSliceMap(regionId))
+      const start = resolveRegionSpawn(loaded, { spawnKey: "default" })
+      const reachable = floodReachable(loaded.collision, start.tileX, start.tileY)
+      for (const spawn of loaded.spawns) {
+        expect(reachable.has(`${spawn.tileX},${spawn.tileY}`), `${regionId} spawn ${spawn.id}`).toBe(true)
+      }
+      for (const door of loaded.doors) {
+        if (!REGION_IDS.includes(door.targetMap as (typeof REGION_IDS)[number])) continue
         const tileX = door.standTileX ?? door.tileX
         const tileY = door.standTileY ?? door.tileY
         expect(reachable.has(`${tileX},${tileY}`), `${regionId} warp ${door.id}`).toBe(true)
@@ -186,6 +242,21 @@ describe("world region spawns and transitions", () => {
       "whisperwood",
     )
     expect(back?.targetSpawn).toBe("from:whisperwood")
+  })
+
+  it("plans the Whisperwood south shore onto Harbor and the Rivervale stair onto Saltcrypt", () => {
+    const whisperwood = parseWorldRegionMap("whisperwood", loadSliceMap("whisperwood"))
+    const harborDoor = whisperwood.doors.find((entry) => entry.targetMap === "harbor_estuary")
+    expect(planWorldRegionTransition(harborDoor!, "whisperwood")).toMatchObject({
+      targetRegionId: "harbor_estuary",
+      targetSpawn: "from:whisperwood",
+    })
+    const rivervale = parseWorldRegionMap("rivervale", loadSliceMap("rivervale"))
+    const saltDoor = rivervale.doors.find((entry) => entry.targetMap === "saltcrypt")
+    expect(planWorldRegionTransition(saltDoor!, "rivervale")).toMatchObject({
+      targetRegionId: "saltcrypt",
+      targetSpawn: "from:rivervale",
+    })
   })
 
   it("refuses locked doors and regions that are not connected", () => {
@@ -315,7 +386,7 @@ describe("world region engine boundary", () => {
       expect(source, file).not.toMatch(/from ["']phaser["']/)
     }
     const ambientDir = join(process.cwd(), "lib/world2d/ambient")
-    for (const file of ["clock.ts", "tint.ts", "living.ts"]) {
+    for (const file of ["clock.ts", "tint.ts", "living.ts", "weather.ts", "wildlife.ts"]) {
       const source = readFileSync(join(ambientDir, file), "utf8")
       expect(source, file).not.toMatch(/from ["']phaser["']/)
     }
@@ -335,5 +406,47 @@ describe("world region engine boundary", () => {
     await adapter.fadeOut(10)
     await adapter.fadeIn(10)
     expect(events).toEqual(["out", "in"])
+  })
+})
+
+describe("living world weather, wildlife, and events", () => {
+  it("returns the same weather for the same region, hour, and seed", () => {
+    const first = weatherFor("whisperwood", 6, 11, "dawn")
+    const second = weatherFor("whisperwood", 6, 11, "dawn")
+    expect(first).toEqual(second)
+    expect(worldRegionVisual("harbor_estuary")?.fogBias).toBeGreaterThan(worldRegionVisual("rivervale")!.fogBias)
+    const living = startLivingWorld({ regionId: "harbor_estuary" }, 4)
+    expect(living.weather().regionId).toBe("harbor_estuary")
+    living.destroy()
+  })
+
+  it("places wildlife only on walkable tiles and changes kinds after dusk", () => {
+    const walkable = [
+      { tileX: 4, tileY: 4 },
+      { tileX: 8, tileY: 6 },
+      { tileX: 12, tileY: 9 },
+      { tileX: 16, tileY: 11 },
+    ]
+    const day = wildlifeFor("rivervale", "afternoon", 5, walkable, 4)
+    const night = wildlifeFor("saltcrypt", "night", 5, walkable, 4)
+    expect(day.length).toBeGreaterThan(0)
+    for (const actor of day) {
+      expect(walkable.some((tile) => tile.tileX === actor.tileX && tile.tileY === actor.tileY)).toBe(true)
+    }
+    expect(night.every((actor) => actor.kind === "bat")).toBe(true)
+    expect(wildlifeFor("rivervale", "afternoon", 5, walkable, 4)).toEqual(day)
+  })
+
+  it("rolls the same encounter or weather shift for the same seed and hour", () => {
+    const first = rollWorldEvent({ regionId: "whisperwood", seed: 9, hour: 18, tileX: 40, tileY: 26 })
+    const second = rollWorldEvent({ regionId: "whisperwood", seed: 9, hour: 18, tileX: 40, tileY: 26 })
+    expect(first).toEqual(second)
+    const seen = new Set<string>()
+    for (let hour = 0; hour < 48; hour++) {
+      const roll = rollWorldEvent({ regionId: "harbor_estuary", seed: 3, hour, tileX: 20, tileY: 16 })
+      if (roll.event) seen.add(roll.event.kind)
+      if (roll.weatherShift) seen.add(roll.weatherShift)
+    }
+    expect(seen.size).toBeGreaterThan(0)
   })
 })

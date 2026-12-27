@@ -11,8 +11,8 @@ Authored maps live under `public/game/maps/`. The shipped slice maps in
 | --- | --- | --- |
 | `rivervale` | `/game/maps/rivervale.tmj` | Town. West gate opens onto Whisperwood. |
 | `whisperwood` | `/game/maps/whisperwood.tmj` | Forest east gate returns to Rivervale. |
-| `harbor_estuary` | `/game/maps/harbor_estuary.tmj` | Harbor Docks (post-slice). |
-| `saltcrypt` | `/game/maps/saltcrypt.tmj` | Ruin (post-slice). |
+| `harbor_estuary` | `/game/maps/harbor_estuary.tmj` | Harbor Docks. Coast boat to Whisperwood. |
+| `saltcrypt` | `/game/maps/saltcrypt.tmj` | Saltcrypt ruin. North stair from Rivervale. |
 
 Tiled JSON (`.tmj`), orthogonal, 96×54 tiles, `tilewidth`/`tileheight` 64.
 Runtime draws those 64px tiles at scale `0.5` on the 32px logical grid.
@@ -99,6 +99,16 @@ Lookup order: `scene.applyWorldTint`, `scene.world2d.applyWorldTint`,
 `scene.registry.get("applyWorldTint")`, `scene.game.registry.get("applyWorldTint")`.
 If the hook is absent, ambient falls back to camera/layer tint plus the existing
 dusk/night overlays.
+
+Weather, wildlife, and seeded events stay in engine-agnostic modules:
+
+- `weatherFor(regionId, hour, seed, timeOfDay)` and `publishWorldWeather`
+- `wildlifeFor(regionId, timeOfDay, seed, walkable, limit)`
+- `rollWorldEvent` / `dispatchWorldEvent` — encounters and merchants go through Codex hooks
+- `worldRegionVisual(regionId)` — tileset pack, mood, rain/fog bias
+
+Region maps share the Rivervale/Harbor painterly pack. Saltcrypt is a drowned
+stone hall in that same tileset, not a separate placeholder sheet.
 
 ## Codex hooks
 

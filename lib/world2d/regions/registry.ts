@@ -9,7 +9,7 @@ export const WORLD_REGIONS: Record<WorldRegionId, WorldRegionRecord> = {
     name: "Rivervale",
     mapUrl: `${WORLD_REGION_MAP_BASE}/rivervale.tmj`,
     defaultSpawn: "default",
-    connections: ["whisperwood", "harbor_estuary"],
+    connections: ["whisperwood", "harbor_estuary", "saltcrypt"],
     slice: true,
   },
   whisperwood: {
@@ -17,7 +17,7 @@ export const WORLD_REGIONS: Record<WorldRegionId, WorldRegionRecord> = {
     name: "Whisperwood",
     mapUrl: `${WORLD_REGION_MAP_BASE}/whisperwood.tmj`,
     defaultSpawn: "default",
-    connections: ["rivervale"],
+    connections: ["rivervale", "harbor_estuary"],
     slice: true,
   },
   harbor_estuary: {

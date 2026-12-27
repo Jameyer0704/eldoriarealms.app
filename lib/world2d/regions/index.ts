@@ -65,3 +65,11 @@ export {
   writeWorldRegionSave,
   requestWorldEncounter,
 } from "@/lib/world2d/regions/hooks"
+
+export { rollWorldEvent, dispatchWorldEvent, type WorldEventRoll } from "@/lib/world2d/regions/events"
+
+export {
+  WORLD_REGION_VISUALS,
+  worldRegionVisual,
+  type WorldRegionVisual,
+} from "@/lib/world2d/regions/visuals"
