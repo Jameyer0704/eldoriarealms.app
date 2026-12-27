@@ -74,7 +74,9 @@ import { createWorld2dDmHandlers } from "@/lib/world2d/interact/handoff"
 import { queueMarkerLoads } from "@/lib/world2d/interact"
 import { createNpcAnimations, queueNpcSpriteLoads } from "@/lib/world2d/npc"
 import { playWorld2dInteractSfx } from "@/lib/world2d/interact/sfx"
-import { buildNpcTalkContext, type NpcTalkContext } from "@/lib/world2d/npc/context"
+import { type NpcTalkContext } from "@/lib/world2d/npc/context"
+import { commitNpcTalk } from "@/lib/world2d/npc/talk"
+import { readWorldClock } from "@/lib/game/world-clock"
 import { canonicalNpcId } from "@/lib/world2d/hotspot-ids"
 import { DialoguePanel } from "@/components/world2d/dialogue-panel"
 import { InteractPrompt } from "@/components/world2d/interact-prompt"
@@ -545,7 +547,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
     try {
       const resolved = resolveWorld2dHotspot(hotspotId, hubScene, sceneMap)
       if (resolved?.verb === "talk") {
-        const talk = buildNpcTalkContext({
+        const talk = commitNpcTalk({
           npcId: canonicalNpcId(resolved.hotspotId),
           mapId: region.regionId,
           locationId: resolved.scene.locationId,
@@ -713,6 +715,8 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         fading = false
         camScroll = { scrollX: 0, scrollY: 0 }
         npcHandle: { update: (dt: number, player: { x: number; y: number }) => void } | null = null
+        worldClock = readWorldClock(undefined)
+        storyMemory: unknown = null
         interactHandle: {
           update: (player: { x: number; y: number }) => void
           trigger: () => void
@@ -926,6 +930,12 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           createSpritesV1Animations(this.anims)
           createNpcAnimations(this.anims)
           this.reconcileFallbackNpcs()
+          this.storyMemory = deps.getStoryMemory()
+          this.worldClock = readWorldClock(
+            this.storyMemory && typeof this.storyMemory === "object"
+              ? (this.storyMemory as Record<string, unknown>)
+              : undefined,
+          )
           if (deps.optional.spawnNpcs) {
             this.npcHandle = deps.optional.spawnNpcs(this, deps.mapJson, deps.mapContract.objects.raw)
           }
@@ -954,7 +964,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           const pinKind = actor.snapshot.pinKind
           if (!pinKind) return
           actor.pin = this.add
-            .image(actor.snapshot.x, actor.snapshot.y - 28, WORLD_UI_ATLAS_KEY, questMarkerFrame(pinKind))
+            .image(actor.snapshot.x, actor.snapshot.y - 52, WORLD_UI_ATLAS_KEY, questMarkerFrame(pinKind))
             .setScale(0.5)
             .setOrigin(0.5, 1)
             .setDepth(actor.sprite.y + 1)
@@ -1375,6 +1385,12 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           this.tickWaterAnimation(delta)
 
           for (const { sprite } of this.npcFeet) sprite.setDepth(sprite.y)
+          this.storyMemory = deps.getStoryMemory()
+          this.worldClock = readWorldClock(
+            this.storyMemory && typeof this.storyMemory === "object"
+              ? (this.storyMemory as Record<string, unknown>)
+              : undefined,
+          )
           this.npcHandle?.update(delta, this.playerHandle.sprite)
           this.interactHandle?.update(this.playerHandle.sprite)
           const prompt = this.interactHandle?.prompt?.()

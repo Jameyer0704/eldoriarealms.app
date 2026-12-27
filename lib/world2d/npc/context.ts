@@ -27,6 +27,19 @@ export type NpcTalkContext = {
   hotspotId?: string
   /** Alias of npc_id for hosts that read camelCase. */
   npcId?: string
+  persona?: string
+  memoryLines?: string[]
+  relationship?: {
+    affinity: number
+    approval: number
+    trust: number
+    tension: number
+    stage?: string
+  }
+  bark?: string
+  age?: number | null
+  romanceable?: boolean
+  mature?: boolean
 }
 
 type LocationRow = {
@@ -127,6 +140,30 @@ export function buildNpcTalkContext(input: {
     library?.sensory,
     loc?.lore ?? loc?.description,
   ].filter((part): part is string => Boolean(part && part.trim()))
+  const memoryRoot =
+    input.memory && typeof input.memory === "object" ? (input.memory as Record<string, unknown>) : null
+  const memoryRows = [
+    ...(Array.isArray(memoryRoot?.npcs) ? memoryRoot.npcs : []),
+    ...(Array.isArray(memoryRoot?.companions) ? memoryRoot.companions : []),
+  ]
+  const memoryNpc = memoryRows.find((row) => {
+    if (!row || typeof row !== "object") return false
+    const id = String((row as { id?: string }).id ?? "")
+    return id === contentId || id === npcId || resolveNpcContentId(id) === contentId
+  }) as
+    | {
+        affection?: number
+        trust?: number
+        tension?: number
+        stage?: string
+        memory?: Array<{ text?: string }>
+      }
+    | undefined
+  const affinity = typeof memoryNpc?.affection === "number" ? memoryNpc.affection : 0
+  const memoryLines = (memoryNpc?.memory ?? [])
+    .map((entry) => entry.text)
+    .filter((text): text is string => typeof text === "string" && text.trim().length > 0)
+    .slice(-3)
   return {
     npc_id: npcId,
     name,
@@ -137,6 +174,18 @@ export function buildNpcTalkContext(input: {
     locationName: loc?.name ?? input.locationId,
     activeQuest: activeQuestForNpc(input.memory, npcId),
     npcId,
+    persona: cast?.voice ?? role,
+    memoryLines,
+    relationship: {
+      affinity,
+      approval: affinity,
+      trust: typeof memoryNpc?.trust === "number" ? memoryNpc.trust : 0,
+      tension: typeof memoryNpc?.tension === "number" ? memoryNpc.tension : 0,
+      stage: memoryNpc?.stage,
+    },
+    age: typeof cast?.age === "number" ? cast.age : null,
+    romanceable: Boolean(cast?.romanceable),
+    mature: false,
     ...(input.hotspotId ? { hotspotId: canonicalHotspotId(input.hotspotId) } : {}),
   }
 }

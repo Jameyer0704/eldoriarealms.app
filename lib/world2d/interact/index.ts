@@ -1,7 +1,8 @@
 import type Phaser from "phaser"
 import { ART_SPRITE_SCALE, MIN_UI_TAP_TARGET_CSS_PX } from "@/lib/world2d/constants"
 import { questMarkerKindForNpc } from "@/lib/world2d/quest-markers"
-import { buildNpcTalkContext, type NpcTalkContext } from "@/lib/world2d/npc/context"
+import { type NpcTalkContext } from "@/lib/world2d/npc/context"
+import { commitNpcTalk } from "@/lib/world2d/npc/talk"
 import { nearestInRange } from "@/lib/world2d/npc/proximity"
 import { canonicalNpcId, npcIdsEquivalent } from "@/lib/world2d/hotspot-ids"
 import { isChestOpened, takenLootFromMemory } from "@/lib/world2d/interact/chests"
@@ -36,6 +37,13 @@ export const INTERACT_RANGE_PX = 48
 export const SLICE_MARKERS_ATLAS_KEY = "slice-markers"
 export const SLICE_MARKERS_ATLAS_PNG = "/world/markers/slice-markers-atlas.png"
 export const SLICE_MARKERS_ATLAS_JSON = "/world/markers/slice-markers-atlas.json"
+/** NPC feet sit at the sprite origin; lift bubbles above the 48px display height. */
+export const NPC_MARKER_LIFT_PX = 52
+export const PROP_MARKER_LIFT_PX = 20
+
+function markerLiftPx(kind: Interactable["kind"]): number {
+  return kind === "npc" || kind === "quest_giver" ? NPC_MARKER_LIFT_PX : PROP_MARKER_LIFT_PX
+}
 
 export type ChestLoot = {
   loot_id: string
@@ -190,7 +198,7 @@ export function createInteractions(
             : null
       const frame = markerFrameFor(item, { night, questKind })
       try {
-        const img = scene.add.image(item.x, item.y - 20, key, frame)
+        const img = scene.add.image(item.x, item.y - markerLiftPx(item.kind), key, frame)
         img.setScale?.(ART_SPRITE_SCALE)
         img.setOrigin?.(0.5, 1)
         img.setDepth?.(item.y + 2)
@@ -230,7 +238,7 @@ export function createInteractions(
 
   const fire = async (item: Interactable) => {
     if (item.kind === "npc" || item.kind === "quest_giver") {
-      const ctx = buildNpcTalkContext({
+      const ctx = commitNpcTalk({
         npcId: canonicalNpcId(item.npcId ?? item.id),
         mapId: handlers.mapId ?? "",
         locationId: item.area || handlers.locationId || "",
@@ -327,7 +335,7 @@ export function createInteractions(
       item.x = actor.x
       item.y = actor.y
       const marker = markers.get(item.id)
-      marker?.setPosition?.(item.x, item.y - 20)
+      marker?.setPosition?.(item.x, item.y - markerLiftPx(item.kind))
     }
   }
 
@@ -347,7 +355,11 @@ export function createInteractions(
         const standY = item.standTileY ?? item.tileY
         return standX === tile.col && standY === tile.row
       })
-      const hit = standing ? { actor: standing, distancePx: 0 } : nearestInRange(live, player, INTERACT_RANGE_PX)
+      const people = live.filter((item) => item.kind === "npc" || item.kind === "quest_giver")
+      const person = nearestInRange(people, player, INTERACT_RANGE_PX)
+      const hit = standing
+        ? { actor: standing, distancePx: 0 }
+        : person ?? nearestInRange(live, player, INTERACT_RANGE_PX)
       current = hit?.actor ?? null
       if (!current) {
         promptState = { ...promptState, visible: false, kind: null, markerFrame: null }

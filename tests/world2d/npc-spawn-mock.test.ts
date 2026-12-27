@@ -123,6 +123,12 @@ describe("spawnNpcs and createInteractions contract", () => {
     expect(npcs.actors[0]?.y).toBe(928)
 
     const talked: string[] = []
+    const markerYs: number[] = []
+    const image = scene.add.image
+    scene.add.image = (x: number, y: number) => {
+      markerYs.push(y)
+      return image(x, y)
+    }
     const interactions = createInteractions(scene as never, objects, {
       onTalk: (ctx) => {
         talked.push(ctx.npc_id)
@@ -137,6 +143,7 @@ describe("spawnNpcs and createInteractions contract", () => {
       mobile: false,
     })
     interactions.update({ x: 1696, y: 928 })
+    expect(markerYs[0]).toBe(928 - 52)
     expect(interactions.prompt().visible).toBe(true)
     expect(interactions.prompt().verb).toBe("Talk")
     expect(interactions.nearest()?.npcId).toBe("ysra-venn")
@@ -145,6 +152,38 @@ describe("spawnNpcs and createInteractions contract", () => {
     expect(talked).toEqual(["ysra-venn"])
     interactions.update({ x: 1152, y: 992 })
     expect(interactions.prompt().visible).toBe(false)
+  })
+
+  it("prefers talking to a nearby NPC over a closer inspect hotspot", async () => {
+    const scene = mockScene()
+    const talked: string[] = []
+    const inspected: string[] = []
+    const interactions = createInteractions(
+      scene as never,
+      [
+        { type: "npc", x: 40, y: 40, properties: [{ name: "npc_id", value: "tomas-briar" }] },
+        { type: "hotspot", x: 52, y: 40, properties: [{ name: "label", value: "Toll Slate" }] },
+      ],
+      {
+        onTalk: (ctx) => {
+          talked.push(ctx.npc_id)
+        },
+        onDoor: () => undefined,
+        onTravel: () => undefined,
+        onSign: () => undefined,
+        onChest: () => undefined,
+        onHotspot: (id) => {
+          inspected.push(id)
+        },
+        mobile: false,
+      },
+    )
+    interactions.update({ x: 50, y: 40 })
+    expect(interactions.prompt().verb).toBe("Talk")
+    expect(interactions.nearest()?.npcId).toBe("tomas-briar")
+    await interactions.trigger()
+    expect(talked).toEqual(["tomas-briar"])
+    expect(inspected).toEqual([])
   })
 
   it("hides a once-chest after it is opened", async () => {
