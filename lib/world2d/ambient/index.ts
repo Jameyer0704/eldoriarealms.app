@@ -37,6 +37,7 @@ import {
   type OverlayWeights,
 } from "@/lib/world2d/ambient/overlays"
 import { getAudioHandle } from "@/lib/world2d/audio/registry"
+import { startLivingWorld, type LivingWorldHandle } from "@/lib/world2d/ambient/living"
 
 export type AmbientHandle = {
   update(dt: number, player: unknown): void
@@ -147,6 +148,7 @@ class AmbientRuntime implements AmbientHandle {
   private fogOverlay: OverlaySprite | null = null
   private overlaysRequested = false
   private reducedMotion = false
+  private living: LivingWorldHandle | null = null
   private readonly onVisibility = () => {
     this.hidden = typeof document !== "undefined" ? document.hidden : false
   }
@@ -179,6 +181,7 @@ class AmbientRuntime implements AmbientHandle {
     }
     this.scene.events?.once?.("shutdown", () => this.destroy())
     this.scene.events?.once?.("destroy", () => this.destroy())
+    this.living = startLivingWorld(this.scene)
   }
 
   update(dt: number, player: unknown): void {
@@ -192,6 +195,7 @@ class AmbientRuntime implements AmbientHandle {
     this.updateTiles(dtMs)
     this.updateLights()
     this.updateParticles(dtMs)
+    this.living?.update(dtMs)
     this.updateOverlays(dtMs)
 
     if (point) {
@@ -213,6 +217,8 @@ class AmbientRuntime implements AmbientHandle {
     this.duskOverlay = null
     this.nightOverlay = null
     this.fogOverlay = null
+    this.living?.destroy()
+    this.living = null
   }
 
   private requestOverlayLoads(): void {

@@ -1,4 +1,5 @@
 import manifest from "@/public/world/manifest.json"
+import { worldRegionMapUrl } from "@/lib/world2d/regions/registry"
 
 export type WorldTilesetManifest = {
   pack: string
@@ -56,5 +57,7 @@ export const WORLD2D_OVERLAY_LAYERS = [
 ] as const
 
 export function regionMapUrl(regionId: string): string | undefined {
-  return m.maps[regionId]
+  // Shipped slice maps stay first so the current host keeps loading Rivervale/Harbor.
+  // New regions (Whisperwood, and later Harbor/Saltcrypt copies) resolve from the WORLD registry.
+  return m.maps[regionId] ?? worldRegionMapUrl(regionId)
 }
