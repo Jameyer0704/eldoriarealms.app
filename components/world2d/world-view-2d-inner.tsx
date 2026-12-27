@@ -1055,7 +1055,14 @@ export default function WorldView2DInner(props: WorldView2DProps) {
             if (!layer) continue
             layer.setScale(deps.mapContract.layerScale)
             if (layerInfo.band === "ground") layer.setDepth(0)
-            else if (layerInfo.band === "decor") layer.setDepth(1)
+            else if (layerInfo.band === "decor") {
+              // The dusk rectangle is depth 2.5, but with desktop zoom it only
+              // covers the lower-right of the view. Decor (Harbor building
+              // fronts) sits at depth 1, so the uncovered part stayed unwashed.
+              // Draw decor above that rectangle and wash the layer itself.
+              layer.setDepth(3)
+              applyMoodWash(layer)
+            }
             else if (layerInfo.band === "above") {
               layer.setDepth(ABOVE_DEPTH)
               applyMoodWash(layer)
