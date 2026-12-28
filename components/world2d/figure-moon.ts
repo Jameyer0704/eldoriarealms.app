@@ -232,5 +232,5 @@ export function applyFigureMoon(target: { setPipeline?: (name: string) => unknow
   target?.setPipeline?.(WORLD2D_FIGURE_MOON_PIPELINE)
 }
 export const GROUND_FLOOR_LIFT = 0.5
-export const GROUND_EDGE_VIGNETTE = 0.0
-export const GROUND_FLOOR_GAIN = 1.35
+export const GROUND_EDGE_VIGNETTE = 0.6
+export const GROUND_FLOOR_GAIN = 1.2
