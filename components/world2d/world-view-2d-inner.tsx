@@ -6,8 +6,9 @@ import { conditionsForLocation, filterHotspotsForView } from "@/lib/game/explore
 import { parseExploreState } from "@/lib/game/explore/parse-state"
 import { logger } from "@/lib/logger"
 import { cn } from "@/lib/utils"
+import { ensureGroundFloorPipeline, WORLD2D_GROUND_FLOOR_PIPELINE } from "@/components/world2d/ground-floor"
 import { applyMoodWash, ensureMoodWashPipeline, syncMoodWash, WORLD2D_MOOD_WASH_PIPELINE } from "@/components/world2d/mood-wash"
-import { POOL_ALPHA, applyFigureMoon, ensureFigureMoonPipeline, syncFigureMoon, WORLD2D_FIGURE_MOON_PIPELINE } from "@/components/world2d/figure-moon"
+import { GROUND_EDGE_VIGNETTE, GROUND_FLOOR_GAIN, GROUND_FLOOR_LIFT, POOL_ALPHA, applyFigureMoon, ensureFigureMoonPipeline, syncFigureMoon, WORLD2D_FIGURE_MOON_PIPELINE } from "@/components/world2d/figure-moon"
 import {
   cameraZoomForViewport,
   cameraZoomWithUserMultiplier,
@@ -1024,9 +1025,118 @@ export default function WorldView2DInner(props: WorldView2DProps) {
             shadow.setPosition(sprite.x, sprite.y - 1)
             shadow.setDisplaySize(fw * 1.1, fw * 0.4)
             shadow.setDepth(sprite.depth - 0.5)
-            shadow.setAlpha(0.6 * Math.min(1, moonAlpha))
+            shadow.setAlpha(0)
           }
         }
+
+        groundVignettes?: Array<{ img: Phaser.GameObjects.Image; src: { alpha?: number } }>
+        groundFloorCamera?: Phaser.Cameras.Scene2D.Camera
+        sceneRestoreCamera?: Phaser.Cameras.Scene2D.Camera
+
+        /**
+         * Ground floor at dusk/night. The vignettes darken the walkable ground so
+         * much that dark figures cannot reach 3:1. While a vignette shows, the
+         * ground layers are redrawn above the vignette, brightened toward the
+         * moonlit floor, and everything that is not ground (decor, roofs, props,
+         * figures, shadows) is redrawn above that, so only the ground changes.
+         * The vignette copies drawn last keep the screen edges dark.
+         */
+        syncGroundFloor(moonAlpha: number) {
+          if (moonAlpha <= 0) {
+            this.groundFloorCamera?.setVisible(false)
+            this.sceneRestoreCamera?.setVisible(false)
+            for (const layer of this.paintedLayers.values()) {
+              const lp = layer as unknown as { resetPipeline?: () => unknown; pipeline?: { name?: string } }
+              if (lp.pipeline?.name === WORLD2D_GROUND_FLOOR_PIPELINE) lp.resetPipeline?.()
+            }
+            for (const gv of this.groundVignettes ?? []) gv.img.setVisible(false)
+            return
+          }
+          const main = this.cameras.main
+          if (!this.groundFloorCamera) {
+            this.groundFloorCamera = this.cameras.add(0, 0, this.scale.width, this.scale.height, false, "world2d-ground-floor")
+            this.sceneRestoreCamera = this.cameras.add(0, 0, this.scale.width, this.scale.height, false, "world2d-scene-restore")
+          }
+          const ground = new Set<unknown>(
+            [...this.paintedLayers.values()].filter((layer) => Math.round(layer.depth) === 0),
+          )
+          const vignettes = new Set<unknown>()
+          let night = 0
+          let dusk = 0
+          for (const child of this.children.list as unknown as Array<{ texture?: { key?: string }; alpha?: number; depth?: number }>) {
+            const k = child.texture?.key
+            if (k === "world2d-overlay-dusk" || k === "world2d-overlay-night") vignettes.add(child)
+            if (k === "world2d-overlay-night") night = Math.max(night, child.alpha ?? 0)
+            if (k === "world2d-overlay-dusk") dusk = Math.max(dusk, child.alpha ?? 0)
+          }
+          const gcam = this.groundFloorCamera
+          const rcam = this.sceneRestoreCamera!
+          for (const cam of [gcam, rcam]) {
+            cam.setVisible(true)
+            cam.setViewport(main.x, main.y, main.width, main.height)
+            cam.setZoom(main.zoom)
+            cam.setScroll(main.scrollX, main.scrollY)
+            cam.transparent = true
+          }
+          const lift = GROUND_FLOOR_LIFT * Math.min(1, moonAlpha)
+          const tintV = Math.round(255 * (1 - lift * 0.0))
+          void tintV
+          const gp = ensureGroundFloorPipeline(Phaser, this.game)
+          if (gp) {
+            gp.gain = GROUND_FLOOR_GAIN
+            gp.warm = night >= dusk ? [0.96, 0.99, 1.06] : [1.05, 1.0, 0.94]
+          }
+          for (const layer of ground) {
+            const lp = layer as unknown as { setPipeline?: (n: string) => unknown; pipeline?: { name?: string } }
+            if (gp && lp.pipeline?.name !== WORLD2D_GROUND_FLOOR_PIPELINE) lp.setPipeline?.(WORLD2D_GROUND_FLOOR_PIPELINE)
+            const l = layer as unknown as { setTint?: (t: number) => unknown }
+            const v = Math.round(255 - 0)
+            void v
+            l.setTint?.(0xffffff)
+          }
+          // Vignette copies at depth 1.5: above the ground (0) and below decor (3)
+          // and every y-sorted object, so in the restore camera they darken only
+          // the redrawn ground, keeping the screen-edge falloff.
+          if (!this.groundVignettes && vignettes.size) {
+            this.groundVignettes = []
+            for (const v of vignettes) {
+              const src = v as { texture?: { key?: string } }
+              const key = src.texture?.key
+              if (!key) continue
+              const img = this.add.image(0, 0, key)
+              img.setOrigin(0, 0)
+              img.setScrollFactor(0)
+              img.setDisplaySize(this.scale.width, this.scale.height)
+              img.setBlendMode(Phaser.BlendModes.MULTIPLY)
+              img.setDepth(1.5)
+              this.groundVignettes.push({ img, src: v as { alpha?: number } })
+            }
+          }
+          for (const gv of this.groundVignettes ?? []) {
+            gv.img.setAlpha((gv.src.alpha ?? 0) * GROUND_EDGE_VIGNETTE)
+            gv.img.setVisible((gv.src.alpha ?? 0) > 0)
+          }
+          const copies = new Set<unknown>((this.groundVignettes ?? []).map((g) => g.img))
+          main.ignore([...copies] as Phaser.GameObjects.GameObject[])
+          for (const child of this.children.list) {
+            if (copies.has(child)) {
+              gcam.ignore(child)
+              continue
+            }
+            if (ground.has(child)) rcam.ignore(child)
+            else gcam.ignore(child)
+            if (vignettes.has(child)) { gcam.ignore(child); rcam.ignore(child) }
+            const rc = child as unknown as { type?: string; depth?: number; scrollFactorX?: number }
+            if (rc.type === "Rectangle" && rc.scrollFactorX === 0 && Math.abs((rc.depth ?? 0) - 2.5) < 0.01) rcam.ignore(child)
+          }
+          // Brighten the redrawn ground by an additive copy of itself.
+          gcam.setAlpha(1)
+          this.groundFloorLift = lift
+          this.nightGround = night >= dusk
+        }
+
+        groundFloorLift = 0
+        nightGround = false
 
         figureCamera?: Phaser.Cameras.Scene2D.Camera
 
@@ -1924,8 +2034,8 @@ export default function WorldView2DInner(props: WorldView2DProps) {
             }
           }
           const moonAlpha = syncFigureMoon(this.game, this.children.list as Array<{ texture?: { key?: string }; alpha?: number; visible?: boolean }>)
-          this.syncLightPools(moonAlpha)
           this.syncContactShadows(moonAlpha)
+          this.syncGroundFloor(moonAlpha)
           this.syncFigureCamera(moonAlpha)
           const moonFigures: Array<{ setPipeline?: (name: string) => unknown; pipeline?: { name?: string } } | undefined> = [
             this.playerHandle?.sprite as { setPipeline?: (name: string) => unknown; pipeline?: { name?: string } } | undefined,

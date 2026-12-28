@@ -24,7 +24,7 @@ const DUSK_LIFT = 1
 const NIGHT_LIFT = 1
 
 /** Fraction of the remaining value added at full strength. */
-const LIFT = 0.15
+const LIFT = 0.0
 const SAT_KEEP = 1.0
 /** Fraction of the hue moved toward cool blue. */
 const COOL_SHIFT = 0.0
@@ -34,7 +34,7 @@ const RIM = 0.5
 /** Rim width in source pixels (2-3). */
 const RIM_PX = 2
 /** Interior lift for Kael, so his coat colour reads inside the rim. */
-const KAEL_LIFT = 0.15
+const KAEL_LIFT = 0.0
 /** Kael saturation boost so the coat colour reads at that lift. */
 const KAEL_SAT = 1.0
 export const POOL_ALPHA = 0.55
@@ -231,3 +231,6 @@ export function syncFigureMoon(game: Phaser.Game, children: OverlayLike[] | unde
 export function applyFigureMoon(target: { setPipeline?: (name: string) => unknown } | null | undefined): void {
   target?.setPipeline?.(WORLD2D_FIGURE_MOON_PIPELINE)
 }
+export const GROUND_FLOOR_LIFT = 0.5
+export const GROUND_EDGE_VIGNETTE = 0.0
+export const GROUND_FLOOR_GAIN = 1.35
