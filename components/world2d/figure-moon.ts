@@ -24,20 +24,13 @@ const DUSK_LIFT = 1
 const NIGHT_LIFT = 1
 
 /** Fraction of the remaining value added at full strength. */
-const LIFT = 0.0
-const SAT_KEEP = 1.0
+const LIFT = 1.0
+const SAT_KEEP = 0.85
 /** Fraction of the hue moved toward cool blue. */
-const COOL_SHIFT = 0.0
+const COOL_SHIFT = 0.06
 const COOL_HUE = 0.61
 /** Soft rim on the moon side (upper left), on the figure's own edge pixels. */
-const RIM = 0.5
-/** Rim width in source pixels (2-3). */
-const RIM_PX = 2
-/** Interior lift for Kael, so his coat colour reads inside the rim. */
-const KAEL_LIFT = 0.0
-/** Kael saturation boost so the coat colour reads at that lift. */
-const KAEL_SAT = 1.0
-export const POOL_ALPHA = 0.55
+const RIM = 0.8
 const RIM_COLOR = { r: 0.8, g: 0.88, b: 1.0 }
 
 const FRAG = [
@@ -50,10 +43,6 @@ const FRAG = [
   "uniform sampler2D uMainSampler[%count%];",
   "uniform float uMoonAlpha;",
   "uniform vec3 uMoonColor;",
-  "uniform float uLift;",
-  "uniform float uSat;",
-  "uniform vec2 uTexel;",
-  "uniform float uFlipX;",
   "varying vec2 outTexCoord;",
   "varying float outTexId;",
   "varying float outTintEffect;",
@@ -97,28 +86,19 @@ const FRAG = [
   "    {",
   "        vec3 straight = color.rgb / color.a;",
   "        vec3 hsv = rgb2hsv(straight);",
-  "        float lift = strength * uLift;",
+  "        float lift = strength * " + LIFT.toFixed(3) + ";",
   "        hsv.z = hsv.z + (1.0 - hsv.z) * lift;",
-  "        hsv.y = clamp(hsv.y * mix(1.0, " + SAT_KEEP.toFixed(3) + ", strength) * mix(1.0, uSat, strength), 0.0, 1.0);",
+  "        hsv.y = hsv.y * mix(1.0, " + SAT_KEEP.toFixed(3) + ", strength);",
   "        float dh = " + COOL_HUE.toFixed(3) + " - hsv.x;",
   "        dh = dh - floor(dh + 0.5);",
   "        hsv.x = fract(hsv.x + dh * " + COOL_SHIFT.toFixed(3) + " * strength);",
   "        vec3 lifted = hsv2rgb(hsv);",
-  "        vec2 px = uTexel;",
-  "        float dir = uFlipX > 0.5 ? 1.0 : -1.0;",
-  "        float edge = 0.0;",
-  "        for (int k = 1; k <= 3; k++)",
-  "        {",
-  "            if (float(k) > " + RIM_PX.toFixed(1) + ") break;",
-  "            float fk = float(k);",
-  "            float l = texture2D(uMainSampler[0], outTexCoord + vec2(dir * px.x * fk, 0.0)).a;",
-  "            float u = texture2D(uMainSampler[0], outTexCoord + vec2(0.0, -px.y * fk)).a;",
-  "            float g = texture2D(uMainSampler[0], outTexCoord + vec2(dir * px.x * fk, -px.y * fk)).a;",
-  "            float e = max(max(1.0 - l, 1.0 - u), 1.0 - g);",
-  "            float w = 1.0 - (fk - 1.0) * 0.3;",
-  "            edge = max(edge, smoothstep(0.35, 0.9, e) * w);",
-  "        }",
-  "        edge = edge * step(0.5, texture.a);",
+  "        vec2 px = vec2(1.0 / 512.0, 1.0 / 384.0);",
+  "        float left = texture2D(uMainSampler[0], outTexCoord + vec2(-px.x, 0.0)).a;",
+  "        float up = texture2D(uMainSampler[0], outTexCoord + vec2(0.0, -px.y)).a;",
+  "        float diag = texture2D(uMainSampler[0], outTexCoord + vec2(-px.x, -px.y)).a;",
+  "        float edge = max(max(1.0 - left, 1.0 - up), 1.0 - diag);",
+  "        edge = smoothstep(0.35, 0.9, edge) * step(0.5, texture.a);",
   "        lifted = mix(lifted, uMoonColor, edge * " + RIM.toFixed(3) + " * strength);",
   "        color.rgb = lifted * color.a;",
   "    }",
@@ -128,11 +108,6 @@ const FRAG = [
 
 type MoonPipeline = Phaser.Renderer.WebGL.Pipelines.MultiPipeline & {
   moonAlpha: number
-}
-
-type FigureLike = {
-  texture?: { key?: string; source?: Array<{ width?: number; height?: number }> }
-  flipX?: boolean
 }
 
 type PipelineManagerLike = {
@@ -163,25 +138,10 @@ export function ensureFigureMoonPipeline(
   const Base = PhaserNS.Renderer.WebGL.Pipelines.MultiPipeline
   class FigureMoonPipeline extends Base {
     moonAlpha = 0
-    onBind(gameObject?: Phaser.GameObjects.GameObject) {
+    onBind() {
       super.onBind()
-      const fig = gameObject as unknown as FigureLike | undefined
-      const key = fig?.texture?.key ?? ""
-      const isKael = /kael/i.test(key)
-      const lift = isKael ? KAEL_LIFT : LIFT
-      const sat = isKael ? KAEL_SAT : 1
-      const src = fig?.texture?.source?.[0]
-      const tw = src?.width && src.width > 0 ? src.width : 512
-      const th = src?.height && src.height > 0 ? src.height : 384
-      const flip = fig?.flipX ? 1 : 0
-      // Uniforms apply to the whole pending batch, so flush before changing them.
-      if (this.vertexCount > 0) this.flush()
       this.set1f("uMoonAlpha", this.moonAlpha)
       this.set3f("uMoonColor", RIM_COLOR.r, RIM_COLOR.g, RIM_COLOR.b)
-      this.set1f("uLift", lift)
-      this.set1f("uSat", sat)
-      this.set2f("uTexel", 1 / tw, 1 / th)
-      this.set1f("uFlipX", flip)
     }
   }
   const pipeline = new FigureMoonPipeline({ game, fragShader: FRAG }) as MoonPipeline
@@ -231,6 +191,3 @@ export function syncFigureMoon(game: Phaser.Game, children: OverlayLike[] | unde
 export function applyFigureMoon(target: { setPipeline?: (name: string) => unknown } | null | undefined): void {
   target?.setPipeline?.(WORLD2D_FIGURE_MOON_PIPELINE)
 }
-export const GROUND_FLOOR_LIFT = 0.5
-export const GROUND_EDGE_VIGNETTE = 0.6
-export const GROUND_FLOOR_GAIN = 1.2
