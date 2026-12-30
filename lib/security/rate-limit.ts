@@ -13,8 +13,7 @@ export interface RateLimitResult {
 /**
  * Postgres-backed fixed-window rate limiter (table: rate_limits, migration 012).
  * One atomic upsert per check; windows are aligned to windowSeconds boundaries.
- * Fails OPEN on database errors — the monthly quota is the hard backstop, and a
- * metering outage must not brick gameplay.
+ * Fails closed on database errors so a metering outage cannot skip the limit.
  */
 export async function checkRateLimit(
   key: string,
@@ -44,7 +43,7 @@ export async function checkRateLimit(
     return { allowed: used <= limit, used, limit }
   } catch (err) {
     logger.error("rate_limit_check_failed", { key, err: String(err) })
-    return { allowed: true, used: 0, limit }
+    return { allowed: false, used: limit, limit }
   }
 }
 

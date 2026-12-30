@@ -2,6 +2,7 @@
 
 import { getUserId, isGuest } from "@/lib/auth"
 import { checkAiQuota, type QuotaStatus } from "@/lib/billing/quota"
+import { GUEST_TURN_CAP, GUEST_TURN_LIMIT } from "@/lib/billing/guest-turns"
 import { billableUserId, isAnonymousEmail } from "@/lib/billing/party-quota"
 import { db } from "@/lib/db/index"
 import { gameSessions, players, user } from "@/lib/db/schema"
@@ -38,11 +39,40 @@ function toQuotaView(quota: QuotaStatus): QuotaView {
   }
 }
 
+function isGuestTurnLimit(err: unknown): boolean {
+  return err instanceof Error && err.message === GUEST_TURN_LIMIT
+}
+
+/** Exhausted guest meter so a quota read can show the signup sheet instead of a 500. */
+function exhaustedGuestQuotaView(): QuotaView {
+  return {
+    tier: "free",
+    used: GUEST_TURN_CAP,
+    limit: GUEST_TURN_CAP,
+    credits: 0,
+    window: "day",
+    pct: 100,
+    nearLimit: true,
+  }
+}
+
+async function readQuotaView(
+  userId: string,
+  failOpen: boolean,
+): Promise<QuotaView> {
+  try {
+    const quota = await checkAiQuota(userId, { failOpen })
+    return toQuotaView(quota)
+  } catch (err) {
+    if (isGuestTurnLimit(err)) return exhaustedGuestQuotaView()
+    throw err
+  }
+}
+
 /** Current AI-turn quota for the signed-in user (or guest), for the HUD meter. */
 export async function getMyQuota(): Promise<QuotaView> {
   const userId = await getUserId()
-  const quota = await checkAiQuota(userId, { failOpen: await isGuest() })
-  return toQuotaView(quota)
+  return readQuotaView(userId, await isGuest())
 }
 
 export async function getPartyTurnQuota(
@@ -64,9 +94,9 @@ export async function getPartyTurnQuota(
     seatedPlayers: seatRows.length,
   })
   const [billedUser] = await db.select({ email: user.email }).from(user).where(eq(user.id, billedUserId))
-  const quota = await checkAiQuota(billedUserId, { failOpen: isAnonymousEmail(billedUser?.email) })
+  const quota = await readQuotaView(billedUserId, isAnonymousEmail(billedUser?.email))
   return {
-    ...toQuotaView(quota),
+    ...quota,
     payer: billedUserId === userId ? "you" : "host",
   }
 }
