@@ -5,6 +5,7 @@ import { useId } from "react"
 import styles from "@/components/explore/inventory/explore-inventory.module.css"
 import { catalogItemById } from "@/lib/game/items/catalog"
 import type { InventoryStackRow } from "@/lib/game/items/types"
+import { formatGoldLabel } from "@/lib/game/gold-label"
 
 export type ExploreInventoryBarProps = {
   open: boolean
@@ -20,7 +21,7 @@ export function ExploreInventoryBar({ goldGp, stacks, open, onToggle }: ExploreI
   return (
     <>
       <div className={styles.bar}>
-        <span className={styles.gold}>{goldGp} gold</span>
+        <span className={styles.gold}>{formatGoldLabel(goldGp)}</span>
         <button
           type="button"
           className={styles.satchelButton}

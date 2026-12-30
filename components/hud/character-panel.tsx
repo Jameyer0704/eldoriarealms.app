@@ -25,6 +25,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { Info } from "lucide-react"
 import { HeroPortrait } from "@/components/game/hero-portrait"
 import { DndTerm } from "@/components/dnd-term"
+import { GOLD_UNIT_TIP, formatGoldLabel } from "@/lib/game/gold-label"
 import { formatAppearanceSummary, lineageToCharacterRace } from "@/lib/game/appearance"
 import type { CharacterMeta } from "@/lib/game/character-meta"
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer"
@@ -553,8 +554,24 @@ export function CharacterPanel({
 
         {/* ── Gold ── */}
         <div className="p-2 rounded bg-muted/30">
-          <p className="text-[10px] text-muted-foreground">Gold</p>
-          <p className="text-sm font-semibold">{player.gold} gp</p>
+          <div className="flex items-center gap-1">
+            <p className="text-[10px] text-muted-foreground">Gold</p>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  className="min-h-11 min-w-11 inline-flex items-center justify-center text-muted-foreground hover:text-primary"
+                  aria-label="What is gold?"
+                >
+                  <Info className="size-3.5" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent className="max-w-[220px] text-xs leading-relaxed">
+                {GOLD_UNIT_TIP}
+              </TooltipContent>
+            </Tooltip>
+          </div>
+          <p className="text-sm font-semibold">{formatGoldLabel(player.gold)}</p>
         </div>
 
         {/* ── Racial Traits ── */}

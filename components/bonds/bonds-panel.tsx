@@ -98,7 +98,10 @@ export function BondsPanel({
 
   return (
     <div className={styles.root}>
-      <h2 className={styles.title}>Bonds</h2>
+      <h2 className={styles.title} title="Bonds show how companions feel about you.">
+        Bonds
+      </h2>
+      <p className={styles.hint}>Bonds show how companions feel about you.</p>
       <div className={styles.cardList}>
         {subjects.length === 0 ? (
           <BondsEmpty />

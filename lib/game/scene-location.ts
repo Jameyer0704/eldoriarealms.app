@@ -52,7 +52,7 @@ export function detectSpeakingNpcName(narration: string): string | null {
       const name = canonicalSpeakerName(m2[1])
       if (name) return name
     }
-    const labeled = line.match(/^([A-Za-z][A-Za-z\s.'-]{0,40}?):\s*"/)
+    const labeled = line.match(/^(.{1,40}?):\s*"/)
     if (labeled?.[1]) {
       const name = canonicalSpeakerName(labeled[1])
       if (name) return name

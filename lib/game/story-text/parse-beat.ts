@@ -3,7 +3,7 @@ import type { StoryBlock } from "./types"
 
 const CHOICES_TAIL = /\[CHOICES\][\s\S]*$/i
 const DETAIL_PREFIX = /^detail:\s*/i
-const SPEAKER_QUOTED = /^([^:]{1,40}):\s+"([\s\S]+)"\s*$/
+const SPEAKER_QUOTED = /^(.{1,40}?):\s+"([\s\S]+)"\s*$/
 const SHORT_SPEECH_TAG =
   /\b(she|he|they|it)\s+(says|said|asks|asked|whispers|whispered|murmurs|murmured|replies|replied|shouts|shouted)\b/i
 const NAMED_SPEECH_TAG =

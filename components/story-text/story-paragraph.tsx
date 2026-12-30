@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { stripStoryMarkdown } from "@/lib/game/story-markdown"
 import styles from "./story-text.module.css"
 
 export function StoryParagraph({ text }: { text: string }) {
@@ -22,6 +23,6 @@ function formatInline(text: string): ReactNode {
         </em>
       )
     }
-    return part
+    return stripStoryMarkdown(part)
   })
 }

@@ -3,6 +3,7 @@
 import styles from "@/components/explore/loot/explore-loot.module.css"
 import { normalizeExploreItemId } from "@/lib/game/explore/explore-item-ids"
 import { catalogItemById } from "@/lib/game/items/catalog"
+import { formatGoldLabel } from "@/lib/game/gold-label"
 
 export type LootPopupLine = {
   itemId: string
@@ -24,7 +25,7 @@ export function ExploreLootPopup({ lines, goldGp, onTakeAll, onLeave }: ExploreL
         {typeof goldGp === "number" && goldGp > 0 ? (
           <div className={styles.row}>
             <span>Gold</span>
-            <span>{goldGp} gold</span>
+            <span>{formatGoldLabel(goldGp)}</span>
           </div>
         ) : null}
         {lines.map((line) => {

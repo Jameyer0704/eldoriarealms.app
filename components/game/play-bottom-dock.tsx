@@ -108,6 +108,7 @@ export function PlayBottomDock(props: PlayBottomDockProps) {
               pulse && !active && "text-primary",
             )}
             aria-current={active ? "page" : undefined}
+            title={item.id === "bonds" ? "Bonds show how companions feel about you." : undefined}
             onClick={() => {
               onAction(item.action)
             }}
