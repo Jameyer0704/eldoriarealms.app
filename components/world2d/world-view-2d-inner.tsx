@@ -174,6 +174,8 @@ import { authoredWorldCharacter } from "@/lib/world2d/models/characters/world-vi
 import {
   NpcCombatAnimRegistry,
   WORLD2D_NPC_COMBAT_ANIM_EVENT,
+  characterSheetPixelSize,
+  isCharacterSheetTextureUsable,
   parseNpcCombatAnimEvent,
 } from "@/lib/world2d/models/characters/npc-combat-anim"
 import type { LoadedWorldRegion, World2dPersistedPosition, WorldRegionWarp } from "@/lib/world2d/types"
@@ -878,6 +880,8 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         >()
         path: Array<{ col: number; row: number }> = []
         npcCombatAnims: NpcCombatAnimRegistry | null = null
+        /** Texture keys whose load failed (loaderror) and has not since completed. */
+        failedTextureKeys = new Set<string>()
         warpCooldown = 0
         userZoomMult = 1
         lastSafeFeet = { x: 0, y: 0 }
@@ -971,6 +975,15 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           })
           this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: { key?: string; url?: string }) => {
             logger.warn("world2d_asset_failed", { key: file?.key ?? null, url: file?.url ?? null })
+          })
+          this.load.on(
+            Phaser.Loader.Events.FILE_LOAD_ERROR,
+            (file: { key?: string }) => {
+              if (typeof file?.key === "string") this.failedTextureKeys.add(file.key)
+            },
+          )
+          this.load.on(Phaser.Loader.Events.FILE_COMPLETE, (key: string) => {
+            if (typeof key === "string") this.failedTextureKeys.delete(key)
           })
           const interiorId = interiorMapIdRef.current
           const mapPath = interiorId ? interiorMapUrl(interiorId) : regionMapUrl(deps.region.regionId)
@@ -1238,7 +1251,12 @@ export default function WorldView2DInner(props: WorldView2DProps) {
             // keeps the NPC stream's wander/schedule updates and skips textureless
             // add.sprite calls that would duplicate or ghost the cast.
             this.npcHandle = deps.optional.spawnNpcs(
-              { npcActors: this.npcActors },
+              {
+                npcActors: this.npcActors,
+                // Read lazily: the combat registry is created later in create().
+                npcCombatAnimLocked: (npcId: string) =>
+                  this.npcCombatAnims?.isLocked(npcId) ?? false,
+              },
               deps.mapJson,
               deps.mapContract.objects.raw,
             )
@@ -1480,7 +1498,18 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           })
           this.placeDoors()
           this.npcCombatAnims = new NpcCombatAnimRegistry({
-            hasTexture: (key) => this.textures.exists(key),
+            hasTexture: (key) => {
+              const sheet = /^(.*)-(idle|walk|attack|hurt|death)$/.exec(key)
+              const minSize = sheet
+                ? characterSheetPixelSize(sheet[1], sheet[2] as "idle" | "walk" | "attack" | "hurt" | "death")
+                : undefined
+              return isCharacterSheetTextureUsable(
+                this.textures as unknown as Parameters<typeof isCharacterSheetTextureUsable>[0],
+                key,
+                this.failedTextureKeys,
+                minSize,
+              )
+            },
             hasAnim: (key) => this.anims.exists(key),
           })
           this.spawnFallbackNpcs()
