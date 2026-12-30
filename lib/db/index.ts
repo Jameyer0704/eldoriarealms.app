@@ -55,7 +55,16 @@ function createDatabase() {
  */
 function createHarnessDatabase() {
   ensureHarnessLocalSecrets()
+  // Next dev can evaluate server modules in more than one bundle. Share one
+  // synthetic store across those bundles in the same process.
+  const g = globalThis as typeof globalThis & {
+    __eldoriaDevHarnessDb?: ReturnType<typeof createHarnessDb>
+  }
+  if (g.__eldoriaDevHarnessDb && process.env.NODE_ENV !== "test") {
+    return g.__eldoriaDevHarnessDb as unknown as ReturnType<typeof createDatabase>
+  }
   const harness = createHarnessDb(devHarnessStorePath())
+  if (process.env.NODE_ENV !== "test") g.__eldoriaDevHarnessDb = harness
   const realExecute = harness.execute.bind(harness)
   // node-postgres/neon resolve db.execute() to a result with `.rows`; pg-proxy
   // resolves to the bare row array. Match the Postgres shape.

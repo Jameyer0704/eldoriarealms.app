@@ -107,7 +107,7 @@ function mapCode(sqlText: string, fn: (code: string) => string): string {
 export function translateSql(sqlText: string): string {
   return mapCode(sqlText, (code) =>
     code
-      .replace(/::\s*[a-zA-Z_][a-zA-Z0-9_ ]*(\[\])?/g, "")
+      .replace(/::\s*[a-zA-Z_][a-zA-Z0-9_]*(?:\s*\[\])?/g, "")
       .replace(/\bnow\(\)/gi, "CURRENT_TIMESTAMP")
       .replace(/\bILIKE\b/g, "LIKE")
       .replace(/\s+FOR\s+(UPDATE|SHARE|NO KEY UPDATE|KEY SHARE)(\s+(NOWAIT|SKIP LOCKED))?/gi, "")
@@ -266,6 +266,26 @@ function registerFunctions(db: DatabaseSync) {
     const value = parseJson(newValue)
     return JSON.stringify(setPath(structuredClone(root), pgPathToSqlite(path), value, createMissing))
   })
+  const pathGet = (target: unknown, path: unknown) => {
+    let node: unknown = parseJson(target)
+    for (const key of pgPathToSqlite(path)) {
+      if (node === null || node === undefined) return undefined
+      if (Array.isArray(node)) node = node[Number(key)]
+      else if (typeof node === "object") node = (node as Record<string, unknown>)[key]
+      else return undefined
+    }
+    return node
+  }
+  db.function("harness_json_path", (target: unknown, path: unknown) => {
+    const v = pathGet(target, path)
+    if (v === undefined || v === null) return null
+    return typeof v === "object" ? JSON.stringify(v) : typeof v === "string" ? JSON.stringify(v) : String(v)
+  })
+  db.function("harness_json_path_text", (target: unknown, path: unknown) => {
+    const v = pathGet(target, path)
+    if (v === undefined || v === null) return null
+    return typeof v === "object" ? JSON.stringify(v) : String(v)
+  })
   db.function("jsonb_typeof", (v: unknown) => {
     const j = parseJson(v)
     if (j === null || j === undefined) return null
@@ -357,20 +377,69 @@ function normalizeRows(sqlite: DatabaseSync, sqlText: string, rows: Row[], typin
         if (v === 0 || v === 1) return v === 1
         if (v === "0" || v === "1") return v === "1"
       }
-      if (typeof v === "string" && (pgType?.startsWith("timestamp") || (!pgType && PG_TS.test(v))) && PG_TS.test(v)) {
-        const [d, t] = v.replace("T", " ").split(" ")
-        const [y, mo, da] = d.split("-").map(Number)
-        const [hh, mi, rest] = t.split(":")
-        const sec = Number(rest)
-        return new Date(y, mo - 1, da, Number(hh), Number(mi), Math.floor(sec), Math.round((sec % 1) * 1000))
-      }
       return v
     }),
   )
 }
 
+
+/** Rewrite Postgres `expr #> '{a,b}'` / `#>>` into harness_json_path(expr, '{a,b}'). */
+function rewriteJsonPathOps(sqlText: string): string {
+  let out = sqlText
+  for (let guard = 0; guard < 50; guard++) {
+    let idx = -1
+    let inStr = false
+    for (let i = 0; i < out.length; i++) {
+      const ch = out[i]
+      if (ch === "'") inStr = !inStr
+      if (!inStr && ch === "#" && out[i + 1] === ">") {
+        idx = i
+        break
+      }
+    }
+    if (idx < 0) return out
+    const textOp = out[idx + 2] === ">"
+    const opLen = textOp ? 3 : 2
+    // left operand: scan back over whitespace, then a balanced group / identifier / literal
+    let j = idx - 1
+    while (j >= 0 && /\s/.test(out[j])) j--
+    let start = j
+    if (out[j] === ")") {
+      let depth = 0
+      for (; j >= 0; j--) {
+        if (out[j] === ")") depth++
+        else if (out[j] === "(") {
+          depth--
+          if (depth === 0) break
+        }
+      }
+      start = j
+      // include function name before the parenthesis
+      let k = start - 1
+      while (k >= 0 && /[\w.]/.test(out[k])) k--
+      start = k + 1
+    } else {
+      while (start >= 0 && /[\w."]/.test(out[start])) start--
+      start++
+    }
+    const left = out.slice(start, idx).trim()
+    // right operand
+    let r = idx + opLen
+    while (r < out.length && /\s/.test(out[r])) r++
+    let rEnd = r
+    if (out[r] === "'") {
+      rEnd = out.indexOf("'", r + 1) + 1
+    } else {
+      while (rEnd < out.length && /[\w$?]/.test(out[rEnd])) rEnd++
+    }
+    const right = out.slice(r, rEnd)
+    out = out.slice(0, start) + (textOp ? "harness_json_path_text(" : "harness_json_path(") + left + ", " + right + ")" + out.slice(rEnd)
+  }
+  return out
+}
+
 function runStatement(sqlite: DatabaseSync, pgSql: string, params: unknown[]): { rows: Row[]; rowCount: number } {
-  let text = translateSql(pgSql)
+  let text = rewriteJsonPathOps(translateSql(pgSql))
   text = rewriteInsertDefaults(sqlite, text)
   const stmt = sqlite.prepare(text)
   stmt.setReturnArrays(true)
@@ -390,10 +459,29 @@ export type HarnessDb = ReturnType<typeof drizzle<typeof schema>> & {
 
 export function createHarnessDb(path = ":memory:"): HarnessDb {
   const sqlite = openHarnessSqlite(path)
-  const db = drizzle(async (sqlText, params, _method, typings) => {
+  const db = drizzle(async (sqlText, params, method, typings) => {
     try {
       const { rows } = runStatement(sqlite, sqlText, params)
-      return { rows: normalizeRows(sqlite, sqlText, rows, typings) }
+      const normalized = normalizeRows(sqlite, sqlText, rows, typings)
+      if (method === "execute") {
+        // Raw db.execute() callers read rows as objects (node-postgres shape).
+        let names: string[] = []
+        try {
+          names = (sqlite.prepare(translateSql(sqlText)).columns() as { name: string }[]).map((c) => c.name)
+        } catch {
+          names = []
+        }
+        return {
+          rows: normalized.map((row) => {
+            const o: Record<string, unknown> = {}
+            row.forEach((v, i) => {
+              o[names[i] ?? String(i)] = v
+            })
+            return o
+          }),
+        }
+      }
+      return { rows: normalized }
     } catch (err) {
       const e = err as Error & { query?: string }
       e.message = e.message + " [dev-harness sql: " + sqlText.slice(0, 300) + "]"
