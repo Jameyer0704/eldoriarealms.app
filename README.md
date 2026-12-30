@@ -10,6 +10,24 @@ This repository is linked to a [v0](https://v0.app) project. Continue developing
 
 [Continue working on v0 →](https://v0.app/chat/projects/prj_gC37cteEpC9ZX1zbBf0WRQFN2lTH)
 
+## Dev-only local play harness (no database)
+
+`ELDORIA_DEV_HARNESS=1` replaces Postgres with Node's built-in SQLite and answers AI calls with a fixed PG-13 offline narrator. It never activates when `NODE_ENV=production`, including `next build` and `next start`. With the flag off, the normal Postgres client and auth paths are used.
+
+```bash
+env -i PATH="$PATH" HOME="$HOME" NODE_ENV=development NEXT_TELEMETRY_DISABLED=1 \
+  ELDORIA_DEV_HARNESS=1 BETTER_AUTH_URL=http://127.0.0.1:3317 \
+  ./node_modules/.bin/next dev --webpack -H 127.0.0.1 -p 3317
+```
+
+- Signed-in: open `http://127.0.0.1:3317/api/dev-harness?as=signed-in`
+- Guest: open `http://127.0.0.1:3317/api/dev-harness?as=guest`, then start guest play normally and accept the guest checkbox.
+- Sign out: open `http://127.0.0.1:3317/api/dev-harness?as=sign-out`
+- Persist across server restarts: set `ELDORIA_DEV_HARNESS_STORE=/tmp/eldoria-dev-harness.sqlite`. By default data is in memory.
+- Tests: `./node_modules/.bin/vitest run tests/dev-harness`
+
+Guest turn limits (4 lifetime turns and 12 per IP per UTC day) and Mature Mode safeguards are unchanged. The harness is not a substitute for testing against Postgres.
+
 ## Getting Started
 
 ```bash
