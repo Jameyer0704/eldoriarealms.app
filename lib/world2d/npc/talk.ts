@@ -6,6 +6,7 @@ import { resolveCastNpcId } from "@/lib/world/cast/content-ids"
 import { npcDefinitionById } from "@/lib/world/npc-cast"
 import { UNSEEDED_NPC_REFERENCE_IDS } from "@/lib/world/cast/supporting-npcs"
 import { buildNpcTalkContext, resolveNpcContentId, type NpcTalkContext } from "@/lib/world2d/npc/context"
+import { buildNpcDialogueRequest } from "@/lib/world2d/npc/dialogue-request"
 import { barkLineForNpc } from "@/lib/world2d/npc/schedule"
 import { canonicalNpcId } from "@/lib/world2d/hotspot-ids"
 
@@ -110,6 +111,13 @@ export function beginNpcTalk(input: {
     age: companion?.age ?? cast?.age ?? null,
     romanceable: companion?.romanceable ?? Boolean(cast?.romanceable),
     mature: false,
+    dialogueRequest: buildNpcDialogueRequest({
+      npcId: base.npc_id,
+      mapId: input.mapId,
+      locationId: input.locationId,
+      memory: input.memory,
+      clock,
+    }),
   }
   return { context, bond }
 }

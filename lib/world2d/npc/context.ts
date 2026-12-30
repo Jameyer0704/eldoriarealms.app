@@ -17,6 +17,8 @@ export type NpcActiveQuest = {
 }
 
 export type NpcTalkContext = {
+  /** Snapshot captured when the player starts talking; resolved by the server. */
+  dialogueRequest?: import("@/lib/world2d/npc/dialogue-request").NpcDialogueRequest
   npc_id: string
   name: string
   role: string
