@@ -3,6 +3,7 @@ import {
   portraitSlugForNpc,
   type PortraitMood,
 } from "@/lib/art/eldoria-plates"
+import { isBlockedSpeakerName } from "@/lib/game/speaker-guard"
 
 const CARTOON_PORTRAIT_ROOT = "/assets/cartoon/portraits"
 
@@ -68,6 +69,8 @@ export function boardPortraitSrc(
   npcIdOrSlug: string,
   mood: PortraitMood = "neutral",
 ): string {
+  if (isBlockedSpeakerName(npcIdOrSlug) || isBlockedSpeakerName(portraitSlugForNpc(npcIdOrSlug))) return ""
   const slug = portraitSlugForSpeaker(portraitSlugForNpc(npcIdOrSlug.toLowerCase()))
+  if (isBlockedSpeakerName(slug)) return ""
   return boardCartoonPortraitPath(slug, mood) ?? eldoriaPortraitPath(slug, "neutral")
 }

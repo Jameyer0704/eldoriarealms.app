@@ -42,6 +42,9 @@ export type ExploreBoardMountProps = {
   disabled?: boolean
   persistProgress?: boolean
   className?: string
+  playerGold?: number
+  onViewModeChange?: (mode: "explore" | "read") => void
+  viewMode?: "explore" | "read"
   onSubmitExploreTurn: (payload: ExploreActionRequest, hint: string) => Promise<void>
 }
 
@@ -56,6 +59,9 @@ export function ExploreBoardMount({
   disabled = false,
   persistProgress = true,
   className,
+  playerGold,
+  onViewModeChange,
+  viewMode,
   onSubmitExploreTurn,
 }: ExploreBoardMountProps) {
   const [travelSceneId, setTravelSceneId] = useState<LocationId | null>(null)
@@ -255,6 +261,9 @@ export function ExploreBoardMount({
       conditionContext={conditionContext}
       initialTakenLoot={exploreState.takenLoot}
       initialShops={exploreState.shops}
+      playerGold={playerGold}
+      onViewModeChange={onViewModeChange}
+      viewMode={viewMode}
       onArriveAtHotspot={onArriveAtHotspot}
       onActionResult={onActionResult}
       onTravel={async (exit, actionId, departure) => {

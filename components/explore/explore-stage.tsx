@@ -48,6 +48,7 @@ import type { ExploreScene, PlayerAction } from "@/lib/game/explore/schema"
 import { ExploreCombatOverlay } from "@/components/explore/combat/explore-combat-overlay"
 import type { ExploreCombatPhase } from "@/lib/game/explore/combat-types"
 import { useReducedMotion } from "@/hooks/useReducedMotion"
+import { movementKeysBlocked } from "@/lib/game/typing-target"
 import { cn } from "@/lib/utils"
 
 export type ExploreViewMode = "explore" | "read"
@@ -85,6 +86,7 @@ export type ExploreStageProps = {
   harborLook?: string
   ancestry?: string
   composerFocused?: boolean
+  playerGold?: number
   conditionContext?: Partial<ConditionContext>
   className?: string
   sessionId?: string
@@ -105,6 +107,8 @@ export type ExploreStageProps = {
   combatRollResult?: { d20: number; total: number; success: boolean; label?: string }
   onCombatPlayerAction?: (action: PlayerAction) => void
   onRequestCombat?: (hotspot: ExploreHotspot) => void
+  onViewModeChange?: (mode: ExploreViewMode) => void
+  viewMode?: ExploreViewMode
 }
 
 function defaultContext(timeOfDay: string, partial?: Partial<ConditionContext>): ConditionContext {
@@ -125,6 +129,7 @@ export function ExploreStage({
   harborLook = defaultHarborLook,
   ancestry,
   composerFocused = false,
+  playerGold,
   conditionContext,
   className,
   sessionId = "explore-dev-preview",
@@ -141,6 +146,8 @@ export function ExploreStage({
   combatRollResult,
   onCombatPlayerAction,
   onRequestCombat,
+  onViewModeChange,
+  viewMode: viewModeProp,
 }: ExploreStageProps) {
   const reducedMotion = useReducedMotion()
   const requestedStart = initialPosition ?? scene.spawns.default
@@ -151,7 +158,12 @@ export function ExploreStage({
   const [avatar, setAvatar] = useState<NormPoint>(spawn)
   const [facing, setFacing] = useState<ExploreSpriteFacing>("right")
   const [walking, setWalking] = useState(false)
-  const [viewMode, setViewMode] = useState<ExploreViewMode>("explore")
+  const [uncontrolledViewMode, setViewMode] = useState<ExploreViewMode>("explore")
+  const viewMode = viewModeProp ?? uncontrolledViewMode
+  const chooseViewMode = (mode: ExploreViewMode) => {
+    if (viewModeProp === undefined) setViewMode(mode)
+    onViewModeChange?.(mode)
+  }
   const [dpadVisible, setDpadVisible] = useState(false)
   const [satchelOpen, setSatchelOpen] = useState(false)
   const [cameraNorm, setCameraNorm] = useState(0)
@@ -192,9 +204,11 @@ export function ExploreStage({
     clientTurn,
     initialTakenLoot,
     initialShops,
+    initialGold: playerGold,
     onClientTurnBump: () => setClientTurn((t) => t + 1),
     onActionResult,
   })
+  const shownGold = playerGold ?? economy.inventory.goldGp
 
   const hotspots = useMemo(
     () =>
@@ -277,6 +291,12 @@ export function ExploreStage({
     async (hotspot: ExploreHotspot, verb: RadialActionVerb, source: "tap" | "radial" = "radial") => {
       setRadialHotspot(null)
       if (actionBlocked || travelPending.current) return
+      if (verb === "inspect") {
+        setBanner({
+          text: hotspot.inspectText ?? `You take a closer look at ${hotspot.label}.`,
+          tone: "hint",
+        })
+      }
       if (verb === "attack" && hotspot.type === "enemy" && onRequestCombat) {
         onRequestCombat(hotspot)
         return
@@ -362,7 +382,7 @@ export function ExploreStage({
   useEffect(() => {
     if (viewMode === "read") return
     const onKeyDown = (event: KeyboardEvent) => {
-      if (composerFocused || shouldIgnoreExploreWorldKeys(event)) return
+      if (composerFocused || movementKeysBlocked(event) || shouldIgnoreExploreWorldKeys(event)) return
       const run = event.shiftKey ? 2 : 1
       switch (event.key) {
         case "ArrowUp":
@@ -430,7 +450,7 @@ export function ExploreStage({
             role="tab"
             aria-selected={viewMode === "explore"}
             data-active={viewMode === "explore"}
-            onClick={() => setViewMode("explore")}
+            onClick={() => chooseViewMode("explore")}
           >
             Explore
           </button>
@@ -439,7 +459,7 @@ export function ExploreStage({
             role="tab"
             aria-selected={viewMode === "read"}
             data-active={viewMode === "read"}
-            onClick={() => setViewMode("read")}
+            onClick={() => chooseViewMode("read")}
           >
             Read
           </button>
@@ -450,7 +470,7 @@ export function ExploreStage({
       </p>
 
       {banner ? <ExploreActionBanner message={banner.text} tone={banner.tone} /> : null}
-      <ExploreInventoryBar open={satchelOpen} onToggle={() => setSatchelOpen((v) => !v)} goldGp={economy.inventory.goldGp} stacks={economy.inventory.stacks} />
+      <ExploreInventoryBar open={satchelOpen} onToggle={() => setSatchelOpen((v) => !v)} goldGp={shownGold} stacks={economy.inventory.stacks} />
 
       <div
         ref={bandRef}
@@ -536,7 +556,7 @@ export function ExploreStage({
           <ExploreShopSheet
             shopId={economy.shopUi.shopId}
             shopStateRaw={economy.shopStates[economy.shopUi.shopId]}
-            goldGp={economy.inventory.goldGp}
+            goldGp={shownGold}
             stacks={economy.inventory.stacks}
             mode={economy.shopUi.mode}
             busy={economy.busy}

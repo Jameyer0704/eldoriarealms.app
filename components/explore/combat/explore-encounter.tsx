@@ -10,6 +10,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
+import { formatGoldLabel } from "@/lib/game/gold-label"
 import { bossById } from "@/lib/game/bosses/catalog"
 import { scaleEnemyAc, type DifficultyMode } from "@/lib/game/difficulty"
 import { enemyTemplate } from "@/lib/game/explore/combat-encounters"
@@ -180,7 +181,7 @@ export function ExploreEncounter({
           <>
             <p className="text-sm">
               Win once to earn {xp > 0 && `${xp} XP, `}
-              {reward.gold} gp and {boss ? "boss loot" : "a regional item"}.
+              {formatGoldLabel(reward.gold)} and {boss ? "boss loot" : "a regional item"}.
             </p>
             <p className="text-sm text-muted-foreground">
               Starting saves your progress and closes the previous rewind. You can withdraw, but
