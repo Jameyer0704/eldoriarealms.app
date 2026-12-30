@@ -33,6 +33,7 @@ interface GameRoomProps {
   currentPlayer: Player
   allPlayers: Player[]
   isGuest?: boolean
+  canPublishShareMoment?: boolean
   playStreak?: number
   usPurchasesAllowed?: boolean
   exploreScenesByLocationId?: Record<string, ExploreScene>
@@ -43,6 +44,7 @@ export function GameRoom({
   currentPlayer,
   allPlayers,
   isGuest = false,
+  canPublishShareMoment = false,
   playStreak = 0,
   usPurchasesAllowed = true,
   exploreScenesByLocationId,
@@ -153,6 +155,7 @@ export function GameRoom({
       currentPlayer={player}
       allPlayers={party}
       isGuest={isGuest}
+      canPublishShareMoment={canPublishShareMoment}
       playStreak={playStreak}
       usPurchasesAllowed={usPurchasesAllowed}
       exploreScenesByLocationId={exploreScenesByLocationId}

@@ -14,6 +14,7 @@ import {
 import { regionIdForGameLocation } from "@/lib/world/regions/location-bridge"
 import { MapLegend } from "@/components/explore/map/map-legend"
 import { MapNodeMarker } from "@/components/explore/map/map-node-marker"
+import { MapLegend } from "@/components/explore/map/map-legend"
 import styles from "@/components/explore/map/region-map.module.css"
 import { cn } from "@/lib/utils"
 
@@ -184,6 +185,7 @@ export function RegionMapView({
           )
         })}
       </div>
+      <MapLegend />
       {selection ? (
         <div className={styles.card} aria-label={`Destination: ${selection.name}`}>
           <p className={styles.cardHint} aria-live="polite">

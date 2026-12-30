@@ -226,6 +226,7 @@ interface GameBoardProps {
   currentPlayer: Player
   allPlayers: Player[]
   isGuest?: boolean
+  canPublishShareMoment?: boolean
   playStreak?: number
   usPurchasesAllowed?: boolean
   exploreScenesByLocationId?: Record<string, ExploreScene>
@@ -250,6 +251,7 @@ export function GameBoard({
   currentPlayer: initialPlayer,
   allPlayers: _initialPlayers,
   isGuest = false,
+  canPublishShareMoment = false,
   playStreak = 0,
   usPurchasesAllowed = true,
   exploreScenesByLocationId,
@@ -1946,6 +1948,7 @@ export function GameBoard({
               turnReactions={storyMemory?.turnReactions}
               onTurnReactionsChange={handleTurnReactionsChange}
               allowStoryShare={initialSession.content_mode !== "mature" && !nsfwMode}
+              canPublishShareMoment={canPublishShareMoment}
               campaignTitle={initialSession.name || ""}
               worldName={heroCard.realmTitle}
               bondLine={

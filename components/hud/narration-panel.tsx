@@ -38,6 +38,7 @@ import { ReadAloudButton } from "@/components/hud/read-aloud-button"
 import type { StoryBookmark } from "@/lib/game/story-bookmarks"
 import { TurnReactionBar } from "@/components/hud/turn-reaction-bar"
 import { StoryMomentShare } from "@/components/game/story-moment-share"
+import { ShareMomentButton } from "@/components/share/share-moment-button"
 import { TURN_REACTION_LABELS, type TurnReactionKey, type TurnReactions } from "@/lib/game/turn-reactions"
 import type { ReaderFontSize, ReaderLineComfort } from "@/lib/game/reader-preferences"
 import { narrationTurnNumbers } from "@/lib/game/narration-index"
@@ -64,6 +65,7 @@ interface NarrationPanelProps {
   turnReactions?: TurnReactions
   onTurnReactionsChange?: (reactions: TurnReactions | undefined) => void
   allowStoryShare?: boolean
+  canPublishShareMoment?: boolean
   campaignTitle?: string
   worldName?: string
   bondLine?: string | null
@@ -135,6 +137,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
     turnReactions,
     onTurnReactionsChange,
     allowStoryShare = false,
+    canPublishShareMoment = false,
     campaignTitle = "",
     worldName = "",
     bondLine = null,
@@ -279,6 +282,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
                   turnReactions={turnReactions}
                   onTurnReactionsChange={onTurnReactionsChange}
                   allowStoryShare={allowStoryShare}
+                  canPublishShareMoment={canPublishShareMoment}
                   campaignTitle={campaignTitle}
                   worldName={worldName}
                   bondLine={bondLine}
@@ -336,6 +340,7 @@ function EventMessage({
   turnReactions,
   onTurnReactionsChange,
   allowStoryShare = false,
+  canPublishShareMoment = false,
   campaignTitle = "",
   worldName = "",
   bondLine = null,
@@ -359,6 +364,7 @@ function EventMessage({
   turnReactions?: TurnReactions
   onTurnReactionsChange?: (reactions: TurnReactions | undefined) => void
   allowStoryShare?: boolean
+  canPublishShareMoment?: boolean
   campaignTitle?: string
   worldName?: string
   bondLine?: string | null
@@ -617,6 +623,9 @@ function EventMessage({
                     isMatureSession: false,
                   }}
                 />
+              ) : null}
+              {canPublishShareMoment && sessionId && isNarration && /^[0-9a-f-]{36}$/i.test(event.id) ? (
+                <ShareMomentButton sessionId={sessionId} turnId={event.id} />
               ) : null}
             </div>
 

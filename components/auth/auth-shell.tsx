@@ -37,6 +37,7 @@ export function AuthShell({ title, description, children }: AuthShellProps) {
         </div>
       </main>
       <SiteFooter />
+      <div className={styles.cookieBannerSpacer} aria-hidden="true" />
     </div>
   )
 }
