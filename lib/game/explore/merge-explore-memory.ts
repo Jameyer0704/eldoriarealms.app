@@ -12,5 +12,11 @@ export function mergeExploreIntoStoryMemory(
     mode: patch.mode ?? current.mode,
     world2d: patch.world2d ?? current.world2d,
   }
-  return { ...storyMemory, explore: next }
+  // A position or mode update must never replace the server-owned encounter.
+  const previous = storyMemory.explore
+  const explore =
+    previous && typeof previous === "object" && "combat" in previous
+      ? { ...next, combat: previous.combat }
+      : next
+  return { ...storyMemory, explore }
 }

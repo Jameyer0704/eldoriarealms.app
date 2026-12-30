@@ -11,9 +11,7 @@ import type { Proficiencies } from "@/lib/game/skills"
 
 // ── XP Curve ────────────────────────────────────────────────────────────────
 // Canonical formula: xpForNextLevel(L) = L * 1000
-// xpFloorForLevel(L) = sum of xpForNextLevel(1..L-1)
-//   = 0 + 1000 + 2000 + ... + (L-1)*1000
-//   = 1000 * (L-1)*L/2
+// xpFloorForLevel(L) = (L-1) * 1000
 
 describe("xpForNextLevel", () => {
   it("returns level * 1000", () => {
@@ -47,7 +45,7 @@ describe("xpFloorForLevel", () => {
   })
 
   it("is consistent with shouldLevelUp: floor(L) is the minimum XP to have reached level L", () => {
-    // At xpFloorForLevel(4) = 6000, a level-3 character should level up
+    // At xpFloorForLevel(4) = 3000, a level-3 character should level up
     expect(shouldLevelUp(3, xpFloorForLevel(4))).toBe(true)
     // One below: level-3 should NOT level up
     expect(shouldLevelUp(3, xpFloorForLevel(4) - 1)).toBe(false)

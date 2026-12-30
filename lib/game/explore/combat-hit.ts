@@ -2,7 +2,7 @@ import { rollAttack } from "@/lib/game/combat"
 import { combineAndCapDiceBonuses } from "@/lib/game/items/dice-cap"
 
 export function needsToHitRoll(targetAc: number, modifier: number): number {
-  return targetAc - modifier
+  return Math.min(20, Math.max(2, targetAc - modifier))
 }
 
 /** Fraction of d20 faces that hit (nat 1 miss, nat 20 hit). */

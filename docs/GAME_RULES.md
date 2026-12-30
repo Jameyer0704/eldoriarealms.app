@@ -4,13 +4,20 @@ Documented deviations from the D&D 5e SRD and how core mechanics are enforced.
 
 ## XP curve (house rule)
 
-**Level N → N+1 requires N × 1000 XP** (level 1→2 at 1,000; 2→3 at 2,000; …).
+Experience is cumulative. Level 2 starts at 1,000 XP, level 3 at 2,000 and
+level 20 at 19,000. The thresholds stay the same for existing saves. Level 20
+stops new XP awards and keeps any XP already earned.
 
-We deliberately do not use the SRD XP table. The AI DM awards XP in small,
-frequent increments; the SRD's steep late-game thresholds (e.g. 305,000 XP for
-level 20) would stall progression entirely in this format. The linear-ish curve
-keeps a level-up roughly every few sessions at any level. Implemented in
-`lib/game/progression.ts` (`xpForNextLevel`).
+The engine adds 20% to base XP at level 1 and 10% at level 2. A single award
+is capped at 600 XP before the Hard bonus. For example, a 100 XP encounter
+pays 120 at level 1 on Standard and 150 on Hard. Each step rounds down.
+Narrated encounters award XP once on resolution, with 50–100 for a minor
+threat, 150–250 for a major threat and 300–550 for a boss.
+
+The server applies all earned levels together. Each level adds the class hit
+die plus the Constitution modifier, with a minimum of 1 HP. Same-turn damage
+applies after the increase. Leveling cannot revive a dying hero. Expended
+slots stay expended, including when Warlock pact slots change rank.
 
 ## Server-authoritative dice (anti-cheat)
 
@@ -49,6 +56,52 @@ The session owner can skip a turn via `advanceTurn`.
 
 ## Combat stat blocks
 
-Enemy AC/HP come from a fuzzy SRD lookup (`lib/game/monsters.ts`) with
-level-banded defaults for unknown names. Attack actions validate weapon
-ownership against the attacker's inventory.
+Named foes use whole-word matches in `lib/game/monsters.ts`. The longest
+match wins, so a dire wolf keeps its own stats. For unknown enemies, armor
+class rises with proficiency and HP scales each level. Weapon attacks
+require a carried weapon or an unarmed strike. Bows use Dexterity and finesse
+weapons use the better of Strength and Dexterity. A natural 1 misses, and a
+natural 20 rolls twice the damage dice with the modifier applied once.
+
+## Explore encounters
+
+At a location with a fight, open Options and select the opponent. Rolling
+initiative commits the previous story turn. A reload resumes the fight.
+The active hero uses their saved HP, armor class and ability scores. In a
+party, the next seat acts after victory, withdrawal or defeat.
+
+| Difficulty | Enemy AC | Incoming damage | XP after the starter bonus |
+| --- | --- | --- | --- |
+| Story | −2, minimum 8 | Half, minimum 1 on a hit | ×1 |
+| Standard | Unchanged | Unchanged | ×1 |
+| Hard | +2 | ×1.25 | ×1.25 |
+
+- Each square costs 5 feet. Approach follows the shortest open route and
+  stops beside the opponent. Dash adds 30 feet. Monks and Rogues spend
+  their bonus action first. Walls block attacks, including diagonal corners.
+- Fighters, Barbarians, Rangers, Monks and Paladins attack twice from level 5.
+  Fighters gain a third attack at 11 and a fourth at 20. Rogues roll a
+  single precision strike, starting at 2d6 and gaining a die at 5, 11 and 17.
+- Full casters and Warlocks can use a 30-foot cantrip without a spell slot.
+  Cantrips gain a die at levels 5, 11 and 17. At level 5, non-Cleric cantrips
+  step up one die size and all cantrips add the casting modifier once.
+  Warlocks add that modifier from level 1.
+- A matching boss stance adds +2 to hit for the current phase. The displayed
+  percentages include this bonus and the natural 1 and 20 rules.
+
+A victory grants its XP, gold and catalog items once per campaign. The server
+saves the rewards, character changes and completion flag in one transaction.
+Retreat keeps damage taken. Defeat ends the encounter and applies the
+campaign's recovery rule. Neither outcome grants rewards.
+
+Ordinary loot starts at 65% common, 26% uncommon, 8% rare and 1% epic.
+At levels 5, 9, 13 and 17, four percentage points move from common to rare
+and one to epic. Rolls use only available regional tiers and exclude items
+reserved for story events. Each boss has its own fixed drops.
+
+## Balance checks
+
+Run `npm run test -- tests/game/combat-balance.test.ts tests/game/explore`
+for the seeded simulations and combat controls. The separate
+`npm --prefix tests/postgres test` suite exercises rewards, replay protection,
+rewinds and rollback against a disposable local database.

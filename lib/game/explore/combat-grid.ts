@@ -1,18 +1,14 @@
-import {
-  EXPLORE_WALK_COLS,
-  EXPLORE_WALK_ROWS,
-  isWalkableCell,
-} from "@/lib/game/explore/schema"
+import { isWalkableCell } from "@/lib/game/explore/schema"
 import type { GridCell } from "@/lib/game/explore/path"
 
 const NEIGHBORS8: Array<[number, number]> = [
-  [-1, -1],
   [-1, 0],
-  [-1, 1],
+  [1, 0],
   [0, -1],
   [0, 1],
+  [-1, -1],
+  [-1, 1],
   [1, -1],
-  [1, 0],
   [1, 1],
 ]
 
@@ -32,44 +28,66 @@ export function chebyshevDistance(a: GridCell, b: GridCell): number {
   return Math.max(Math.abs(a.row - b.row), Math.abs(a.col - b.col))
 }
 
-/** Reachable cells within movement budget on walkable tiles (8-dir, no corner cut). */
+function clearStep(grid: string[], from: GridCell, to: GridCell): boolean {
+  if (!isWalkableCell(grid, to.row, to.col)) return false
+  if (from.row === to.row || from.col === to.col) return true
+  return isWalkableCell(grid, from.row, to.col) && isWalkableCell(grid, to.row, from.col)
+}
+
+/** One square costs five feet, including diagonals. Never cut a blocked corner. */
+function search(
+  grid: string[],
+  from: GridCell,
+  blocked: Set<string>,
+  limit: number,
+  goal?: GridCell,
+) {
+  const paths = new Map<string, GridCell[]>([[cellKey(from), [from]]])
+  for (const route of paths.values()) {
+    const current = route[route.length - 1]
+    if (goal && cellKey(current) === cellKey(goal)) break
+    if (route.length > limit) continue
+    for (const [dr, dc] of NEIGHBORS8) {
+      const next = { row: current.row + dr, col: current.col + dc }
+      const key = cellKey(next)
+      if (paths.has(key) || blocked.has(key) || !clearStep(grid, current, next)) continue
+      paths.set(key, [...route, next])
+    }
+  }
+  return paths
+}
+
+export function combatPath(
+  grid: string[],
+  from: GridCell,
+  to: GridCell,
+  blocked = new Set<string>(),
+): GridCell[] {
+  return search(grid, from, blocked, Infinity, to).get(cellKey(to)) ?? []
+}
+
 export function reachableCombatCells(
   walkable: string[],
   from: GridCell,
   maxCells: number,
-  blocked: Set<string> = new Set(),
+  blocked = new Set<string>(),
 ): Set<string> {
-  const dist = new Map<string, number>()
-  const q: GridCell[] = [from]
-  dist.set(cellKey(from), 0)
+  return new Set(search(walkable, from, blocked, maxCells).keys())
+}
 
-  for (let qi = 0; qi < q.length; qi++) {
-    const cur = q[qi]!
-    const d = dist.get(cellKey(cur)) ?? 0
-    if (d >= maxCells) continue
-
-    for (const [dr, dc] of NEIGHBORS8) {
-      const nr = cur.row + dr
-      const nc = cur.col + dc
-      if (nr < 0 || nr >= EXPLORE_WALK_ROWS || nc < 0 || nc >= EXPLORE_WALK_COLS) continue
-      if (!isWalkableCell(walkable, nr, nc)) continue
-      const nk = cellKey({ row: nr, col: nc })
-      if (blocked.has(nk)) continue
-      if (dr !== 0 && dc !== 0) {
-        if (!isWalkableCell(walkable, cur.row + dr, cur.col) || !isWalkableCell(walkable, cur.row, cur.col + dc)) {
-          continue
-        }
-      }
-      const nd = d + 1
-      if (nd > maxCells) continue
-      const prev = dist.get(nk)
-      if (prev !== undefined && prev <= nd) continue
-      dist.set(nk, nd)
-      q.push({ row: nr, col: nc })
+export function inAttackRange(grid: string[], from: GridCell, to: GridCell, reach = 1): boolean {
+  const distance = chebyshevDistance(from, to)
+  if (!distance || distance > reach) return false
+  let current = from
+  for (let step = 1; step <= distance; step++) {
+    const next = {
+      row: Math.round(from.row + ((to.row - from.row) * step) / distance),
+      col: Math.round(from.col + ((to.col - from.col) * step) / distance),
     }
+    if (!clearStep(grid, current, next)) return false
+    current = next
   }
-
-  return new Set([...dist.keys()])
+  return true
 }
 
 export function parseCellId(id: string): GridCell | null {

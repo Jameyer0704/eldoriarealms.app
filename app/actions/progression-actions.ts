@@ -4,7 +4,8 @@ import { db } from "@/lib/db/index"
 import { players, gameEvents } from "@/lib/db/schema"
 import { getUserId } from "@/lib/auth"
 import { revalidatePath } from "next/cache"
-import { rollHitPointIncrease, shouldLevelUp } from "@/lib/game/progression"
+import { shouldLevelUp } from "@/lib/game/progression"
+import { saveProgression } from "@/lib/game/save-progression"
 import { eq, and } from "drizzle-orm"
 
 async function requireSessionPlayer(session_id: string) {
@@ -23,32 +24,18 @@ async function requireSessionPlayer(session_id: string) {
 }
 
 export async function checkAndLevelUp(session_id: string): Promise<boolean> {
-  const player = await requireSessionPlayer(session_id)
-
-  if (shouldLevelUp(player.level, player.experience_points)) {
-    const newLevel = player.level + 1
-    const hpIncrease = rollHitPointIncrease(player.constitution)
-    const newMaxHp = player.max_hit_points + hpIncrease
-
-    await db.update(players)
-      .set({
-        level: newLevel,
-        max_hit_points: newMaxHp,
-        hit_points: player.hit_points + hpIncrease,
-      })
-      .where(eq(players.id, player.id))
-
-    await db.insert(gameEvents).values({
-      session_id: player.session_id,
-      event_type: "system",
-      message: `${player.character_name} has reached Level ${newLevel}! Max HP increased by ${hpIncrease} to ${newMaxHp}.`,
-    })
-
-    revalidatePath(`/game/${session_id}`)
+  const userId = await getUserId()
+  const leveled = await db.transaction(async (tx) => {
+    const [player] = await tx.select().from(players)
+      .where(and(eq(players.session_id, session_id), eq(players.user_id, userId)))
+      .for("update")
+    if (!player) throw new Error("Player not found in this session")
+    if (!shouldLevelUp(player.level, player.experience_points)) return false
+    await saveProgression(tx, player, { xp: 0 })
     return true
-  }
-
-  return false
+  })
+  if (leveled) revalidatePath(`/game/${session_id}`)
+  return leveled
 }
 
 export async function healPlayer(session_id: string, amount: number): Promise<void> {

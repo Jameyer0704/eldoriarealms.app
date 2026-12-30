@@ -10,6 +10,7 @@ import { buildExploreCanonicalSentence } from "@/lib/game/explore/dm-sentence"
 import { buildExplorePromptBlock } from "@/lib/game/explore/explore-prompt-block"
 import { sceneForRenderer } from "@/lib/game/explore/hotspot-overlays"
 import { getExploreSceneByLocationId } from "@/lib/game/explore/load-scenes"
+import { activeEncounter } from "@/lib/game/explore/combat-memory"
 import { mergeExploreIntoStoryMemory } from "@/lib/game/explore/merge-explore-memory"
 import {
   commitHarborDoorArrivalInMemory,
@@ -70,8 +71,9 @@ import { generateText, streamText } from "ai"
 import { createHash, randomUUID } from "crypto"
 import { roll as rollDiceRoll } from "@/lib/game/dice"
 import { parseRollRequest } from "@/lib/game/roll-request"
-import { slotsForLevel, maxCastableSpellLevel } from "@/lib/game/spell-slots"
-import { rollHitPointIncrease, shouldLevelUp, proficiencyBonus as calcProficiencyBonus } from "@/lib/game/progression"
+import { saveProgression } from "@/lib/game/save-progression"
+import { maxCastableSpellLevel } from "@/lib/game/spell-slots"
+import { rollHitPointIncrease, xpForAward, proficiencyBonus as calcProficiencyBonus } from "@/lib/game/progression"
 import {
   getTextModelId,
   hasDmNarrationConfigured,
@@ -145,7 +147,6 @@ import {
   parseDifficultyMode,
   recoverFromDefeat,
   scaleIncomingDamage,
-  scaleXpGain,
   type DifficultyMode,
 } from "@/lib/game/difficulty"
 import type { LoveInterestPreference } from "@/lib/game/character-meta"
@@ -512,6 +513,15 @@ function unchangedCraft(memory: Record<string, unknown> | null | undefined) {
     = ${JSON.stringify(player?.craft ?? null)}::jsonb`
 }
 
+// A competing tab may start or finish an encounter while we prepare a story turn.
+function unchangedCombat(memory: Record<string, unknown> | null) {
+  const explore = memory?.explore as Record<string, unknown> | undefined
+  return sqlOp`coalesce(${gameSessions.story_memory} #> '{explore,combat}', 'null'::jsonb)
+      = ${JSON.stringify(explore?.combat ?? null)}::jsonb
+    AND coalesce(${gameSessions.story_memory}->'questFlags', 'null'::jsonb)
+      = ${JSON.stringify(memory?.questFlags ?? null)}::jsonb`
+}
+
 async function captureTurnSnapshot(
   session_id: string,
   playerId: string,
@@ -520,6 +530,7 @@ async function captureTurnSnapshot(
 ): Promise<string | undefined> {
   const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, session_id))
   if (!session) return
+  if (activeEncounter(session.story_memory)) throw new Error("COMBAT_ACTIVE")
   const [player] = await db.select().from(players).where(eq(players.id, playerId))
   if (!player) return
 
@@ -610,6 +621,7 @@ async function captureTurnSnapshot(
       eq(gameSessions.id, session_id),
       base.tideglass ? sqlOp`${gameSessions.story_memory}->'tideglass' = ${JSON.stringify(session.story_memory?.tideglass)}::jsonb` : undefined,
       unchangedCraft(freshRow?.story_memory),
+      unchangedCombat(session.story_memory),
       base.courtRecord ? sqlOp`${gameSessions.story_memory}->'courtRecord' = ${JSON.stringify(base.courtRecord)}::jsonb` : undefined,
       base.tideglass ? sqlOp`(${gameSessions.story_memory}->'lastTurn'->>'capturedAt') is not distinct from ${base.lastTurn?.capturedAt ?? null}::text` : undefined,
     )).returning({ id: gameSessions.id })
@@ -1147,7 +1159,7 @@ async function crossHarborDoor(sessionId: string, playerId: string, userId: stri
     const [player] = await tx.select().from(players)
       .where(and(eq(players.id, playerId), eq(players.session_id, sessionId), eq(players.user_id, userId)))
       .for("update")
-    if (!player) throw new Error("TRAVEL_NOT_READY")
+    if (!player || activeEncounter(session.story_memory)) throw new Error("TRAVEL_NOT_READY")
     const journey = harborDoorJourney(action, player.location ?? "")
     if (!journey) throw new Error("TRAVEL_NOT_READY")
     const recent = await tx.select().from(gameEvents)
@@ -1315,6 +1327,8 @@ async function processPlayerAction(
     throw new Error(`Game session is not active (status: ${session.status}). Only active sessions accept player actions.`)
   }
 
+  if (activeEncounter(session.story_memory)) throw new Error("COMBAT_ACTIVE")
+
   const partyGate = parsePartyGate(
     session.story_memory && typeof session.story_memory === "object"
       ? (session.story_memory as { partyGate?: unknown }).partyGate
@@ -1443,11 +1457,13 @@ async function processPlayerAction(
           shops: parsed.data.exploreState.shops as Record<string, unknown> | undefined,
         },
       )
-      await db
+      const [patched] = await db
         .update(gameSessions)
         .set({ story_memory: merged, updated_at: new Date() })
-        .where(eq(gameSessions.id, session_id))
-      session.story_memory = merged as typeof session.story_memory
+        .where(and(eq(gameSessions.id, session_id), unchangedCombat(session.story_memory)))
+        .returning({ id: gameSessions.id })
+      if (!patched) throw new Error("TURN_UNCONFIRMED")
+      session.story_memory = merged
     }
   }
 
@@ -1805,78 +1821,19 @@ async function processPlayerAction(
   }
 
   // ── Apply parsed state changes ──────────────────────────────────────────
-  // Re-fetch player to get current snapshot (in_dying etc may have changed)
-  const [currentPlayer] = await db.select().from(players).where(eq(players.id, player.id))
-  const livePlayer = currentPlayer ?? player
   const campaignMemory = campaignMemoryFromSession(session)
   const difficulty = parseDifficultyMode(campaignMemory.player.difficulty)
-
-  // XP & leveling (Task E: pass class hit die)
-  if (parsed.xpGained > 0) {
-    const xpGain = scaleXpGain(difficulty, parsed.xpGained)
-    const newXp = livePlayer.experience_points + xpGain
-    await db.update(players)
-      .set({ experience_points: newXp, updated_at: new Date() })
-      .where(eq(players.id, livePlayer.id))
-
-    if (shouldLevelUp(livePlayer.level, newXp)) {
-      const newLevel = livePlayer.level + 1
-      const classHitDie = CANONICAL_CLASSES[livePlayer.character_class?.toLowerCase() ?? ""]?.hitDie ?? 10
-      const hpIncrease = rollHitPointIncrease(livePlayer.constitution, classHitDie)
-      // Spell slots grow with level (full SRD tables); current slots gain the
-      // difference so an unspent slot isn't wiped by leveling.
-      const newMaxSlots = slotsForLevel(livePlayer.character_class ?? "", newLevel)
-      const oldSlots = (livePlayer.spell_slots ?? {}) as Record<string, number>
-      const oldMaxSlots = (livePlayer.spell_slots_max ?? {}) as Record<string, number>
-      const newSlots: Record<string, number> = {}
-      for (const [lvl, max] of Object.entries(newMaxSlots)) {
-        const gained = max - (oldMaxSlots[lvl] ?? 0)
-        newSlots[lvl] = Math.min(max, Math.max(0, (oldSlots[lvl] ?? 0) + Math.max(0, gained)))
-      }
-      await db.update(players)
-        .set({
-          level: newLevel,
-          max_hit_points: livePlayer.max_hit_points + hpIncrease,
-          hit_points: livePlayer.hit_points + hpIncrease,
-          spell_slots_max: newMaxSlots,
-          spell_slots: newSlots,
-          updated_at: new Date(),
+  // Keep the HP increase, damage, slot changes and events in one locked update.
+  const livePlayer = parsed.xpGained > 0 || parsed.damageTaken > 0
+    ? await db.transaction(async (tx) => {
+        const [current] = await tx.select().from(players).where(eq(players.id, player.id)).for("update")
+        if (!current) throw new Error("Player not found in this session")
+        return saveProgression(tx, current, {
+          xp: xpForAward(current.level, parsed.xpGained, difficulty),
+          damage: scaleIncomingDamage(difficulty, parsed.damageTaken),
         })
-        .where(eq(players.id, livePlayer.id))
-      await addGameEvent(
-        session_id,
-        "level_up",
-        `**${livePlayer.character_name} has reached Level ${newLevel}!** (+${hpIncrease} HP)`,
-      )
-    }
-  }
-
-  // Task D: Damage — new death system (hp→0 sets is_dying instead of throwing immediately)
-  if (parsed.damageTaken > 0) {
-    const scaledDamage = scaleIncomingDamage(difficulty, parsed.damageTaken)
-    const newHp = Math.max(0, livePlayer.hit_points - scaledDamage)
-    if (newHp === 0 && !livePlayer.is_dying) {
-      // Character falls — enter dying state
-      await db.update(players)
-        .set({
-          hit_points: 0,
-          is_dying: true,
-          death_save_successes: 0,
-          death_save_failures: 0,
-          updated_at: new Date(),
-        })
-        .where(eq(players.id, livePlayer.id))
-      await addGameEvent(
-        session_id,
-        "system",
-        `**${livePlayer.character_name} has fallen and is making death saving throws!**`,
-      )
-    } else {
-      await db.update(players)
-        .set({ hit_points: newHp, updated_at: new Date() })
-        .where(eq(players.id, livePlayer.id))
-    }
-  }
+      })
+    : (await db.select().from(players).where(eq(players.id, player.id)))[0] ?? player
 
   // Task C: Death save resolution from DM tags. Skipped when the save was
   // already applied server-side by resolvePendingRoll (anti double-count).

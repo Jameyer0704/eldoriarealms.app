@@ -1,15 +1,13 @@
 import { rollAttack } from "@/lib/game/combat"
-import { detectPhaseTransition, phaseFromHp } from "@/lib/game/bosses"
-import { recoverFromDefeat, type DifficultyMode } from "@/lib/game/difficulty"
+import { bossPhaseDef, detectPhaseTransition, phaseFromHp, resolveCounter } from "@/lib/game/bosses"
+import { recoverFromDefeat, scaleIncomingDamage, type DifficultyMode } from "@/lib/game/difficulty"
 import { EXPLORE_COMBAT_COPY } from "@/lib/game/explore/combat-copy"
-import { parseCellId, isWithinMovement, chebyshevDistance } from "@/lib/game/explore/combat-grid"
-import {
-  formatAttackHitChanceLine,
-  resolveAttackModifier,
-} from "@/lib/game/explore/combat-hit"
+import { combatPath, inAttackRange, parseCellId } from "@/lib/game/explore/combat-grid"
+import { formatAttackHitChanceLine, resolveAttackModifier } from "@/lib/game/explore/combat-hit"
 import {
   activeFighter,
   advanceTurn,
+  freshTurnEconomy,
   playerFighter,
 } from "@/lib/game/explore/combat-initiative"
 import { mulberry32, hashSeed, seededD20 } from "@/lib/game/explore/combat-rng"
@@ -17,45 +15,83 @@ import { violenceLineForBossPhase } from "@/lib/game/explore/combat-violence"
 import {
   COMBAT_DASH_CHOICE,
   COMBAT_END_TURN_CHOICE,
+  COMBAT_FLEE_CHOICE,
   type CombatActionResult,
   type CombatResolveContext,
   type EngineEffect,
+  type ExploreCombatFighter,
   type ExploreCombatPhase,
 } from "@/lib/game/explore/combat-types"
-import { isWalkableCell } from "@/lib/game/explore/schema"
 
-const PLAYER_ID = "player"
+export const CANTRIP_RANGE = 6
 
-function rollDamageExpr(expr: string, seed: string, key: string): number {
-  const m = /^(\d+)d(\d+)(?:([+-])(\d+))?$/.exec(expr.trim())
-  if (!m) return 1
-  const count = Number.parseInt(m[1]!, 10)
-  const sides = Number.parseInt(m[2]!, 10)
-  const rng = mulberry32(hashSeed(`${seed}:dmg:${key}`))
-  let total = 0
-  for (let i = 0; i < count; i++) {
-    total += 1 + Math.floor(rng() * sides)
+function strike(
+  combat: ExploreCombatPhase,
+  actor: ExploreCombatFighter,
+  ac: number,
+  modifier: number,
+  expression: string,
+  label: string,
+) {
+  // Each attack has a slot in the turn. Request ids never affect the dice.
+  const key = `${combat.round}:${actor.id}:${combat.extraAttacksRemaining}`
+  const d20 = seededD20(combat.seed, key)
+  const attack = rollAttack(d20, modifier, ac)
+  let damage = 0
+  if (attack.hit) {
+    const match = /^(\d+)d(\d+)([+-]\d+)?$/.exec(expression)
+    if (!match) throw new Error("Invalid attack dice.")
+    const rng = mulberry32(hashSeed(`${combat.seed}:dmg:${key}`))
+    const count = Number(match[1]) * (attack.critical ? 2 : 1)
+    damage = Number(match[3] ?? 0)
+    for (let i = 0; i < count; i++) damage += 1 + Math.floor(rng() * Number(match[2]))
+    damage = Math.max(1, damage)
   }
-  if (m[3] && m[4]) {
-    const mod = Number.parseInt(m[4], 10)
-    total += m[3] === "-" ? -mod : mod
+  return {
+    d20,
+    modifier,
+    total: attack.total,
+    success: attack.hit,
+    critical: attack.critical,
+    damage,
+    label: `${label} vs AC ${ac}`,
   }
-  return Math.max(1, total)
 }
 
 function updateFighter(
   combat: ExploreCombatPhase,
-  fighterId: string,
-  patch: Partial<ExploreCombatPhase["fighters"][number]>,
-): ExploreCombatPhase {
+  id: string,
+  patch: Partial<ExploreCombatFighter>,
+) {
   return {
     ...combat,
-    fighters: combat.fighters.map((f) => (f.id === fighterId ? { ...f, ...patch } : f)),
+    fighters: combat.fighters.map((f) => (f.id === id ? { ...f, ...patch } : f)),
   }
 }
 
-function livingEnemies(combat: ExploreCombatPhase) {
-  return combat.fighters.filter((f) => f.team === "enemy" && f.hp > 0)
+function occupied(
+  combat: ExploreCombatPhase,
+  actor: ExploreCombatFighter,
+  target?: ExploreCombatFighter,
+) {
+  return new Set(
+    combat.fighters
+      .filter((f) => f.hp > 0 && f !== actor && f !== target)
+      .map((f) => `${f.cell.row},${f.cell.col}`),
+  )
+}
+
+export function stanceBonus(
+  combat: ExploreCombatPhase,
+  target: ExploreCombatFighter,
+  choiceId?: string,
+) {
+  const boss = combat.bossDef
+  if (!boss || target.bossId !== boss.id) return 0
+  const stance = choiceId?.replace(/^boss_stance_/, "")
+  if (stance !== "risk" && stance !== "wit" && stance !== "heart") return 0
+  const phase = bossPhaseDef(boss, phaseFromHp(target.hp, target.maxHp, boss.phaseMode))
+  return phase && resolveCounter(phase, { stance }).matched ? 2 : 0
 }
 
 function refused(actionId: string, reason: string): CombatActionResult {
@@ -66,235 +102,164 @@ export function resolveExploreCombatAction(
   ctx: CombatResolveContext,
   walkable: string[],
 ): CombatActionResult {
-  const { action, combat: initial } = ctx
-  if (initial.status !== "active") {
-    return refused(action.id, "Combat is over.")
-  }
-
-  let combat = { ...initial }
+  const { action, combat } = ctx
+  const actionId = action.id
   const actor = activeFighter(combat)
-  if (!actor) return refused(action.id, "No active combatant.")
-
-  const isPlayerTurn = actor.id === PLAYER_ID
-  if (!isPlayerTurn && action.source === "combat") {
-    return refused(action.id, "Wait for your turn.")
+  if (combat.status !== "active") return refused(actionId, "Combat is over.")
+  if (!actor || actor.hp <= 0 || actor.team !== "player" || action.source !== "combat") {
+    return refused(actionId, "Wait for your turn.")
+  }
+  if (action.verb === "wait" && action.choiceId === COMBAT_FLEE_CHOICE) {
+    return {
+      actionId,
+      applied: [{ type: "end_combat", victory: false }],
+      narrationHint: "You withdraw without taking the spoils.",
+      combat: { ...combat, status: "fled" },
+    }
+  }
+  if (action.verb === "wait" && action.choiceId === COMBAT_END_TURN_CHOICE) {
+    const next = advanceTurn(combat, ctx.characterClass)
+    const banner = EXPLORE_COMBAT_COPY.theirTurn(activeFighter(next)?.name ?? "Foe")
+    return { actionId, applied: [], narrationHint: banner, combat: next, ui: { banner } }
   }
 
-  if (action.verb === "move" && action.target?.kind === "cell") {
-    if (!isPlayerTurn) return refused(action.id, EXPLORE_COMBAT_COPY.tooFar)
-    const dest = parseCellId(action.target.id)
-    if (!dest) return refused(action.id, "That square is not on the field.")
-    if (!isWalkableCell(walkable, dest.row, dest.col)) {
-      return refused(action.id, "You cannot stand there.")
-    }
-    const blocked = new Set(
-      combat.fighters
-        .filter((f) => f.hp > 0 && f.id !== PLAYER_ID)
-        .map((f) => `${f.cell.row},${f.cell.col}`),
-    )
+  const target =
+    action.target?.kind === "enemy"
+      ? combat.fighters.find((f) => f.id === action.target?.id && f.team === "enemy" && f.hp > 0)
+      : undefined
+  if (action.verb === "move") {
     const dash = action.choiceId === COMBAT_DASH_CHOICE
-    const budget = dash ? combat.movementRemaining * 2 : combat.movementRemaining
-    if (!isWithinMovement(walkable, actor.cell, dest, budget, blocked)) {
-      return refused(action.id, EXPLORE_COMBAT_COPY.tooFar)
-    }
-    const used = chebyshevDistance(actor.cell, dest)
-    combat = updateFighter(combat, PLAYER_ID, { cell: dest })
-    combat = {
-      ...combat,
-      movementRemaining: Math.max(0, combat.movementRemaining - used),
-      ...(dash ? { actionRemaining: Math.max(0, combat.actionRemaining - 1) } : {}),
-    }
+    const bonusDash = dash && combat.bonusActionRemaining > 0
+    if (dash && !bonusDash && !combat.actionRemaining)
+      return refused(actionId, "You already acted.")
+    const goal = action.target?.kind === "cell" ? parseCellId(action.target.id) : target?.cell
+    if (!goal) return refused(actionId, "Select a destination.")
+    const path = combatPath(walkable, actor.cell, goal, occupied(combat, actor, target))
+    const budget = combat.movementRemaining + (dash ? freshTurnEconomy().movementRemaining : 0)
+    // Approach an enemy as far as possible, but never enter their square.
+    const steps = target ? Math.min(budget, path.length - 2) : path.length - 1
+    if (steps < 1 || steps > budget) return refused(actionId, EXPLORE_COMBAT_COPY.tooFar)
     return {
-      actionId: action.id,
+      actionId,
       applied: [],
-      narrationHint: dash ? "You surge forward." : "You shift position.",
-      combat,
-    }
-  }
-
-  if (action.choiceId === COMBAT_END_TURN_CHOICE || (action.verb === "wait" && action.choiceId === COMBAT_END_TURN_CHOICE)) {
-    if (!isPlayerTurn) return refused(action.id, "Not your turn.")
-    combat = advanceTurn(combat, ctx.characterClass)
-    const next = activeFighter(combat)
-    const banner =
-      next?.team === "player"
-        ? EXPLORE_COMBAT_COPY.yourTurn
-        : EXPLORE_COMBAT_COPY.theirTurn(next?.name ?? "Foe")
-    return {
-      actionId: action.id,
-      applied: [],
-      narrationHint: banner,
-      combat,
-      ui: { banner },
-    }
-  }
-
-  if (action.verb === "attack" && action.target?.kind === "enemy") {
-    if (!isPlayerTurn) return refused(action.id, "Not your turn.")
-    if (combat.actionRemaining < 1) return refused(action.id, "You already acted.")
-    const target = combat.fighters.find((f) => f.id === action.target!.id && f.team === "enemy")
-    if (!target || target.hp <= 0) return refused(action.id, "No valid target.")
-    if (chebyshevDistance(actor.cell, target.cell) > 1) {
-      return refused(action.id, EXPLORE_COMBAT_COPY.tooFar)
-    }
-
-    const mod = resolveAttackModifier({
-      proficiencyAndAbility: actor.attackBonus,
-      gear: ctx.gearDiceBonus ?? 0,
-    })
-    const d20 = seededD20(combat.seed, `${action.id}:atk:${combat.round}:${combat.turnIndex}`)
-    const atk = rollAttack(d20, mod, target.ac)
-    const applied: EngineEffect[] = []
-    let narrationHint = atk.hit ? `${target.name} takes a hit.` : "Your strike misses."
-    let violenceLine: string | undefined
-
-    if (atk.hit) {
-      const dmg = rollDamageExpr(actor.damageExpr, combat.seed, `${action.id}:dmg`)
-      const hpBefore = target.hp
-      const hpAfter = Math.max(0, hpBefore - dmg)
-      combat = updateFighter(combat, target.id, { hp: hpAfter })
-
-      if (target.bossId && combat.bossDef) {
-        const phase = phaseFromHp(hpAfter, target.maxHp, combat.bossDef.phaseMode)
-        violenceLine = violenceLineForBossPhase(combat.bossDef, phase, ctx.contentMode)
-        const transition = detectPhaseTransition(hpBefore, hpAfter, target.maxHp, combat.bossDef.phaseMode)
-        if (transition) {
-          narrationHint = `${target.name} falters as the fight turns.`
-        }
-        if (hpAfter <= 0 && combat.bossDef.storyFlags[0]) {
-          applied.push({ type: "flag", key: combat.bossDef.storyFlags[0]!, value: true })
-        }
-      }
-
-      if (hpAfter <= 0 && livingEnemies(combat).length === 0) {
-        combat = { ...combat, status: "victory", actionRemaining: 0 }
-        applied.push({ type: "end_combat", victory: true })
-        return {
-          actionId: action.id,
-          applied,
-          narrationHint: EXPLORE_COMBAT_COPY.victory,
-          combat,
-          roll: {
-            d20,
-            modifier: mod,
-            total: atk.total,
-            success: true,
-            label: `Attack vs AC ${target.ac}`,
-          },
-          ui: {
-            violenceLine,
-            hitChanceLine: formatAttackHitChanceLine(target.name, mod, target.ac),
-            banner: EXPLORE_COMBAT_COPY.victory,
-          },
-        }
-      }
-    }
-
-    combat = { ...combat, actionRemaining: 0 }
-    return {
-      actionId: action.id,
-      applied,
-      narrationHint,
-      combat,
-      roll: {
-        d20,
-        modifier: mod,
-        total: atk.total,
-        success: atk.hit,
-        label: `Attack vs AC ${target.ac}`,
-      },
-      ui: {
-        violenceLine,
-        hitChanceLine: formatAttackHitChanceLine(target.name, mod, target.ac),
+      narrationHint: `You ${dash ? "dash" : "move"} ${steps * 5} feet.`,
+      combat: {
+        ...updateFighter(combat, actor.id, { cell: path[steps] }),
+        movementRemaining: budget - steps,
+        actionRemaining: dash && !bonusDash ? 0 : combat.actionRemaining,
+        bonusActionRemaining: bonusDash ? 0 : combat.bonusActionRemaining,
       },
     }
   }
 
-  if (action.verb === "talk") {
-    if (!isPlayerTurn) return refused(action.id, "Not your turn.")
-    const target = combat.fighters.find((f) => f.team === "enemy" && f.hp > 0)
-    if (target?.canTalk) {
-      return {
-        actionId: action.id,
-        applied: [],
-        narrationHint: EXPLORE_COMBAT_COPY.talkDown,
-        combat,
-      }
-    }
-    return refused(action.id, "They will not listen.")
+  const casting = action.verb === "cast"
+  if (!casting && action.verb !== "attack")
+    return refused(actionId, "That action is not available in combat.")
+  if (!target) return refused(actionId, "No valid target.")
+  const ability = casting ? actor.cantrip : actor
+  if (!ability) return refused(actionId, EXPLORE_COMBAT_COPY.noMagic)
+  if (!combat.actionRemaining && (casting || !combat.extraAttacksRemaining)) {
+    return refused(actionId, "You already acted.")
+  }
+  if (!inAttackRange(walkable, actor.cell, target.cell, casting ? CANTRIP_RANGE : 1)) {
+    return refused(actionId, EXPLORE_COMBAT_COPY.tooFar)
   }
 
-  if (action.verb === "cast") {
-    return refused(action.id, EXPLORE_COMBAT_COPY.noMagic)
+  const modifier = resolveAttackModifier({
+    proficiencyAndAbility: ability.attackBonus + stanceBonus(combat, target, action.choiceId),
+    gear: ctx.gearDiceBonus,
+  })
+  const roll = strike(
+    combat,
+    actor,
+    target.ac,
+    modifier,
+    ability.damageExpr,
+    casting ? "Cantrip" : "Attack",
+  )
+  const hp = Math.max(0, target.hp - roll.damage)
+  const next = updateFighter(combat, target.id, { hp })
+  next.extraAttacksRemaining = casting
+    ? 0
+    : (combat.actionRemaining ? (actor.attacksPerAction ?? 1) : combat.extraAttacksRemaining) - 1
+  next.actionRemaining = 0
+  const applied: EngineEffect[] = []
+  const ui: CombatActionResult["ui"] = {
+    hitChanceLine: formatAttackHitChanceLine(target.name, modifier, target.ac),
   }
-
-  return refused(action.id, "That action is not available in combat.")
+  let narrationHint = roll.success
+    ? `${roll.critical ? "Critical hit! " : ""}${target.name} takes ${roll.damage} damage.`
+    : "Your attack misses."
+  if (target.bossId && combat.bossDef && roll.success) {
+    const boss = combat.bossDef
+    const phase = phaseFromHp(hp, target.maxHp, boss.phaseMode)
+    ui.violenceLine = violenceLineForBossPhase(boss, phase, ctx.contentMode)
+    ui.phaseTransition =
+      hp > 0 && !!detectPhaseTransition(target.hp, hp, target.maxHp, boss.phaseMode)
+    if (ui.phaseTransition) narrationHint += ` Phase ${phase} begins.`
+  }
+  if (!next.fighters.some((f) => f.team === "enemy" && f.hp > 0)) {
+    next.status = "victory"
+    next.extraAttacksRemaining = 0
+    ui.banner = EXPLORE_COMBAT_COPY.victory
+    for (const key of combat.bossDef?.storyFlags ?? [])
+      applied.push({ type: "flag", key, value: true })
+    applied.push({ type: "end_combat", victory: true })
+  }
+  return { actionId, applied, narrationHint, roll, combat: next, ui }
 }
 
-/** Apply mock enemy turn when AI slot is active (engine-owned). */
 export function resolveExploreCombatEnemyTurn(
   combat: ExploreCombatPhase,
   walkable: string[],
-  difficultyMode: DifficultyMode = "standard",
+  difficultyMode: DifficultyMode = combat.difficultyMode,
 ): CombatActionResult {
   const actor = activeFighter(combat)
-  if (!actor || actor.team !== "enemy") {
-    return { actionId: "enemy-pass", applied: [], narrationHint: "", combat }
-  }
-
   const player = playerFighter(combat)
-  if (!player || player.hp <= 0) {
-    return { actionId: "enemy-pass", applied: [], narrationHint: "", combat }
+  const pass = { actionId: "enemy-pass", applied: [], narrationHint: "", combat }
+  if (combat.status !== "active" || actor?.team !== "enemy" || !player || !player.hp) return pass
+  if (!actor.hp) return { ...pass, combat: advanceTurn(combat) }
+
+  const actionId = `enemy-${actor.id}`
+  const path = combatPath(walkable, actor.cell, player.cell, occupied(combat, actor, player))
+  const steps = Math.min(combat.movementRemaining, path.length - 2)
+  const cell = steps > 0 ? path[steps] : actor.cell
+  let next = updateFighter(combat, actor.id, { cell })
+  if (!inAttackRange(walkable, cell, player.cell)) {
+    const narrationHint = steps > 0 ? `${actor.name} closes in.` : `${actor.name} is blocked.`
+    return { actionId, applied: [], narrationHint, combat: advanceTurn(next) }
   }
 
-  const d20 = seededD20(combat.seed, `enemy:${actor.id}:${combat.round}:${combat.turnIndex}`)
-  const atk = rollAttack(d20, actor.attackBonus, player.ac)
-  let next = { ...combat }
-  let narrationHint = `${actor.name} misses.`
-
-  if (atk.hit) {
-    const dmg = rollDamageExpr(actor.damageExpr, combat.seed, `enemy:${actor.id}`)
-    const hpAfter = Math.max(0, player.hp - dmg)
-    next = updateFighter(next, PLAYER_ID, { hp: hpAfter })
-    narrationHint = `${actor.name} lands a blow.`
-
-    if (hpAfter <= 0) {
-      const mode: DifficultyMode = difficultyMode
-      const recovery = recoverFromDefeat({
-        mode,
-        characterName: "You",
-        maxHitPoints: player.maxHp,
-        rescuesUsed: next.playerSecondWindUsed ? 1 : 0,
-      })
-      next = updateFighter(next, PLAYER_ID, { hp: recovery.hitPoints })
-      next = {
+  const roll = strike(combat, actor, player.ac, actor.attackBonus, actor.damageExpr, actor.name)
+  roll.damage = scaleIncomingDamage(difficultyMode, roll.damage)
+  const hp = Math.max(0, player.hp - roll.damage)
+  const narrationHint = roll.success
+    ? `${actor.name} ${roll.critical ? "critically hits" : "hits"} for ${roll.damage} damage.`
+    : `${actor.name} misses.`
+  if (!hp) {
+    const recovery = recoverFromDefeat({
+      mode: difficultyMode,
+      characterName: player.name,
+      maxHitPoints: player.maxHp,
+      rescuesUsed: combat.rescuesUsed,
+    })
+    next = updateFighter(next, player.id, { hp: recovery.hitPoints })
+    return {
+      actionId,
+      applied: [{ type: "end_combat", victory: false }],
+      roll,
+      narrationHint: `${narrationHint} ${recovery.message}`,
+      combat: {
         ...next,
-        playerSecondWindUsed: recovery.rescuesUsed > 0,
-        status: "fled",
-      }
-      return {
-        actionId: `enemy-${actor.id}`,
-        applied: [{ type: "end_combat", victory: false }],
-        narrationHint: `${EXPLORE_COMBAT_COPY.defeat} ${recovery.message}`,
-        combat: next,
-        ui: { banner: EXPLORE_COMBAT_COPY.defeat },
-      }
+        status: "defeat",
+        rescuesUsed: recovery.rescuesUsed,
+        playerSecondWindUsed: next.playerSecondWindUsed || recovery.kind === "second-wind",
+      },
+      ui: { banner: EXPLORE_COMBAT_COPY.defeat },
     }
   }
-
-  next = advanceTurn(next)
-  const banner =
-    activeFighter(next)?.team === "player"
-      ? EXPLORE_COMBAT_COPY.yourTurn
-      : EXPLORE_COMBAT_COPY.theirTurn(activeFighter(next)?.name ?? "Foe")
-
-  return {
-    actionId: `enemy-${actor.id}`,
-    applied: [],
-    narrationHint,
-    combat: next,
-    ui: { banner },
-  }
+  next = updateFighter(next, player.id, { hp })
+  return { actionId, applied: [], narrationHint, roll, combat: advanceTurn(next) }
 }
 
 export function previewHitChanceForTarget(

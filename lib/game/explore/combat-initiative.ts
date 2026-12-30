@@ -22,7 +22,9 @@ export function rollFighterInitiatives(
   }))
 }
 
-export function freshTurnEconomy(characterClass?: string): Pick<
+export function freshTurnEconomy(
+  characterClass?: string,
+): Pick<
   ExploreCombatPhase,
   "movementRemaining" | "actionRemaining" | "bonusActionRemaining" | "reactionAvailable"
 > {
@@ -45,21 +47,23 @@ export function playerFighter(combat: ExploreCombatPhase): ExploreCombatFighter 
   return combat.fighters.find((f) => f.team === "player") ?? null
 }
 
-export function advanceTurn(combat: ExploreCombatPhase, characterClass?: string): ExploreCombatPhase {
-  const nextIndex = combat.turnIndex + 1
-  if (nextIndex >= combat.order.length) {
-    const economy = freshTurnEconomy(characterClass)
+export function advanceTurn(
+  combat: ExploreCombatPhase,
+  characterClass?: string,
+): ExploreCombatPhase {
+  if (combat.status !== "active") return combat
+  const living = new Set(combat.fighters.filter((f) => f.hp > 0).map((f) => f.id))
+  for (let offset = 1; offset <= combat.order.length; offset++) {
+    const index = combat.turnIndex + offset
+    const turnIndex = index % combat.order.length
+    if (!living.has(combat.order[turnIndex])) continue
     return {
       ...combat,
-      round: combat.round + 1,
-      turnIndex: 0,
-      ...economy,
+      round: combat.round + Math.floor(index / combat.order.length),
+      turnIndex,
+      extraAttacksRemaining: 0,
+      ...freshTurnEconomy(characterClass ?? combat.characterClass),
     }
   }
-  const economy = freshTurnEconomy(characterClass)
-  return {
-    ...combat,
-    turnIndex: nextIndex,
-    ...economy,
-  }
+  return combat
 }

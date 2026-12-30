@@ -42,6 +42,9 @@ describe("buildDmSystemPrompt", () => {
       },
     })
     expect(prompt).toMatch(/Hollow Crown/)
+    expect(prompt).toContain("Award combat XP once")
+    expect(prompt).toContain("The engine scales damage and XP")
+    expect(prompt).toContain("Do not repeat Explore rewards")
     expect(prompt).toMatch(/Never narrate the player/i)
     expect(prompt).toMatch(/Kael Thornmantle/)
     expect(prompt).toMatch(/HERO AND ROMANCE FRAMING/)

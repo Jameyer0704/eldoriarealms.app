@@ -17,7 +17,8 @@ import {
   parseModerationReport,
   type ReportReason,
 } from "@/lib/game/party-gate"
-import { createEmptyStoryMemory, parseStoryMemory, type StoryMemory } from "@/lib/game/story-memory"
+import { activeEncounter, writeCombatToMemory } from "@/lib/game/explore/combat-memory"
+import { createEmptyStoryMemory, parseStoryMemory } from "@/lib/game/story-memory"
 import { characterMetaFromConditions } from "@/lib/game/character-meta"
 import { checkRateLimit } from "@/lib/security/rate-limit"
 
@@ -53,22 +54,6 @@ async function requireHost(sessionId: string) {
   return { ok: true as const, userId, session }
 }
 
-async function hostStoryMemory(sessionId: string, hostUserId: string): Promise<StoryMemory> {
-  const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, sessionId))
-  const [hostPlayer] = await db
-    .select()
-    .from(players)
-    .where(and(eq(players.session_id, sessionId), eq(players.user_id, hostUserId)))
-    .limit(1)
-  const meta = hostPlayer ? characterMetaFromConditions(hostPlayer.conditions ?? undefined) : null
-  const fallback = createEmptyStoryMemory({
-    pronouns: meta?.pronouns ?? "she/her",
-    loveInterest: meta?.loveInterest ?? "anyone",
-  })
-  if (!session) return fallback
-  return parseStoryMemory(session.story_memory) ?? fallback
-}
-
 export async function kickPlayer(
   sessionId: string,
   playerId: string,
@@ -91,11 +76,19 @@ export async function kickPlayer(
     if (target.user_id === userId) return { ok: false as const, code: "SELF" }
 
     if (target.user_id) {
-      const base = await hostStoryMemory(sessionId, userId)
+      // Use the locked row and transaction so a concurrent turn cannot be lost.
+      const [host] = await tx.select({ conditions: players.conditions }).from(players)
+        .where(and(eq(players.session_id, sessionId), eq(players.user_id, userId))).limit(1)
+      const meta = host ? characterMetaFromConditions(host.conditions) : null
+      const base = parseStoryMemory(session.story_memory) ?? createEmptyStoryMemory({
+        pronouns: meta?.pronouns ?? "she/her",
+        loveInterest: meta?.loveInterest ?? "anyone",
+      })
       const nextMemory = {
         ...base,
         partyGate: rememberKick(base.partyGate ?? { kickedUserIds: [] }, target.user_id),
       }
+      if (activeEncounter(base)?.ownerPlayerId === target.id) writeCombatToMemory(nextMemory, null)
       await tx
         .update(gameSessions)
         .set({
@@ -111,20 +104,13 @@ export async function kickPlayer(
       .where(eq(players.session_id, sessionId))
       .orderBy(players.created_at)
 
-    await tx.delete(players).where(eq(players.id, target.id))
-
-    const remaining = ordered.filter((p) => p.id !== target.id)
-    if (remaining.length > 0) {
-      const idx = ordered.findIndex((p) => p.id === target.id)
-      const nextIdx = idx >= 0 ? (idx + 1) % ordered.length : 0
-      const nextId = remaining.find((p) => p.id === ordered[nextIdx]?.id)?.id ?? remaining[0]?.id
-      if (nextId) {
-        await tx
-          .update(gameSessions)
-          .set({ current_turn_player_id: nextId, updated_at: new Date() })
-          .where(eq(gameSessions.id, sessionId))
-      }
+    if (session.current_turn_player_id === target.id) {
+      const index = ordered.findIndex(p => p.id === target.id)
+      const next = ordered.length > 1 ? ordered[(index + 1) % ordered.length].id : null
+      await tx.update(gameSessions).set({ current_turn_player_id: next, updated_at: new Date() })
+        .where(eq(gameSessions.id, sessionId))
     }
+    await tx.delete(players).where(eq(players.id, target.id))
 
     await tx.insert(gameEvents).values({
       id: randomUUID(),
