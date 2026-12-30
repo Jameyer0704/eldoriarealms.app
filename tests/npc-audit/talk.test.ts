@@ -84,6 +84,6 @@ describe("world2d NPC talk", () => {
     expect(() => commitNpcTalk({ npcId: "kael-thornmantle", mapId: "rivervale", locationId: "loc-lantern-bridge", memory: null })).not.toThrow()
   })
 
-  it.todo("reload mid-conversation: the open dialogue panel is React state only (world-view-2d-inner useState); needs a browser reload test")
-  it.todo("world2d talk panel shows bark/lore, not authored dialogue records; authored dialogueFor is not called from world2d (verify wiring end to end)")
+  it.todo("browser reload mid-conversation: verify the React dialogue panel closes or restores; data-level reload is covered separately")
+  it.todo("end-to-end authored dialogue in world2d: no gameplay caller of dialogueFor or chooseDialogue was found in this checkout")
 })

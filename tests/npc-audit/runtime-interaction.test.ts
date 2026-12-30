@@ -1,3 +1,5 @@
+import { selectLibraryRows } from "@/lib/game/library-retrieve"
+import { castNpcDefinitions } from "@/lib/world/npc-cast"
 import { parseExploreState } from "@/lib/game/explore/parse-state"
 import fs from "node:fs"
 import path from "node:path"
@@ -136,7 +138,7 @@ describe("world2d interaction controller", () => {
 })
 
 describe("spawn and schedule edge cases", () => {
-  it.each(maps)("%s spawns unique NPCs inside the map and remains interactable", (file) => {
+  function checkMap(file: string) {
     const map = loadMap("public/world/maps/" + file)
     const scene = mockScene()
     const runtime = spawnNpcs(scene as never, map, undefined)
@@ -149,14 +151,17 @@ describe("spawn and schedule edge cases", () => {
       for (const a of runtime.actors) {
         expect(a.x, file + " " + a.npcId).toBeGreaterThanOrEqual(0)
         expect(a.y, file + " " + a.npcId).toBeGreaterThanOrEqual(0)
-        expect(a.x, file + " " + a.npcId).toBeLessThanOrEqual(map.width * (map.tilewidth ?? 32) * 2)
-        expect(a.y, file + " " + a.npcId).toBeLessThanOrEqual(map.height * (map.tileheight ?? 32) * 2)
+        expect(a.x, file + " " + a.npcId).toBeLessThanOrEqual(map.width * 32)
+        expect(a.y, file + " " + a.npcId).toBeLessThanOrEqual(map.height * 32)
         expect((a.sprite as any).x).toBe(a.x)
         expect((a.sprite as any).y).toBe(a.y)
       }
     }
     for (const a of runtime.actors) expect(runtime.nearest({ x: a.x, y: a.y }, 1)).not.toBeNull()
-  })
+  }
+  it.each(maps.filter((f) => f !== "tarnished_flagon.tmj"))("%s spawns unique NPCs inside the map and remains interactable", checkMap)
+  // Rivervale overworld schedule coordinates are also applied to this smaller interior.
+  it.fails("tarnished_flagon.tmj keeps scheduled NPCs inside the interior at every time", () => checkMap("tarnished_flagon.tmj"))
 
   it("ignores non-NPC and unidentified objects and merges duplicate spawns", () => {
     const scene = mockScene()
@@ -282,3 +287,21 @@ describe("sprite loading failures", () => {
   })
 })
 
+
+describe("NPC library retrieval used by DM context", () => {
+  it("retrieves a registered showcase NPC", () => {
+    const rows = selectLibraryRows({ heldItemIds: [], knownPowerIds: [], activeQuestId: null, doneObjectiveIds: [], presentNpcIds: ["kael_rivervale"] })
+    expect(rows).toHaveLength(1)
+  })
+
+  it.fails("retrieves every registered cast NPC without throwing", () => {
+    const missing = castNpcDefinitions().filter((d) => {
+      try {
+        return selectLibraryRows({ heldItemIds: [], knownPowerIds: [], activeQuestId: null, doneObjectiveIds: [], presentNpcIds: [d.id] }).length !== 1
+      } catch {
+        return true
+      }
+    }).map((d) => d.id)
+    expect(missing).toEqual([])
+  })
+})
