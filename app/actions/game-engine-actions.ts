@@ -3,6 +3,7 @@
 import { placeLabel } from "@/lib/game/place-label"
 import { harborDoorAlreadyHere, harborDoorJourney } from "@/lib/game/harbor-door"
 import { exploreActionRequestSchema } from "@/lib/game/explore/action-validate"
+import { talkDialogueNpcId } from "@/lib/world2d/npc/dialogue-request"
 import type { ExploreActionRequest } from "@/lib/game/explore/action-types"
 import { validateExplorePlayerAction } from "@/lib/game/explore/action-validate"
 import { buildExploreCanonicalSentence } from "@/lib/game/explore/dm-sentence"
@@ -2195,6 +2196,7 @@ async function processPlayerAction(
           ...new Set([...(campaignMemoryFromSession(session).heldItemIds ?? []), ...tagged]),
         ],
       },
+      opts.exploreTurn,
     )
   } else if (isDiceResult) {
     await settleQuestAfterDiceTurn(session_id, player.id, actionForDm, parsed.canonTags.quests)
@@ -2548,6 +2550,54 @@ async function insertCatalogGrants(
   }
 }
 
+/** Resolve the NPC from the player's structured explore action; never infer one from narration. */
+function interactedNpcFromExploreTurn(
+  request: ExploreActionRequest | undefined,
+  memory: StoryMemory,
+  location: string | null | undefined,
+): string | undefined {
+  if (!request) return undefined
+  const parsed = exploreActionRequestSchema.safeParse(request)
+  if (!parsed.success) return undefined
+  const { action } = parsed.data
+  if ((action.verb !== "talk" && action.verb !== "flirt") || action.target?.kind !== "npc") return undefined
+  const current = location ? resolveLocationId(location) : null
+  if (!current || resolveLocationId(parsed.data.locationId) !== current) return undefined
+  const raw = getExploreSceneByLocationId(parsed.data.locationId)
+  if (!raw) return undefined
+  const hotspot = sceneForRenderer(raw).hotspots.find(
+    (h) => h.id === action.target!.id || h.refId === action.target!.id,
+  )
+  if (!hotspot || hotspot.type !== "npc") return undefined
+  const npcId = talkDialogueNpcId(hotspot.refId ?? hotspot.id.replace(/^hs-npc-/, ""))
+  if (!npcId || memory.world?.deadNpcIds?.some((id) => talkDialogueNpcId(id) === npcId)) return undefined
+  return npcId
+}
+
+/**
+ * A dice follow-up has no explore payload. Recover the NPC only when the preceding
+ * player action is exactly the canonical talk sentence for one NPC in this scene.
+ */
+function interactedNpcFromPreviousPlayerAction(
+  message: string | undefined,
+  characterName: string,
+  memory: StoryMemory,
+  location: string | null | undefined,
+): string | undefined {
+  const prefix = "**" + characterName + ":** "
+  if (!message?.startsWith(prefix) || !location) return undefined
+  const text = message.slice(prefix.length)
+  const raw = getExploreSceneByLocationId(location)
+  if (!raw) return undefined
+  const matches = sceneForRenderer(raw).hotspots.filter(
+    (h) => h.type === "npc" && (text === "I talk to " + h.label + "." || text === "I flirt with " + h.label + "."),
+  )
+  const ids = [...new Set(matches.map((h) => talkDialogueNpcId(h.refId ?? h.id.replace(/^hs-npc-/, ""))))]
+  if (ids.length !== 1 || !ids[0]) return undefined
+  if (memory.world?.deadNpcIds?.some((id) => talkDialogueNpcId(id) === ids[0])) return undefined
+  return ids[0]
+}
+
 /** Dice follow-ups have no turn snapshot, so quest checks settle here instead. */
 async function settleQuestAfterDiceTurn(
   sessionId: string,
@@ -2564,6 +2614,19 @@ async function settleQuestAfterDiceTurn(
   if (!session || !actor) return
   const fallback = createEmptyStoryMemory({ pronouns: "they/them", loveInterest: "anyone" })
   const memory = storyMemoryFromDb(session.story_memory, fallback)
+  const [previousAction] = (await db.select().from(gameEvents).where(and(
+    eq(gameEvents.session_id, sessionId),
+    eq(gameEvents.player_id, playerId),
+    eq(gameEvents.event_type, "player_action"),
+  )).orderBy(desc(gameEvents.created_at), desc(gameEvents.id)).limit(1))
+  const interactedNpcId = interactedNpcFromPreviousPlayerAction(
+    previousAction?.message,
+    String(actor.character_name),
+    memory,
+    resolveLocationId(memory.world?.currentLocationId) ??
+      resolveLocationId(memory.scene?.where) ??
+      resolveLocationId(actor.location),
+  )
   const settled = settleAuthoredTurnOnSave(memory, {
     locationId:
       resolveLocationId(memory.world?.currentLocationId) ??
@@ -2575,6 +2638,7 @@ async function settleQuestAfterDiceTurn(
     storyItemIds: memory.heldItemIds ?? [],
     flags: readQuestFlags(memory),
     lastChoiceText: playerAction,
+    ...(interactedNpcId ? { interactedNpcId } : {}),
     questTags,
   })
   const credited = creditQuestCompletions(settled.memory, settled.completions)
@@ -2616,6 +2680,7 @@ async function persistStoryMemoryAfterTurn(
     longRest: false,
     inventoryStoryItemIds: [],
   },
+  exploreTurn?: ExploreActionRequest,
 ): Promise<void> {
   try {
     const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, session_id))
@@ -2780,7 +2845,15 @@ async function persistStoryMemoryAfterTurn(
       }
       if (freshMemory.trackedQuestId) updated.trackedQuestId = freshMemory.trackedQuestId
       else delete updated.trackedQuestId
+      const interactedNpcId = interactedNpcFromExploreTurn(
+        exploreTurn,
+        updated,
+        resolveLocationId(updated.world?.currentLocationId) ??
+          resolveLocationId(updated.scene?.where) ??
+          resolveLocationId(actor.location),
+      )
       const settled = settleAuthoredTurnOnSave(updated, {
+        ...(interactedNpcId ? { interactedNpcId } : {}),
         locationId:
           resolveLocationId(updated.world?.currentLocationId) ??
           resolveLocationId(updated.scene?.where) ??
