@@ -253,14 +253,8 @@ describe("Harbor first hour through the quest engine", () => {
     expect(current(m)).toEqual(["trace_buyer"])
   })
 
-  // CONTENT BLOCKER (Sage): the Harbor Vaults exit reveal lists dashed ids
-  // content/eldoria/locations/batch-01-harbor.json:91-92 and :407-408
-  // (questId "q-harbor-names-that-fade", stepId "vane-ambush").
-  // Quest progress stores underscored ids (q_harbor_names_that_fade / vane_ambush),
-  // and lib/game/explore/conditions.ts:124-127 compares them exactly, so the vaults
-  // stay hidden while vane_ambush is current unless the player holds archive-key.
-  // Not edited: content is out of scope, and the step itself completes at the Docks.
-  it.fails("Harbor Vaults open from the Docks while vane_ambush is the current step", () => {
+  // Authored content uses dashed ids; saved quest progress uses underscores.
+  it("Harbor Vaults open from the Docks while vane_ambush is the current step", () => {
     let m = newHarbor()
     m = completeOpeningScene(m) as Mem
     m = turn(m, {

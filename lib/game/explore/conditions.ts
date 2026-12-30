@@ -101,6 +101,20 @@ export function conditionsForLocation(
   }
 }
 
+/** Authored conditions use dashes; saved quest and flag ids use underscores. */
+const normalizeConditionId = (id: string) => id.replaceAll("-", "_")
+
+function conditionFlag(
+  flags: ConditionContext["questFlags"],
+  flag: string,
+): ConditionContext["questFlags"][string] | undefined {
+  const exact = flags[flag]
+  if (exact != null) return exact
+  const wanted = normalizeConditionId(flag)
+  const entries = Object.entries(flags).filter(([id]) => normalizeConditionId(id) === wanted)
+  return entries.find(([, value]) => Boolean(value))?.[1] ?? entries[0]?.[1]
+}
+
 export function evaluateCondition(
   cond: ExploreCondition | undefined,
   ctx: ConditionContext,
@@ -113,7 +127,7 @@ export function evaluateCondition(
 
   if (cond.flag !== undefined) {
     // Flag lists only store true values. Missing flags are false for lockedWhen.
-    const got = ctx.questFlags[cond.flag] ?? false
+    const got = conditionFlag(ctx.questFlags, cond.flag) ?? false
     if (cond.flagValue === undefined ? !got : got !== cond.flagValue) return false
   }
 
@@ -123,9 +137,18 @@ export function evaluateCondition(
 
   if (cond.questStep) {
     const { questId, stepId } = cond.questStep
-    const current = ctx.questProgress?.[questId]
-    const active = Array.isArray(current) ? current.includes(stepId) : current === stepId
-    if (!active && (ctx.questProgress || !ctx.questFlags[`${questId}:${stepId}`])) return false
+    const wantedQuest = normalizeConditionId(questId)
+    const wantedStep = normalizeConditionId(stepId)
+    const sameStep = (id: string) => normalizeConditionId(id) === wantedStep
+    const active = Object.entries(ctx.questProgress ?? {}).some(([id, current]) => {
+      if (normalizeConditionId(id) !== wantedQuest) return false
+      return Array.isArray(current) ? current.some(sameStep) : sameStep(current)
+    })
+    if (
+      !active &&
+      (ctx.questProgress || !conditionFlag(ctx.questFlags, `${questId}:${stepId}`))
+    )
+      return false
   }
 
   if (cond.hasItem) {
@@ -157,12 +180,12 @@ export function matureRatingBlocked(
 /** The exit is authoritative even if an overlay or an older pack omits visibleWhen. */
 function exitRevealed(exit: ExploreScene["exits"][number], ctx: ConditionContext): boolean {
   const { unlock, revealFlag } = exit
-  if (revealFlag && !ctx.questFlags[revealFlag]) return false
+  if (revealFlag && !conditionFlag(ctx.questFlags, revealFlag)) return false
   if (!unlock) return true
   if ("item_id" in unlock) {
     return (
       evaluateCondition({ hasItem: unlock.item_id }, ctx) ||
-      Boolean(unlock.flag && ctx.questFlags[unlock.flag]) ||
+      Boolean(unlock.flag && conditionFlag(ctx.questFlags, unlock.flag)) ||
       Boolean(
         unlock.also_quest_step && evaluateCondition({ questStep: unlock.also_quest_step }, ctx),
       )
