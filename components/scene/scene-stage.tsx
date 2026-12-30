@@ -3,10 +3,9 @@
 import { SceneAmbientLayer } from "@/components/scene/scene-ambient"
 import { ambientPresetsFor } from "@/components/scene/scene-ambient-presets"
 import { ScenePlateStack } from "@/components/scene/scene-plate-stack"
-import { resolveSceneLayers } from "@/components/scene/scene-plates"
+import { cartoonLocationPlateUrl, resolveSceneLayers } from "@/components/scene/scene-plates"
 import type { AmbientPresetId, SceneLayerSet, SceneStageProps } from "@/components/scene/scene-types"
 import styles from "@/components/scene/scene-stage.module.css"
-import { useSceneMobile } from "@/components/scene/use-scene-mobile"
 import { useSceneMotion } from "@/components/scene/use-scene-motion"
 import { cn } from "@/lib/utils"
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
@@ -19,10 +18,6 @@ type DisplayState = {
   key: string
   locationSlug: string
   layers: SceneLayerSet
-}
-
-function sceneStackKey(locationSlug: string, variant: string, mobile: boolean) {
-  return `${locationSlug}:${variant}:${mobile ? "m" : "d"}`
 }
 
 export function SceneStage({
@@ -38,15 +33,16 @@ export function SceneStage({
   loading = false,
   loadingLabel = "Painting the scene…",
 }: SceneStageProps) {
-  const mobile = useSceneMobile(preferMobilePlate)
   const { rootRef, reduced, paused } = useSceneMotion(reducedMotionProp, pauseWhenHidden)
 
-  const activeLayers = useMemo(
-    () => resolveSceneLayers(locationSlug, plateVariant, mobile, layersOverride),
-    [locationSlug, plateVariant, mobile, layersOverride],
-  )
+  const activeLayers = useMemo(() => {
+    const layers = resolveSceneLayers(locationSlug, plateVariant, false, layersOverride)
+    if (!preferMobilePlate || layersOverride || !layers.bg) return layers
+    return { ...layers, mobileBg: cartoonLocationPlateUrl(locationSlug, plateVariant, true) }
+  }, [locationSlug, plateVariant, preferMobilePlate, layersOverride])
 
-  const stackKey = sceneStackKey(locationSlug, plateVariant, mobile)
+  // A viewport change should select a source, not mount a second crossfade stack.
+  const stackKey = `${locationSlug}:${plateVariant}`
 
   const [display, setDisplay] = useState<DisplayState>(() => ({
     key: stackKey,

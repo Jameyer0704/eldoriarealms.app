@@ -1,15 +1,21 @@
 "use client"
 
+import dynamic from "next/dynamic"
 import { useRef, useState } from "react"
 import type { InventoryItem } from "@/lib/types"
 import type { BattleBeat, Place } from "@/lib/game/world-view"
-import { TravelGuide } from "@/components/game/world-scene"
 import { BoardSceneBand } from "./board-scene-band"
 import { BoardBossBand } from "./board-boss-band"
 import { BOARD_MOCK_BOSS, BOARD_MOCK_BOSS_HP } from "./board-mocks"
 import { bossById } from "@/lib/game/bosses"
 import styles from "./board-shell.module.css"
 import { cn } from "@/lib/utils"
+
+// The visible band must reserve its height on first paint. Only the travel
+// guide inside the dialog can wait until the player opens the map.
+const TravelGuide = dynamic(() => import("./world-scene").then((m) => m.TravelGuide), {
+  loading: () => <div role="status">Loading map…</div>,
+})
 
 export interface BoardLivingSceneProps {
   place: Place

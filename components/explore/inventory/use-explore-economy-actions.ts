@@ -32,7 +32,7 @@ export function useExploreEconomyActions(args: {
   scene: ExploreScene
   sessionId: string
   condition: ConditionContext
-  avatar: { x: number; y: number }
+  getAvatar: () => { x: number; y: number }
   clientTurn: number
   initialTakenLoot?: string[]
   initialShops?: Record<string, unknown>
@@ -108,7 +108,7 @@ export function useExploreEconomyActions(args: {
           locationId: args.scene.locationId,
           exploreState: {
             takenLoot: snap.takenLoot,
-            pos: { [args.scene.locationId]: args.avatar },
+            pos: { [args.scene.locationId]: args.getAvatar() },
             shops: snap.shops,
           },
           economyState: {

@@ -1,0 +1,6 @@
+// Both the engraved trail and the traveller use the same geometry.
+export const harborRoutes = [
+  "M130 294Q188 283 204 238T268 189Q315 181 327 150Q333 128 374 126",
+  "M374 126Q426 125 447 161T504 213Q535 221 541 248T590 273",
+  "M590 273Q563 308 505 298L454 287Q361 259 269 289L203 309Q158 316 130 294",
+] as const

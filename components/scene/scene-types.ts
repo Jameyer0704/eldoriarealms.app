@@ -7,7 +7,9 @@ export type LocationPlateVariant = "day" | "dusk" | "night"
 
 /** Parallax stack (bg opaque; mid/fg optional until layer cut-outs ship). */
 export interface SceneLayerSet {
-  bg: string
+  /** Unillustrated, narrator-named locations retain the stage backdrop. */
+  bg: string | null
+  mobileBg?: string
   mid?: string | null
   fg?: string | null
 }

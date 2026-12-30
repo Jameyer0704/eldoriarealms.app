@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import * as React from "react"
+import { renderToString } from "react-dom/server"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { RoleplayInput } from "@/components/game/roleplay-input"
@@ -71,4 +72,21 @@ it("passes ordinary shortcuts through without submitting an IME candidate", () =
   expect(enter({ metaKey: true })).toBe(false)
   expect(enter({ ctrlKey: true })).toBe(false)
   expect(key).toHaveBeenCalledTimes(4)
+})
+
+it("leaves sizing to the browser when content-sized fields are supported", async () => {
+  vi.stubGlobal("CSS", { supports: (property: string, value: string) => property === "field-sizing" && value === "content" })
+  const field = ref.current!
+  const measured = vi.fn(() => 72)
+  Object.defineProperty(field, "scrollHeight", { get: measured })
+  await render("A letter\nAn answer\nAn oath")
+  expect(measured).not.toHaveBeenCalled()
+})
+
+it("waits for the draft handlers before accepting the first keystroke", async () => {
+  const props = { value: "", onChange: () => {} }
+  expect(renderToString(React.createElement(RoleplayInput, props))).toContain('disabled=""')
+  expect(ref.current?.disabled).toBe(false)
+  await React.act(() => root.render(React.createElement(RoleplayInput, { ...props, ref, disabled: true })))
+  expect(ref.current?.disabled).toBe(true)
 })

@@ -2,6 +2,7 @@
   box-sizing: border-box;
   align-self: flex-end;
   resize: none;
+  field-sizing: content;
   overflow-y: auto;
   overflow-wrap: anywhere;
   font-size: 1rem;

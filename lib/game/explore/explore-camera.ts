@@ -20,7 +20,9 @@ export function mobileCameraOffset(
   }
   targetLeft = clamp(targetLeft, 0, 1 - visibleW)
   if (options.reducedMotion) return targetLeft
-  const lerp = options.lerp ?? 0.12
+  // The plate interpolates each step in CSS. A second easing pass here
+  // would let the avatar outrun the viewport on long paths.
+  const lerp = options.lerp ?? 1
   return prevOffsetX + (targetLeft - prevOffsetX) * lerp
 }
 
