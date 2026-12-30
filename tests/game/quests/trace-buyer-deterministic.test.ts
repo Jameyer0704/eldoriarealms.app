@@ -148,3 +148,38 @@ describe("trace-buyer deterministic completion", () => {
     expect(current(m)).toEqual(["trace_buyer"])
   })
 })
+
+describe("trace-buyer with a pronoun-only action", () => {
+  const confront = {
+    locationId: "loc_maren_manor",
+    presentNpcIds: ["cael_maren", "ysra_venn"],
+    lastChoiceText: "confront him",
+  }
+
+  it("confront him completes when Cael is selected, without a narrator tag", () => {
+    const m = turn(atTraceBuyer(), { ...confront, interactedNpcId: "cael_maren" })
+    expect(current(m)).toEqual(["vane_ambush"])
+    expect(count(done(m), "trace_buyer")).toBe(1)
+  })
+
+  it("confront him does not complete when no NPC is selected", () => {
+    const m = turn(atTraceBuyer(), confront)
+    expect(current(m)).toEqual(["trace_buyer"])
+  })
+
+  it("confront him does not complete when a different NPC is selected", () => {
+    const m = turn(atTraceBuyer(), { ...confront, interactedNpcId: "ysra_venn" })
+    expect(current(m)).toEqual(["trace_buyer"])
+  })
+
+  it("confront him with Cael selected and a narrator tag completes only once", () => {
+    let m = turn(atTraceBuyer(), { ...confront, interactedNpcId: "cael_maren", questTags: TAG })
+    expect(current(m)).toEqual(["vane_ambush"])
+    expect(count(done(m), "trace_buyer")).toBe(1)
+    const keys = rewardKeys(m)
+    m = turn(m, { ...confront, interactedNpcId: "cael_maren", questTags: TAG })
+    expect(current(m)).toEqual(["vane_ambush"])
+    expect(count(done(m), "trace_buyer")).toBe(1)
+    expect(rewardKeys(m)).toEqual(keys)
+  })
+})
