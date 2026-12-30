@@ -218,8 +218,13 @@ function conditionMet(
     case "talk":
       if (!ctx.presentNpcIds.includes(cond.npcId)) return false
       if (ctx.interactedNpcId && ctx.interactedNpcId !== cond.npcId) return false
-      if (!ctx.interactedNpcId && ctx.presentNpcIds.length > 1) return false
-      return tagged || (!step && ctx.interactedNpcId === cond.npcId)
+      if (tagged) return true
+      if (!step) return ctx.interactedNpcId === cond.npcId
+      // Deterministic talk: the player addressed this NPC by a structured interaction,
+      // or the player's own action text names them while they are present here.
+      if (ctx.interactedNpcId === cond.npcId) return true
+      if (ctx.selection?.npcId) return ctx.selection.npcId === cond.npcId
+      return talkActionNamesNpc(ctx.lastChoiceText, cond.npcId)
     case "have_item":
       return (
         ctx.storyItemIds.includes(cond.itemId) && (!step || stepLocationOk(step, ctx.locationId))
@@ -288,6 +293,16 @@ function conditionMet(
     default:
       return false
   }
+}
+
+/** True when the player's action text names the NPC (id words, full name, or a name part of 4+ letters). */
+function talkActionNamesNpc(text: string | undefined, npcId: string): boolean {
+  if (!text) return false
+  const hay = " " + text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() + " "
+  const parts = npcId.toLowerCase().split(/[_-]+/).filter(Boolean)
+  if (!parts.length) return false
+  if (hay.includes(" " + parts.join(" ") + " ")) return true
+  return parts.some((part) => part.length >= 4 && hay.includes(" " + part + " "))
 }
 
 function normalizeChoice(text: string | undefined): string {
