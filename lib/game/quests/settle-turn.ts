@@ -3,6 +3,7 @@ import type { InventoryStackRow } from "@/lib/game/items/types"
 import type { StoryMemory } from "@/lib/game/story-memory"
 import { loadQuestPack } from "@/lib/game/quests/pack"
 import { resolveAuthoredTurn, type AuthoredTurn } from "@/lib/game/quests/resolve"
+import { isKnownOfferLocation } from "@/lib/game/quests/evaluate"
 import { readQuestFlags, readQuestProgress } from "@/lib/game/quests/progress"
 import { getExploreSceneByLocationId } from "@/lib/game/explore/load-scenes"
 import { parseExploreState } from "@/lib/game/explore/parse-state"
@@ -164,6 +165,12 @@ export function settleAuthoredTurnOnSave(memory: StoryMemory, input: SettleAutho
     dice: input.dice ?? diceFromRollResult(input.lastChoiceText),
     interactedNpcId: input.interactedNpcId,
     selection: input.selection ?? selectionFromChoiceText(memory, input.lastChoiceText),
+  }
+  if (turn.locationId !== input.locationId) {
+    const world = memory.world?.currentLocationId
+    const savedSpecific =
+      isKnownOfferLocation(memory.scene?.where, false) || isKnownOfferLocation(world, false)
+    if (!savedSpecific) turn.questLocationFallback = true
   }
   const settled = resolveAuthoredTurn(turn, pack)
   return {
