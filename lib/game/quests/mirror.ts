@@ -1,4 +1,5 @@
 import { questDefById } from "@/lib/game/quests/authored"
+import { canonicalQuestId } from "@/lib/game/quests/quest-ids"
 import type { QuestDef, QuestProgress, QuestStep } from "@/lib/game/quests/types"
 import type { StoryMemoryQuest } from "@/lib/game/story-memory"
 
@@ -41,13 +42,18 @@ export function journalQuestDefinition(quest: StoryMemoryQuest | undefined) {
   }
 }
 
+const STATUS_RANK: Record<string, number> = { available: 0, active: 1, complete: 2 }
+
 export function mirrorQuestsToStoryMemory(
   progressList: QuestProgress[],
   lookup: typeof questDefById = questDefById,
 ): StoryMemoryQuest[] {
   const out: MirroredQuest[] = []
+  const indexById = new Map<string, number>()
   for (const p of progressList) {
-    const def = lookup(p.questId)
+    // Failed/expired quests are not journal entries.
+    if (p.status === "failed" || p.status === "expired") continue
+    const def = lookup(p.questId) ?? lookup(canonicalQuestId(p.questId)) ?? questDefById(p.questId)
     if (!def) continue
     const objectives = visibleSteps(def, p).map((step) => ({
       id: step.id,
@@ -55,9 +61,11 @@ export function mirrorQuestsToStoryMemory(
       done: p.doneStepIds.includes(step.id),
       locationId: step.locationId,
     }))
-    const status = p.status === "complete" ? "complete" : "active"
-    out.push({
-      id: def.id,
+    // Offered quests mirror as "available", never as active.
+    const status = p.status === "complete" ? "complete" : p.status === "available" ? "available" : "active"
+    const id = canonicalQuestId(def.id)
+    const entry: MirroredQuest = {
+      id,
       title: def.title,
       kind: mirrorKind(def.kind),
       questKind: def.kind,
@@ -66,21 +74,25 @@ export function mirrorQuestsToStoryMemory(
       objectives,
       reward: def.rewards.text,
       status,
-    })
+    }
+    const seen = indexById.get(id)
+    if (seen !== undefined) {
+      // Both spellings of one quest: keep the furthest-along status, one entry.
+      if ((STATUS_RANK[status] ?? 1) > (STATUS_RANK[out[seen].status] ?? 1)) out[seen] = entry
+      continue
+    }
+    indexById.set(id, out.length)
+    out.push(entry)
   }
   // Preserve narrated / library quests not in authored pack when caller merges
   return out
-}
-
-const CANONICAL_QUEST_ID_ALIAS: Record<string, string> = {
-  q_harbor_names_that_fade: "q_names_that_fade",
 }
 
 export function mergeMirroredQuests(
   existing: StoryMemoryQuest[] | undefined,
   mirrored: StoryMemoryQuest[],
 ): StoryMemoryQuest[] {
-  const replaced = new Set(mirrored.map((q) => CANONICAL_QUEST_ID_ALIAS[q.id] ?? q.id))
-  const kept = (existing ?? []).filter((q) => !replaced.has(CANONICAL_QUEST_ID_ALIAS[q.id] ?? q.id))
+  const replaced = new Set(mirrored.map((q) => canonicalQuestId(q.id)))
+  const kept = (existing ?? []).filter((q) => !replaced.has(canonicalQuestId(q.id)))
   return [...kept, ...mirrored]
 }

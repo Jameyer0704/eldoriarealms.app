@@ -1,5 +1,6 @@
 import { ALL_QUEST_DEFS, questDefById } from "@/lib/game/quests/authored"
-import { buildPrerequisiteContext, questStartEligible } from "@/lib/game/quests/prerequisites"
+import { buildPrerequisiteContext, questLibraryPrerequisitesMet, questStartEligible } from "@/lib/game/quests/prerequisites"
+import { sameQuestId } from "@/lib/game/quests/quest-ids"
 import {
   finalizeQuestCompletion,
   maintainQuestLibrary,
@@ -34,7 +35,9 @@ import type {
   QuestStep,
   StepCondition,
 } from "@/lib/game/quests/types"
-import { romanceStageAtLeast } from "@/lib/game/quests/types"
+import { QUEST_LOCATION_LABELS, romanceStageAtLeast } from "@/lib/game/quests/types"
+import { exactLocation, GRAPH_LOCATIONS } from "@/lib/game/locations"
+import { REALM_REGION_IDS } from "@/lib/world/regions/types"
 import {
   canonicalQuestLocationId,
   readQuestLocationId,
@@ -60,6 +63,8 @@ export interface QuestSelection {
 }
 
 export interface QuestTurnInput {
+  /** Set when settle-turn substituted a location for an unresolved saved scene. */
+  questLocationFallback?: boolean
   catalog?: QuestCatalog
   selection?: QuestSelection
   interactedNpcId?: string
@@ -122,6 +127,34 @@ function campaignStartEligible(memory: unknown, locationId: string): boolean {
   if (resolved === "loc_harbor_docks") return true
   const hook = (memory as { provisionalTurn1Hook?: { answered?: unknown } } | null)?.provisionalTurn1Hook
   return hook?.answered === "heart"
+}
+
+/** Mirrors the scenario guard inside campaignStartEligible without changing that gate. */
+function scenarioBlocksCampaignStart(memory: unknown): boolean {
+  const scenario = readStarterScenarioId(memory)
+  return !!scenario && scenario !== "sunken-court"
+}
+
+const OFFER_REGIONS = new Set<string>(["harbor_estuary", "harbor", ...REALM_REGION_IDS, "ashbound"])
+
+/** Exact known location names/ids or regions only; narrator prose does not grant an offer. */
+function knownOfferLocation(raw: string | undefined, defs: readonly QuestDef[], allowRegion = true): boolean {
+  if (!raw || !raw.trim()) return false
+  const key = canonicalQuestLocationId(raw)
+  if (Object.hasOwn(QUEST_LOCATION_LABELS, key)) return true
+  if (resolvePlaceAlias(raw)) return true
+  const id = raw.trim().toLowerCase().replaceAll("-", "_")
+  if (GRAPH_LOCATIONS.some((loc) => loc.id === id) || exactLocation(raw) || exactLocation(id)) return true
+  if (Object.values(QUEST_LOCATION_LABELS).some((label) => label.toLowerCase() === raw.trim().toLowerCase())) return true
+  if (key === "loc_harbor_docks" || /^(harbou?r( |_)?docks?|docks?|lantern( |_)quay)$/.test(raw.trim().toLowerCase())) return true
+  if (allowRegion && OFFER_REGIONS.has(raw.trim().toLowerCase().replace(/[\s-]+/g, "_"))) return true
+  return defs.some((def) => def.steps.some((step) => step.locationId && canonicalQuestLocationId(step.locationId) === key))
+}
+
+/** The settle-turn fallback maps an unresolved Rivervale scene onto Rivervale Quays. */
+function offerLocationResolved(input: QuestTurnInput, memory: Record<string, unknown>, defs: readonly QuestDef[]): boolean {
+  if (input.questLocationFallback) return false
+  return knownOfferLocation(input.locationId || readQuestLocationId(memory), defs)
 }
 
 function startConditionMet(def: QuestDef, memory: unknown, ctx: QuestTurnInput): boolean {
@@ -398,6 +431,10 @@ function inferChoiceKey(step: QuestStep, lastChoiceText: string | undefined): st
   return choice
 }
 
+export function isKnownOfferLocation(raw: string | undefined, allowRegion = true): boolean {
+  return knownOfferLocation(raw, [], allowRegion)
+}
+
 export function evaluateQuestTurn(input: QuestTurnInput): QuestTurnResult {
   let mem: Record<string, unknown> =
     input.memory && typeof input.memory === "object"
@@ -453,15 +490,40 @@ export function evaluateQuestTurn(input: QuestTurnInput): QuestTurnResult {
   if (input.regionId) prereqCtx.regionIdsUnlocked.push(input.regionId)
 
   for (const def of catalog.defs) {
-    const existing = progress.find((p) => p.questId === def.id)
+    const existing = progress.find((p) => sameQuestId(p.questId, def.id))
     if (existing && existing.status !== "available") continue
     const baseStart = startConditionMet(def, mem, ctxBase)
-    if (!questStartEligible(def, prereqCtx, baseStart)) continue
+    if (!questStartEligible(def, prereqCtx, baseStart)) {
+      // Offered state: a campaign-start main quest that is not accepted yet (for example a
+      // start away from the Docks, before the hook's heart choice) is recorded as
+      // "available" so quest state and the journal show the offer. It becomes active
+      // below once startConditionMet holds (Docks arrival or acceptance).
+      if (
+        !existing &&
+        def.startWhen === "campaign_start" &&
+        offerLocationResolved(input, mem, catalog.defs) &&
+        !scenarioBlocksCampaignStart(mem) &&
+        questLibraryPrerequisitesMet(def, prereqCtx)
+      ) {
+        progress = [
+          ...progress,
+          {
+            questId: def.id,
+            status: "available",
+            currentStepIds: [def.startStepId],
+            doneStepIds: [],
+            branchChoices: {},
+            updatedTurn: input.turn,
+          },
+        ]
+      }
+      continue
+    }
     const row = progressFor(def)
     row.updatedTurn = input.turn
     if (existing?.completionCount) row.completionCount = existing.completionCount
     if (existing) {
-      progress = progress.map((p) => (p.questId === def.id ? row : p))
+      progress = progress.map((p) => (sameQuestId(p.questId, def.id) ? row : p))
     } else {
       progress = [...progress, row]
     }

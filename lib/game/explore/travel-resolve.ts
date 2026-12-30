@@ -311,7 +311,8 @@ export function confirmMapArrivalInMemory(
     ? memory.world.currentLocationId
     : undefined
   const fromId = rawFrom ? (resolveLocationId(rawFrom) ?? (rawFrom as LocationId)) : null
-  if (opts?.respectLocks && fromId && !sameLocationId(fromId, record.id)) {
+  // Narrator/map arrivals obey the same edge locks as a walk, in both directions.
+  if (fromId && !sameLocationId(fromId, record.id)) {
     const directEdge = neighbors(fromId, memory).find(
       (n) => n.to === record.id || sameLocationId(n.to, record.id),
     )

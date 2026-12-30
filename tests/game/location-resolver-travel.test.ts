@@ -50,7 +50,7 @@ describe("location resolver accepts every travel id form", () => {
 
   it("commits arrival for the hyphenated Harbor id the warp reports as unknown", () => {
     const arrived = confirmMapArrivalInMemory(
-      { world: { currentLocationId: "loc_lantern_bridge" }, scene: { where: "The Lantern Bridge" } },
+      { world: { currentLocationId: "loc_lantern_bridge" }, scene: { where: "The Lantern Bridge" }, questFlags: ["chapter_2_complete"] },
       "loc-harbor-docks" as LocationId,
     )
     expect(arrived.world).toMatchObject({ currentLocationId: docks })
@@ -59,13 +59,13 @@ describe("location resolver accepts every travel id form", () => {
 
   it("commits arrival when the destination is a region id", () => {
     const toRivervale = confirmMapArrivalInMemory(
-      { world: { currentLocationId: docks }, scene: { where: "Harbor Docks" } },
+      { world: { currentLocationId: docks }, scene: { where: "Harbor Docks" }, questFlags: ["chapter_2_complete"] },
       "rivervale" as LocationId,
     )
     expect(toRivervale.world).toMatchObject({ currentLocationId: bridge })
 
     const toHarbor = confirmMapArrivalInMemory(
-      { world: { currentLocationId: bridge }, scene: { where: "The Lantern Bridge" } },
+      { world: { currentLocationId: bridge }, scene: { where: "The Lantern Bridge" }, questFlags: ["chapter_2_complete"] },
       "harbor_estuary" as LocationId,
     )
     expect(toHarbor.world).toMatchObject({ currentLocationId: docks })
@@ -182,7 +182,7 @@ describe("Harbor and Rivervale travel resolves every id form", () => {
     const exit = bridgeScene!.exits.find((row) => row.hotspotId === "hs-exit-harbor-docks")
     expect(exit?.to).toBe("loc-harbor-docks")
     const arrived = confirmMapArrivalInMemory(
-      { world: { currentLocationId: bridge }, scene: { where: "The Lantern Bridge" } },
+      { world: { currentLocationId: bridge }, scene: { where: "The Lantern Bridge" }, questFlags: ["chapter_2_complete"] },
       exit!.to as LocationId,
     )
     expect(arrived.world).toMatchObject({ currentLocationId: docks })
