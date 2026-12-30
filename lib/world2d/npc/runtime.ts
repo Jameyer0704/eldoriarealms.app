@@ -101,6 +101,11 @@ type SceneLike = {
   }
   load?: LoaderLike
   npcActors?: Map<string, HostNpcActor>
+  /**
+   * Host hook: true while a combat pose (attack/hurt/death) owns this NPC's sprite.
+   * Locomotion texture/animation updates are skipped for that NPC until it clears.
+   */
+  npcCombatAnimLocked?: (npcId: string) => boolean
   world2dNpcActors?: NpcActor[]
   worldClock?: WorldClock
   storyMemory?: unknown
@@ -366,14 +371,19 @@ export function spawnNpcs(scene: SceneLike, map: unknown, objects: unknown): Spa
         if (typeof sprite.setDepth === "function") sprite.setDepth(depthFromFeetY(actor.y))
         const sheet = npcSheetKeyFor(actor.npcId, actor.spawn.sprite)
         const walking = actor.state.mode === "walk"
-        if (sheet && typeof sprite.setTexture === "function") {
-          const nextTex = walking ? npcWalkTextureKey(sheet) : npcIdleTextureKey(sheet)
-          if (scene.textures?.exists(nextTex)) {
-            sprite.setTexture(nextTex)
-            sprite.texture?.setFilter?.(0)
+        // A combat pose owns the sprite: keep moving/syncing it, but do not
+        // overwrite its texture or animation with npc idle/walk.
+        const combatLocked = scene.npcCombatAnimLocked?.(actor.npcId) === true
+        if (!combatLocked) {
+          if (sheet && typeof sprite.setTexture === "function") {
+            const nextTex = walking ? npcWalkTextureKey(sheet) : npcIdleTextureKey(sheet)
+            if (scene.textures?.exists(nextTex)) {
+              sprite.setTexture(nextTex)
+              sprite.texture?.setFilter?.(0)
+            }
           }
+          playNpcAnim(sprite, sheet, actor.state.facing, walking)
         }
-        playNpcAnim(sprite, sheet, actor.state.facing, walking)
         syncHostActor(scene, actor)
       }
     },

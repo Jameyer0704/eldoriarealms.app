@@ -6,7 +6,12 @@
  * Engine-agnostic apart from structural sprite/scene types, so it is unit-testable.
  */
 import type { WalkDirection } from "@/lib/world2d/constants"
-import { characterAnimKey, characterTextureKey } from "@/lib/world2d/models/characters/anims"
+import {
+  characterAnimKey,
+  characterTextureKey,
+  world2dSheetGrid,
+} from "@/lib/world2d/models/characters/anims"
+import type { CharacterAnimName } from "@/lib/world2d/models/characters/types"
 import { authoredWorldCharacter } from "@/lib/world2d/models/characters/world-visual"
 import { resolveCharacterId } from "@/lib/world2d/models/characters/registry"
 import type { CharacterCombatHook } from "@/lib/world2d/models/characters/types"
@@ -93,6 +98,59 @@ export function reduceNpcCombatAnim(
       return { ...state, phase: "locomotion" }
     }
   }
+}
+
+export type CharacterTextureProbe = {
+  key?: string
+  frameTotal?: number
+  source?: Array<{ width?: number; height?: number } | null> | null
+  getSourceImage?: () => unknown
+}
+
+export type CharacterTextureManagerProbe = {
+  exists: (key: string) => boolean
+  get?: (key: string) => CharacterTextureProbe | null | undefined
+}
+
+/**
+ * True only when `key` is a real, loaded character sheet.
+ *
+ * `textures.exists` alone is not enough: after a 404 the scene installs a 64x96
+ * checker placeholder under the same key, and Phaser's `get` returns the
+ * `__MISSING` texture for unknown keys. A sheet recorded by the loader's
+ * `loaderror` event (and not later completed) is also rejected.
+ */
+export function isCharacterSheetTextureUsable(
+  textures: CharacterTextureManagerProbe,
+  key: string,
+  failedKeys?: ReadonlySet<string>,
+  minSize?: { width: number; height: number },
+): boolean {
+  if (!key || key === "__MISSING") return false
+  if (failedKeys?.has(key)) return false
+  if (!textures.exists(key)) return false
+  if (!textures.get) return true
+  const texture = textures.get(key)
+  if (!texture || texture.key === "__MISSING") return false
+  if (minSize) {
+    const image = texture.getSourceImage?.() as { width?: number; height?: number } | undefined
+    const source = texture.source?.[0] ?? undefined
+    const width = Number(image?.width ?? source?.width) || 0
+    const height = Number(image?.height ?? source?.height) || 0
+    if (width > 0 && height > 0 && (width < minSize.width || height < minSize.height)) {
+      return false
+    }
+  }
+  return true
+}
+
+/** Expected pixel size of an authored character sheet. */
+export function characterSheetPixelSize(
+  characterId: string,
+  anim: CharacterAnimName,
+): { width: number; height: number } {
+  const sheet = world2dSheetGrid(characterId, anim)
+  return { width: sheet.cols * sheet.frameW, height: sheet.rows * sheet.frameH }
 }
 
 export type NpcCombatAnimSpriteLike = {

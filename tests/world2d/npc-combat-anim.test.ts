@@ -215,3 +215,212 @@ describe("NPC combat animation registry on sprites", () => {
     expect(registry.trigger("gran-hesk", "attack")).toBeNull()
   })
 })
+
+// --- Runtime integration: these exercise the real NPC runtime and the texture
+// availability check the scene passes in, which the state-machine tests missed.
+
+import { spawnNpcs } from "@/lib/world2d/npc/index"
+import {
+  characterSheetPixelSize,
+  isCharacterSheetTextureUsable,
+} from "@/lib/world2d/models/characters/npc-combat-anim"
+
+type PlayedSprite = NpcCombatAnimSpriteLike & {
+  played: string[]
+  complete: (key?: string) => void
+  texture: { key: string }
+  anim: string | null
+  x: number
+  y: number
+  scene: { anims: { exists: (key: string) => boolean } }
+  setTexture: (key: string) => unknown
+  setPosition: (x: number, y: number) => unknown
+  setDepth: (d: number) => unknown
+}
+
+function runtimeSprite(): PlayedSprite {
+  const base = fakeSprite()
+  const sprite = base as unknown as PlayedSprite
+  sprite.texture = { key: `${KAEL}-idle` }
+  sprite.anim = null
+  sprite.x = 0
+  sprite.y = 0
+  sprite.scene = { anims: { exists: () => true } }
+  sprite.anims = {
+    play(key: string) {
+      base.played.push(key)
+      sprite.anim = key
+      sprite.texture = { key: key.replace(/-(down|up|left|right)$/, "") }
+      return sprite
+    },
+  }
+  sprite.setTexture = (key: string) => {
+    sprite.texture = { key }
+    return sprite
+  }
+  sprite.setPosition = (x: number, y: number) => {
+    sprite.x = x
+    sprite.y = y
+    return sprite
+  }
+  sprite.setDepth = () => sprite
+  return sprite
+}
+
+function rivervaleHost(sprite: PlayedSprite, registry: NpcCombatAnimRegistry) {
+  const npcActors = new Map([
+    [KAEL, { snapshot: { npcId: KAEL, x: 1120, y: 544 }, sprite }],
+  ])
+  const scene = {
+    npcActors,
+    textures: { exists: () => true },
+    anims: { exists: () => true, create: () => undefined },
+    npcCombatAnimLocked: (npcId: string) => registry.isLocked(npcId),
+  }
+  const map = {
+    tilewidth: 32,
+    width: 64,
+    height: 40,
+    layers: [{ name: "collision", width: 64, height: 40, data: Array(64 * 40).fill(0) }],
+  }
+  const objects = [
+    {
+      type: "npc",
+      x: 1120,
+      y: 544,
+      properties: [
+        { name: "npc_id", value: KAEL },
+        { name: "behavior", value: "idle" },
+      ],
+    },
+  ]
+  return { scene, map, objects }
+}
+
+function fullRegistry() {
+  return new NpcCombatAnimRegistry({ hasTexture: () => true, hasAnim: () => true })
+}
+
+describe("Kael combat playback through the NPC runtime", () => {
+  for (const hook of ["attack", "hurt"] as const) {
+    it(`${hook} stays on the combat sheet across runtime updates and returns to locomotion on completion`, () => {
+      const registry = fullRegistry()
+      const sprite = runtimeSprite()
+      registry.attach(KAEL, sprite, "down")
+      const { scene, map, objects } = rivervaleHost(sprite, registry)
+      const handle = spawnNpcs(scene as never, map, objects)
+      expect(handle.actors.map((a) => a.npcId)).toContain(KAEL)
+
+      registry.trigger(KAEL, hook)
+      const combatKey = characterAnimKey(KAEL, hook, "down")
+      expect(sprite.anim).toBe(combatKey)
+
+      for (let i = 0; i < 5; i++) {
+        handle.update(16, { x: 1100, y: 544 })
+        registry.motion(KAEL, false, "down")
+      }
+      expect(sprite.anim).toBe(combatKey)
+      expect(sprite.texture.key).toBe(characterTextureKey(KAEL, hook))
+      expect(registry.state(KAEL)?.phase).toBe(hook)
+
+      sprite.complete(combatKey)
+      expect(registry.state(KAEL)?.phase).toBe("locomotion")
+      expect(sprite.anim).toBe(characterAnimKey(KAEL, "idle", "down"))
+
+      handle.update(16, { x: 1100, y: 544 })
+      expect(sprite.texture.key.startsWith("npc-kael-thornmantle") || sprite.texture.key.startsWith(KAEL)).toBe(true)
+      expect(registry.isLocked(KAEL)).toBe(false)
+    })
+  }
+
+  it("death shows the death sheet and holds it across runtime updates", () => {
+    const registry = fullRegistry()
+    const sprite = runtimeSprite()
+    registry.attach(KAEL, sprite, "left")
+    const { scene, map, objects } = rivervaleHost(sprite, registry)
+    const handle = spawnNpcs(scene as never, map, objects)
+
+    registry.trigger(KAEL, "death")
+    const deathKey = characterAnimKey(KAEL, "death", "left")
+    expect(sprite.anim).toBe(deathKey)
+    for (let i = 0; i < 10; i++) handle.update(16, { x: 1100, y: 544 })
+    sprite.complete(deathKey)
+    for (let i = 0; i < 10; i++) handle.update(16, { x: 1100, y: 544 })
+    expect(sprite.anim).toBe(deathKey)
+    expect(sprite.texture.key).toBe(characterTextureKey(KAEL, "death"))
+    expect(registry.state(KAEL)?.phase).toBe("death")
+  })
+
+  it("runtime still drives npc locomotion while no combat pose is active", () => {
+    const registry = fullRegistry()
+    const sprite = runtimeSprite()
+    registry.attach(KAEL, sprite, "down")
+    const { scene, map, objects } = rivervaleHost(sprite, registry)
+    const handle = spawnNpcs(scene as never, map, objects)
+    sprite.played.length = 0
+    handle.update(16, { x: 1100, y: 544 })
+    expect(sprite.played.some((k) => k.startsWith("npc-kael-thornmantle"))).toBe(true)
+  })
+})
+
+describe("missing combat sheets are detected despite placeholder textures", () => {
+  const placeholder = { key: `${KAEL}-attack`, frameTotal: 1, source: [{ width: 64, height: 96 }] }
+  const real = { key: `${KAEL}-attack`, frameTotal: 16, source: [{ width: 256, height: 384 }] }
+
+  it("rejects a 64x96 placeholder installed under a failed sheet key", () => {
+    const textures = { exists: () => true, get: () => placeholder }
+    expect(
+      isCharacterSheetTextureUsable(textures, `${KAEL}-attack`, undefined, characterSheetPixelSize(KAEL, "attack")),
+    ).toBe(false)
+  })
+
+  it("rejects keys recorded by loaderror and the __MISSING texture", () => {
+    expect(
+      isCharacterSheetTextureUsable({ exists: () => true, get: () => real }, `${KAEL}-attack`, new Set([`${KAEL}-attack`])),
+    ).toBe(false)
+    expect(
+      isCharacterSheetTextureUsable({ exists: () => true, get: () => ({ key: "__MISSING" }) }, `${KAEL}-hurt`),
+    ).toBe(false)
+    expect(isCharacterSheetTextureUsable({ exists: () => false }, `${KAEL}-death`)).toBe(false)
+  })
+
+  it("accepts a real loaded sheet", () => {
+    const textures = { exists: () => true, get: () => real }
+    expect(
+      isCharacterSheetTextureUsable(textures, `${KAEL}-attack`, new Set(), characterSheetPixelSize(KAEL, "attack")),
+    ).toBe(true)
+    expect(characterSheetPixelSize(KAEL, "hurt")).toEqual({ width: 128, height: 384 })
+  })
+
+  it("registry falls back to locomotion when the combat sheet is a placeholder", () => {
+    const failed = new Set<string>()
+    const textures = {
+      exists: () => true,
+      get: (key: string) =>
+        key.endsWith("-attack") || key.endsWith("-hurt") || key.endsWith("-death")
+          ? { ...placeholder, key }
+          : { ...real, key },
+    }
+    const registry = new NpcCombatAnimRegistry({
+      hasTexture: (key) => {
+        const m = /^(.*)-(idle|walk|attack|hurt|death)$/.exec(key)
+        return isCharacterSheetTextureUsable(
+          textures,
+          key,
+          failed,
+          m ? characterSheetPixelSize(m[1], m[2] as "attack") : undefined,
+        )
+      },
+      hasAnim: () => true,
+    })
+    const sprite = runtimeSprite()
+    registry.attach(KAEL, sprite, "down")
+    for (const hook of ["attack", "hurt", "death"] as const) {
+      const result = registry.trigger(KAEL, hook)
+      expect(result?.fallback).toBe(true)
+      expect(registry.state(KAEL)?.phase).toBe("locomotion")
+      expect(registry.state(KAEL)?.fallback).toEqual({ requested: hook, reason: "missing-sheet" })
+      expect(sprite.texture.key).toBe(characterTextureKey(KAEL, "idle"))
+    }
+  })
+})
