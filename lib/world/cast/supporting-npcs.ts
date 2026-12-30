@@ -225,6 +225,42 @@ export const SUPPORTING_CAST_NPCS: CastNpcDefinition[] = [
     romanceable: false,
     region: "The Ashbound Marches",
   },
+  {
+    id: "harbor_rope_seller_tobin_hale",
+    name: "Tobin Hale",
+    role: "Harbor rope seller",
+    voice: "weathered, plainspoken, tar on his knuckles",
+    traits: ["merchant", "harbor", "practical"],
+    want: "Keep the docks stocked with sound line and lanterns",
+    secret: "",
+    gender: "man",
+    romanceable: false,
+    region: "Harbor Estuary",
+  },
+  {
+    id: "salt_market_night_trader_sella_quill",
+    name: "Sella Quill",
+    role: "Salt Market night trader",
+    voice: "low, shrewd, watches the lamps",
+    traits: ["merchant", "night-market", "shrewd"],
+    want: "Trade clean goods after dusk without drawing customs eyes",
+    secret: "",
+    gender: "woman",
+    romanceable: false,
+    region: "Harbor Estuary",
+  },
+  {
+    id: "rivervale_bargeman_bram_tallow",
+    name: "Bram Tallow",
+    role: "Rivervale bargeman",
+    voice: "gruff, river-wise, counts every toll",
+    traits: ["bargeman", "rivervale", "merchant"],
+    want: "Keep the river barges running past the toll bridge",
+    secret: "",
+    gender: "man",
+    romanceable: false,
+    region: "Rivervale",
+  },
 ]
 
 /**
@@ -276,7 +312,6 @@ export const COMPANION_REFERENCE_NPC: CastNpcDefinition = {
 
 /** Registered identities that are resolvable but never seeded into story memory. */
 export const UNSEEDED_NPC_REFERENCE_IDS: ReadonlySet<string> = new Set([
-  ...HARBOR_LOCAL_NPCS.map((n) => n.id),
   COMPANION_REFERENCE_NPC.id,
 ])
 

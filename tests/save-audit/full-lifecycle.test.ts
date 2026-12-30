@@ -570,8 +570,15 @@ describe("reload and writes after sign-out, using the real auth and access code"
     session().owner_user_id = "guest"
     f.store.rows(players).find((p: any) => p.id === "p1").user_id = "guest"
     f.store.seed(inventory, { id: "guest-item", player_id: "p1", item_name: "Guest lantern", quantity: 1, is_equipped: true })
-    // The current claim action reads the legacy anonymous-user cookie.
+    // Claim requires a verified guest user row and signed eldoria_guest_accept cookie.
+    const prevSecret = process.env.BETTER_AUTH_SECRET
+    const secret = prevSecret?.trim() || "save-audit-test-secret"
+    process.env.BETTER_AUTH_SECRET = secret
+    const { ELDORIA_TERMS_VERSION } = await import("@/lib/legal/eldoria-meta")
+    Object.assign(f.store.rows(user).find((r: any) => r.id === "guest"), { termsVersion: ELDORIA_TERMS_VERSION })
+    const { encodeGuestAcceptCookie } = await import("@/lib/auth/guest-age-token")
     f.cookies.set("eldoria_user_id", "guest")
+    f.cookies.set("eldoria_guest_accept", encodeGuestAcceptCookie("guest", secret))
     const saved = structuredClone(memory())
     const other = structuredClone(session(S2))
 

@@ -8,8 +8,8 @@ const batches = batchFiles("dialogue")
 const raw = loadRawDialogue()
 
 describe("dialogue record loading and schema", () => {
-  it("ships the eight regional dialogue batches", () => {
-    expect(batches).toHaveLength(8)
+  it("ships the regional and slice dialogue batches", () => {
+    expect(batches).toHaveLength(11)
   })
 
   it.each(batches)("%s parses against dialogueBatchSchema", (file) => {

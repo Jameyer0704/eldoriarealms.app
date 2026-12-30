@@ -164,12 +164,12 @@ describe("new game insert and starting location", () => {
     for (const r of seen) expect(["harbor_estuary", "rivervale"]).toContain(r)
   })
 
-  it("CURRENT: a new game without tideglass/sunken-court leaves players.location at the schema default 'Rivervale'", async () => {
+  it("a new game without tideglass/sunken-court starts at Harbor Docks", async () => {
     const { createGameWithEmptyPlayer } = await import("@/app/actions/game-actions")
     fx.session = { user: { id: ACCOUNT } }
     const s = (await createGameWithEmptyPlayer("Party tale", false, false)) as { id: string }
     const player = rows("players").find((p) => p.session_id === s.id)!
-    expect(player.location).toBe("Rivervale")
+    expect(player.location).toBe("Harbor Docks")
   })
 
   it("CURRENT: the default 'Rivervale' label resolves to the Lantern Bridge board in the Rivervale 2D slice", async () => {
@@ -182,13 +182,13 @@ describe("new game insert and starting location", () => {
     expect(serializeExploreScenesPack()[board!]).toBeTruthy()
   })
 
-  it("CURRENT (pending Jaden decision): a non-slice new game keeps the schema default and lands on Rivervale", async () => {
+  it("a non-slice new game starts at Harbor Docks in harbor_estuary", async () => {
     const { createGameWithEmptyPlayer } = await import("@/app/actions/game-actions")
     fx.session = { user: { id: ACCOUNT } }
     const s = (await createGameWithEmptyPlayer("Party tale", false, false)) as { id: string }
     const r = await regionFor(s.id)
-    expect(r.player.location).toBe("Rivervale")
-    expect(r.region).toBe("rivervale")
+    expect(r.player.location).toBe("Harbor Docks")
+    expect(r.region).toBe("harbor_estuary")
   })
 
   it("the label 'Rivervale' still counts as Rivervale for the tutorial gate", async () => {

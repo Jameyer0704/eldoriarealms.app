@@ -73,10 +73,10 @@ describe("world2d NPC talk", () => {
     expect(ctx.name).not.toBe("mara")
   })
 
-  it("talking to mara does not add an unregistered NPC row to story memory", () => {
+  it("talking to mara updates her seeded Harbor local row in story memory", () => {
     const m = fresh()
     commitNpcTalk({ npcId: "mara", mapId: "harbor_estuary", locationId: "loc-moon-garden", memory: m })
-    expect(row(m, "mara")).toBeUndefined()
+    expect(row(m, "mara")?.name).toBe("Mara")
   })
 
   it("talk with no memory object does not throw", () => {
