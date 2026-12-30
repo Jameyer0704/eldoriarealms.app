@@ -70,7 +70,6 @@
       "loc-tarnished-flagon",
       "loc-rivervale-priory",
       "loc-harbor-docks",
-      "loc-llerivalen",
       "loc-sunken-court"
     ],
     "connections": [
@@ -90,11 +89,6 @@
         "to": "loc-harbor-docks",
         "turns": 1,
         "locked_until": "chapter_2_complete"
-      },
-      {
-        "to": "loc-llerivalen",
-        "turns": 1,
-        "locked_until": "unlock_llerivalen"
       },
       {
         "to": "loc-sunken-court",
@@ -223,10 +217,6 @@
           "x": 0.5156,
           "y": 0.8611
         },
-        "from:loc-llerivalen": {
-          "x": 0.3594,
-          "y": 0.3056
-        },
         "from:loc-sunken-court": {
           "x": 0.6719,
           "y": 0.3056
@@ -320,33 +310,6 @@
             "go_through",
             "inspect"
           ]
-        },
-        {
-          "id": "hs-exit-llerivalen",
-          "type": "door",
-          "label": "Llerivalen",
-          "shape": {
-            "kind": "rect",
-            "x": 0.3194,
-            "y": 0.23,
-            "w": 0.08,
-            "h": 0.09
-          },
-          "standAt": {
-            "x": 0.3594,
-            "y": 0.3056
-          },
-          "refId": "loc-lantern-bridge->loc-llerivalen",
-          "defaultAction": "go_through",
-          "actions": [
-            "go_through",
-            "inspect"
-          ],
-          "lockedWhen": {
-            "flag": "unlock_llerivalen",
-            "flagValue": false,
-            "reason": "Not yet."
-          }
         },
         {
           "id": "hs-exit-sunken-court",
@@ -789,18 +752,6 @@
             "x": 0.5156,
             "y": 0.8611
           }
-        },
-        {
-          "hotspotId": "hs-exit-llerivalen",
-          "to": "loc-llerivalen",
-          "exitKey": "loc-lantern-bridge->loc-llerivalen",
-          "label": "Llerivalen",
-          "turns": 1,
-          "arriveAt": {
-            "x": 0.3594,
-            "y": 0.3056
-          },
-          "lockedUntil": "unlock_llerivalen"
         },
         {
           "hotspotId": "hs-exit-sunken-court",

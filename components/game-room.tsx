@@ -13,10 +13,11 @@ import { chooseTide } from "@/app/actions/tideglass-actions"
 import { GameBoard } from "./game-board"
 import type { ExploreScene } from "@/lib/game/explore/schema"
 import { starterScenarioById } from "@/lib/game/starter-scenarios"
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { GuestSavePrompt } from "@/components/game/guest-save-prompt"
 import { readGuestTurnUsage } from "@/app/actions/guest-actions"
 import { GUEST_TURN_CAP } from "@/lib/billing/guest-turn-cap"
+import { optimisticGuestTurnsUsed } from "@/lib/game/guest-turn-meter"
 import { useSearchParams } from "next/navigation"
 
 async function readSavedTide(sessionId: string) {
@@ -54,16 +55,26 @@ export function GameRoom({
   const [screen, setScreen] = useState<{ session: string; quest: boolean; save: TideSave; draft?: string }>()
   const [guestTurnsUsed, setGuestTurnsUsed] = useState(0)
   const [guestPromptDismissed, setGuestPromptDismissed] = useState(false)
+  const [guestCapRefused, setGuestCapRefused] = useState(false)
 
-  const refreshGuestTurns = () => {
+  const refreshGuestTurns = useCallback(() => {
     if (!isGuest) return
-    void readGuestTurnUsage().then(setGuestTurnsUsed).catch(() => undefined)
-  }
+    void readGuestTurnUsage()
+      .then((used) => {
+        setGuestTurnsUsed(used)
+        if (used >= GUEST_TURN_CAP) setGuestPromptDismissed(false)
+      })
+      .catch(() => undefined)
+  }, [isGuest])
+
+  const bumpGuestTurns = useCallback(() => {
+    if (!isGuest) return
+    setGuestTurnsUsed((used) => optimisticGuestTurnsUsed(used))
+  }, [isGuest])
 
   useEffect(() => {
-    if (!isGuest) return
-    void readGuestTurnUsage().then(setGuestTurnsUsed).catch(() => undefined)
-  }, [isGuest, session.id])
+    refreshGuestTurns()
+  }, [refreshGuestTurns, session.id])
   const saved =
     created?.id === currentPlayer.id && created.session_id === session.id ? created : null
   const player = currentPlayer.character_name ? currentPlayer : saved
@@ -86,6 +97,8 @@ export function GameRoom({
           key={session.id}
           sessionId={session.id}
           reason={!tide ? "unreadable" : memory.archivedAt ? "archived" : session.status}
+          taleName={session.name}
+          heroName={player?.character_name}
         />
       )
     }
@@ -159,18 +172,26 @@ export function GameRoom({
       playStreak={playStreak}
       usPurchasesAllowed={usPurchasesAllowed}
       exploreScenesByLocationId={exploreScenesByLocationId}
-      onGuestTurnLimit={() => {
-        setGuestTurnsUsed(GUEST_TURN_CAP)
-        setGuestPromptDismissed(false)
-        refreshGuestTurns()
-      }}
-      onGuestTurnSettled={refreshGuestTurns}
+      onGuestTurnSent={isGuest ? bumpGuestTurns : undefined}
+      onGuestTurnSettled={isGuest ? refreshGuestTurns : undefined}
+      onGuestTurnLimit={
+        isGuest
+          ? () => {
+              setGuestCapRefused(true)
+              setGuestPromptDismissed(false)
+              refreshGuestTurns()
+            }
+          : undefined
+      }
+      guestTurnsUsed={guestTurnsUsed}
+      guestSavePromptDismissed={guestPromptDismissed}
     />
     {isGuest ? (
       <GuestSavePrompt
         sessionId={session.id}
         guestTurnsUsed={guestTurnsUsed}
         dismissed={guestPromptDismissed}
+        capRefused={guestCapRefused}
         onDismiss={() => setGuestPromptDismissed(true)}
       />
     ) : null}
@@ -184,9 +205,29 @@ export function GameRoom({
   )
 }
 
-function SavedTaleGate({ sessionId, reason }: { sessionId: string; reason: string }) {
+function pausedTaleTitle(taleName?: string | null, heroName?: string | null): string {
+  const tale = taleName?.trim()
+  const hero = heroName?.trim()
+  if (tale && hero) return `${hero}’s ${tale} is paused`
+  if (hero) return `${hero}’s tale is paused`
+  if (tale) return `${tale} is paused`
+  return "This tale is paused"
+}
+
+function SavedTaleGate({
+  sessionId,
+  reason,
+  taleName,
+  heroName,
+}: {
+  sessionId: string
+  reason: string
+  taleName?: string | null
+  heroName?: string | null
+}) {
   const [state, setState] = useState<"idle" | "busy" | "failed">("idle")
   const paused = reason === "paused"
+  const resumeStarted = useRef(false)
   async function resume() {
     if (state === "busy") return
     setState("busy")
@@ -197,11 +238,20 @@ function SavedTaleGate({ sessionId, reason }: { sessionId: string; reason: strin
       setState("failed")
     }
   }
+  useEffect(() => {
+    if (!paused || resumeStarted.current) return
+    resumeStarted.current = true
+    void resume()
+    // Resume once when a paused tale is opened, including after Resume from the library.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paused, sessionId])
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 p-6">
       <h1 className="font-display text-3xl text-primary">
         {paused
-          ? "Tideglass is paused"
+          ? state === "failed"
+            ? pausedTaleTitle(taleName, heroName)
+            : `Reopening ${heroName?.trim() || taleName?.trim() || "your tale"}…`
           : reason === "archived"
             ? "This tale is archived"
             : reason === "finished"
@@ -210,7 +260,9 @@ function SavedTaleGate({ sessionId, reason }: { sessionId: string; reason: strin
       </h1>
       <p>
         {paused
-          ? "Continue from your last saved choice."
+          ? state === "failed"
+            ? "Continue from your last saved choice."
+            : "Picking up from your last saved choice."
           : reason === "archived"
             ? "Restore this tale in My Adventures to continue."
             : "Your original save has been left in place."}
@@ -218,14 +270,13 @@ function SavedTaleGate({ sessionId, reason }: { sessionId: string; reason: strin
       {state === "failed" && (
         <p role="alert">Couldn’t resume. Check your connection and try again.</p>
       )}
-      {paused && (
+      {paused && state === "failed" && (
         <button
           type="button"
           className="min-h-12 rounded-xl bg-primary text-primary-foreground"
-          disabled={state === "busy"}
           onClick={() => void resume()}
         >
-          {state === "busy" ? "Reopening…" : "Resume Tideglass"}
+          Resume
         </button>
       )}
       {reason === "unreadable" && (

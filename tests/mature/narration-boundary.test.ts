@@ -1,7 +1,7 @@
 import { expect, it } from "vitest"
 import { FICTION_SKIP_NARRATION, fictionLimitViolation } from "@/lib/ai/fiction-limits"
 import { releaseNarration } from "@/lib/ai/mature-prompt-guard"
-import { encodeNarrationMessage, playableNarration } from "@/lib/game/dm-choices"
+import { encodeNarrationMessage, ensurePlayableChoices, playableNarration } from "@/lib/game/dm-choices"
 import { recoverDmOutput } from "@/lib/game/dm-output"
 
 function turn(raw: string, action = "Wait") {
@@ -101,7 +101,7 @@ it("keeps approved mechanics and strips them from display and saved prose", () =
   const { saved, parsed } = turn(
     "At dawn &#91;HEAL: 2&#93;you reach the pier." + effects + "\n[CHOICES]\nAsk the fare",
   )
-  expect(saved).toEqual({ narration: "At dawn you reach the pier.", choices: ["Ask the fare"] })
+  expect(saved).toEqual({ narration: "At dawn you reach the pier.", choices: ensurePlayableChoices(["Ask the fare"], { narration: "At dawn you reach the pier." }) })
   expect(parsed).toMatchObject({
     healed: 2,
     goldGained: 5,
@@ -250,7 +250,10 @@ it.each([
     "A romantic ball begins." + effects + "\n[CHOICES]\nWatch the dance",
     action,
   )
-  expect(saved).toEqual({ narration: "A romantic ball begins.", choices: ["Watch the dance"] })
+  expect(saved).toEqual({
+    narration: "A romantic ball begins.",
+    choices: ensurePlayableChoices(["Watch the dance"], { narration: "A romantic ball begins." }),
+  })
   expect(parsed).toMatchObject({
     goldGained: 5,
     newLocation: "Pier",

@@ -1,6 +1,7 @@
 "use client"
 
 import { placeLabel } from "@/lib/game/place-label"
+import { campaignCardDisplayTitle } from "@/lib/game/campaign-display"
 import { savedScene } from "@/lib/game/saved-scene"
 import { useState, useEffect, useRef, useCallback, useMemo } from "react"
 import { restoreCourtRecord } from "@/app/actions/tideglass-actions"
@@ -15,6 +16,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import type { GameSession, Player, GameEvent, LevelUpReward, DiceRoll } from "@/lib/types"
 import { worldView } from "@/lib/game/world-view"
 import { arrivalAt } from "@/lib/game/arrival"
+import { readOpeningChoices } from "@/lib/game/opening-choice-source"
 import { BoardCreatorEntry } from "@/components/game/board-creator-entry"
 import { BoardLivingScene } from "@/components/game/board-living-scene"
 import { BoardPlayLayout } from "@/components/game/board-play-layout"
@@ -57,7 +59,7 @@ import {
   SPEND_BREAKER_FREE_MESSAGE,
   SPEND_BREAKER_GLOBAL_MESSAGE,
 } from "@/lib/billing/spend-breaker-math"
-import { showLatestScene, isStoryLogNearEnd, onStoryLogScroll, scrollStoryLogToEnd } from "@/lib/client/scroll-story-log"
+import { showLatestScene, revealLatestNarration, isStoryLogNearEnd, onStoryLogScroll, scrollStoryLogToEnd } from "@/lib/client/scroll-story-log"
 import { useIosVisualViewport } from "@/lib/client/use-ios-visual-viewport"
 import { rollTurn } from "@/lib/game/roll-turn"
 import { useGameEvents } from "@/hooks/useGameEvents"
@@ -91,6 +93,8 @@ import { MilestoneCard } from "@/components/bonds/milestone-card"
 import { LocationScene } from "@/components/locations/location-scene"
 import { LOCATIONS, locationById, resolveLocationId } from "@/lib/game/locations"
 import { composerDraftBlocksTravel, travelBlockMessage } from "@/lib/game/composer-travel-guard"
+import { guestTurnMeterLabel } from "@/lib/game/guest-turn-meter"
+import { GUEST_TURN_CAP } from "@/lib/billing/guest-turn-cap"
 import { isStoryAdvancingEventType, pinEligibleD20Roll } from "@/lib/game/d20-banner-pin"
 import type { JournalTabId } from "@/components/journal/journal-tabs"
 import type { RomanceStage } from "@/lib/game/bonds/types"
@@ -113,7 +117,7 @@ import {
   STORY_INIT_FAILED,
   type MatureCraft,
 } from "@/lib/ai/content-mode"
-import { markTurn, readTurn, returningTurn, storyPanel } from "@/lib/game/returning-turn"
+import { markTurn, readTurn, returningTurn, savedReplyFollowsAction, storyPanel } from "@/lib/game/returning-turn"
 import { readDmStream } from "@/lib/ai/read-dm-stream"
 import {
   countNarrationEvents,
@@ -126,7 +130,8 @@ import {
   characterMetaFromConditions,
   formatAppearanceForPrompt,
 } from "@/lib/game/character-meta"
-import { decodeNarrationMessage, parseStakedChoice, playableNarration, visibleBondLine } from "@/lib/game/dm-choices"
+import { decodeNarrationMessage, ensurePlayableChoices, parseStakedChoice, playableNarration, visibleBondLine } from "@/lib/game/dm-choices"
+import { parseRollRequest } from "@/lib/game/roll-request"
 import { DEV_THREAD_FIXTURE_ID, devThreadFixtureEvents } from "@/lib/game/dev-thread-fixture"
 import { toast } from "sonner"
 import { getPartyTurnQuota, type QuotaView } from "@/app/actions/billing-actions"
@@ -157,7 +162,9 @@ import {
 } from "@/lib/game/chapter-recap"
 import {
   countPlayerActions,
-  shouldShowSaveStoryBanner,
+  shouldOpenStoryOnLoad,
+  shouldOpenStoryOnTurnOne,
+  shouldShowGuestSavePrompt,
 } from "@/lib/game/save-story"
 import {
   evaluateMilestones,
@@ -198,6 +205,11 @@ import {
 import { classifyPlayTurnFailure } from "@/lib/game/play-turn-failure"
 import { turnErrorCopy } from "@/lib/game/turn-error-copy"
 import {
+  clearFailedTurn,
+  loadFailedTurn,
+  saveFailedTurn,
+} from "@/lib/game/failed-turn"
+import {
   TRANSCRIPT_HIGHLIGHT_MS,
   type TranscriptSearchMessage,
 } from "@/lib/game/transcript-search"
@@ -209,6 +221,7 @@ import {
   PlayAlertRail,
   PlayBottomDock,
   PlayNarrationSheet,
+  PlayStoryRail,
   PlayRollStrip,
   PlayTurnAffordance,
   PlayWorldStage,
@@ -230,8 +243,11 @@ interface GameBoardProps {
   playStreak?: number
   usPurchasesAllowed?: boolean
   exploreScenesByLocationId?: Record<string, ExploreScene>
-  onGuestTurnLimit?: () => void
   onGuestTurnSettled?: () => void
+  onGuestTurnSent?: () => void
+  onGuestTurnLimit?: () => void
+  guestTurnsUsed?: number
+  guestSavePromptDismissed?: boolean
 }
 
 function draftStorage(): Storage | null {
@@ -255,8 +271,11 @@ export function GameBoard({
   playStreak = 0,
   usPurchasesAllowed = true,
   exploreScenesByLocationId,
-  onGuestTurnLimit,
   onGuestTurnSettled,
+  onGuestTurnSent,
+  onGuestTurnLimit,
+  guestTurnsUsed = 0,
+  guestSavePromptDismissed = false,
 }: GameBoardProps) {
   const gameSettings = useGameSettingsSafe()
   const searchParams = useSearchParams()
@@ -296,10 +315,14 @@ export function GameBoard({
     text: string
     uncertain: boolean
     actionId?: string
+    narrationCount?: number
     refresh?: "checking" | "checked" | "failed"
   } | null>(null)
+  const skipFailedTurnSaveRef = useRef(false)
   const [toolsOpen, setToolsOpen] = useState(false)
-  const [reading, setReading] = useState(false)
+  const [reading, setReading] = useState(true)
+  const [sceneView, setSceneView] = useState<"explore" | "read">("explore")
+  const storyPeekRef = useRef(false)
   const [journey, setJourney] = useState(destination)
   useEffect(() => {
     if (!destination) return
@@ -309,6 +332,7 @@ export function GameBoard({
   }, [destination])
   const [approach, setApproach] = useState<ApproachId | null>(null)
   const [liveRoll, setLiveRoll] = useState<DiceRoll | null>(null)
+  const dismissedRollKey = useRef<string | null>(null)
   const [sendingTurn, setIsSending] = useState(false)
   const [recovering, setRecovering] = useState<ReturnType<typeof readTurn>>(null)
   const [modeBusy, setModeBusy] = useState(false)
@@ -353,6 +377,7 @@ export function GameBoard({
   const transcriptJumpRef = useRef<{ id: string; token: number } | null>(null)
   const [mobileDrawerTab, setMobileDrawerTab] = useState<DrawerTab>("character")
   const [journalTabRequest, setJournalTabRequest] = useState<JournalTabId | null>(null)
+  const [journalTabNonce, setJournalTabNonce] = useState(0)
   const [storySearchRequest, setStorySearchRequest] = useState(0)
 
   // Game / interaction state
@@ -362,6 +387,9 @@ export function GameBoard({
   const check = useMemo(() => rollTurn(events), [events])
   const pendingDiceRoll = check && !check.saved ? check.request : null
   const isWaitingForRoll = !!check
+  useEffect(() => {
+    if (!check && error?.startsWith("Narration paused")) setError(null)
+  }, [check, error])
   const [bossIntro, setBossIntro] = useState<{ title: string; subtitle?: string } | null>(null)
   const [bossIntroActive, setBossIntroActive] = useState(false)
   const lastBossIntroEventId = useRef<string | null>(null)
@@ -413,14 +441,28 @@ export function GameBoard({
   )
 
   const chapterRecap = useMemo(
-    () =>
-      buildChapterRecap({
+    () => {
+      const boardId = resolveExploreBoardLocationId(
+        storyMemory as unknown as Record<string, unknown> | null,
+        currentLocation,
+      )
+      let recapLocation = currentLocation
+      if (boardId) {
+        try {
+          recapLocation = locationById(boardId).stop ?? locationById(boardId).name
+        } catch {
+          recapLocation = currentLocation
+        }
+      }
+      return buildChapterRecap({
         memory: storyMemory,
         players: allPlayers,
         events,
         focusPlayerId: currentPlayer.id,
-      }),
-    [storyMemory, allPlayers, events, currentPlayer.id],
+        currentLocation: recapLocation,
+      })
+    },
+    [storyMemory, allPlayers, events, currentPlayer.id, currentLocation],
   )
 
   const heroCard = useMemo(
@@ -493,16 +535,26 @@ export function GameBoard({
     setRecovering(soloCourt && loaded ? readTurn(nextId) : null)
     playerActionRef.current = loaded
     setPlayerAction(loaded)
-    setFailedAction(null)
-    const pending = loadPendingTurn(draftStorage(), nextId)
-    if (pending) {
-      setFailedAction({
-        text: pending.text,
-        uncertain: pending.uncertain,
-        actionId: pending.actionId,
-      })
-    }
+    skipFailedTurnSaveRef.current = true
+    setFailedAction(loadFailedTurn(draftStorage(), nextId))
   }, [initialSession.id, soloCourt, harborDraft])
+
+  useEffect(() => {
+    if (typeof window === "undefined") return
+    if (skipFailedTurnSaveRef.current) {
+      skipFailedTurnSaveRef.current = false
+      return
+    }
+    if (failedAction?.text.trim()) {
+      saveFailedTurn(draftStorage(), initialSession.id, {
+        text: failedAction.text,
+        uncertain: failedAction.uncertain,
+        narrationCount: failedAction.narrationCount,
+      })
+      return
+    }
+    clearFailedTurn(draftStorage(), initialSession.id)
+  }, [failedAction, initialSession.id])
 
   // A hard reload can land between committing the player's action and the
   // narrator reply. Check the log without submitting anything a second time.
@@ -517,7 +569,8 @@ export function GameBoard({
       stopped = true
       markTurn(initialSession.id)
       setRecovering(null)
-      if (status === "answered") {
+      const replySaved = savedReplyFollowsAction(events, currentPlayer.id, currentPlayer.character_name, playerAction)
+      if (status === "answered" || replySaved) {
         const stored = loadComposerDraft(draftStorage(), initialSession.id)
         if (stored && stored !== playerAction) {
           setPlayerAction(stored)
@@ -527,7 +580,11 @@ export function GameBoard({
         playerActionRef.current = ""
         setPlayerAction("")
         setFailedAction(null)
+        setError(null)
       } else {
+        clearComposerDraft(draftStorage(), initialSession.id)
+        playerActionRef.current = ""
+        setPlayerAction("")
         setFailedAction({text: playerAction, uncertain: status !== "failed"})
       }
     }
@@ -796,6 +853,10 @@ export function GameBoard({
       setPinnedToEnd(atEnd)
     })
     const observer = new ResizeObserver(() => {
+      if (storyPeekRef.current) {
+        showLatestScene(logRoot)
+        return
+      }
       if (stickToEndRef.current && !isStoryLogNearEnd(logRoot, 1)) scrollStoryLogToEnd(logRoot)
     })
     observer.observe(viewport)
@@ -874,10 +935,21 @@ export function GameBoard({
   }, [events, prefs.sfxEnabled])
 
   useEffect(() => {
-    if (seenSfxIds.current === null) return
-    if (!liveRoll) return
-    if (!pinEligibleD20Roll(events)) setLiveRoll(null)
-  }, [events, liveRoll])
+    if (optimisticAction) {
+      if (liveRoll) setLiveRoll(null)
+      return
+    }
+    const pinned = pinEligibleD20Roll(events)
+    if (!pinned) {
+      dismissedRollKey.current = null
+      if (liveRoll) setLiveRoll(null)
+      return
+    }
+    const lastRollId = [...events].reverse().find((row) => row.event_type === "dice_roll")?.id
+    const key = lastRollId ?? `${pinned.results?.[0] ?? pinned.total}:${pinned.total}:${pinned.dc ?? ""}`
+    if (dismissedRollKey.current === key) return
+    if (liveRoll !== pinned) setLiveRoll(pinned)
+  }, [events, liveRoll, optimisticAction])
 
   const handleBookmarksChange = useCallback((bookmarks: StoryBookmark[]) => {
     setStoryMemory((prev) => (prev ? replaceBookmarks(prev, bookmarks.length > 0 ? bookmarks : undefined) : prev))
@@ -1006,14 +1078,42 @@ export function GameBoard({
     setUpgradeOpen(true)
   }, [quotaView, initialSession.id, isGuest, isSending, streamingNarration])
 
+  const releaseFailedDraft = useCallback((text?: string, uncertain = true) => {
+    clearComposerDraft(draftStorage(), initialSession.id)
+    playerActionRef.current = ""
+    setPlayerAction("")
+    if (text?.trim()) {
+      setFailedAction({
+        text,
+        uncertain,
+        narrationCount: countNarrationEvents(events),
+      })
+    } else {
+      setFailedAction(null)
+    }
+  }, [events, initialSession.id])
+
   const applyTurnError = useCallback((err: unknown, restore?: string) => {
-    if (restore) setPlayerAction(restore)
     const message = err instanceof Error ? err.message : ""
+    if (message === "GUEST_TURN_LIMIT" || message.includes("GUEST_TURN_LIMIT")) {
+      releaseFailedDraft()
+      setError(null)
+      onGuestTurnLimit?.()
+      onGuestTurnSettled?.()
+      return
+    }
+    if (restore) releaseFailedDraft(restore, message !== "DM_UNAVAILABLE")
     if (message === "CHARACTER_DEATH") {
       setError("You fell. Your save is still here.")
       return
     }
     if (message === "AI_QUOTA_EXCEEDED") {
+      if (isGuest) {
+        setError(null)
+        onGuestTurnLimit?.()
+        onGuestTurnSettled?.()
+        return
+      }
       if (isMultiplayer && initialSession.owner_user_id !== currentPlayer.user_id) {
         setError(PARTY_HOST_OUT_OF_TURNS)
         return
@@ -1052,7 +1152,7 @@ export function GameBoard({
     } else {
       setError(restore ? "Something went wrong. Tap Send to try again." : "Failed to process roll")
     }
-  }, [currentPlayer.user_id, initialSession.owner_user_id, isMultiplayer, onGuestTurnLimit])
+  }, [currentPlayer.user_id, initialSession.id, initialSession.owner_user_id, isGuest, isMultiplayer, onGuestTurnLimit, onGuestTurnSettled, releaseFailedDraft])
 
   const streamTurn = useCallback(async (
     body: { action?: string; actionId?: string; roll?: boolean; requestId?: string; approach?: ApproachId; exploreAction?: ExploreActionRequest },
@@ -1062,6 +1162,7 @@ export function GameBoard({
     narrationBaseline.current = countNarrationEvents(events)
     setIsSending(true)
     setError(null)
+    onGuestTurnSent?.()
     setFailedAction(null)
     pendingTurnRef.current = { body, restore, mapClick: opts?.mapClick }
     setStreamingNarration("")
@@ -1092,15 +1193,23 @@ export function GameBoard({
         body: JSON.stringify({ sessionId: initialSession.id, ...body }),
         signal: abort.signal,
       })
+      let confirmed = false
       await readDmStream(
         response,
         showText,
-        undefined,
+        () => {
+          confirmed = true
+        },
         (roll) => {
           if (d20BannerModel(roll)) setLiveRoll(roll)
           opts?.onRoll?.(roll)
         },
       )
+      if (!confirmed) {
+        const rows = await getGameEvents(initialSession.id).catch(() => null)
+        const landed = !!rows && narrationBaseline.current != null && countNarrationEvents(rows) > narrationBaseline.current
+        if (!landed) throw new Error("DM_UNAVAILABLE")
+      }
       const loaded = await loadGameData()
       window.clearTimeout(paint)
       if (!loaded) setError("Your turn was saved. Reload to read the reply.")
@@ -1114,8 +1223,9 @@ export function GameBoard({
         setFailedAction(null)
       }
       void refreshQuota()
-      if (isGuest) onGuestTurnSettled?.()
+      onGuestTurnSettled?.()
     } catch (err) {
+      const transportFailure = isTransportTurnFailure(err instanceof Error ? err.message : String(err ?? ""))
       if (err instanceof Error && err.name === "AbortError") {
         if (restore) setPlayerAction(restore)
         return
@@ -1123,13 +1233,39 @@ export function GameBoard({
       if (isStaleDeployClientError(err) && tryAutoReloadForStaleDeploy()) return
       setOptimisticAction(null)
       setStreamingNarration(null)
+      const narrationBaselineAtFailure = narrationBaseline.current
       narrationBaseline.current = null
       setIsSending(false)
       const message = err instanceof Error ? err.message : ""
+      if (message === "GUEST_TURN_LIMIT" || message.includes("GUEST_TURN_LIMIT")) {
+        applyTurnError(err, restore)
+        return
+      }
+      const narrationLandedAfterFailure = await getGameEvents(initialSession.id)
+        .then((rows) => narrationBaselineAtFailure != null && countNarrationEvents(rows) > narrationBaselineAtFailure)
+        .catch(() => false)
+      if (narrationLandedAfterFailure) {
+        await loadGameData()
+        clearComposerDraft(draftStorage(), initialSession.id)
+        playerActionRef.current = ""
+        setPlayerAction("")
+        setFailedAction(null)
+        setError(null)
+        pendingTurnRef.current = null
+        onGuestTurnSettled?.()
+        return
+      }
       await loadGameData()
       const raw = await getSessionStoryMemory(initialSession.id).catch(() => null)
       if (raw) setStoryMemory(parseStoryMemory(raw) ?? null)
       if (body.roll) {
+        const rows = await getGameEvents(initialSession.id).catch(() => null)
+        await loadGameData()
+        if (rows && !rollTurn(rows)) {
+          setError(null)
+          pendingTurnRef.current = null
+          return
+        }
         if (message === "DM_UNAVAILABLE" || message === "TURN_UNCONFIRMED") {
           setError(classifyPlayTurnFailure({ roll: true, code: message }).message)
           return
@@ -1140,20 +1276,14 @@ export function GameBoard({
         applyTurnError(err, restore)
         return
       }
+      if (message === "EXPLORE_REFUSED") {
+        releaseFailedDraft(restore, false)
+        setError("That move was refused. You can try something else or travel.")
+        return
+      }
       if (restore && (!isTransportTurnFailure(message) || message === "DM_UNAVAILABLE")) markTurn(initialSession.id)
       if (restore && isTransportTurnFailure(message)) {
-        clearComposerDraft(draftStorage(), initialSession.id)
-        playerActionRef.current = ""
-        setPlayerAction("")
-        const pending = loadPendingTurn(draftStorage(), initialSession.id)
-        const actionId = body.actionId ?? pending?.actionId ?? newClientActionId()
-        const classified = classifyPlayTurnFailure({ code: message, guest: isGuest })
-        savePendingTurn(draftStorage(), initialSession.id, {
-          actionId,
-          text: restore,
-          uncertain: classified.uncertain,
-        })
-        setFailedAction({ text: restore, uncertain: classified.uncertain, actionId })
+        releaseFailedDraft(restore, transportFailure || message !== "DM_UNAVAILABLE")
       } else if (restore && opts?.mapClick && (message === "AI_QUOTA_EXCEEDED" || message === "RATE_LIMITED")) {
         // A rejected pin click is not a player draft. Keep quota fulfillment's
         // explicit retry, but let the player choose a different destination.
@@ -1171,8 +1301,9 @@ export function GameBoard({
       if (narrationBaseline.current != null) {
         setIsSending(false)
       }
+      onGuestTurnSettled?.()
     }
-  }, [applyTurnError, events, initialSession.id, isGuest, loadGameData, onGuestTurnSettled, refreshQuota])
+  }, [applyTurnError, events, initialSession.id, loadGameData, onGuestTurnSent, onGuestTurnSettled, refreshQuota, releaseFailedDraft])
 
   const dismissPendingRollPanel = useCallback(() => {
     setRightPanelContent(panel => panel === "dice" ? null : panel)
@@ -1279,6 +1410,20 @@ export function GameBoard({
       }
       const action = (actionText ?? playerActionRef.current).trim()
       if (!action || isSending || isInitializing || sendInFlightRef.current) return
+      if (failedAction && action === failedAction.text && typeof failedAction.narrationCount === "number") {
+        try {
+          const rows = await getGameEvents(initialSession.id)
+          if (countNarrationEvents(rows) > failedAction.narrationCount) {
+            setFailedAction(null)
+            setOptimisticAction(null)
+            await loadGameData()
+            onGuestTurnSettled?.()
+            return
+          }
+        } catch {
+          // The retry send below is the fallback when the log cannot be read.
+        }
+      }
       if (prefs.sfxEnabled) unlockSfx()
       sendInFlightRef.current = true
       // Preserve fast submissions too, before the normal debounce can run.
@@ -1301,10 +1446,18 @@ export function GameBoard({
         sendInFlightRef.current = false
       }
     },
-    [muted, isWaitingForRoll, playerAction, isSending, isInitializing, streamTurn, prefs.sfxEnabled, approach, initialSession.id, soloCourt, events, failedAction],
+    [muted, isWaitingForRoll, playerAction, isSending, isInitializing, streamTurn, prefs.sfxEnabled, approach, initialSession.id, soloCourt, events, failedAction, loadGameData, onGuestTurnSettled],
   )
 
   const rollBannerModel = liveRoll ? d20BannerModel(liveRoll) : null
+  const dismissRollBanner = useCallback(() => {
+    const lastRollId = [...events].reverse().find((row) => row.event_type === "dice_roll")?.id
+    if (lastRollId) dismissedRollKey.current = lastRollId
+    else if (liveRoll) {
+      dismissedRollKey.current = `${liveRoll.results?.[0] ?? liveRoll.total}:${liveRoll.total}:${liveRoll.dc ?? ""}`
+    }
+    setLiveRoll(null)
+  }, [events, liveRoll])
 
   const handleCastSpell = (spell: string) => {
     handleSendAction(`I cast ${spell}!`)
@@ -1458,10 +1611,9 @@ export function GameBoard({
   )
 
   const travelPrefillDisabled = isSending || isInitializing || isWaitingForRoll || muted
-  const unsentDraftBlocksTravel = composerDraftBlocksTravel(
-    playerAction,
-    failedAction?.text,
-  )
+  const unsentDraftBlocksTravel = failedAction
+    ? false
+    : composerDraftBlocksTravel(playerAction, null)
   const mapBlocked = travelPrefillDisabled || unsentDraftBlocksTravel || streamingNarration !== null ||
     (!!currentTurnPlayerId && currentTurnPlayerId !== currentPlayer.id)
   const travelBlockedCopy = travelBlockMessage({
@@ -1698,6 +1850,9 @@ export function GameBoard({
   const prize = scene.loot ? inventory.find(item => item.player_id === currentPlayer.id &&
     item.quantity > 0 && scene.loot?.includes(item.item_name))?.item_name : undefined
   const canvas = !isInitializing && (hasOpeningNarration || harbor) && (!scene.enemy || scene.enemy.current_hp <= 0) && position
+  useEffect(() => {
+    storyPeekRef.current = Boolean(canvas && !reading)
+  }, [canvas, reading])
   const hasWorld2dMap = Boolean(world2dRegionId && regionMapUrl(world2dRegionId))
   // Some custom settings have no illustrated-map pin. The 2D Harbor fallback
   // still needs a canvas, while retaining the other opening and combat gates.
@@ -1728,16 +1883,28 @@ export function GameBoard({
 
   // Loot and system notes can follow the DM. A newer player action,
   // check or combat beat retires the previous decision immediately.
-  let suggestions: readonly string[] = openingPage?.ideas ?? []
-  for (let i = events.length - 1; i >= 0; i--) {
-    const row = events[i]
-    if (row.event_type === "narration") {
-      suggestions = playableNarration(row.message).choices
-      break
-    }
-    if (["player_action", "dice_roll", "combat"].includes(row.event_type)) {
-      suggestions = []
-      break
+  const openingChoices =
+    readOpeningChoices(currentLocation).length > 0
+      ? readOpeningChoices(currentLocation)
+      : readOpeningChoices(scene.location)
+  const turnZero = countPlayerActions(events) === 0
+  let suggestions: readonly string[] =
+    turnZero && openingChoices.length > 0 ? openingChoices : (openingPage?.ideas ?? [])
+  if (!(turnZero && openingChoices.length > 0)) {
+    for (let i = events.length - 1; i >= 0; i--) {
+      const row = events[i]
+      if (row.event_type === "narration") {
+        const playable = playableNarration(row.message)
+        suggestions = playable.choices
+        if (suggestions.length < 2 && !parseRollRequest(playable.narration)) {
+          suggestions = ensurePlayableChoices([...suggestions], { narration: playable.narration })
+        }
+        break
+      }
+      if (["player_action", "dice_roll", "combat"].includes(row.event_type)) {
+        suggestions = []
+        break
+      }
     }
   }
 
@@ -1772,6 +1939,18 @@ export function GameBoard({
     </div>
   )
 
+  const openedStoryOnLoad = useRef(false)
+  useEffect(() => {
+    if (openedStoryOnLoad.current || isInitializing) return
+    if (!shouldOpenStoryOnLoad()) {
+      openedStoryOnLoad.current = true
+      return
+    }
+    if (!hasOpeningNarration && !harbor) return
+    openedStoryOnLoad.current = true
+    setReading(true)
+  }, [harbor, hasOpeningNarration, isInitializing])
+
   useEffect(() => {
     if (canvas && streamingNarration) setReading(true)
   }, [canvas, streamingNarration])
@@ -1788,6 +1967,55 @@ export function GameBoard({
     return () => window.removeEventListener("eldoria-world2d-talk", openStory)
   }, [])
 
+  useEffect(() => {
+    if (isGuest && guestTurnsUsed >= GUEST_TURN_CAP) setReading(true)
+  }, [guestTurnsUsed, isGuest])
+
+  useEffect(() => {
+    if (!logRoot) return
+    const frame = window.requestAnimationFrame(() => {
+      if (canvas && !reading) {
+        showLatestScene(logRoot)
+        const viewport = logRoot.querySelector<HTMLElement>('[data-slot="scroll-area-viewport"]') ?? logRoot
+        const proses = viewport.querySelectorAll<HTMLElement>('[data-story-event="narration"] .story-prose')
+        const prose = proses[proses.length - 1]
+        if (prose) {
+          viewport.scrollTop += prose.getBoundingClientRect().top - viewport.getBoundingClientRect().top
+        }
+        return
+      }
+      if (streamingNarration || (turnBusy && !streamingNarration)) {
+        scrollStoryLogToEnd(logRoot)
+        stickToEndRef.current = true
+        setPinnedToEnd(true)
+        return
+      }
+      revealLatestNarration(logRoot)
+      const atEnd = isStoryLogNearEnd(logRoot)
+      stickToEndRef.current = atEnd
+      setPinnedToEnd(atEnd)
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [canvas, reading, logRoot, events, streamingNarration, turnBusy])
+
+  const openQuestJournal = useCallback(() => {
+    setJournalTabRequest("quests")
+    setJournalTabNonce((n) => n + 1)
+    if (typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches) {
+      setMobileDrawerTab("story")
+      setMobileDrawerOpen(true)
+    } else {
+      setRightPanelContent(null)
+      setLeftSidebarOpen(true)
+      window.setTimeout(() => {
+        const journal = document.getElementById("play-journal")
+        const viewport = journal?.closest("[data-slot='scroll-area']")?.querySelector<HTMLElement>("[data-slot='scroll-area-viewport']")
+        if (!journal || !viewport) return
+        viewport.scrollTop += journal.getBoundingClientRect().top - viewport.getBoundingClientRect().top
+      }, 320)
+    }
+  }, [])
+
   const handlePlayDock = useCallback(
     (action: PlayDockAction) => {
       if (action.kind === "focus-play") {
@@ -1800,6 +2028,7 @@ export function GameBoard({
       if (action.kind === "drawer") {
         setMobileDrawerTab(action.tab)
         setJournalTabRequest(action.journalTab ?? null)
+        if (action.journalTab) setJournalTabNonce((n) => n + 1)
         setMobileDrawerOpen(true)
         return
       }
@@ -1821,8 +2050,15 @@ export function GameBoard({
         harborLook={character?.harborLook}
         ancestry={character?.appearance?.lineage}
         allowMature={initialSession.content_mode === "mature" && nsfwMode}
-        disabled={isSending || isWaitingForRoll || muted || reading}
+        disabled={isSending || isWaitingForRoll || muted}
         persistProgress={!devThreadFixture}
+        playerGold={currentPlayer.gold}
+        viewMode={sceneView}
+        hideSceneChrome
+        onViewModeChange={(mode) => {
+          setSceneView(mode)
+          if (mode === "read") setReading(false)
+        }}
         onSubmitExploreTurn={submitExploreTurn}
       />
     ) : null
@@ -1840,7 +2076,7 @@ export function GameBoard({
         harborLook={character?.harborLook}
         ancestry={character?.appearance?.lineage}
         allowMature={initialSession.content_mode === "mature" && nsfwMode}
-        disabled={isSending || isWaitingForRoll || muted || reading}
+        disabled={isSending || isWaitingForRoll || muted}
         persistProgress={!devThreadFixture}
         onSubmitExploreTurn={submitExploreTurn}
         fallback={exploreBoardMount}
@@ -1881,7 +2117,7 @@ export function GameBoard({
       <CardContent
         className={cn(
           "flex-1 min-h-0 p-0 relative",
-          !pinnedToEnd && displayEvents.length > 1 && "pb-14",
+          !pinnedToEnd && displayEvents.length > 1 && "pt-14",
         )}
       >
         {panel === "loading" ? (
@@ -1937,13 +2173,19 @@ export function GameBoard({
               sessionId={initialSession.id}
               bookmarks={storyMemory?.bookmarks ?? []}
               onBookmarksChange={handleBookmarksChange}
+              onChoiceSelect={(choice) => void handleSendAction(parseStakedChoice(choice, 0).text)}
+              choices={[...suggestions]}
               highlightedMessageId={transcriptJump?.id ?? null}
               canReact={canReact}
               turnReactions={storyMemory?.turnReactions}
               onTurnReactionsChange={handleTurnReactionsChange}
               allowStoryShare={initialSession.content_mode !== "mature" && !nsfwMode}
               canPublishShareMoment={canPublishShareMoment}
-              campaignTitle={initialSession.name || ""}
+              campaignTitle={campaignCardDisplayTitle({
+                name: initialSession.name || "",
+                characterName: currentPlayer.character_name,
+                scenarioLabel: placeLabel(readerMemory?.scene.where ?? currentPlayer.location ?? ""),
+              })}
               worldName={heroCard.realmTitle}
               bondLine={
                 harbor && scene.companion && !visibleBondLine(storyMemory)?.startsWith(scene.companion)
@@ -2009,7 +2251,7 @@ export function GameBoard({
       hero={currentPlayer.character_name ?? null}
       playerId={currentPlayer.id}
     >
-    <div className={cn(play.ink, arriving || canvas ? play.firstViewport : "min-h-dvh", "flex h-[var(--app-height,100dvh)] max-w-[100vw] overflow-hidden")}>
+    <div className={cn(play.ink, arriving || canvas ? play.firstViewport : "min-h-dvh", "flex h-[var(--app-height,100dvh)] max-w-[100vw] overflow-hidden", isGuest && shouldShowGuestSavePrompt({ isGuest, guestTurnsUsed, dismissed: guestSavePromptDismissed }) && "pb-[7.25rem]")}>
       {/* ── Age Verification Modal ── */}
       <AgeVerificationModal
         open={showAgeVerification}
@@ -2053,6 +2295,8 @@ export function GameBoard({
         onPlayerNotesChange={handlePlayerNotesChange}
         searchRequest={storySearchRequest}
         onOpenStorybook={() => setStorybookOpen(true)}
+        journalTabRequest={journalTabRequest}
+        journalTabNonce={journalTabNonce}
       />
 
       {/* ══════════════════════════════════════
@@ -2073,7 +2317,11 @@ export function GameBoard({
       >
         {/* ── Top bar ── */}
         <GameHeader
-          sessionName={initialSession.name || ""}
+          sessionName={campaignCardDisplayTitle({
+            name: initialSession.name || "",
+            characterName: currentPlayer.character_name,
+            scenarioLabel: placeLabel(readerMemory?.scene.where ?? currentPlayer.location ?? ""),
+          })}
           currentPlayer={currentPlayer}
           hpPercent={hpPercent}
           leftSidebarOpen={leftSidebarOpen}
@@ -2098,13 +2346,22 @@ export function GameBoard({
           }}
           sessionId={initialSession.id}
           turnsLabel={
-            quotaView && quotaView.limit !== null
-              ? `${quotaView.payer === "host" ? "Party " : ""}${Math.min(quotaView.used, quotaView.limit)} / ${quotaView.limit} turns`
+            isGuest
+              ? guestTurnMeterLabel({ isGuest: true, used: guestTurnsUsed, limit: GUEST_TURN_CAP })
               : quotaView
-                ? "Unlimited turns"
+                ? guestTurnMeterLabel({
+                    isGuest: false,
+                    used: quotaView.used,
+                    limit: quotaView.limit,
+                    party: quotaView.payer === "host",
+                  })
                 : null
           }
-          turnsExhausted={!!quotaView && quotaView.limit !== null && quotaView.used >= quotaView.limit}
+          turnsExhausted={
+            isGuest
+              ? guestTurnsUsed >= GUEST_TURN_CAP
+              : !!quotaView && quotaView.limit !== null && quotaView.used >= quotaView.limit
+          }
           onTurnsPillClick={() => setUpgradeOpen(true)}
           onUpgrade={() => setUpgradeOpen(true)}
           onDifficultyChange={(mode) => {
@@ -2125,12 +2382,52 @@ export function GameBoard({
             setStoryMemory((prev) => (prev ? applyFreshDmLength(prev, dmLength) : prev))
           }}
           onOpenGuide={() => setGuideOpen(true)}
+          onOpenMap={() => {
+            setLeftSidebarOpen(false)
+            handleSelectPanel("map")
+          }}
+          onOpenQuests={openQuestJournal}
+          placeName={placeLabel(readerMemory?.scene.where ?? currentLocation ?? "")}
+          gold={currentPlayer.gold}
+          sceneView={canvas && exploreScene ? sceneView : null}
+          onSceneView={(mode) => {
+            setSceneView(mode)
+            if (mode === "read") setReading(false)
+          }}
+          onOpenSatchel={() => {
+            if (typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches) {
+              setMobileDrawerTab("inventory")
+              setMobileDrawerOpen(true)
+            } else {
+              setLeftSidebarOpen(false)
+              handleSelectPanel("inventory")
+            }
+          }}
+          onOpenBonds={() => {
+            if (typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches) {
+              setMobileDrawerTab("bonds")
+              setMobileDrawerOpen(true)
+            } else {
+              setRightPanelContent(null)
+              setLeftSidebarOpen(true)
+              window.setTimeout(() => {
+                const bonds = document.getElementById("play-bonds")
+                const viewport = bonds?.closest("[data-slot='scroll-area']")?.querySelector<HTMLElement>("[data-slot='scroll-area-viewport']")
+                if (!bonds || !viewport) return
+                viewport.scrollTop += bonds.getBoundingClientRect().top - viewport.getBoundingClientRect().top
+              }, 320)
+            }
+          }}
         />
         <QuickReferenceModal open={guideOpen} onOpenChange={setGuideOpen} />
         <StorybookReaderModal
           open={storybookOpen}
           onOpenChange={setStorybookOpen}
-          title={initialSession.name || "Eldoria"}
+          title={campaignCardDisplayTitle({
+            name: initialSession.name || "",
+            characterName: currentPlayer.character_name,
+            scenarioLabel: placeLabel(readerMemory?.scene.where ?? currentPlayer.location ?? ""),
+          })}
           messages={timelineMessages}
           voyage={soloCourt ? storyMemory?.tideglass : undefined}
         />
@@ -2149,11 +2446,7 @@ export function GameBoard({
           {!isInitializing ? (
             <SaveStoryBanner
               sessionId={initialSession.id}
-              visible={shouldShowSaveStoryBanner({
-                isGuest,
-                playerActionCount: countPlayerActions(events),
-                dismissed: false,
-              })}
+              visible={false}
             />
           ) : null}
           {!isInitializing ? (
@@ -2216,13 +2509,22 @@ export function GameBoard({
             world={worldViewport}
             worldView={world2dView}
             chrome={
-              <PlayNarrationSheet
-                expanded={reading}
-                onExpandedChange={setReading}
-                previewLabel={narrationPeekLabel}
-              >
-                {adventureLogCard}
-              </PlayNarrationSheet>
+              <>
+                {!reading || !hasOpeningNarration ? (
+                  <PlayStoryRail
+                    player={currentPlayer}
+                    hero={heroCard}
+                    quest={quickGlance.quest}
+                  />
+                ) : null}
+                <PlayNarrationSheet
+                  expanded={reading}
+                  onExpandedChange={setReading}
+                  previewLabel={narrationPeekLabel}
+                >
+                  {adventureLogCard}
+                </PlayNarrationSheet>
+              </>
             }
           />
         ) : (
@@ -2313,10 +2615,15 @@ export function GameBoard({
           className={cn(
             play.composer,
             play.composerWithDock,
-            "game-composer story-composer-bar max-h-[50dvh] overflow-y-auto z-20 px-3 md:pt-2 shrink-0 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] md:pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] safe-area-inset-x",
+            "game-composer story-composer-bar max-h-[62dvh] overflow-y-auto z-20 px-3 md:pt-2 shrink md:shrink-0 pb-[max(0.25rem,env(safe-area-inset-bottom,0px))] md:pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] safe-area-inset-x",
           )}
         >
-          <div className="max-w-3xl mx-auto w-full min-w-0 space-y-2">
+          <div className="max-w-3xl mx-auto w-full min-w-0 space-y-1 md:space-y-2">
+            {shouldOpenStoryOnTurnOne(countPlayerActions(events)) ? (
+              <p className={cn(play.composerHint, "text-sm text-muted-foreground")} role="status">
+                Type what you do, or tap a suggestion.
+              </p>
+            ) : null}
             {recovering && (
               <p role="status" className="text-sm text-primary">
                 Waiting for the saved reply. Your words are safe. We’ll check without sending again.
@@ -2380,9 +2687,23 @@ export function GameBoard({
                 )}
               </div>
             )}
-            {rollBannerModel ? (
-              <D20RollBanner model={rollBannerModel} onDismiss={() => setLiveRoll(null)} />
+            {rollBannerModel && !check?.saved ? (
+              <D20RollBanner model={rollBannerModel} onDismiss={dismissRollBanner} />
             ) : null}
+            <ApproachPills
+              value={approach}
+              onChange={(next) => {
+                setApproach(next)
+                inputRef.current?.focus()
+              }}
+              disabled={isSending || isInitializing || muted}
+            />
+            <QuickGlanceStrip
+              model={quickGlance}
+              disabled={isSending || isInitializing || muted || isWaitingForRoll}
+              onPrefill={prefillCompanionPrompt}
+            />
+            {(!journey || journey === currentLocation) && actionButtons}
             <div className={play.tray}>
               {arriving && !canvas && (
                 <label htmlFor="hero-move" className={play.invitation}>
@@ -2434,21 +2755,6 @@ export function GameBoard({
                 </span>
               </div>
               {canvas && rewindControl}
-              <ApproachPills
-                value={approach}
-                onChange={(next) => {
-                  setApproach(next)
-                  setToolsOpen(false)
-                  inputRef.current?.focus()
-                }}
-                disabled={isSending || isInitializing || muted}
-              />
-              <QuickGlanceStrip
-                model={quickGlance}
-                disabled={isSending || isInitializing || muted || isWaitingForRoll}
-                onPrefill={prefillCompanionPrompt}
-              />
-              {(!journey || journey === currentLocation) && actionButtons}
             </div>
           </div>
           {journey && journey !== currentLocation && !isInitializing ? (
@@ -2625,6 +2931,25 @@ export function GameBoard({
           <DrawerDescription className="sr-only">
             Open Story for your journal, Items for keepsakes, or Bonds for companions.
           </DrawerDescription>
+          <div className="flex items-center justify-between gap-2 px-3 pt-2 shrink-0">
+            <button
+              type="button"
+              className="min-h-11 px-2 text-sm font-medium text-primary"
+              onClick={() => setMobileDrawerOpen(false)}
+            >
+              Back to play
+            </button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="min-h-11 min-w-11 size-11"
+              aria-label="Close menu"
+              onClick={() => setMobileDrawerOpen(false)}
+            >
+              <X className="size-4" />
+            </Button>
+          </div>
           <MobileDrawerContent
             mobileDrawerTab={mobileDrawerTab}
             storyMemory={readerMemory}
@@ -2661,6 +2986,7 @@ export function GameBoard({
             onOpenGuide={() => setGuideOpen(true)}
             onOpenStorybook={() => setStorybookOpen(true)}
             journalTabRequest={journalTabRequest}
+            journalTabNonce={journalTabNonce}
           />
         </DrawerContent>
       </Drawer>
@@ -2704,7 +3030,8 @@ export function GameBoard({
                 {rightPanelContent === "spellbook" && "Spellbook"}
               </span>
             </div>
-            <Button variant="ghost" size="icon" onClick={() => setRightPanelContent(null)} className="min-h-11 min-w-11 size-11" aria-label="Close panel">
+            <Button variant="ghost" onClick={() => setRightPanelContent(null)} className="min-h-11 min-w-11 gap-1 px-2" aria-label="Close panel">
+              <span className="text-sm">Back to play</span>
               <X className="size-4" />
             </Button>
           </div>

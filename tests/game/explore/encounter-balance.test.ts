@@ -19,6 +19,7 @@ import {
   victoryReward,
 } from "@/lib/game/explore/combat-rewards"
 import { serializeExploreScenesPack } from "@/lib/game/explore/explore-scenes-pack"
+import { aliasLocationId } from "@/lib/game/location-id"
 import { getExploreSceneByLocationId } from "@/lib/game/explore/load-scenes"
 import { type ExploreScene, isWalkableCell } from "@/lib/game/explore/schema"
 
@@ -127,7 +128,7 @@ it.each(Object.keys(ENCOUNTER_REWARDS))(
   "provides a reachable arena and valid catalog reward at %s",
   (id) => {
     const scene = getExploreSceneByLocationId(id)!
-    expect(scenes[id].walkable).toEqual(scene.walkable)
+    expect(scenes[aliasLocationId(id) ?? id.replaceAll("-", "_")].walkable).toEqual(scene.walkable)
     const combat = start(scene, "fighter", 5, "standard", 1)
     const [player, foe] = combat.fighters
     expect(isWalkableCell(scene.walkable, player.cell.row, player.cell.col)).toBe(true)

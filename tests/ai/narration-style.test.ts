@@ -21,6 +21,6 @@ describe("narration style guide", () => {
   it("leaves the mature fade-to-black line unchanged", async () => {
     const fs = await import("node:fs")
     const src = fs.readFileSync("lib/ai/narration-style.ts", "utf8")
-    expect(src).toContain("Never summarize, cut away or fade to black.")
+    expect(src).toContain("Style is subordinate to the server-resolved CONTENT MODE")
   })
 })

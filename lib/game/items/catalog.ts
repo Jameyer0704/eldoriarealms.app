@@ -11,6 +11,7 @@ import frosthold from "@/content/eldoria/items/batch-05-frosthold.json"
 import emberforge from "@/content/eldoria/items/batch-06-emberforge.json"
 import silkwood from "@/content/eldoria/items/batch-07-silkwood.json"
 import ashbound from "@/content/eldoria/items/batch-08-ashbound.json"
+import codexBatch09 from "@/content/eldoria/items/batch-09-codex.json"
 
 // Inventory UI imports this module in the browser. Keep filesystem access server-side.
 const lootPool = [...HARBOR_CATALOG, ...REALM_CATALOG]
@@ -24,6 +25,7 @@ const { items, byId } = indexAuthoredItems(
     ...emberforge,
     ...silkwood,
     ...ashbound,
+    ...codexBatch09,
   ],
   lootPool,
 )

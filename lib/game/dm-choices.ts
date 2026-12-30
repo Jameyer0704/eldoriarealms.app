@@ -1,3 +1,4 @@
+import { FICTION_SKIP_NARRATION } from "@/lib/ai/fiction-limits"
 import { quoteShareState } from "@/lib/game/quote-share"
 import { parseRollRequest } from "@/lib/game/roll-request"
 import { PLAYABLE_FALLBACK_PHRASES, expandQuickAction } from "@/lib/game/quick-actions"
@@ -184,6 +185,12 @@ export function playableNarration(message: string) {
   const parsed = withoutPronounTalk(cleaned.choices.length ? cleaned.choices : stored)
   const narration = stripStrayPronounTokens(stripInlineChoiceProse(cleaned.narration, parsed.length > 0))
   if (parseRollRequest(narration) || parseRollRequest(saved.narration)) {
+    return { narration, choices: [] as string[] }
+  }
+  if (
+    narration === FICTION_SKIP_NARRATION ||
+    narration === "The scene fades to black. What do you do next?"
+  ) {
     return { narration, choices: [] as string[] }
   }
   if (parsed.length > 0 || looksLikeClosedItemList(narration)) {

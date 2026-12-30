@@ -1,4 +1,5 @@
 import { portraitSlugForNpc } from "@/lib/art/eldoria-plates"
+import { isBlockedSpeakerName } from "@/lib/game/speaker-guard"
 import { hasOnlyPaintedPortrait, portraitSlugForSpeaker } from "@/components/game/board-cartoon-portraits"
 import { affinityWord, tensionWord, trustWord } from "@/lib/game/bonds"
 import { portraitSlugForCastId } from "@/lib/world/cast/portraits"
@@ -39,7 +40,9 @@ export function portraitFallbackChain(
   npcId: string,
   mood: CartoonPortraitMood,
 ): string[] {
+  if (isBlockedSpeakerName(npcId)) return []
   const slug = portraitSlugForSpeaker(portraitSlugForNpc(npcId))
+  if (isBlockedSpeakerName(slug)) return []
   if (hasOnlyPaintedPortrait(slug)) return [paintedPortraitPath(slug, "neutral")]
   const urls: string[] = []
   const cartoon = cartoonPortraitPath(slug, mood)

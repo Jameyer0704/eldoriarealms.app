@@ -29,9 +29,7 @@
       "loc-salt-market",
       "loc-ysras-cove",
       "loc-nerissa-reef-shrine",
-      "loc-harbor-vaults",
-      "loc-rivervale",
-      "loc-lantern-bridge"
+      "loc-harbor-vaults"
     ],
     "connections": [
       {
@@ -94,14 +92,6 @@
             "stepId": "vane-ambush"
           }
         }
-      },
-      {
-        "to": "loc-rivervale",
-        "turns": 1
-      },
-      {
-        "to": "loc-lantern-bridge",
-        "turns": 1
       }
     ],
     "rooms": [
@@ -440,28 +430,6 @@
             "y": 0.5833
           },
           "refId": "loc-harbor-docks->loc-rivervale",
-          "defaultAction": "go_through",
-          "actions": [
-            "go_through",
-            "inspect"
-          ]
-        },
-        {
-          "id": "hs-exit-lantern-bridge",
-          "type": "door",
-          "label": "Lantern Bridge",
-          "shape": {
-            "kind": "rect",
-            "x": 0.5694,
-            "y": 0.54,
-            "w": 0.08,
-            "h": 0.14
-          },
-          "standAt": {
-            "x": 0.6094,
-            "y": 0.6389
-          },
-          "refId": "loc-harbor-docks->loc-lantern-bridge",
           "defaultAction": "go_through",
           "actions": [
             "go_through",
@@ -951,17 +919,6 @@
           "arriveAt": {
             "x": 0.7969,
             "y": 0.5833
-          }
-        },
-        {
-          "hotspotId": "hs-exit-lantern-bridge",
-          "to": "loc-lantern-bridge",
-          "exitKey": "loc-harbor-docks->loc-lantern-bridge",
-          "label": "Lantern Bridge",
-          "turns": 1,
-          "arriveAt": {
-            "x": 0.6094,
-            "y": 0.6389
           }
         }
       ],
