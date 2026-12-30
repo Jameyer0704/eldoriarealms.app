@@ -226,6 +226,8 @@ const dialogueConditionsSchema = z
   .object({
     bond_min: z.number().optional(),
     quest_step: z.string().optional(),
+    /** Hide greeting/idle dialogue once this quest is complete. */
+    hide_when_quest_complete: z.string().nullish(),
     time: z.string().optional(),
     min_stage: z.string().optional(),
     mature_mode: z.boolean().optional(),

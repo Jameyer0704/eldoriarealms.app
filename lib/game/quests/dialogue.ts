@@ -50,6 +50,28 @@ function visibleLine(row: DialogueRecord) {
   }
 }
 
+function hiddenByCompletedQuest(
+  row: DialogueRecord,
+  memory: StoryMemory,
+  defById: QuestCatalog["defById"],
+): boolean {
+  if (row.context !== "greeting" && row.context !== "idle") return false
+  const id: unknown = row.conditions?.hide_when_quest_complete
+  if (typeof id !== "string" || !id.trim()) return false
+  const quest = defById(id.trim())
+  if (!quest) return false
+  const sameQuest = (candidate: unknown) =>
+    typeof candidate === "string" &&
+    (candidate === quest.id || defById(candidate)?.id === quest.id)
+  const progress = readQuestProgress(memory).filter((p) => sameQuest(p.questId))
+  if (progress.length) return progress.some((p) => p.status === "complete")
+  // Older saves may record completion only in the journal.
+  return (
+    Array.isArray(memory.quests) &&
+    memory.quests.some((q) => q?.status === "complete" && sameQuest(q.id))
+  )
+}
+
 function matches(row: DialogueRecord, query: DialogueQuery, defById: QuestCatalog["defById"]) {
   const { memory, initiatedOrAccepted } = query
   const npcId = authoredNpcId(query.npcId)
@@ -93,6 +115,7 @@ function matches(row: DialogueRecord, query: DialogueQuery, defById: QuestCatalo
       normalize(query.locationId ?? memory.world?.currentLocationId ?? "")
   )
     return false
+  if (hiddenByCompletedQuest(row, memory, defById)) return false
   const flag = conditions.memory_flag
   if (
     typeof flag === "string" &&
