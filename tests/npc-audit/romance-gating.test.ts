@@ -124,7 +124,7 @@ describe("main game stays PG-13 when Mature Mode is off", () => {
     expect(pack.dialogueFor({ memory, npcId: "nobody-xyz", presentNpcIds: ["nobody-xyz"], context: "greeting", matureMode: false })).toEqual([])
   })
 
-  it.fails("spawned Harbor NPCs with authored dialogue (corwin-tamsell, nyx-arden, dame-ilsa-brennick) can be offered that dialogue", () => {
+  it("spawned Harbor NPCs with authored dialogue (corwin-tamsell, nyx-arden, dame-ilsa-brennick) can be offered that dialogue", () => {
     const unreachable: string[] = []
     for (const npc of ["corwin-tamsell", "nyx-arden", "dame-ilsa-brennick"]) {
       const id = authoredNpcId(npc)

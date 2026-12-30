@@ -86,7 +86,7 @@ describe("dialogue references to NPCs, locations and quests", () => {
     expect(Array.isArray(missing)).toBe(true)
   })
 
-  it.fails("every dialogue NPC resolves to an NPC present in initial story memory (dialogue engine skips NPCs with no memory row)", () => {
+  it("every dialogue NPC resolves to an NPC present in initial story memory (dialogue engine skips NPCs with no memory row)", () => {
     const missing = [...new Set(raw.map((r) => r.npc_id))].filter((n) => !memoryIds.has(authoredNpcId(n)))
     expect(missing).toEqual([])
   })

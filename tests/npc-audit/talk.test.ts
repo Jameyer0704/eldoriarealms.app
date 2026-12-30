@@ -62,18 +62,18 @@ describe("world2d NPC talk", () => {
     expect(() => commitNpcTalk({ npcId: "nobody-xyz", mapId: "rivervale", locationId: "loc-lantern-bridge", memory: fresh() })).not.toThrow()
   })
 
-  it.fails("talking to an unknown NPC id does not add a phantom NPC row to story memory", () => {
+  it("talking to an unknown NPC id does not add a phantom NPC row to story memory", () => {
     const m = fresh()
     commitNpcTalk({ npcId: "nobody-xyz", mapId: "rivervale", locationId: "loc-lantern-bridge", memory: m })
     expect(row(m, "nobody-xyz")).toBeUndefined()
   })
 
-  it.fails("a spawned Harbor NPC missing from the cast (mara) resolves to a real name", () => {
+  it("a spawned Harbor NPC missing from the cast (mara) resolves to a real name", () => {
     const ctx = commitNpcTalk({ npcId: "mara", mapId: "harbor_estuary", locationId: "loc-moon-garden", memory: fresh() })
     expect(ctx.name).not.toBe("mara")
   })
 
-  it.fails("talking to mara does not add an unregistered NPC row to story memory", () => {
+  it("talking to mara does not add an unregistered NPC row to story memory", () => {
     const m = fresh()
     commitNpcTalk({ npcId: "mara", mapId: "harbor_estuary", locationId: "loc-moon-garden", memory: m })
     expect(row(m, "mara")).toBeUndefined()

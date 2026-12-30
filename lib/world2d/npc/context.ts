@@ -6,6 +6,7 @@ import { lookupNpc } from "@/lib/content/npcs"
 import { readQuestProgress } from "@/lib/game/quests/progress"
 import { resolveCastNpcId } from "@/lib/world/cast/content-ids"
 import { npcDefinitionById } from "@/lib/world/npc-cast"
+import { localNpcIdentityById } from "@/lib/world/cast/supporting-npcs"
 import { canonicalHotspotId, canonicalNpcId } from "@/lib/world2d/hotspot-ids"
 import { normalizeNpcIdForSprite } from "@/lib/world2d/sprites-v1"
 
@@ -64,11 +65,11 @@ const LOCATION_ROWS: LocationRow[] = [
 
 const QUEST_ROWS: QuestRow[] = [...(harborQuests as QuestRow[]), ...(rivervaleQuests as QuestRow[])]
 
-const LOCAL_NPC_ALIASES: Record<string, string> = {
+const LOCAL_NPC_ALIASES: Record<string, string> = Object.assign(Object.create(null), {
   "gran-hesk": "gran_innkeep",
   gran_hesk: "gran_innkeep",
   "prior-aldrin": "prior_aldrin",
-}
+})
 
 function safeLookup(id: string) {
   try {
@@ -80,8 +81,8 @@ function safeLookup(id: string) {
 
 export function resolveNpcContentId(npcId: string): string {
   const kebab = normalizeNpcIdForSprite(npcId)
-  if (LOCAL_NPC_ALIASES[kebab]) return LOCAL_NPC_ALIASES[kebab]!
-  if (LOCAL_NPC_ALIASES[npcId]) return LOCAL_NPC_ALIASES[npcId]!
+  if (Object.hasOwn(LOCAL_NPC_ALIASES, kebab)) return LOCAL_NPC_ALIASES[kebab]!
+  if (Object.hasOwn(LOCAL_NPC_ALIASES, npcId)) return LOCAL_NPC_ALIASES[npcId]!
   return resolveCastNpcId(npcId)
 }
 
@@ -131,12 +132,13 @@ export function buildNpcTalkContext(input: {
   const contentId = resolveNpcContentId(npcId)
   const cast = npcDefinitionById(contentId) ?? npcDefinitionById(input.npcId)
   const library = safeLookup(contentId) ?? safeLookup(input.npcId.replaceAll("-", "_"))
+  const local = cast ? undefined : (localNpcIdentityById(npcId) ?? localNpcIdentityById(contentId))
   const loc = locationRow(input.locationId)
-  const name = cast?.name ?? library?.name ?? input.npcId.replaceAll("-", " ")
-  const role = cast?.role ?? library?.voice ?? "local"
+  const name = cast?.name ?? local?.name ?? library?.name ?? input.npcId.replaceAll("-", " ")
+  const role = cast?.role ?? local?.role ?? library?.voice ?? "local"
   const loreParts = [
-    cast?.want,
-    cast?.voice,
+    cast?.want ?? local?.want,
+    cast?.voice ?? local?.voice,
     library?.sensory,
     loc?.lore ?? loc?.description,
   ].filter((part): part is string => Boolean(part && part.trim()))
@@ -174,7 +176,7 @@ export function buildNpcTalkContext(input: {
     locationName: loc?.name ?? input.locationId,
     activeQuest: activeQuestForNpc(input.memory, npcId),
     npcId,
-    persona: cast?.voice ?? role,
+    persona: cast?.voice ?? local?.voice ?? role,
     memoryLines,
     relationship: {
       affinity,

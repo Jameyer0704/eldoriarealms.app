@@ -138,7 +138,7 @@ describe("cross-content references", () => {
     }
   })
 
-  it.fails("every NPC referenced by authored dialogue, quests and locations has a registered identity", () => {
+  it("every NPC referenced by authored dialogue, quests and locations has a registered identity", () => {
     const known = (id: string) =>
       cast.has(authoredNpcId(id)) || cast.has(resolveNpcContentId(id)) ||
       NPCS.some((n) => n.id === id || n.id === resolveNpcContentId(id) || n.id === authoredNpcId(id))
@@ -459,7 +459,7 @@ describe("adult-only romance and Mature Mode off", () => {
     }
   })
 
-  it.fails.each(["constructor", "__proto__"])("unknown NPC id %s does not throw in world talk", (id) => {
+  it.each(["constructor", "__proto__"])("unknown NPC id %s does not throw in world talk", (id) => {
     const { context } = beginNpcTalk({ npcId: id, mapId: "rivervale", locationId: "loc-nowhere-audit", memory: fresh() })
     expect(context.romanceable).toBe(false)
     expect(context.mature).toBe(false)

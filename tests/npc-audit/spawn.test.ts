@@ -94,7 +94,7 @@ describe("world2d NPC spawns", () => {
     expect(scene.created[0]?.texture.key).toBe("npc-marker")
   })
 
-  it.fails("every spawned Harbor/Rivervale NPC resolves to a cast or library identity when talked to", () => {
+  it("every spawned Harbor/Rivervale NPC resolves to a cast or library identity when talked to", () => {
     const memory = { npcs: initialNpcStates(), companions: [] }
     const unresolved: string[] = []
     for (const rel of [HARBOR, RIVERVALE]) {

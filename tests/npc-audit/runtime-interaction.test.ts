@@ -161,7 +161,7 @@ describe("spawn and schedule edge cases", () => {
   }
   it.each(maps.filter((f) => f !== "tarnished_flagon.tmj"))("%s spawns unique NPCs inside the map and remains interactable", checkMap)
   // Rivervale overworld schedule coordinates are also applied to this smaller interior.
-  it.fails("tarnished_flagon.tmj keeps scheduled NPCs inside the interior at every time", () => checkMap("tarnished_flagon.tmj"))
+  it("tarnished_flagon.tmj keeps scheduled NPCs inside the interior at every time", () => checkMap("tarnished_flagon.tmj"))
 
   it("ignores non-NPC and unidentified objects and merges duplicate spawns", () => {
     const scene = mockScene()
@@ -294,7 +294,7 @@ describe("NPC library retrieval used by DM context", () => {
     expect(rows).toHaveLength(1)
   })
 
-  it.fails("retrieves every registered cast NPC without throwing", () => {
+  it("retrieves every registered cast NPC without throwing", () => {
     const missing = castNpcDefinitions().filter((d) => {
       try {
         return selectLibraryRows({ heldItemIds: [], knownPowerIds: [], activeQuestId: null, doneObjectiveIds: [], presentNpcIds: [d.id] }).length !== 1

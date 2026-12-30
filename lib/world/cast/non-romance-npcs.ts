@@ -1,4 +1,9 @@
 import type { CastNpcDefinition } from "@/lib/world/cast/types"
+import {
+  COMPANION_REFERENCE_NPC,
+  HARBOR_LOCAL_NPCS,
+  SUPPORTING_CAST_NPCS,
+} from "@/lib/world/cast/supporting-npcs"
 
 /** Recurring named NPCs that are not romance leads (world / faction anchors). */
 export const NON_ROMANCE_CAST_NPCS: CastNpcDefinition[] = [
@@ -64,4 +69,14 @@ export const NON_ROMANCE_CAST_NPCS: CastNpcDefinition[] = [
     region: "Silvergale",
     faction: "silver_concord",
   },
+  ...SUPPORTING_CAST_NPCS,
+  ...HARBOR_LOCAL_NPCS.map((n) => ({
+    ...n,
+    traits: ["harbor", "local"],
+    secret: "",
+    gender: "woman" as const,
+    romanceable: false,
+    region: "Harbor Estuary",
+  })),
+  COMPANION_REFERENCE_NPC,
 ]

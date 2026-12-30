@@ -22,6 +22,7 @@ import {
   type NpcSheetKey,
 } from "@/lib/world2d/npc/sprites"
 import { collisionGridFromMap } from "@/lib/world2d/npc/tiled"
+import { LOGICAL_TILE_PX } from "@/lib/world2d/constants"
 import { companionIsFollowing } from "@/lib/game/bonds/companion-romance"
 import { buildNpcTalkContext, type NpcTalkContext } from "@/lib/world2d/npc/context"
 import { defaultWorldClock, readWorldClock, type WorldClock } from "@/lib/game/world-clock"
@@ -253,6 +254,8 @@ export function spawnNpcs(scene: SceneLike, map: unknown, objects: unknown): Spa
   const actors: NpcActor[] = []
   const hostOwned = scene.npcActors instanceof Map && scene.npcActors.size > 0
   const mapId = mapIdForSpawns(spawns)
+  const mapWidthPx = collision.cols * LOGICAL_TILE_PX
+  const mapHeightPx = collision.rows * LOGICAL_TILE_PX
 
   for (const spawn of spawns) {
     const host = hostActorFor(scene, spawn.npcId)
@@ -301,6 +304,9 @@ export function spawnNpcs(scene: SceneLike, map: unknown, objects: unknown): Spa
       if (!hasAuthoredSchedule(actor.npcId)) continue
       const slot = resolveNpcSchedule(actor.npcId, clock)
       const home = scheduleHomePx(slot)
+      // Rivervale overworld schedule tiles do not apply on smaller maps such as
+      // the Tarnished Flagon interior; keep the authored spawn there.
+      if (home.x < 0 || home.y < 0 || home.x > mapWidthPx || home.y > mapHeightPx) continue
       actor.state.homeX = home.x
       actor.state.homeY = home.y
       actor.state.radiusTiles = slot.zoneRadiusTiles

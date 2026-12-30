@@ -4,6 +4,7 @@ import type { RomanceStage } from "@/lib/game/bonds/types"
 import { readWorldClock, type WorldClock } from "@/lib/game/world-clock"
 import { resolveCastNpcId } from "@/lib/world/cast/content-ids"
 import { npcDefinitionById } from "@/lib/world/npc-cast"
+import { UNSEEDED_NPC_REFERENCE_IDS } from "@/lib/world/cast/supporting-npcs"
 import { buildNpcTalkContext, resolveNpcContentId, type NpcTalkContext } from "@/lib/world2d/npc/context"
 import { barkLineForNpc } from "@/lib/world2d/npc/schedule"
 import { canonicalNpcId } from "@/lib/world2d/hotspot-ids"
@@ -179,6 +180,10 @@ export function applyTalkBondToMemory(
   if (wrote) return
   const cast = npcDefinitionById(resolveNpcContentId(npcId)) ?? npcDefinitionById(npcId)
   const companion = romanceCompanionById(npcId) ?? romanceCompanionById(resolveNpcContentId(npcId))
+  // Only registered identities get a new story-memory row. Unknown ids and
+  // Harbor locals outside the roster (e.g. mara) must not create phantom rows.
+  if (!cast && !companion) return
+  if (cast && UNSEEDED_NPC_REFERENCE_IDS.has(cast.id)) return
   const npcs = rowsOf(root, "npcs")
   npcs.push({
     id: companion?.id ?? cast?.id ?? resolveNpcContentId(npcId),

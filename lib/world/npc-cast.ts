@@ -7,6 +7,7 @@ import {
 import { CAST_ROMANCE_LEADS } from "@/lib/world/cast/leads"
 import { NON_ROMANCE_CAST_NPCS } from "@/lib/world/cast/non-romance-npcs"
 import { resolveCastNpcId } from "@/lib/world/cast/content-ids"
+import { UNSEEDED_NPC_REFERENCE_IDS } from "@/lib/world/cast/supporting-npcs"
 import type { CastNpcDefinition } from "@/lib/world/cast/types"
 
 export type { CastNpcDefinition } from "@/lib/world/cast/types"
@@ -67,7 +68,7 @@ export function castNpcDefinitions(): CastNpcDefinition[] {
 }
 
 export function initialNpcStates(): StoryMemoryNpc[] {
-  return castNpcDefinitions().map((n) => ({
+  return castNpcDefinitions().filter((n) => !UNSEEDED_NPC_REFERENCE_IDS.has(n.id)).map((n) => ({
     id: n.id,
     name: n.name,
     role: n.role,
