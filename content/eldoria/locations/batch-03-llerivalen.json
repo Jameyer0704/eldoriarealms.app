@@ -132,7 +132,8 @@
         "name": "The Glass Ballroom",
         "atmosphere": {
           "dusk": "Glass chandeliers hang low over polished marble. Masked guests gather at the edges, waiting for the first dance.",
-          "night": "The floor turns with silk and lamplight. Chandeliers chime faintly above, and the music never quite covers the whispers."
+          "night": "The floor turns with silk and lamplight. Chandeliers chime faintly above, and the music never quite covers the whispers.",
+          "day": "Daylight filters through tall windows onto polished marble, where servants sweep away fallen petals before the evening guests arrive."
         },
         "actions": [
           {
@@ -159,7 +160,7 @@
         "id": "tide-gate",
         "name": "The Tide Gate",
         "atmosphere": {
-          "day": "The door the river uses. It is never quite shut, and cold air breathes through the gap.",
+          "day": "The door the river uses. It is never quite shut, and cold air breathes through the gap. Rust has stained the marble on either side of the gate in long orange streaks.",
           "night": "Water sighs through the gate. A ribbon caught on the hinge flutters with each swell."
         },
         "actions": []
@@ -169,7 +170,8 @@
         "name": "The Champagne Gallery",
         "atmosphere": {
           "dusk": "A long side gallery lined with silver trays and cold bottles sweating in ice.",
-          "night": "Courtiers linger here to trade rumors. A laugh too loud draws every mask in the room."
+          "night": "Courtiers linger here to trade rumors. A laugh too loud draws every mask in the room.",
+          "day": "In daylight the silver trays are empty, and a servant polishes each glass while looking out at the river."
         },
         "actions": []
       },
@@ -177,7 +179,8 @@
         "id": "wine-cellar",
         "name": "The Wine Cellar",
         "atmosphere": {
-          "night": "Cool stone, dusty bottles and low candles beneath the salon."
+          "night": "Cool stone, dusty bottles and low candles beneath the salon. Above you, footsteps cross the salon floor, muffled by stone and old wood.",
+          "day": "Daylight reaches only the top of the cellar stair, leaving the dusty bottles in cool shadow."
         }
       }
     ],
@@ -1118,7 +1121,7 @@
         "name": "The High Bridge",
         "atmosphere": {
           "day": "A narrow marble bridge between two towers, with the palace far below.",
-          "night": "Wind moves along the bridge. Whoever meets you here chose it because no one else would."
+          "night": "Wind moves along the bridge. Whoever meets you here chose it because no one else would. You brace yourself against the marble rail as the city windows glitter beneath you."
         },
         "actions": []
       },
@@ -1127,7 +1130,8 @@
         "name": "The Favor Market",
         "atmosphere": {
           "day": "Stalls of ribbons, masks, gloves and perfume, where court favors are bought before they are given.",
-          "dusk": "Lanterns light the ribbon stalls. Buyers haggle in whispers over colors that mean something."
+          "dusk": "Lanterns light the ribbon stalls. Buyers haggle in whispers over colors that mean something.",
+          "night": "The last vendors fold their ribbons into lacquered boxes, but a few masks remain on display beneath low lamps."
         },
         "actions": []
       },
@@ -1135,7 +1139,8 @@
         "id": "palace-garden",
         "name": "The Palace Garden",
         "atmosphere": {
-          "night": "Night-blooming flowers along marble paths, a fountain murmuring."
+          "night": "Night-blooming flowers along marble paths, a fountain murmuring. The fountain scatters moonlight over the paths whenever the wind stirs its surface.",
+          "day": "White blossoms close along the garden paths in the daylight, and courtiers walk in pairs beside the fountain."
         }
       }
     ],
@@ -1674,7 +1679,8 @@
         "id": "mirror-walk",
         "name": "The Mirror Walk",
         "atmosphere": {
-          "night": "Mirrors line both walls. Masked faces repeat into the distance, and none of them quite meet your eyes."
+          "night": "Mirrors line both walls. Masked faces repeat into the distance, and none of them quite meet your eyes.",
+          "day": "Sunlight enters through high windows and bounces between the mirrors, filling the long room with pale gold."
         },
         "actions": []
       },
@@ -1682,7 +1688,8 @@
         "id": "left-door",
         "name": "The Left Door",
         "atmosphere": {
-          "night": "Favors are given here. A ribbon changes hands, and someone writes it down."
+          "night": "Favors are given here. A ribbon changes hands, and someone writes it down. The door is polished so brightly that you can see your own reflection in its brass handle.",
+          "day": "A small escritoire stands beside the door, its open register filled with names and neatly tied ribbon samples."
         },
         "actions": []
       },
@@ -1690,7 +1697,8 @@
         "id": "right-door",
         "name": "The Right Door",
         "atmosphere": {
-          "night": "Debts are collected here. The door opens onto a quiet stair."
+          "night": "Debts are collected here. The door opens onto a quiet stair. The stair beyond carries a faint draft of cold air into the gallery.",
+          "day": "A narrow ledger hangs on a chain beside the door, and the floorboards before it are worn by waiting feet."
         },
         "actions": []
       }
@@ -2148,7 +2156,8 @@
         "id": "landing",
         "name": "The Landing",
         "atmosphere": {
-          "night": "From the landing you can see the masked gallery's doors and the first glint of tidewater below."
+          "night": "From the landing you can see the masked gallery's doors and the first glint of tidewater below.",
+          "day": "Courtiers gather along the landing in daylight, speaking with practiced smiles while watching who climbs toward the throne rooms."
         },
         "actions": []
       }
@@ -2526,7 +2535,8 @@
         "id": "ledger-desk",
         "name": "The Ledger Desk",
         "atmosphere": {
-          "night": "The newest page lies open. One line holds a sum and no name."
+          "night": "The newest page lies open. One line holds a sum and no name. Water drips from the desk's far corner into a shallow bowl placed there for that purpose.",
+          "day": "Clerks work with their sleeves rolled up, moving ink and paper farther from the damp edge of the desk."
         },
         "actions": [
           {
@@ -2544,7 +2554,8 @@
         "id": "lower-shelf",
         "name": "The Lower Shelf",
         "atmosphere": {
-          "day": "The lowest shelf stands in a film of tidewater. Old ledgers swell and curl."
+          "day": "The lowest shelf stands in a film of tidewater. Old ledgers swell and curl.",
+          "night": "By candlelight, the tidewater reflects the swollen spines of the old ledgers, and the line of the tide creeps higher."
         },
         "actions": []
       }
@@ -2939,7 +2950,8 @@
         "id": "portrait-wall",
         "name": "The Portrait Wall",
         "atmosphere": {
-          "night": "Rows of painted faces. One frame is turned to the stone, its plaque scraped blank."
+          "night": "Rows of painted faces. One frame is turned to the stone, its plaque scraped blank.",
+          "day": "Daylight reveals faded rectangles on the wallpaper where portraits have been moved or removed."
         },
         "actions": []
       },
@@ -2947,7 +2959,8 @@
         "id": "locked-cabinets",
         "name": "The Locked Cabinets",
         "atmosphere": {
-          "night": "Glass-fronted cabinets hold tied bundles of paper. One lock is newer than the rest."
+          "night": "Glass-fronted cabinets hold tied bundles of paper. One lock is newer than the rest.",
+          "day": "Dust lies thick on the cabinet tops, except around the newer lock, where someone has recently wiped it away."
         },
         "actions": [
           {
@@ -3327,7 +3340,8 @@
         "id": "ink-wells",
         "name": "The Ink Wells",
         "atmosphere": {
-          "night": "Stone wells of black-gold ink, sealed with wax. Each lid carries a date."
+          "night": "Stone wells of black-gold ink, sealed with wax. Each lid carries a date.",
+          "day": "A narrow shaft brings gray daylight down onto the sealed wells. The wax on their lids gives off no glint of its own."
         },
         "actions": []
       },
@@ -3335,7 +3349,8 @@
         "id": "flooded-stairwell",
         "name": "The Flooded Court Stairwell",
         "atmosphere": {
-          "night": "Steps descend into dark tidewater. The river breathes up through the gaps."
+          "night": "Steps descend into dark tidewater. The river breathes up through the gaps.",
+          "day": "The upper steps are dry enough to stand on, but each wave sends a thin sheet of water across the ones below."
         },
         "actions": []
       }
@@ -3717,7 +3732,8 @@
         "id": "balcony-rail",
         "name": "The Balcony Rail",
         "atmosphere": {
-          "night": "Cool marble under your hands. Below, the chandeliers blaze; beyond, the sea is dark."
+          "night": "Cool marble under your hands. Below, the chandeliers blaze; beyond, the sea is dark. The music from the ballroom reaches you only faintly, carried away by the salt wind.",
+          "day": "Sunlight sparkles across the inner sea, and a few ribbons tied to the rail flutter in the afternoon wind."
         },
         "actions": []
       }

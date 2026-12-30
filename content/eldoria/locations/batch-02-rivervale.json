@@ -114,8 +114,8 @@
         "id": "toll-house",
         "name": "Toll House",
         "atmosphere": {
-          "day": "A narrow stone room with a chalk slate, a tray of coins and a ledger chained to the desk.",
-          "night": "One lamp burns over the slate. The coin tray gleams, and one coin gleams wrong."
+          "day": "A narrow stone room with a chalk slate, a tray of coins and a ledger chained to the desk. Travelers leave damp footprints on the threshold, and the chained ledger smells of river water and iron ink.",
+          "night": "One lamp burns over the slate. The coin tray gleams, and one coin gleams wrong. Through the small window, you hear the river beneath the bridge and the occasional step of someone crossing without stopping."
         },
         "actions": [
           {
@@ -134,8 +134,8 @@
         "name": "Midspan",
         "atmosphere": {
           "dusk": "The rail is cool under your hands. Lanterns sway overhead and the river slides by below.",
-          "night": "Fog wraps the lanterns. It is the quietest place in Rivervale, and the most watched.",
-          "day": "Barges pass beneath the middle arch while travelers pause by lanterns that burn even at noon."
+          "night": "Fog wraps the lanterns. It is the quietest place in Rivervale, and the most watched. Far below, a mooring chain knocks against the stone, keeping a slow rhythm under your feet.",
+          "day": "Barges pass beneath the middle arch while travelers pause by lanterns that burn even at noon. You can look south from the rail and follow the river until it disappears into the estuary haze."
         },
         "actions": []
       },
@@ -143,8 +143,8 @@
         "id": "west-stair",
         "name": "West Stair",
         "atmosphere": {
-          "day": "Worn steps lead down to the quays, slick with river spray.",
-          "night": "The steps vanish into fog after the fourth lantern."
+          "day": "Worn steps lead down to the quays, slick with river spray. An iron handrail, worn smooth by generations of hands, guides you past moss-covered stones toward the water.",
+          "night": "The steps vanish into fog after the fourth lantern. You keep one hand on the cold rail as the lamps above turn the fog amber around you."
         },
         "actions": []
       }
@@ -856,8 +856,8 @@
         "id": "taproom",
         "name": "Taproom",
         "atmosphere": {
-          "day": "Long tables, a scarred bar, and the smell of warm cider.",
-          "night": "Firelight and low laughter. Every table has someone listening."
+          "day": "Long tables, a scarred bar, and the smell of warm cider. Cups hang from hooks above the hearth, and baskets of late apples sit beside the door.",
+          "night": "Firelight and low laughter. Every table has someone listening. Rain ticks against the shutters while bargemen lower their voices over the next round of cider."
         },
         "actions": []
       },
@@ -865,8 +865,8 @@
         "id": "cider-store",
         "name": "Cider Store",
         "atmosphere": {
-          "day": "Barrels stacked to the rafters, cool and sweet-smelling.",
-          "night": "Lamplight gold on wet staves. Something rustles behind the crates."
+          "day": "Barrels stacked to the rafters, cool and sweet-smelling. Dust floats in the light from a high window, settling on chalk marks written across the barrel ends.",
+          "night": "Lamplight gold on wet staves. Something rustles behind the crates. You hold your breath for a moment and hear only the soft settling of wood beneath the inn."
         },
         "actions": [
           {
@@ -884,8 +884,8 @@
         "id": "press-yard",
         "name": "Press Yard",
         "atmosphere": {
-          "day": "The old cider press stands under a beam, sticky with apple.",
-          "night": "One lantern hangs from the press beam. The river moves past the wall."
+          "day": "The old cider press stands under a beam, sticky with apple. Wasps drift over fallen fruit, and a wooden sluice carries spilled juice toward the river wall.",
+          "night": "One lantern hangs from the press beam. The river moves past the wall. The yard is sheltered from the wind, but the lantern rope creaks whenever the river swells below."
         },
         "actions": []
       },
@@ -1455,8 +1455,8 @@
         "id": "barrel-vaults",
         "name": "Barrel Vaults",
         "atmosphere": {
-          "day": "Rows of cider barrels under brick arches.",
-          "night": "Dark arches, and the faint smell of ink beneath the cider."
+          "day": "Rows of cider barrels under brick arches. Each row bears a harvest year in white chalk, and the oldest barrels have grown a velvet coat of dust.",
+          "night": "Dark arches, and the faint smell of ink beneath the cider. When the inn falls quiet overhead, you can hear water seeping through the brick behind the last row."
         },
         "actions": []
       },
@@ -1473,8 +1473,8 @@
         "id": "bond-chest",
         "name": "Bond Chest",
         "atmosphere": {
-          "night": "An iron-bound chest behind the last row of barrels.",
-          "day": "Dust settles on the iron-bound chest. Fresh scratches shine around its lock, behind the last row of barrels."
+          "night": "An iron-bound chest behind the last row of barrels. A faint draft slips past the chest from the direction of the river door.",
+          "day": "Dust settles on the iron-bound chest. Fresh scratches shine around its lock, behind the last row of barrels. The brick around the chest is darker than the rest, as though the barrels in front of it are moved often."
         },
         "actions": [
           {
@@ -1972,8 +1972,8 @@
         "id": "moorings",
         "name": "Moorings",
         "atmosphere": {
-          "day": "Iron rings, wet rope, barges bumping the quay.",
-          "night": "Dark water and the creak of moored barges."
+          "day": "Iron rings, wet rope, barges bumping the quay. Dock lines creak as bargemen call to one another, and apple crates wait beneath patched canvas.",
+          "night": "Dark water and the creak of moored barges. A single rope slaps against a post while the bridge lanterns blur in the mist above you."
         },
         "actions": []
       },
@@ -1981,7 +1981,7 @@
         "id": "treaty-stones",
         "name": "Treaty Stones",
         "atmosphere": {
-          "day": "Three carved stones at the quay's edge, one name scraped flat.",
+          "day": "Three carved stones at the quay's edge, one name scraped flat. Lichen fills the deeper letters of the surviving names, tracing words older than the stones of the quay.",
           "night": "River mist gathers around the treaty stones. In lantern light, the scraped face of one stone looks paler than the rest."
         },
         "actions": [
@@ -2000,8 +2000,8 @@
         "id": "crate-stacks",
         "name": "Crate Stacks",
         "atmosphere": {
-          "night": "Stacked cider crates, good cover for anyone following someone.",
-          "day": "Cider crates stand in uneven towers along the quay, stamped with orchard marks and river mud."
+          "night": "Stacked cider crates, good cover for anyone following someone. Narrow gaps between the crates give you a view of the water without showing you to the street above.",
+          "day": "Cider crates stand in uneven towers along the quay, stamped with orchard marks and river mud. The air between the stacks is sweet with crushed apples and sharp with tar from the barges."
         },
         "actions": []
       }
@@ -2479,8 +2479,8 @@
         "id": "cloister",
         "name": "Cloister",
         "atmosphere": {
-          "day": "Arched walks around a small garden, quiet but for bells.",
-          "night": "Moonlight falls into the small cloister garden. Your steps echo softly under the arches."
+          "day": "Arched walks around a small garden, quiet but for bells. Herbs grow between the cloister stones, and a stone bench beneath each arch offers shelter from the sun.",
+          "night": "Moonlight falls into the small cloister garden. Your steps echo softly under the arches. The cloister garden smells of wet rosemary. Somewhere inside, a book closes and the priory falls silent again."
         },
         "actions": []
       },
@@ -2488,8 +2488,8 @@
         "id": "scriptorium",
         "name": "Scriptorium",
         "atmosphere": {
-          "day": "Slanted desks, shelves of records, and one empty shelf.",
-          "night": "Covered inkpots rest on the slanted desks. A candle burns low beside the shelves, and the empty place among the records is still visible."
+          "day": "Slanted desks, shelves of records, and one empty shelf. Quills rest in ordered rows beside pots of ink, and thin cords mark the places where old records have been repaired.",
+          "night": "Covered inkpots rest on the slanted desks. A candle burns low beside the shelves, and the empty place among the records is still visible. Moonlight stripes the scriptorium floor through tall windows, leaving the empty shelf in shadow."
         },
         "actions": [
           {
@@ -2507,8 +2507,8 @@
         "id": "river-chapel",
         "name": "River Chapel",
         "atmosphere": {
-          "day": "Small and cold, windows green with old glass.",
-          "night": "Candle stubs, loose floor tiles, and the river audible through the wall."
+          "day": "Small and cold, windows green with old glass. Green light falls across worn wooden benches, and the sound of the river seeps through the stone.",
+          "night": "Candle stubs, loose floor tiles, and the river audible through the wall. The remaining candles flicker whenever water shifts beneath the chapel, casting wavering shadows over the uneven floor."
         },
         "actions": [
           {
@@ -3026,8 +3026,8 @@
         "id": "orchard-rows",
         "name": "Orchard Rows",
         "atmosphere": {
-          "day": "Rows of apple trees sloping to the river.",
-          "night": "The apple trees stand dark against the river mist. Silver-veined leaves glimmer low in the grass."
+          "day": "Rows of apple trees sloping to the river. Windfalls lie red and gold in the grass, and the river flashes between the trunks at the bottom of the slope.",
+          "night": "The apple trees stand dark against the river mist. Silver-veined leaves glimmer low in the grass. Branches knock softly together overhead, dropping dew onto the narrow path between the rows."
         },
         "actions": []
       },
@@ -3035,8 +3035,8 @@
         "id": "orchard-gate",
         "name": "Orchard Gate",
         "atmosphere": {
-          "day": "Split tally sticks hang from the gatepost.",
-          "night": "The orchard gate is shut with a wooden latch. Tally sticks knock together in the wind."
+          "day": "Split tally sticks hang from the gatepost. Beyond the gate, a cart track curves downhill toward the Flagon, rutted deep from years of harvest wagons.",
+          "night": "The orchard gate is shut with a wooden latch. Tally sticks knock together in the wind. The cart track beyond the gate disappears into darkness after a few paces, though the Flagon's chimney smoke is still visible."
         },
         "actions": [
           {
@@ -3054,8 +3054,8 @@
         "id": "press-shed",
         "name": "Press Shed",
         "atmosphere": {
-          "day": "A small shed with baskets and a hand press.",
-          "night": "Moonlight enters through a gap in the shed roof and falls across the workbench. The hand press stands silent."
+          "day": "A small shed with baskets and a hand press. Sweet cider stains the workbench, and clean linen hangs from pegs beside the hand press.",
+          "night": "Moonlight enters through a gap in the shed roof and falls across the workbench. The hand press stands silent. The shed still holds a little warmth from the day, mixed with the smell of apples and dried herbs."
         },
         "actions": []
       },

@@ -98,7 +98,9 @@
         "id": "lower-bend",
         "name": "The Lower Bend",
         "atmosphere": {
-          "dusk": "The road curves out of sight of the capital. Hoofprints overlap in the soft needles."
+          "dusk": "The road curves out of sight of the capital. Hoofprints overlap in the soft needles.",
+          "day": "White cedars shade the bend, and their scent follows you as the road climbs away from the capital.",
+          "night": "Moonlight silvers the cedar needles along the bend. Far behind you, the lights of Llerivalen fade into the hills."
         },
         "actions": [
           {
@@ -118,7 +120,8 @@
         "id": "way-chime-stone",
         "name": "The Way-Chime Stone",
         "atmosphere": {
-          "night": "A white marker hung with silver chimes. Names of old scholars are carved down one side, some worn blank."
+          "night": "A white marker hung with silver chimes. Names of old scholars are carved down one side, some worn blank.",
+          "day": "Sunlight flashes across the silver chimes whenever the wind passes through them. Travelers pause here to rest beneath the cedars."
         },
         "actions": [
           {
@@ -561,7 +564,9 @@
         "id": "grove-path",
         "name": "The Grove Path",
         "atmosphere": {
-          "dusk": "A pale path winding between white cedar, chimes overhead."
+          "dusk": "A pale path winding between white cedar, chimes overhead.",
+          "day": "Every few steps, a chime overhead answers another farther along the path.",
+          "night": "Silver leaves catch the moonlight underfoot, marking a faint trail between the white cedars."
         },
         "actions": []
       },
@@ -569,7 +574,8 @@
         "id": "starlit-pool",
         "name": "The Starlit Pool",
         "atmosphere": {
-          "night": "A wide pool holding the stars. Silver leaves float on it and do not sink."
+          "night": "A wide pool holding the stars. Silver leaves float on it and do not sink.",
+          "day": "By day the pool is clear and green beneath the trees, and cedar shadows drift slowly across its surface."
         },
         "actions": [
           {
@@ -585,7 +591,8 @@
         "id": "cliffside-overlook",
         "name": "The Cliffside Overlook",
         "atmosphere": {
-          "night": "A moonlit ledge above the groves, open to the wind."
+          "night": "A moonlit ledge above the groves, open to the wind. Silver leaves glimmer far below, and the conclave's windows shine in the distance.",
+          "day": "From the ledge you can see the conclave's pale dome rising above a sea of silver leaves."
         }
       }
     ],
@@ -1123,7 +1130,9 @@
         "id": "academy-gate",
         "name": "The Conclave Gate",
         "atmosphere": {
-          "morning": "Pale stone doors carved with stars. A notice about a stolen shard is pinned beside them."
+          "morning": "Pale stone doors carved with stars. A notice about a stolen shard is pinned beside them.",
+          "day": "Afternoon light falls across the carved stars on the doors as scholars pass in and out with bundles of charts.",
+          "night": "The carved stars on the doors shine faintly after dark. The notice beside them flutters in the night wind."
         },
         "actions": []
       },
@@ -1131,7 +1140,9 @@
         "id": "readers-hall",
         "name": "The Readers' Hall",
         "atmosphere": {
-          "afternoon": "Long tables, green-shaded lamps, shelves rising to a painted ceiling of the night sky."
+          "afternoon": "Long tables, green-shaded lamps, shelves rising to a painted ceiling of the night sky.",
+          "night": "Most of the green-shaded lamps are extinguished, leaving small islands of light where a few scholars continue their reading.",
+          "day": "Daylight streams between the tall shelves, and scholars turn pages beneath the painted stars."
         },
         "actions": [
           {
@@ -1151,7 +1162,8 @@
         "id": "lyra-workroom",
         "name": "Lyra's Workroom",
         "atmosphere": {
-          "night": "A narrow room of star-charts, shard fragments and a cold cup of tea. A silver chime hangs by the window."
+          "night": "A narrow room of star-charts, shard fragments and a cold cup of tea. A silver chime hangs by the window.",
+          "day": "Daylight reveals careful stacks of charts pinned to every available wall. Silver dust glitters on the worktable."
         },
         "actions": [
           {
@@ -1167,14 +1179,17 @@
         "id": "observatory-dome",
         "name": "The Observatory Dome",
         "atmosphere": {
-          "night": "A domed roof opens to the stars above scattered charts and cushions."
+          "night": "A domed roof opens to the stars above scattered charts and cushions.",
+          "day": "The dome is partly closed against the daylight, but narrow beams fall across the scattered charts on the floor."
         }
       },
       {
         "id": "upper-conclave-terrace",
         "name": "The Upper Conclave Terrace",
         "atmosphere": {
-          "dusk": "A high terrace of pale stone looking over the silver groves."
+          "dusk": "A high terrace of pale stone looking over the silver groves.",
+          "day": "Chimes hang at each corner of the terrace, sounding softly whenever the wind rises from below.",
+          "night": "Under the stars, the terrace lamps are kept low so that observers can watch the sky above the groves."
         }
       }
     ],
@@ -1854,7 +1869,9 @@
         "id": "stair-landing",
         "name": "The Stair Landing",
         "atmosphere": {
-          "afternoon": "Leaning shelves, a ladder missing its third rung, a window showing the moonwell as a coin."
+          "afternoon": "Leaning shelves, a ladder missing its third rung, a window showing the moonwell as a coin.",
+          "night": "A single lamp hangs on the landing. Its light makes the leaning shelves look as though they are listening.",
+          "day": "Daylight enters through the landing window, illuminating dust that drifts between the leaning shelves."
         },
         "actions": []
       },
@@ -1862,7 +1879,8 @@
         "id": "locked-drawer",
         "name": "The Locked Drawer",
         "atmosphere": {
-          "night": "A drawer locked from the inside, indexed as empty."
+          "night": "A drawer locked from the inside, indexed as empty. At night, a faint tapping sometimes sounds behind the drawer, then stops when you lean closer.",
+          "day": "In daylight, the drawer's brass handle bears no keyhole that matches the ones above and below it."
         },
         "actions": [
           {
@@ -2204,7 +2222,8 @@
         "id": "vault-antechamber",
         "name": "The Vault Antechamber",
         "atmosphere": {
-          "night": "A round room of pale stone. Doors of living vellum line the walls, each sealed with a silver leaf."
+          "night": "A round room of pale stone. Doors of living vellum line the walls, each sealed with a silver leaf.",
+          "day": "The antechamber has little daylight, yet the silver leaves on its doors catch a faint pearly glow."
         },
         "actions": []
       },
@@ -2212,7 +2231,8 @@
         "id": "cracked-vault",
         "name": "The Cracked Vault",
         "atmosphere": {
-          "night": "A tall vault split from floor to ceiling. Gold threads of light leak from the crack."
+          "night": "A tall vault split from floor to ceiling. Gold threads of light leak from the crack.",
+          "day": "A pale beam from a high vent crosses the golden threads leaking from the crack."
         },
         "actions": [
           {
@@ -2233,7 +2253,8 @@
         "id": "shard-alcove",
         "name": "The Shard Alcove",
         "atmosphere": {
-          "night": "Empty niches where shards once rested, each labeled in Lyra's hand."
+          "night": "Empty niches where shards once rested, each labeled in Lyra's hand. Lamplight catches the edges of Lyra's labels. The empty niches remain dark behind them.",
+          "day": "Dust outlines the empty niches, showing the exact shapes of the shards that once rested there."
         },
         "actions": []
       }
@@ -2617,7 +2638,9 @@
         "id": "vow-circle",
         "name": "The Vow Circle",
         "atmosphere": {
-          "dusk": "A ring of silver trees, moss underfoot, old cuts healed into pale scars."
+          "dusk": "A ring of silver trees, moss underfoot, old cuts healed into pale scars.",
+          "night": "Moonlight brightens the pale scars on the silver trees, and the moss muffles every step you take.",
+          "day": "Sunlight filters through silver leaves onto the moss, where visitors have left small tokens of their promises."
         },
         "actions": []
       },
@@ -2625,7 +2648,8 @@
         "id": "sealed-name-tree",
         "name": "The Sealed-Name Tree",
         "atmosphere": {
-          "night": "A fresh cut weeps bright sap over a name someone tried to close away."
+          "night": "A fresh cut weeps bright sap over a name someone tried to close away.",
+          "day": "Dappled sunlight falls on the fresh cut. The sap glitters, but the letters beneath it remain difficult to read."
         },
         "actions": [
           {
@@ -3038,7 +3062,8 @@
         "id": "well-rim",
         "name": "The Well Rim",
         "atmosphere": {
-          "night": "Cold stone rim, silver leaves floating, bracelets left by couples."
+          "night": "Cold stone rim, silver leaves floating, bracelets left by couples. The moon's reflection lies perfectly still in the water, even when the wind stirs the trees around it.",
+          "day": "Sunlight touches the rim, while the water itself reflects a deeper blue, as if it were keeping the sky of another hour."
         },
         "actions": [
           {
@@ -3062,7 +3087,9 @@
         "id": "mint-stones",
         "name": "The Mint Stones",
         "atmosphere": {
-          "dusk": "Flat stones crushed with wild mint, worn smooth by generations of visitors."
+          "dusk": "Flat stones crushed with wild mint, worn smooth by generations of visitors.",
+          "night": "The scent of mint rises from the stones as you cross them, and dew makes each flat surface shine.",
+          "day": "Warm sunlight brings out the fresh scent of mint, and tiny white flowers grow in the cracks between the stones."
         },
         "actions": []
       }

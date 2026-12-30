@@ -37,7 +37,8 @@
         "next": [
           "ironspire-gate"
         ],
-        "scene": "The pines thin and blacken, and frost gives way to warm grey ash. Ahead, the valley glows red under a low band of smoke, and the hammering reaches you before the walls do. At a scorched way-stone, a tiefling in a dark leather duster watches the road with steady golden eyes. \"Crown riders came through before dawn,\" she says. \"If you're headed for the Ironspire, you're headed where they went.\""
+        "scene": "The pines thin and blacken, and frost gives way to warm grey ash. Ahead, the valley glows red under a low band of smoke, and the hammering reaches you before the walls do. At a scorched way-stone, a tiefling in a dark leather duster watches the road with steady golden eyes. \"Crown riders came through before dawn,\" she says. \"If you're headed for the Ironspire, you're headed where they went.\"",
+        "hint": "Follow the scorched way-stones south from the Frosthold border."
       },
       {
         "id": "ironspire-gate",
@@ -56,7 +57,8 @@
         "next": [
           "daren-meeting"
         ],
-        "scene": "The iron court rings with hammers, and heat rises through grates in the black flagstones. A smith jerks a thumb toward a basalt stair spiraling down into red light. \"Coalhand? Down there. Always down there.\" The stair smells of hot stone and quenching steam."
+        "scene": "The iron court rings with hammers, and heat rises through grates in the black flagstones. A smith jerks a thumb toward a basalt stair spiraling down into red light. \"Coalhand? Down there. Always down there.\" The stair smells of hot stone and quenching steam.",
+        "hint": "Enter the Ironspire and ask where Daren Coalhand keeps his forge."
       },
       {
         "id": "daren-meeting",
@@ -75,7 +77,8 @@
         "next": [
           "find-obsidian"
         ],
-        "scene": "A dwarf with a braided copper beard looks up from an anvil, soot on his forearms and a warm, measuring grin. He lifts a scorched cloth from the blade beneath it. The steel is dark, runes cut along its fuller, all of them dull. \"Cindervow,\" he says. \"The only thing that can cut what the Crown did to memory. It needs star-silver obsidian to wake the runes, and the Pact wants it for itself.\" His grin fades. \"And someone from the Crown is already inside the spire looking for it.\""
+        "scene": "A dwarf with a braided copper beard looks up from an anvil, soot on his forearms and a warm, measuring grin. He lifts a scorched cloth from the blade beneath it. The steel is dark, runes cut along its fuller, all of them dull. \"Cindervow,\" he says. \"The only thing that can cut what the Crown did to memory. It needs star-silver obsidian to wake the runes, and the Pact wants it for itself.\" His grin fades. \"And someone from the Crown is already inside the spire looking for it.\"",
+        "hint": "Find Daren at his forge in the magma crucibles."
       },
       {
         "id": "find-obsidian",
@@ -103,7 +106,8 @@
         "next": [
           "assassins"
         ],
-        "scene": "The cooled edge of the magma channel has cracked into black glass. In its depths, silver flecks hang like stars caught in stone. Daren holds the lamp close. \"There. Cut along the seam, not across it.\""
+        "scene": "The cooled edge of the magma channel has cracked into black glass. In its depths, silver flecks hang like stars caught in stone. Daren holds the lamp close. \"There. Cut along the seam, not across it.\"",
+        "hint": "Look for black glass veined with silver, and handle the hot stone carefully."
       },
       {
         "id": "assassins",
@@ -131,7 +135,8 @@
         "next": [
           "temper-blade"
         ],
-        "scene": "On the spire stair, a guild clerk lies unconscious against the wall, a dart in his sleeve. Daren kneels beside him, jaw tight. \"Korr said the Crown's assassins were already inside,\" he mutters. \"I thought we had more time.\" Footsteps retreat upward, quick and quiet."
+        "scene": "On the spire stair, a guild clerk lies unconscious against the wall, a dart in his sleeve. Daren kneels beside him, jaw tight. \"Korr said the Crown's assassins were already inside,\" he mutters. \"I thought we had more time.\" Footsteps retreat upward, quick and quiet.",
+        "hint": "Watch for signs of Crown agents inside the Ironspire."
       },
       {
         "id": "temper-blade",
@@ -153,7 +158,8 @@
         "next": [
           "sola-fight"
         ],
-        "scene": "Daren sets the star-silver obsidian into the fuller and the dull runes begin to glow, one by one, ember-red. \"Hold the bellows steady,\" he says. \"When it sings, we quench.\""
+        "scene": "Daren sets the star-silver obsidian into the fuller and the dull runes begin to glow, one by one, ember-red. \"Hold the bellows steady,\" he says. \"When it sings, we quench.\"",
+        "hint": "Follow Daren's instructions closely while the blade is tempered."
       },
       {
         "id": "sola-fight",
@@ -228,7 +234,8 @@
             "type": "set_flag",
             "flag": "boss_sola_done"
           }
-        ]
+        ],
+        "hint": "Stay clear of the magma channels and fight alongside Daren."
       },
       {
         "id": "blade-bearer",
@@ -282,7 +289,8 @@
           }
         ],
         "sets_world_flag": "blade_bearer",
-        "scene": "Cindervow lies on the anvil, runes glowing steady now, warm as a held breath. Daren wipes his hands and looks at you. \"It's finished. It'll answer to whoever carries it.\" He nods toward the one who stood beside you in the fight. \"Or it can be bound to two. Your choice. I only made it.\""
+        "scene": "Cindervow lies on the anvil, runes glowing steady now, warm as a held breath. Daren wipes his hands and looks at you. \"It's finished. It'll answer to whoever carries it.\" He nods toward the one who stood beside you in the fight. \"Or it can be bound to two. Your choice. I only made it.\"",
+        "hint": "Consider what each choice means for you and for anyone whose soul would be bound to the blade."
       },
       {
         "id": "wound-tending",
@@ -303,7 +311,8 @@
           "silkwood-path"
         ],
         "scene": "The crucible floor is quiet at last, vents hissing shut one by one. Someone unwinds a bandage. Someone else presses a tin of salve into your hand. The fight is over, and the quiet afterward is warmer than the forge.",
-        "wound_callback": "[WOUND] callback: companions tend wounds from the Sola fight."
+        "wound_callback": "[WOUND] callback: companions tend wounds from the Sola fight.",
+        "hint": "Rest with your companions and tend to the most serious wounds first."
       },
       {
         "id": "silkwood-path",
@@ -326,7 +335,8 @@
             "flag": "silkwood_road_open"
           }
         ],
-        "scene": "At the Caravan Gate, Sable studies a route map pinned under a knife. \"The long road to the Marches takes a month,\" she says. \"The eclipse won't wait a month.\" She taps the forest marked in green ink between here and the border. \"Silkwood. If you can pay its price.\""
+        "scene": "At the Caravan Gate, Sable studies a route map pinned under a knife. \"The long road to the Marches takes a month,\" she says. \"The eclipse won't wait a month.\" She taps the forest marked in green ink between here and the border. \"Silkwood. If you can pay its price.\"",
+        "hint": "Ask at the Caravan Gate about the shorter route through Silkwood."
       }
     ],
     "rewards": {
@@ -384,7 +394,9 @@
         },
         "next": [
           "obsidian-delivery"
-        ]
+        ],
+        "scene": "Heat rolls across Daren's forge as he turns a length of iron over the coals. He glances up, grins, and nudges a pair of tongs toward you with his elbow.\n\n\"You can watch, or you can make yourself useful,\" he says. \"Either way, pull up a stool.\"",
+        "hint": "Spend time with Daren at his forge and help him with his work to build your friendship."
       },
       {
         "id": "obsidian-delivery",
@@ -403,7 +415,8 @@
         "next": [
           "hold-bellows"
         ],
-        "scene": "Daren takes the shard and closes his fist around it, feeling the warmth. \"You went out on the flats for this,\" he says. \"Most people wouldn't.\" He looks at you a moment longer than he needs to. \"Most people aren't you.\""
+        "scene": "Daren takes the shard and closes his fist around it, feeling the warmth. \"You went out on the flats for this,\" he says. \"Most people wouldn't.\" He looks at you a moment longer than he needs to. \"Most people aren't you.\"",
+        "hint": "Bring the star-silver obsidian to Daren at his forge."
       },
       {
         "id": "hold-bellows",
@@ -425,7 +438,8 @@
         "next": [
           "stand-against-sola"
         ],
-        "scene": "Heat rolls off the forge in waves. Daren works the blade while you work the bellows, and the rhythm becomes something shared, breath and fire and the ring of his hammer."
+        "scene": "Heat rolls off the forge in waves. Daren works the blade while you work the bellows, and the rhythm becomes something shared, breath and fire and the ring of his hammer.",
+        "hint": "Keep the bellows steady and watch Daren for the signal to stop."
       },
       {
         "id": "stand-against-sola",
@@ -444,7 +458,8 @@
         "next": [
           "forge-hearth-vow"
         ],
-        "scene": "When Sola's vents roar open, Daren is at your side, hammer up, grinning like a man who has decided exactly where he stands. \"Stay close,\" he says. \"I'd like to finish this blade with you.\""
+        "scene": "When Sola's vents roar open, Daren is at your side, hammer up, grinning like a man who has decided exactly where he stands. \"Stay close,\" he says. \"I'd like to finish this blade with you.\"",
+        "hint": "Stay near Daren and defend him during the fight against Arch-Artificer Sola."
       },
       {
         "id": "forge-hearth-vow",
@@ -541,7 +556,8 @@
           ],
           "explicit_fallback_when_geo_blocked": "steamy",
           "setting_note": "Daren's workshop loft above his forge, at night. Adults only (Daren Coalhand is 32)."
-        }
+        },
+        "hint": "Meet Daren in his workshop loft. You are free to keep things as a friendship."
       }
     ],
     "rewards": {
@@ -601,7 +617,9 @@
         },
         "next": [
           "road-ambush"
-        ]
+        ],
+        "scene": "Sable Marr reads the escort notices beneath the basalt arch, though her attention keeps returning to the road. She makes a little room for you without looking away.\n\n\"Southbound caravan,\" she says quietly. \"The drivers are pretending they aren't worried.\"",
+        "hint": "Spend time with Sable at the Caravan Gate to earn her trust and friendship."
       },
       {
         "id": "road-ambush",
@@ -629,7 +647,8 @@
           "mature": "Steel bites and a raider drops screaming, blood black on the ash. Sable's curved blades cut clean and fast, and she does not stop until the last of them flees.",
           "mature_rating": "mature",
           "violence_note": "Mature Mode violence only."
-        }
+        },
+        "hint": "Stay close to Sable and use the roadside cover to shelter from the ambush."
       },
       {
         "id": "campfire-watch",
@@ -714,7 +733,8 @@
             "item_id": "i-ef-marr-charter"
           }
         ],
-        "scene": "The charter is in a Company broker's strongbox at the gate: scorched parchment, a wolf-banner stamp, a name in red ink. Sable looks at it through the iron grille. \"That's my brother's name,\" she says quietly. \"I've been saving for three years.\""
+        "scene": "The charter is in a Company broker's strongbox at the gate: scorched parchment, a wolf-banner stamp, a name in red ink. Sable looks at it through the iron grille. \"That's my brother's name,\" she says quietly. \"I've been saving for three years.\"",
+        "hint": "Decide with Sable whether to buy the charter or take the risk of stealing it."
       },
       {
         "id": "sable-promise",
@@ -772,7 +792,8 @@
             "Keep this a friendship"
           ],
           "skip_if_romance_declined": true
-        }
+        },
+        "hint": "Meet Sable by the guard fire and give her an honest answer."
       }
     ],
     "rewards": {
@@ -839,7 +860,8 @@
         "next": [
           "rival-wager"
         ],
-        "scene": "Ignis Ashborn stands at the bid slate, ember-bright eyes on you. \"Another outsider with opinions about my guild,\" she says. \"Go on, then. Impress me.\""
+        "scene": "Ignis Ashborn stands at the bid slate, ember-bright eyes on you. \"Another outsider with opinions about my guild,\" she says. \"Go on, then. Impress me.\"",
+        "hint": "Challenge Ignis beside the bid slate in the guild hall."
       },
       {
         "id": "rival-wager",
@@ -861,7 +883,8 @@
         "next": [
           "sola-trap"
         ],
-        "scene": "Two billets, two runes, one quench trough. Ignis rolls her sleeves and grins. \"Loser buys the winner a drink. Or admits defeat in front of the guild. Your choice.\""
+        "scene": "Two billets, two runes, one quench trough. Ignis rolls her sleeves and grins. \"Loser buys the winner a drink. Or admits defeat in front of the guild. Your choice.\"",
+        "hint": "Hear the full terms of Ignis's wager before beginning the contest."
       },
       {
         "id": "sola-trap",
@@ -883,7 +906,8 @@
         "next": [
           "ignis-claims-pact"
         ],
-        "scene": "The vent behind you slams shut, and the ledge begins to crack. Ignis's eyes flare molten gold. \"Sola,\" she says. \"Of course.\" She reaches for you without thinking."
+        "scene": "The vent behind you slams shut, and the ledge begins to crack. Ignis's eyes flare molten gold. \"Sola,\" she says. \"Of course.\" She reaches for you without thinking.",
+        "hint": "Work together with Ignis to find a way out of the trap."
       },
       {
         "id": "ignis-claims-pact",
@@ -908,7 +932,8 @@
             "item_id": "i-ef-sola-guild-seal"
           }
         ],
-        "scene": "With Sola fallen, the guild masters gather in the hall. Ignis sets Sola's seal on the head table and looks at you across the room before she speaks. \"The Pact forged a crown that steals names,\" she says. \"That ends with me.\" The vote is not close."
+        "scene": "With Sola fallen, the guild masters gather in the hall. Ignis sets Sola's seal on the head table and looks at you across the room before she speaks. \"The Pact forged a crown that steals names,\" she says. \"That ends with me.\" The vote is not close.",
+        "hint": "Join Ignis in the guild hall when she claims leadership."
       },
       {
         "id": "magma-terrace-vow",
@@ -1005,7 +1030,8 @@
           ],
           "explicit_fallback_when_geo_blocked": "steamy",
           "setting_note": "Ignis's private rooms above the lava falls, at night. Adults only (Ignis Ashborn is 29)."
-        }
+        },
+        "hint": "Meet Ignis on the magma terrace and answer her freely."
       }
     ],
     "rewards": {
@@ -1067,7 +1093,8 @@
         "next": [
           "real-favor"
         ],
-        "scene": "Malakai slides a contract across the black table, golden eyes amused. \"A favor for a favor,\" he says. \"Perfectly fair.\" The small print glitters faintly."
+        "scene": "Malakai slides a contract across the black table, golden eyes amused. \"A favor for a favor,\" he says. \"Perfectly fair.\" The small print glitters faintly.",
+        "hint": "Read every line of Malakai's contract, especially the promises that sound too generous."
       },
       {
         "id": "real-favor",
@@ -1086,7 +1113,8 @@
         "next": [
           "shared-danger"
         ],
-        "scene": "In the salon, Malakai pushes a sealed note across the corner table. \"Names of the Crown's assassins in the spire,\" he says. \"No signature required.\" He watches you not take it. \"Yes, I know. I'd be suspicious too.\""
+        "scene": "In the salon, Malakai pushes a sealed note across the corner table. \"Names of the Crown's assassins in the spire,\" he says. \"No signature required.\" He watches you not take it. \"Yes, I know. I'd be suspicious too.\"",
+        "hint": "Meet Malakai in the back-room salon and hear the favor he offers."
       },
       {
         "id": "shared-danger",
@@ -1108,7 +1136,8 @@
         "next": [
           "break-chain"
         ],
-        "scene": "Crown agents break into the undercroft looking for contracts. Malakai's smile vanishes. When a blade swings toward a cowering clerk, he moves first, and not for himself."
+        "scene": "Crown agents break into the undercroft looking for contracts. Malakai's smile vanishes. When a blade swings toward a cowering clerk, he moves first, and not for himself.",
+        "hint": "Stay with Malakai in the undercroft and watch what he does when the danger comes."
       },
       {
         "id": "break-chain",
@@ -1136,7 +1165,8 @@
         "next": [
           "chosen-free-vow"
         ],
-        "scene": "The humming chest opens on a chain of black iron links etched with sigils. Malakai looks at it for a long moment. \"Every bargain I ever made,\" he says softly. \"Including the first.\""
+        "scene": "The humming chest opens on a chain of black iron links etched with sigils. Malakai looks at it for a long moment. \"Every bargain I ever made,\" he says softly. \"Including the first.\"",
+        "hint": "Ask Malakai how the debt-chain binds him before trying to break it."
       },
       {
         "id": "chosen-free-vow",
@@ -1233,7 +1263,8 @@
           ],
           "explicit_fallback_when_geo_blocked": "steamy",
           "setting_note": "Malakai's silk-draped undercroft sanctuary, at night. Adults only (Malakai Dusk is 31)."
-        }
+        },
+        "hint": "Meet Malakai in the undercroft. Nothing you answer here is a bargain."
       }
     ],
     "rewards": {
@@ -1284,7 +1315,9 @@
         "fail_forward_text": "The glass cuts your boot, but the sound leads you on: a faint hum, like a struck bell fading.",
         "next": [
           "cut-seam"
-        ]
+        ],
+        "scene": "From the glass ridge, the Obsidian Flats stretch east in a thousand broken reflections. Heat rises between the shards, and beneath the wind you think you hear a low, trembling note.\n\nYou crouch and rest a hand near the ground. The note is clearer here, faint and steady.",
+        "hint": "Search the Obsidian Flats by following the humming sound. The seam is easier to notice at night."
       },
       {
         "id": "cut-seam",
@@ -1301,7 +1334,8 @@
         "fail_forward": true,
         "fail_forward_text": "The seam cracks, but one warm sliver survives, silver-flecked and humming.",
         "next": [],
-        "scene": "The seam glows faintly under the glass. When you touch it, it is warm as skin, and the hum rises to meet your hand."
+        "scene": "The seam glows faintly under the glass. When you touch it, it is warm as skin, and the hum rises to meet your hand.",
+        "hint": "Cut slowly along the edge of the star-silver seam so the crystal stays whole."
       }
     ],
     "rewards": {
@@ -1346,7 +1380,9 @@
         },
         "next": [
           "find-cause"
-        ]
+        ],
+        "scene": "Osric Brann polishes the same brass tap for the third time, watching two groups of smiths at opposite ends of the bar. Each group has brought a hammer.\n\n\"They're quiet,\" Osric tells you under his breath. \"That's how I know it's bad.\"",
+        "hint": "Speak with Osric Brann at the bar of the Forge Quarter Tavern."
       },
       {
         "id": "find-cause",
@@ -1364,7 +1400,9 @@
         "fail_forward_text": "No one talks, but a debt slate behind the bar shows a loan one family never repaid.",
         "next": [
           "cool-tempers"
-        ]
+        ],
+        "scene": "At the back table, a card game has stopped halfway through a hand. The players speak in low voices, and several fall silent when you approach.\n\nYou settle nearby and listen for the names both families keep repeating.",
+        "hint": "Listen to the patrons at the back table and look for any record of the original dispute."
       },
       {
         "id": "cool-tempers",
@@ -1381,7 +1419,8 @@
         "fail_forward": true,
         "fail_forward_text": "Voices rise and a tankard breaks. You step between them anyway, and the shock of it buys a moment of quiet.",
         "next": [],
-        "scene": "The two families face each other across the hearth, hands on hammers. In Emberforge, passion and grudges burn equally hot."
+        "scene": "The two families face each other across the hearth, hands on hammers. In Emberforge, passion and grudges burn equally hot.",
+        "hint": "Get both families to acknowledge the cause of the grudge before suggesting a settlement."
       }
     ],
     "rewards": {
@@ -1429,7 +1468,9 @@
         },
         "next": [
           "catch-thief"
-        ]
+        ],
+        "scene": "Brakka Holt hands you a shuttered lantern beside the guard fire. Around the gate, loaded wagons stand in a close row, their canvas covers tied down tight.\n\n\"Keep it dim,\" Brakka says. \"If someone is coming for the cargo, I'd rather see them first.\"",
+        "hint": "Come to the Caravan Gate at night and join the guards by the fire."
       },
       {
         "id": "catch-thief",
@@ -1446,7 +1487,8 @@
         "fail_forward": true,
         "fail_forward_text": "The thief slips away, but drops a scrap of Company scrip stamped with a scorched wolf.",
         "next": [],
-        "scene": "A shadow moves between the tents, low and quick. Somewhere beyond the wall, a horse shifts and blows."
+        "scene": "A shadow moves between the tents, low and quick. Somewhere beyond the wall, a horse shifts and blows.",
+        "hint": "Watch the spaces between the tents and keep your lantern shuttered."
       }
     ],
     "rewards": {
@@ -1489,7 +1531,9 @@
         },
         "next": [
           "store-search"
-        ]
+        ],
+        "scene": "Ignis Ashborn stands beside the bid slate with an inventory sheet in her hand. Several lines have been crossed out, and the chalk dust on her fingers suggests she has done the counting herself.\n\n\"Good, you're here,\" she says. \"I need someone who notices when things are missing.\"",
+        "hint": "Speak with Ignis Ashborn by the bid slate in the guild hall."
       },
       {
         "id": "store-search",
@@ -1507,7 +1551,9 @@
         "fail_forward_text": "The stores are bare, but drag marks lead toward the crucible stair.",
         "next": [
           "steel-found"
-        ]
+        ],
+        "scene": "The undercroft stores smell of oil, dust and cold metal. You lift your lantern beside the tagged chests, looking for a disturbed lock or an empty place where steel should be.\n\nYour light catches fine grey dust on the floor. You lower the lantern to see it better.",
+        "hint": "Look for disturbed stores and drag marks among the chests in the undercroft."
       },
       {
         "id": "steel-found",
@@ -1530,7 +1576,8 @@
             "item_id": "i-ef-pact-guild-mark"
           }
         ],
-        "scene": "Behind a stack of coal baskets, crates of marked steel wait, stamped for shipment south. To the border."
+        "scene": "Behind a stack of coal baskets, crates of marked steel wait, stamped for shipment south. To the border.",
+        "hint": "Follow the trail from the undercroft down toward the magma crucibles."
       }
     ],
     "rewards": {
@@ -1588,7 +1635,9 @@
         },
         "next": [
           "trail-stair"
-        ]
+        ],
+        "scene": "A sealed note rests on the corner table, just beyond the reach of the marked cards. Malakai Dusk watches you from the other side of the lamp, his expression politely unreadable.\n\n\"It was left for someone curious,\" he says. \"You looked curious from across the room.\"",
+        "hint": "Read the sealed note at the corner table in the back-room salon."
       },
       {
         "id": "trail-stair",
@@ -1610,7 +1659,9 @@
             "type": "give_item",
             "item_id": "i-ef-crown-assassin-orders"
           }
-        ]
+        ],
+        "scene": "The iron stair spirals upward through the warm darkness of the tower. On one step, a thin layer of ash has been swept aside by a hurried foot.\n\nYou pause with your hand near the rail and listen. Somewhere above, metal gives a faint creak.",
+        "hint": "Follow the disturbed ash and signs of the hollow seal up the spire stair. Move quietly."
       }
     ],
     "rewards": {
@@ -1668,7 +1719,9 @@
         "fail_forward_text": "The recruiter says little, but the charter's interest is written in tiny red numbers.",
         "next": [
           "choose-side"
-        ]
+        ],
+        "scene": "Beneath the escort arch, a Company recruiter has spread contracts across a flat-topped crate. An ink bottle sits on one corner, and a small pile of coins weighs down another.\n\nThe recruiter smiles at every guard who slows down. None of the guards seems to be reading past the first line.",
+        "hint": "Listen to the recruiter beneath the escort arch and look closely at the charter terms."
       },
       {
         "id": "choose-side",
@@ -1715,7 +1768,9 @@
               }
             ]
           }
-        ]
+        ],
+        "scene": "The guards have gathered around their fire, passing a kettle between them. Beyond the arch, the recruiter is still waiting beside the crate of contracts.\n\nOne guard glances your way and shifts to make room. You have a moment to decide what to tell them.",
+        "hint": "Consider the debt behind each Company charter before choosing whether to help the recruiter or warn the guards."
       }
     ],
     "rewards": {
@@ -1758,7 +1813,9 @@
         },
         "next": [
           "deliver"
-        ]
+        ],
+        "scene": "In the iron court, a messenger's tray sits on a cool stone ledge away from the glowing grates. The letter waiting for you bears an unbroken seal.\n\nYou tuck it into your coat as a pair of smiths carries a glowing billet past.",
+        "hint": "Collect the sealed message in the Ironspire's iron court."
       },
       {
         "id": "deliver",
@@ -1774,7 +1831,9 @@
         },
         "fail_forward": true,
         "fail_forward_text": "You take the long way around a coal cart and arrive late, the seal unbroken.",
-        "next": []
+        "next": [],
+        "scene": "The road to the Caravan Gate is crowded with coal carts and supply wagons. You keep one hand over the letter as you thread between them, listening for the gate bell above the noise.",
+        "hint": "Carry the sealed message from the Ironspire to the Caravan Gate."
       }
     ],
     "rewards": {
@@ -1822,7 +1881,8 @@
           "location_id": "loc-forge-quarter-tavern"
         },
         "next": [],
-        "scene": "The hearth crackles. Outside, the hammers have stopped for the night. Your companion settles beside you, and for an hour nothing needs doing."
+        "scene": "The hearth crackles. Outside, the hammers have stopped for the night. Your companion settles beside you, and for an hour nothing needs doing.",
+        "hint": "Invite a companion to sit with you on the hearth bench in the Forge Quarter Tavern."
       }
     ],
     "rewards": {

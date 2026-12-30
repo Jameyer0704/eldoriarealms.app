@@ -116,7 +116,9 @@
         "id": "ash-waystone",
         "name": "The Scorched Way-Stone",
         "atmosphere": {
-          "dusk": "A blackened marker at the valley mouth, its carved flame half worn away."
+          "dusk": "A blackened marker at the valley mouth, its carved flame half worn away.",
+          "day": "Sunlight bakes the ash around the marker, and the valley shimmers with heat beyond it.",
+          "night": "After dark, the worn flame carving catches an orange glow from the valley below. Warm air rises around the stone."
         },
         "actions": [
           {
@@ -136,7 +138,8 @@
         "id": "slag-bend",
         "name": "The Slag Bend",
         "atmosphere": {
-          "night": "The road curves between heaps of cooled slag. Shadows pool in the gaps."
+          "night": "The road curves between heaps of cooled slag. Shadows pool in the gaps.",
+          "day": "By day, blue and green crystals glitter among the cooled slag heaps on either side of the road."
         },
         "actions": [
           {
@@ -554,7 +557,9 @@
         "id": "escort-arch",
         "name": "The Escort Arch",
         "atmosphere": {
-          "morning": "Boards of notices under the basalt arch, some fresh, some curling with heat."
+          "morning": "Boards of notices under the basalt arch, some fresh, some curling with heat.",
+          "day": "By daylight, cart drivers crowd beneath the arch to read the notices and argue over escort fees.",
+          "night": "At night a lantern hangs beneath the basalt arch. The last caravans creak through, and the notice boards flutter in the warm wind."
         },
         "actions": [
           {
@@ -574,7 +579,8 @@
         "id": "guard-fire",
         "name": "The Guard Fire",
         "atmosphere": {
-          "night": "A ring of stones and a low fire, cloaks spread on the warm ground."
+          "night": "A ring of stones and a low fire, cloaks spread on the warm ground.",
+          "day": "The fire burns low in daylight, while guards use its glowing coals to warm a dented kettle."
         },
         "actions": [
           {
@@ -591,7 +597,8 @@
         "id": "gate-tents",
         "name": "The Gate Tents",
         "atmosphere": {
-          "night": "Canvas tents pitched against the wall, lanterns glowing through the cloth."
+          "night": "Canvas tents pitched against the wall, lanterns glowing through the cloth. Low voices drift from the tents, mingling with the stamp of resting horses outside the wall.",
+          "day": "Sunlight bleaches the canvas, and the tents' open flaps reveal rolled bedding and stacks of harness."
         },
         "actions": []
       }
@@ -1178,7 +1185,9 @@
         "id": "iron-court",
         "name": "The Iron Court",
         "atmosphere": {
-          "morning": "A wide court of black flagstones, grates glowing between them, smiths crossing with glowing billets."
+          "morning": "A wide court of black flagstones, grates glowing between them, smiths crossing with glowing billets.",
+          "day": "At midday the grates glow beneath a haze of heat, and smiths call to one another across the flagstones.",
+          "night": "At night the glowing grates are the court's brightest lights. Footsteps ring longer between the iron walls."
         },
         "actions": [
           {
@@ -1194,7 +1203,9 @@
         "id": "spire-stair",
         "name": "The Spire Stair",
         "atmosphere": {
-          "dusk": "An iron stair winding up the inside of the tower, warm to the touch."
+          "dusk": "An iron stair winding up the inside of the tower, warm to the touch.",
+          "day": "Through narrow slits in the tower, daylight falls in bars across the winding iron steps.",
+          "night": "Lamps fixed to the tower wall light the stair at night. The iron rail still holds the warmth of the day."
         },
         "actions": []
       },
@@ -1202,7 +1213,8 @@
         "id": "crucible-stair",
         "name": "The Crucible Stair",
         "atmosphere": {
-          "night": "Steps cut into basalt, spiraling down toward red light and the smell of hot stone."
+          "night": "Steps cut into basalt, spiraling down toward red light and the smell of hot stone.",
+          "day": "Even in daylight the lower stair belongs to the forge glow, which brightens with every turn downward."
         },
         "actions": []
       }
@@ -1768,7 +1780,9 @@
         "id": "channel-bridge",
         "name": "The Channel Bridge",
         "atmosphere": {
-          "afternoon": "A black stone bridge over a slow river of magma, brass rails hot under the hand."
+          "afternoon": "A black stone bridge over a slow river of magma, brass rails hot under the hand.",
+          "day": "Daylight reaches only the upper arches, leaving the bridge lit mostly by the magma beneath.",
+          "night": "At night the magma's glow fills the entire hall, turning the underside of the bridge copper red."
         },
         "actions": [
           {
@@ -1789,7 +1803,8 @@
         "id": "daren-forge",
         "name": "Daren's Forge",
         "atmosphere": {
-          "night": "A broad anvil, a quench trough, and a covered blade that glows faintly through the cloth."
+          "night": "A broad anvil, a quench trough, and a covered blade that glows faintly through the cloth.",
+          "day": "Light from a high vent mixes with the forge fire. The quench trough sends up curls of steam from time to time."
         },
         "actions": [
           {
@@ -1806,7 +1821,8 @@
         "id": "crucible-floor",
         "name": "The Crucible Floor",
         "atmosphere": {
-          "night": "The widest floor in the hall, ringed by vents and cooling valves, brass chains hanging overhead."
+          "night": "The widest floor in the hall, ringed by vents and cooling valves, brass chains hanging overhead.",
+          "day": "By day the crucible floor rings with shouted orders, and chains rattle as workers move ladles of rune-metal."
         },
         "actions": []
       },
@@ -1814,7 +1830,9 @@
         "id": "obsidian-ledge",
         "name": "The Obsidian Ledge",
         "atmosphere": {
-          "morning": "A narrow ledge where cooled magma has cracked into black glass veined with silver."
+          "morning": "A narrow ledge where cooled magma has cracked into black glass veined with silver.",
+          "day": "Daylight on the ledge separates into tiny flashes wherever it strikes the silver veins.",
+          "night": "At night the black glass reflects the magma below, while the silver veins catch faint traces of starlight."
         },
         "actions": [
           {
@@ -2353,7 +2371,9 @@
         "id": "bid-slate",
         "name": "The Bid Slate",
         "atmosphere": {
-          "morning": "A slate of guild bids in chalk, names listed in a careful hand."
+          "morning": "A slate of guild bids in chalk, names listed in a careful hand.",
+          "day": "Daylight shows fingerprints and chalk dust around the slate, where guild members stop to compare bids.",
+          "night": "Under the evening lamps, fresh chalk stands out pale against the slate, and the hall's arguments sink to murmurs."
         },
         "actions": [
           {
@@ -2370,7 +2390,9 @@
         "id": "head-table",
         "name": "The Head Table",
         "atmosphere": {
-          "afternoon": "The high table where the Arch-Artificer sits, brass inlays worn smooth by years of fists."
+          "afternoon": "The high table where the Arch-Artificer sits, brass inlays worn smooth by years of fists.",
+          "day": "Sunlight streams across the high table, catching the brass inlays between stacks of guild ledgers.",
+          "night": "At night, candles line the high table. The empty chair of the Arch-Artificer casts a long shadow up the wall."
         },
         "actions": []
       }
@@ -2741,7 +2763,8 @@
         "id": "lava-rail",
         "name": "The Lava Rail",
         "atmosphere": {
-          "night": "A brass rail above the falls, warm and smooth, the drop glowing below."
+          "night": "A brass rail above the falls, warm and smooth, the drop glowing below.",
+          "day": "By day the lava falls cut bright orange through the valley's haze, and heat wavers above the brass rail."
         },
         "actions": []
       },
@@ -2749,7 +2772,9 @@
         "id": "basalt-pillars",
         "name": "The Basalt Pillars",
         "atmosphere": {
-          "dusk": "Tall pillars carved with guild marks, warm from the day's heat."
+          "dusk": "Tall pillars carved with guild marks, warm from the day's heat.",
+          "night": "The pillars hold their heat long after sunset. Their carved guild marks deepen into shadow under the red glow from below.",
+          "day": "Sunlight warms the terrace floor between the pillars, and shadows of rising smoke pass across their carvings."
         },
         "actions": []
       }
@@ -3078,7 +3103,9 @@
         "id": "broker-table",
         "name": "The Broker's Table",
         "atmosphere": {
-          "afternoon": "A black table with a ledger, a brass pen and a single chair for visitors."
+          "afternoon": "A black table with a ledger, a brass pen and a single chair for visitors.",
+          "day": "A faint shaft of daylight falls across the ledger, while the brass pen shines beside the visitor's chair.",
+          "night": "At night a single lamp illuminates the black table, leaving the visitor's chair half in shadow."
         },
         "actions": [
           {
@@ -3099,7 +3126,8 @@
         "id": "debt-chests",
         "name": "The Debt Chests",
         "atmosphere": {
-          "night": "Rows of brass-bound chests, each tagged with a name, some tags burned blank."
+          "night": "Rows of brass-bound chests, each tagged with a name, some tags burned blank.",
+          "day": "Daylight from a narrow grate settles on the nearest chests and leaves the farther rows in gloom."
         },
         "actions": [
           {
@@ -3498,7 +3526,8 @@
         "id": "corner-table",
         "name": "The Corner Table",
         "atmosphere": {
-          "night": "A round table under a low lamp, two glasses, and a deck of marked cards."
+          "night": "A round table under a low lamp, two glasses, and a deck of marked cards.",
+          "day": "Even during the day, the heavy curtains keep the corner table in amber dimness."
         },
         "actions": []
       },
@@ -3506,7 +3535,8 @@
         "id": "velvet-alcove",
         "name": "The Velvet Alcove",
         "atmosphere": {
-          "night": "A curtained alcove with a velvet couch, private enough for any conversation."
+          "night": "A curtained alcove with a velvet couch, private enough for any conversation.",
+          "day": "A thin line of daylight edges the velvet curtain. The alcove smells of wool, cedar and dark wine."
         },
         "actions": []
       }
@@ -3813,7 +3843,8 @@
         "id": "bar",
         "name": "The Bar",
         "atmosphere": {
-          "night": "A long bar of scorched oak with brass taps, smiths leaning elbow to elbow."
+          "night": "A long bar of scorched oak with brass taps, smiths leaning elbow to elbow.",
+          "day": "Between shifts, smiths stop at the bar for cool water and leave dark handprints of soot along the oak."
         },
         "actions": []
       },
@@ -3821,7 +3852,8 @@
         "id": "back-table",
         "name": "The Back Table",
         "atmosphere": {
-          "night": "A card table in the corner, lit by one lamp, coins stacked in small towers."
+          "night": "A card table in the corner, lit by one lamp, coins stacked in small towers.",
+          "day": "Daylight slants through the smoky air onto the card table, where a few early players deal without hurry."
         },
         "actions": [
           {
@@ -3841,7 +3873,8 @@
         "id": "hearth-bench",
         "name": "The Hearth Bench",
         "atmosphere": {
-          "night": "A bench by the hearth, warm and a little apart from the noise."
+          "night": "A bench by the hearth, warm and a little apart from the noise.",
+          "day": "The hearth has burned down to embers, and the bench offers a quiet place to watch the tavern wake."
         },
         "actions": []
       }
@@ -4347,7 +4380,8 @@
         "id": "loft-beams",
         "name": "The Loft Beams",
         "atmosphere": {
-          "night": "Beams pinned with sketches of blades, runes and a woman's face drawn once and crossed out."
+          "night": "Beams pinned with sketches of blades, runes and a woman's face drawn once and crossed out.",
+          "day": "Daylight through the loft window shows charcoal smudges on the beams and layers of older sketches beneath the pinned ones."
         },
         "actions": []
       },
@@ -4355,7 +4389,8 @@
         "id": "loft-bed",
         "name": "The Narrow Bed",
         "atmosphere": {
-          "night": "A narrow bed under the sloped roof, a folded blanket, a lamp on a crate."
+          "night": "A narrow bed under the sloped roof, a folded blanket, a lamp on a crate.",
+          "day": "Sun warms the folded blanket. Through a crack under the sloped roof, you can hear the forge below."
         },
         "actions": []
       }
@@ -4627,7 +4662,9 @@
         "id": "silver-seam",
         "name": "The Silver Seam",
         "atmosphere": {
-          "dusk": "A thin seam of star-silver running through black glass, bright as a scratch of moonlight."
+          "dusk": "A thin seam of star-silver running through black glass, bright as a scratch of moonlight.",
+          "day": "The sun turns the glass around the seam into a harsh white glare, so you shade your eyes to follow its line.",
+          "night": "At night the star-silver glows faintly against the black glass, and the air above it feels surprisingly warm."
         },
         "actions": [
           {
@@ -4647,7 +4684,8 @@
         "id": "glass-ridge",
         "name": "The Glass Ridge",
         "atmosphere": {
-          "night": "A low ridge of broken glass looking back toward the glowing Ironspire."
+          "night": "A low ridge of broken glass looking back toward the glowing Ironspire.",
+          "day": "From the ridge, daylight spreads across a glittering plain, with the Ironspire rising dark through the haze."
         },
         "actions": []
       }

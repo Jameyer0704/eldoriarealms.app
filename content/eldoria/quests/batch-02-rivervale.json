@@ -653,14 +653,14 @@
           "dusk",
           "night"
         ],
-        "scene": "At dusk the bridge lanterns are lit one by one, and the fog turns them into small gold moons. Whoever stands beside you leans on the rail and says very little. Below, a barge slides past without a lamp.",
+        "scene": "At dusk the bridge lanterns are lit one by one, and the fog turns them into small gold moons. Whoever stands beside you leans on the rail and says very little. Below, a barge slides past without a lamp.\n\nA loose ribbon of mist curls around the iron rail beside you. For a few breaths, neither of you moves to leave.",
         "scene_variants": {
           "spark_partner_present": "Your companion's shoulder brushes yours at the rail. Neither of you moves away.",
           "two_spark_partners": "Across the bridge, someone you care for watches you with someone else, and looks away a heartbeat too late. (Jealousy cue: fires only if you are juggling two spark+ love interests.)",
           "no_partner": "You stand alone at the rail. The river carries the smell of apples and rain."
         },
         "notes": "Romance intersection from main-story.md ch 3: quiet bridge-lantern scene; jealousy/rivalry cue if two spark+ LIs.",
-        "hint": "Wait under the bridge lanterns and watch the river for the courier's barge."
+        "hint": "Wait under the bridge lanterns and watch the river for the courier's barge. Keep your attention on the unlit barge below. It may not be the courier you are waiting for."
       },
       {
         "id": "rivervale-loyalty",
@@ -747,7 +747,7 @@
           }
         ],
         "scene": "Hooves on wet stone. A gilded carriage rolls onto the bridge and stops beneath the brightest lantern. The door opens, and a woman in dove-grey silk steps down holding a velvet envelope. \"Seraphine DuMont,\" she says, \"handmaiden to High Queen Vespera.\" She offers the envelope. The invitation inside is sealed with the Hollow Crown, and addressed to you by a title you do not remember holding.",
-        "hint": "The gilded carriage has stopped on the Lantern Bridge. See who brought the invitation."
+        "hint": "The gilded carriage has stopped on the Lantern Bridge. See who brought the invitation. Compare the seal on the invitation with what you have already learned about the Hollow Crown."
       }
     ],
     "rewards": {
@@ -963,7 +963,7 @@
         },
         "mature_variant": null,
         "mature_variant_note": "Spark stage: stays closed-door (PG-13) per world-systems-spec §1; Mature Mode intimacy begins at Confidant.",
-        "hint": "Meet Kael at the middle of the Lantern Bridge at night."
+        "hint": "Meet Kael at the middle of the Lantern Bridge at night. Kael is waiting for your response. You don't have to promise him anything to stay and listen."
       }
     ],
     "rewards": {
@@ -1659,8 +1659,8 @@
             ]
           }
         ],
-        "scene": "Corwin closes his book. \"Well?\" he asks pleasantly. \"What did you find?\"",
-        "hint": "Corwin is waiting for your answer. Decide whether to cooperate with the audit or protect the people who use the bridge."
+        "scene": "Corwin closes his book. \"Well?\" he asks pleasantly. \"What did you find?\"\n\nBehind Corwin, the bridge lanterns burn steadily, and a bargeman on the stair slows down to listen.",
+        "hint": "Corwin is waiting for your answer. Decide whether to cooperate with the audit or protect the people who use the bridge. You can take a moment to look back at the toll house before you answer."
       }
     ],
     "rewards": {
@@ -2022,8 +2022,8 @@
         "next": [
           "dawn-meadow"
         ],
-        "scene": "A stranger waits at the west stair of the Lantern Bridge, a silver-tipped bolt held loose in one hand. \"The wolf comes here,\" he says. \"Step aside.\" Tomas stands behind you, very still.",
-        "hint": "The hunter waits at the west stair of the Lantern Bridge. You can try to persuade him or frighten him away."
+        "scene": "A stranger waits at the west stair of the Lantern Bridge, a silver-tipped bolt held loose in one hand. \"The wolf comes here,\" he says. \"Step aside.\" Tomas stands behind you, very still.\n\nWind lifts the hunter's cloak, and the west stair creaks beneath his weight. Tomas keeps his hands open at his sides.",
+        "hint": "The hunter waits at the west stair of the Lantern Bridge. You can try to persuade him or frighten him away. Watch Tomas as well as the hunter. Keeping your voice steady may prevent the meeting from turning into a fight."
       },
       {
         "id": "dawn-meadow",
