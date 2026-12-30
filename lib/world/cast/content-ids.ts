@@ -32,7 +32,7 @@ const LEAD_ID_SET = new Set(CAST_ROMANCE_LEADS.map((l) => l.id))
 export function resolveCastNpcId(rawId: string): string {
   const trimmed = rawId.trim()
   if (!trimmed) return trimmed
-  const alias = SAGE_CONTENT_NPC_ID_ALIASES[trimmed]
+  const alias = Object.hasOwn(SAGE_CONTENT_NPC_ID_ALIASES, trimmed) ? SAGE_CONTENT_NPC_ID_ALIASES[trimmed] : undefined
   if (alias) return alias
   if (LEAD_ID_SET.has(trimmed)) return trimmed
   if (trimmed.includes("-")) {

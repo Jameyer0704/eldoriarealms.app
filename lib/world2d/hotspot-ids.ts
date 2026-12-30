@@ -105,10 +105,16 @@ export function toLegacy(id: string): string {
   return HOTSPOT_TO_LEGACY[hotspot] ?? hotspot
 }
 
+function npcAlias(key: string): string | undefined {
+  return Object.hasOwn(NPC_ID_ALIASES, key) ? NPC_ID_ALIASES[key] : undefined
+}
+
 export function canonicalNpcId(npcId: string): string {
   const key = normalizeId(npcId)
-  if (NPC_ID_ALIASES[npcId]) return NPC_ID_ALIASES[npcId]!
-  if (NPC_ID_ALIASES[key]) return NPC_ID_ALIASES[key]!
+  const direct = npcAlias(npcId)
+  if (direct) return direct
+  const normalized = npcAlias(key)
+  if (normalized) return normalized
   if (key.startsWith("hs-npc-")) return key.slice("hs-npc-".length)
   return key || npcId
 }

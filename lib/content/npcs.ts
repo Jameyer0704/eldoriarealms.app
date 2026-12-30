@@ -511,13 +511,13 @@ const CAST_REGION_ID: Record<string, string> = {
   Emberforge: "emberforge",
   Silkwood: "silkwood",
   "The Ashbound Marches": "ashbound_marches",
+  "Harbor Estuary": "harbor_estuary",
 }
 
 export function libraryNpcFromCast(cast: CastNpcDefinition): LibraryNpc {
-  const sensory = CAST_SENSORY[cast.id]
-  if (!sensory) {
-    throw new Error(`Missing CAST_SENSORY for ${cast.id}`)
-  }
+  // Cast members without an authored sensory line fall back to their voice so
+  // library retrieval never throws for a registered NPC.
+  const sensory = CAST_SENSORY[cast.id] ?? cast.voice
   const regionId = CAST_REGION_ID[cast.region] ?? "rivervale"
   return {
     kind: "npc",
