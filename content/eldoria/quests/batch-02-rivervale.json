@@ -37,7 +37,8 @@
         "next": [
           "miri-rv-gran"
         ],
-        "scene": "The Flagon smells of cider and wet wool. Miri sits at the end of the bar with her traveling cloak still on, as if she hasn't decided to stay. \"The letters in my cellar were answers,\" she says quietly. \"The questions came from upriver. Gran pours for half the bargemen in the valley, and every one of them talks.\" She slides a cup toward you. \"I didn't ask you to follow me. I'm glad you did.\""
+        "scene": "The Flagon smells of cider and wet wool. Miri sits at the end of the bar with her traveling cloak still on, as if she hasn't decided to stay. \"The letters in my cellar were answers,\" she says quietly. \"The questions came from upriver. Gran pours for half the bargemen in the valley, and every one of them talks.\" She slides a cup toward you. \"I didn't ask you to follow me. I'm glad you did.\"",
+        "hint": "Miri is at the end of the bar in the Tarnished Flagon. Gran Hesk hears most of what the bargemen say."
       },
       {
         "id": "miri-rv-gran",
@@ -56,7 +57,8 @@
         "next": [
           "miri-rv-crates"
         ],
-        "scene": "Gran Hesk polishes a cup that was clean an hour ago. \"Lark cider came up with the tide, and something else came with it. Sealed notes, tucked under the bung.\" She glances at Miri. \"Your barrels, innkeep. Your cellar. Don't look at me like that.\""
+        "scene": "Gran Hesk polishes a cup that was clean an hour ago. \"Lark cider came up with the tide, and something else came with it. Sealed notes, tucked under the bung.\" She glances at Miri. \"Your barrels, innkeep. Your cellar. Don't look at me like that.\"",
+        "hint": "Ask Gran Hesk about the cider barges from the Lark and the notes tucked under the barrel bungs."
       },
       {
         "id": "miri-rv-crates",
@@ -84,7 +86,8 @@
             "item_id": "i-rv-cider-note"
           }
         ],
-        "scene": "Barrels stacked to the rafters, lamplight gold on wet staves. Miri holds the lantern steady while you test each bung. \"Whoever wrote these knew my cellar better than my regulars,\" she murmurs. \"That bothers me more than the ink.\""
+        "scene": "Barrels stacked to the rafters, lamplight gold on wet staves. Miri holds the lantern steady while you test each bung. \"Whoever wrote these knew my cellar better than my regulars,\" she murmurs. \"That bothers me more than the ink.\"",
+        "hint": "Check under the barrel bungs in the Flagon's cider store, and look beneath the crates."
       },
       {
         "id": "miri-rv-read",
@@ -135,7 +138,8 @@
             ]
           }
         ],
-        "scene": "Miri unfolds the note against the barrel. The letters lean the same way your signature leaned in her guest book. \"Same hand,\" she says. \"And look at the bottom. A moth, drawn small.\" She lowers the page. \"Someone used my house to carry messages about you. I'd like to know why, and I'd like you beside me when I find out. If you want to be.\""
+        "scene": "Miri unfolds the note against the barrel. The letters lean the same way your signature leaned in her guest book. \"Same hand,\" she says. \"And look at the bottom. A moth, drawn small.\" She lowers the page. \"Someone used my house to carry messages about you. I'd like to know why, and I'd like you beside me when I find out. If you want to be.\"",
+        "hint": "Compare the handwriting on the cider note with the signature in Miri's guest book."
       },
       {
         "id": "miri-rv-confession",
@@ -235,7 +239,8 @@
             "IA"
           ],
           "explicit_fallback_when_geo_blocked": "steamy"
-        }
+        },
+        "hint": "Meet Miri behind the Tarnished Flagon at night, by the cider press."
       }
     ],
     "rewards": {
@@ -294,7 +299,8 @@
         "next": [
           "cael-rv-priory"
         ],
-        "scene": "Fog softens the bridge lanterns to blurred gold. Cael stands at the rail in a plain traveling coat, no signet, no servants. \"The Crown says my family owes a debt signed at the Lantern Treaty,\" he says. \"Two centuries of interest, conveniently. If the original page exists, it's here.\" He glances at you sidelong. \"I didn't expect company. I'm not complaining.\""
+        "scene": "Fog softens the bridge lanterns to blurred gold. Cael stands at the rail in a plain traveling coat, no signet, no servants. \"The Crown says my family owes a debt signed at the Lantern Treaty,\" he says. \"Two centuries of interest, conveniently. If the original page exists, it's here.\" He glances at you sidelong. \"I didn't expect company. I'm not complaining.\"",
+        "hint": "Lord Cael Maren is waiting on the Lantern Bridge."
       },
       {
         "id": "cael-rv-priory",
@@ -313,7 +319,8 @@
         "next": [
           "cael-rv-search"
         ],
-        "scene": "Prior Aldrin keeps his hands folded in his sleeves. \"The Treaty was copied five times, my lord. Four copies are in the capital. The fifth was kept here, until someone paid to have it moved.\" His eyes rest on you. \"The river chapel keeps what the priory forgets.\""
+        "scene": "Prior Aldrin keeps his hands folded in his sleeves. \"The Treaty was copied five times, my lord. Four copies are in the capital. The fifth was kept here, until someone paid to have it moved.\" His eyes rest on you. \"The river chapel keeps what the priory forgets.\"",
+        "hint": "Prior Aldrin keeps the treaty records at Rivervale Priory. Ask him about the fifth copy."
       },
       {
         "id": "cael-rv-search",
@@ -341,7 +348,8 @@
             "item_id": "i-rv-treaty-page"
           }
         ],
-        "scene": "The river chapel is small and cold, its windows green with old glass. Cael runs a gloved hand along the pew backs. \"My father used to say the Marens never owed anyone. I think he meant we never admitted it.\""
+        "scene": "The river chapel is small and cold, its windows green with old glass. Cael runs a gloved hand along the pew backs. \"My father used to say the Marens never owed anyone. I think he meant we never admitted it.\"",
+        "hint": "Search the river chapel beside the priory, including the old pews."
       },
       {
         "id": "cael-rv-page",
@@ -392,7 +400,8 @@
             ]
           }
         ],
-        "scene": "By lantern light the page is clear: the Maren debt, and beside it a receipt in a different ink, marked paid. Below the receipt, someone has scraped the vellum thin, as if trying to erase it. Cael's jaw tightens. \"They knew it was paid. They scraped the proof.\" He looks at you. \"Tell me what you see. I'd rather hear it from you.\""
+        "scene": "By lantern light the page is clear: the Maren debt, and beside it a receipt in a different ink, marked paid. Below the receipt, someone has scraped the vellum thin, as if trying to erase it. Cael's jaw tightens. \"They knew it was paid. They scraped the proof.\" He looks at you. \"Tell me what you see. I'd rather hear it from you.\"",
+        "hint": "Read both the debt and the receipt beside it. Cael wants an honest answer."
       },
       {
         "id": "cael-rv-bridge-night",
@@ -492,7 +501,8 @@
             "IA"
           ],
           "explicit_fallback_when_geo_blocked": "steamy"
-        }
+        },
+        "hint": "Walk the Lantern Bridge with Cael at night."
       }
     ],
     "rewards": {
@@ -551,7 +561,8 @@
         "next": [
           "toll-slate"
         ],
-        "scene": "The road climbs out of the estuary mist and the Lantern Bridge appears, strung with lamps that burn even at noon. A man leans against the toll post with a coil of wet rope over one shoulder. \"Toll's a copper,\" he says, \"unless you're carrying something interesting.\" His eyes drop to your satchel, then back to your face, amused. \"Kael Thornmantle. And you are the one the harbor can't stop talking about.\""
+        "scene": "The road climbs out of the estuary mist and the Lantern Bridge appears, strung with lamps that burn even at noon. A man leans against the toll post with a coil of wet rope over one shoulder. \"Toll's a copper,\" he says, \"unless you're carrying something interesting.\" His eyes drop to your satchel, then back to your face, amused. \"Kael Thornmantle. And you are the one the harbor can't stop talking about.\"",
+        "hint": "Kael Thornmantle waits by the toll post on the Lantern Bridge."
       },
       {
         "id": "toll-slate",
@@ -579,7 +590,8 @@
             "item_id": "i-rv-blank-toll-coin"
           }
         ],
-        "scene": "The toll slate hangs by the toll house door, chalk tallies beside a tray of coins. Most are copper. One, near the bottom, catches the lantern light wrong: silver, stamped with the bridge on one side, and on the other, nothing. No face, no crown, no year."
+        "scene": "The toll slate hangs by the toll house door, chalk tallies beside a tray of coins. Most are copper. One, near the bottom, catches the lantern light wrong: silver, stamped with the bridge on one side, and on the other, nothing. No face, no crown, no year.",
+        "hint": "Compare the chalk tallies on the toll slate with the coins in the tray. Watch for a silver coin with a blank side."
       },
       {
         "id": "cellar-isyra",
@@ -597,7 +609,8 @@
         "next": [
           "smuggling-ledger"
         ],
-        "scene": "The stair down to the Cider Cellar is slick and sweet-smelling. Barrels line the vaults, and at the far end a veiled figure in dark clothes sits with a ledger open before them. \"You carry a blank coin,\" Isyra says without looking up. \"So you have met Kael, and he has decided to trust you a little.\" They lift their eyes. \"I am Isyra Vale. I decide more slowly.\""
+        "scene": "The stair down to the Cider Cellar is slick and sweet-smelling. Barrels line the vaults, and at the far end a veiled figure in dark clothes sits with a ledger open before them. \"You carry a blank coin,\" Isyra says without looking up. \"So you have met Kael, and he has decided to trust you a little.\" They lift their eyes. \"I am Isyra Vale. I decide more slowly.\"",
+        "hint": "Take the stair from the Tarnished Flagon down to the Cider Cellar. Isyra Vale is at the far end."
       },
       {
         "id": "smuggling-ledger",
@@ -619,7 +632,8 @@
         "next": [
           "bridge-lantern-scene"
         ],
-        "scene": "Isyra slides the ledger across. Most lines are ordinary: apples, barrels, rope. But some entries are written in ink that seems to drink the lamplight. \"Memory-ink,\" Isyra says. \"Carried up from the estuary in cider casks, bound for Llerivalen. Someone is feeding the Crown names.\" Their voice stays calm. Their hand on the page does not."
+        "scene": "Isyra slides the ledger across. Most lines are ordinary: apples, barrels, rope. But some entries are written in ink that seems to drink the lamplight. \"Memory-ink,\" Isyra says. \"Carried up from the estuary in cider casks, bound for Llerivalen. Someone is feeding the Crown names.\" Their voice stays calm. Their hand on the page does not.",
+        "hint": "Read the darker entries in Isyra's ledger. They record memory-ink hidden among ordinary cider shipments."
       },
       {
         "id": "bridge-lantern-scene",
@@ -639,13 +653,14 @@
           "dusk",
           "night"
         ],
-        "scene": "At dusk the bridge lanterns are lit one by one, and the fog turns them into small gold moons. Whoever stands beside you leans on the rail and says very little. Below, a barge slides past without a lamp.",
+        "scene": "At dusk the bridge lanterns are lit one by one, and the fog turns them into small gold moons. Whoever stands beside you leans on the rail and says very little. Below, a barge slides past without a lamp.\n\nA loose ribbon of mist curls around the iron rail beside you. For a few breaths, neither of you moves to leave.",
         "scene_variants": {
           "spark_partner_present": "Your companion's shoulder brushes yours at the rail. Neither of you moves away.",
           "two_spark_partners": "Across the bridge, someone you care for watches you with someone else, and looks away a heartbeat too late. (Jealousy cue: fires only if you are juggling two spark+ love interests.)",
           "no_partner": "You stand alone at the rail. The river carries the smell of apples and rain."
         },
-        "notes": "Romance intersection from main-story.md ch 3: quiet bridge-lantern scene; jealousy/rivalry cue if two spark+ LIs."
+        "notes": "Romance intersection from main-story.md ch 3: quiet bridge-lantern scene; jealousy/rivalry cue if two spark+ LIs.",
+        "hint": "Wait under the bridge lanterns and watch the river for the courier's barge. Keep your attention on the unlit barge below. It may not be the courier you are waiting for."
       },
       {
         "id": "rivervale-loyalty",
@@ -708,7 +723,8 @@
           }
         ],
         "scene": "The courier's barge ties up under the bridge at midnight. Kael finds you first. \"The Crown pinned the ink on the Flagon,\" he says, low. \"If the courier reaches the capital, Gran loses the inn.\" Isyra waits in the fog at the far end, the moth pin at their throat catching the light. \"Or we take the shipment,\" Isyra says. \"And learn who it's for.\" Both of them are waiting for you.",
-        "sets_world_flag": "rivervale_loyalty"
+        "sets_world_flag": "rivervale_loyalty",
+        "hint": "Hear both Kael and Isyra before choosing. Kael wants to protect the Flagon; Isyra wants to learn who receives the ink."
       },
       {
         "id": "sera-carriage",
@@ -730,7 +746,8 @@
             "item_id": "i-rv-masquerade-invitation"
           }
         ],
-        "scene": "Hooves on wet stone. A gilded carriage rolls onto the bridge and stops beneath the brightest lantern. The door opens, and a woman in dove-grey silk steps down holding a velvet envelope. \"Seraphine DuMont,\" she says, \"handmaiden to High Queen Vespera.\" She offers the envelope. The invitation inside is sealed with the Hollow Crown, and addressed to you by a title you do not remember holding."
+        "scene": "Hooves on wet stone. A gilded carriage rolls onto the bridge and stops beneath the brightest lantern. The door opens, and a woman in dove-grey silk steps down holding a velvet envelope. \"Seraphine DuMont,\" she says, \"handmaiden to High Queen Vespera.\" She offers the envelope. The invitation inside is sealed with the Hollow Crown, and addressed to you by a title you do not remember holding.",
+        "hint": "The gilded carriage has stopped on the Lantern Bridge. See who brought the invitation. Compare the seal on the invitation with what you have already learned about the Hollow Crown."
       }
     ],
     "rewards": {
@@ -803,7 +820,9 @@
         },
         "next": [
           "kael-gran-debt"
-        ]
+        ],
+        "scene": "Kael flips a copper across his knuckles and offers it to you with a crooked smile.\n\n\"For luck,\" he says. \"Or to get you out of my way. I'll let you decide.\" When you stay where you are, he laughs and pockets the coin. \"Fair enough.\"",
+        "hint": "Spend time with Kael. He hides serious things behind jokes."
       },
       {
         "id": "kael-gran-debt",
@@ -822,7 +841,8 @@
         "next": [
           "kael-swap-bond"
         ],
-        "scene": "Gran sets a cup down harder than she needs to. \"The cellar's mortgaged to the Crown,\" she says. \"Kael's been paying it off in runs. Night runs. He thinks I don't know.\" She looks toward the door where Kael pretends not to listen. \"Tell him I know. And tell him to stop.\""
+        "scene": "Gran sets a cup down harder than she needs to. \"The cellar's mortgaged to the Crown,\" she says. \"Kael's been paying it off in runs. Night runs. He thinks I don't know.\" She looks toward the door where Kael pretends not to listen. \"Tell him I know. And tell him to stop.\"",
+        "hint": "Ask Gran Hesk about the Flagon's cellar debt at the Tarnished Flagon."
       },
       {
         "id": "kael-swap-bond",
@@ -850,7 +870,8 @@
             "item_id": "i-rv-crown-bond"
           }
         ],
-        "scene": "The bond chest sits behind the last row of cider barrels, iron-bound and smug. Kael crouches beside you, close enough that his shoulder brushes yours. \"You talk, I'll switch,\" he whispers, \"or the other way round. Your call. Just don't let them see your hands shake.\" He grins. \"Mine never do. Mostly.\""
+        "scene": "The bond chest sits behind the last row of cider barrels, iron-bound and smug. Kael crouches beside you, close enough that his shoulder brushes yours. \"You talk, I'll switch,\" he whispers, \"or the other way round. Your call. Just don't let them see your hands shake.\" He grins. \"Mine never do. Mostly.\"",
+        "hint": "The iron-bound bond chest is behind the last row of barrels in the Cider Cellar. Agree with Kael on who will distract the collector."
       },
       {
         "id": "kael-collector-escape",
@@ -876,7 +897,8 @@
         "fantasy_beats": [
           "power",
           "protection_both_ways"
-        ]
+        ],
+        "hint": "Follow Kael past the barrels and turn left at the broken cask to reach the river door."
       },
       {
         "id": "kael-bridge-night",
@@ -940,7 +962,8 @@
           "skip_if_romance_declined": true
         },
         "mature_variant": null,
-        "mature_variant_note": "Spark stage: stays closed-door (PG-13) per world-systems-spec §1; Mature Mode intimacy begins at Confidant."
+        "mature_variant_note": "Spark stage: stays closed-door (PG-13) per world-systems-spec §1; Mature Mode intimacy begins at Confidant.",
+        "hint": "Meet Kael at the middle of the Lantern Bridge at night. Kael is waiting for your response. You don't have to promise him anything to stay and listen."
       }
     ],
     "rewards": {
@@ -997,7 +1020,9 @@
         },
         "next": [
           "isyra-cellar-night"
-        ]
+        ],
+        "scene": "Isyra Vale turns a moth-etched ring once around their finger as you approach.\n\n\"You walk quietly,\" they say. \"Not quietly enough to surprise me. Enough that I noticed you trying.\" Their mouth curves. \"What do you want?\"",
+        "hint": "Give Isyra time. They decide slowly whom to trust."
       },
       {
         "id": "isyra-cellar-night",
@@ -1018,7 +1043,8 @@
         "next": [
           "isyra-tail"
         ],
-        "scene": "The Cider Cellar is dark except for one hooded lamp. Isyra stands beside it, veil pushed back. It is the first time you have seen their whole face. \"A Crown ink-runner comes through here after the last bell,\" Isyra says. \"He carries the names before they are erased. Tonight, I want you with me.\" A pause. \"I don't say that often.\""
+        "scene": "The Cider Cellar is dark except for one hooded lamp. Isyra stands beside it, veil pushed back. It is the first time you have seen their whole face. \"A Crown ink-runner comes through here after the last bell,\" Isyra says. \"He carries the names before they are erased. Tonight, I want you with me.\" A pause. \"I don't say that often.\"",
+        "hint": "Meet Isyra in the Cider Cellar at night, before the last bell."
       },
       {
         "id": "isyra-tail",
@@ -1039,7 +1065,8 @@
         "next": [
           "isyra-informant"
         ],
-        "scene": "The quays are slick with fog. The ink-runner walks fast, a satchel hugged to his chest, stopping at every corner to listen. Isyra moves like smoke beside you, and once, when you both freeze behind a stack of barrels, they are close enough that you feel their breath."
+        "scene": "The quays are slick with fog. The ink-runner walks fast, a satchel hugged to his chest, stopping at every corner to listen. Isyra moves like smoke beside you, and once, when you both freeze behind a stack of barrels, they are close enough that you feel their breath.",
+        "hint": "Keep your distance from the ink-runner and stop when he stops to listen."
       },
       {
         "id": "isyra-informant",
@@ -1094,7 +1121,8 @@
             ]
           }
         ],
-        "scene": "The copy-room is hidden behind a cider rack. On the table lies a list of names in memory-ink, and at the bottom, the name of the person who sold them. Isyra holds the lamp over it. \"If we keep it, we have leverage,\" Isyra says. \"If we burn it, no one can use it to erase them. Even us.\" They look at you. \"I want to know what you would do.\""
+        "scene": "The copy-room is hidden behind a cider rack. On the table lies a list of names in memory-ink, and at the bottom, the name of the person who sold them. Isyra holds the lamp over it. \"If we keep it, we have leverage,\" Isyra says. \"If we burn it, no one can use it to erase them. Even us.\" They look at you. \"I want to know what you would do.\"",
+        "hint": "The copy-room is behind the cider rack. Keeping the informant's name gives leverage; burning it protects that person from erasure."
       },
       {
         "id": "isyra-spark",
@@ -1157,7 +1185,8 @@
           "skip_if_romance_declined": true
         },
         "mature_variant": null,
-        "mature_variant_note": "Spark stage: stays closed-door (PG-13). Step added beyond the compact entry so the quest reaches the 5-step romance band and the spark milestone."
+        "mature_variant_note": "Spark stage: stays closed-door (PG-13). Step added beyond the compact entry so the quest reaches the 5-step romance band and the spark milestone.",
+        "hint": "Stay with Isyra in the Cider Cellar for as long as you both wish."
       }
     ],
     "rewards": {
@@ -1221,7 +1250,8 @@
         "next": [
           "orchard-tallies"
         ],
-        "scene": "Gran slaps a tally stick on the bar. \"Forty baskets last year. Sixty this year, and the trees didn't grow any more apples. Someone's counting twice.\""
+        "scene": "Gran slaps a tally stick on the bar. \"Forty baskets last year. Sixty this year, and the trees didn't grow any more apples. Someone's counting twice.\"",
+        "hint": "Gran Hesk is at the Tarnished Flagon with the orchard tally."
       },
       {
         "id": "orchard-tallies",
@@ -1240,7 +1270,8 @@
         "next": [
           "collector-confront"
         ],
-        "scene": "Rows of apple trees slope down to the river, heavy with late fruit. Split tally sticks hang from the gate, and some of the cuts are fresh over old ones."
+        "scene": "Rows of apple trees slope down to the river, heavy with late fruit. Split tally sticks hang from the gate, and some of the cuts are fresh over old ones.",
+        "hint": "Look on the orchard gate for tally sticks. Compare the fresh cuts with the older ones."
       },
       {
         "id": "collector-confront",
@@ -1282,7 +1313,8 @@
             ]
           }
         ],
-        "scene": "The collector arrives with a ledger and two guards. He sees the tally sticks in your hand and stops smiling."
+        "scene": "The collector arrives with a ledger and two guards. He sees the tally sticks in your hand and stops smiling.",
+        "hint": "Show the tithe collector at the orchard gate the tally sticks that disagree with his ledger."
       }
     ],
     "rewards": {
@@ -1341,7 +1373,8 @@
         "next": [
           "priory-records"
         ],
-        "scene": "Prior Aldrin touches an empty shelf. \"Five factions signed the Lantern Treaty here. Five copies. One is gone, and the gap in my shelf is the loudest thing in this priory.\""
+        "scene": "Prior Aldrin touches an empty shelf. \"Five factions signed the Lantern Treaty here. Five copies. One is gone, and the gap in my shelf is the loudest thing in this priory.\"",
+        "hint": "Prior Aldrin is at Rivervale Priory. Five copies of the Lantern Treaty were made, and one is missing."
       },
       {
         "id": "priory-records",
@@ -1360,7 +1393,8 @@
         "next": [
           "fifth-copy-choice"
         ],
-        "scene": "The scriptorium smells of wax and river damp. The lending book lies open, and one entry has been scraped so thin the vellum glows when held to the window."
+        "scene": "The scriptorium smells of wax and river damp. The lending book lies open, and one entry has been scraped so thin the vellum glows when held to the window.",
+        "hint": "Hold the scraped page of the priory lending book up to the light."
       },
       {
         "id": "fifth-copy-choice",
@@ -1406,7 +1440,8 @@
           }
         ],
         "scene": "Prior Aldrin waits by the chapel door. \"It belongs on my shelf,\" he says. \"But shelves can be emptied.\"",
-        "notes": "If q-rv-cael-treaty-debts already recovered i-rv-treaty-page, this step decides its fate; otherwise the search here finds it."
+        "notes": "If q-rv-cael-treaty-debts already recovered i-rv-treaty-page, this step decides its fate; otherwise the search here finds it.",
+        "hint": "Prior Aldrin waits by the river chapel. Choose whether to return the copy to the priory or leave it hidden in the chapel."
       }
     ],
     "rewards": {
@@ -1453,7 +1488,8 @@
         "next": [
           "quay-rubbings"
         ],
-        "scene": "Dame Ilsa Brennick wears the silver crescent and quill at her collar. \"History is being edited with a chisel,\" she says. \"Take rubbings before the stones forget what they were told.\""
+        "scene": "Dame Ilsa Brennick wears the silver crescent and quill at her collar. \"History is being edited with a chisel,\" she says. \"Take rubbings before the stones forget what they were told.\"",
+        "hint": "Dame Ilsa Brennick is at Rivervale Priory. The Crown's clerks are scraping the treaty stones clean."
       },
       {
         "id": "quay-rubbings",
@@ -1478,7 +1514,8 @@
             "item_id": "i-rv-treaty-stone-rubbing"
           }
         ],
-        "scene": "Three old stones stand at the quay's edge, carved with the names of the factions that signed the Lantern Treaty. One name has been scraped flat."
+        "scene": "Three old stones stand at the quay's edge, carved with the names of the factions that signed the Lantern Treaty. One name has been scraped flat.",
+        "hint": "Take rubbings from the three old stones along the edge of the Rivervale quays, including the scraped one."
       },
       {
         "id": "ilsa-return",
@@ -1495,7 +1532,8 @@
           "npc_id": "dame-ilsa-brennick"
         },
         "next": [],
-        "scene": "Ilsa holds the rubbing to the light. \"They scraped the Veiled Circle's name,\" she says quietly. \"As if a rebellion can be unmade by stone.\""
+        "scene": "Ilsa holds the rubbing to the light. \"They scraped the Veiled Circle's name,\" she says quietly. \"As if a rebellion can be unmade by stone.\"",
+        "hint": "Bring the rubbings back to Dame Ilsa Brennick at Rivervale Priory."
       }
     ],
     "rewards": {
@@ -1549,7 +1587,8 @@
         "next": [
           "audit-slate"
         ],
-        "scene": "Corwin Tamsell writes with a silver nib and never raises his voice. \"The Crown audits every toll from here to the capital,\" he says. \"A formality. Unless someone has been paying with coins that have no face.\""
+        "scene": "Corwin Tamsell writes with a silver nib and never raises his voice. \"The Crown audits every toll from here to the capital,\" he says. \"A formality. Unless someone has been paying with coins that have no face.\"",
+        "hint": "Corwin Tamsell is auditing the tolls on the Lantern Bridge."
       },
       {
         "id": "audit-slate",
@@ -1567,7 +1606,9 @@
         "fail_forward_text": "Corwin reaches the slate first. He notes something in his book and smiles politely.",
         "next": [
           "audit-answer"
-        ]
+        ],
+        "scene": "Corwin has set his book on the toll house windowsill and turned to a fresh page. While he questions a bargeman, you step up to the chalk slate.\n\nThe coin tray sits beneath it. A few coins lie face down, as if someone turned them over in a hurry.",
+        "hint": "Check the toll slate and the coin tray before Corwin finishes his audit."
       },
       {
         "id": "audit-answer",
@@ -1618,7 +1659,8 @@
             ]
           }
         ],
-        "scene": "Corwin closes his book. \"Well?\" he asks pleasantly. \"What did you find?\""
+        "scene": "Corwin closes his book. \"Well?\" he asks pleasantly. \"What did you find?\"\n\nBehind Corwin, the bridge lanterns burn steadily, and a bargeman on the stair slows down to listen.",
+        "hint": "Corwin is waiting for your answer. Decide whether to cooperate with the audit or protect the people who use the bridge. You can take a moment to look back at the toll house before you answer."
       }
     ],
     "rewards": {
@@ -1664,7 +1706,9 @@
         "fail_forward_text": "You miss the mark, but a bargeman points out a moth chalked under the mooring ring.",
         "next": [
           "nyx-meet"
-        ]
+        ],
+        "scene": "River fog curls around the moorings below the bridge. Bargemen haul crates past you, and none of them look down.\n\nYou crouch beside the iron rings along the quay. A faint trace of chalk clings to the wet stone.",
+        "hint": "Look beneath the mooring rings on the Rivervale quays for a chalked moth."
       },
       {
         "id": "nyx-meet",
@@ -1706,7 +1750,8 @@
             ]
           }
         ],
-        "scene": "Nyx Arden waits behind the cider rack, moth pin glinting. \"Isyra says you can be trusted,\" Nyx says. \"Isyra is careful. I'm curious.\""
+        "scene": "Nyx Arden waits behind the cider rack, moth pin glinting. \"Isyra says you can be trusted,\" Nyx says. \"Isyra is careful. I'm curious.\"",
+        "hint": "Follow the moth marks down to the Cider Cellar and look behind the cider rack."
       }
     ],
     "rewards": {
@@ -1762,7 +1807,9 @@
         "fail_forward_text": "No one talks, but Gran slides a note across the bar anyway.",
         "next": [
           "deliver-upriver"
-        ]
+        ],
+        "scene": "Gran Hesk nods toward a seat by the Flagon's fire.\n\n\"Someone left you something, or left something about you,\" she says. \"In this house, that's practically the same thing. Pick it up before the whole room reads it.\"",
+        "hint": "Ask Gran Hesk at the Tarnished Flagon what the bargemen left behind."
       },
       {
         "id": "deliver-upriver",
@@ -1774,7 +1821,9 @@
           "type": "visit",
           "location_id": "loc-rivervale-quays"
         },
-        "next": []
+        "next": [],
+        "scene": "The Rivervale quays are busy with unloading barges. You keep your errand dry inside your coat and follow the plank walk past the cider crates.\n\nA bargeman raises a hand beside the moorings, waiting.",
+        "hint": "Carry the note or crate along the Rivervale quays to the moorings."
       }
     ],
     "rewards": {
@@ -1819,7 +1868,9 @@
         },
         "next": [
           "bridge-walk"
-        ]
+        ],
+        "scene": "The fire in the Tarnished Flagon settles into a bed of red coals. Your companion wraps both hands around a cup of cider and asks nothing of you.\n\nFor a while, the only sound between you is the river against the inn's foundation.",
+        "hint": "Share a cider by the Flagon's fire with a companion who counts you a friend."
       },
       {
         "id": "bridge-walk",
@@ -1831,7 +1882,9 @@
           "type": "visit",
           "location_id": "loc-lantern-bridge"
         },
-        "next": []
+        "next": [],
+        "scene": "You and your companion leave the warmth of the Flagon and step onto the Lantern Bridge.\n\nMist beads along the stone rail. Your companion slows to match your pace, and neither of you seems in a hurry to reach the other side.",
+        "hint": "Walk across the Lantern Bridge with your companion."
       }
     ],
     "rewards": {
@@ -1882,7 +1935,9 @@
         },
         "next": [
           "gather-moon-herb"
-        ]
+        ],
+        "scene": "Tomas Redfern ties a bundle of dried herbs and offers you a clean cloth for your wet hands.\n\n\"The priory is quiet at this hour,\" he says. \"You're welcome to stay. I could use the company, if I'm honest.\" His golden-amber eyes are gentle, and tired.",
+        "hint": "Visit Tomas at Rivervale Priory. He opens up to people who are patient with him."
       },
       {
         "id": "gather-moon-herb",
@@ -1910,7 +1965,8 @@
         "next": [
           "controlled-shift"
         ],
-        "scene": "Silver-veined leaves hide among the orchard grass, only visible when the light slants low. Tomas kneels and brushes the soil away with gentle fingers. \"Moon-herb,\" he says. \"It opens for the moon. Pick it before the light goes.\""
+        "scene": "Silver-veined leaves hide among the orchard grass, only visible when the light slants low. Tomas kneels and brushes the soil away with gentle fingers. \"Moon-herb,\" he says. \"It opens for the moon. Pick it before the light goes.\"",
+        "hint": "Look low among the orchard grass for silver-veined leaves when the light slants across the ground."
       },
       {
         "id": "controlled-shift",
@@ -1937,7 +1993,8 @@
           "stage": "spark",
           "label": "A moment with Tomas Redfern",
           "note": "Spark stage: stays closed-door (PG-13); Mature Mode intimacy begins at Confidant."
-        }
+        },
+        "hint": "Speak calmly to Tomas in the press shed and help him keep his breathing steady."
       },
       {
         "id": "confront-hunter",
@@ -1965,7 +2022,8 @@
         "next": [
           "dawn-meadow"
         ],
-        "scene": "A stranger waits at the west stair of the Lantern Bridge, a silver-tipped bolt held loose in one hand. \"The wolf comes here,\" he says. \"Step aside.\" Tomas stands behind you, very still."
+        "scene": "A stranger waits at the west stair of the Lantern Bridge, a silver-tipped bolt held loose in one hand. \"The wolf comes here,\" he says. \"Step aside.\" Tomas stands behind you, very still.\n\nWind lifts the hunter's cloak, and the west stair creaks beneath his weight. Tomas keeps his hands open at his sides.",
+        "hint": "The hunter waits at the west stair of the Lantern Bridge. You can try to persuade him or frighten him away. Watch Tomas as well as the hunter. Keeping your voice steady may prevent the meeting from turning into a fight."
       },
       {
         "id": "dawn-meadow",
@@ -2065,7 +2123,8 @@
           ],
           "explicit_fallback_when_geo_blocked": "steamy",
           "setting_note": "Sun-warmed apothecary loft, morning after the full moon; Tomas is 31."
-        }
+        },
+        "hint": "Meet Tomas at dawn in the meadow beyond Hesk Orchard."
       }
     ],
     "rewards": {

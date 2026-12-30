@@ -961,7 +961,54 @@
         "Net-mender on the pier"
       ],
       "rules": "emergent-romance.md: adults 21+ only, no youthful or school framing, names must not collide with the 25 canon leads; romanceable only after friend + player-led consent beat."
-    }
+    },
+    "room_details": [
+      {
+        "id": "pier",
+        "name": "The Pier",
+        "atmosphere": {
+          "day": "Gulls perch along the tide register, and the planks shine with spray. You can hear the whole harbor arguing over the morning's crossings.",
+          "night": "Blue ferry lamps reflect in the wet boards. At the end of the pier, the sound of the market fades into the slap of water."
+        },
+        "actions": []
+      },
+      {
+        "id": "ferry_deck",
+        "name": "The Ferry Deck",
+        "atmosphere": {
+          "day": "Coiled ropes and salt-worn benches cover the ferry deck. Passengers keep one hand on their luggage and the other on the rail.",
+          "night": "A single lamp swings above the ferry deck. The far bank is only a line of lights beyond the black water."
+        },
+        "actions": []
+      },
+      {
+        "id": "under_pier",
+        "name": "Under the Pier",
+        "atmosphere": {
+          "day": "River mud and bits of salt glass lie between the pilings. Above you, footsteps knock along the planks like slow rain.",
+          "night": "The tide pushes cold water around the pilings. Even a small light catches on fragments of glass in the wet sand."
+        },
+        "actions": []
+      },
+      {
+        "id": "sea-stairs",
+        "name": "The Sea-Stairs",
+        "atmosphere": {
+          "day": "Moonlight silvers the sea-stairs as the water climbs them. Below the surface, faint shapes turn and vanish.",
+          "night": "Moonlight silver caps the sea-stairs as the water climbs them. Below the surface, faint shapes turn and vanish."
+        },
+        "actions": []
+      },
+      {
+        "id": "under-lantern-quay",
+        "name": "Under Lantern Quay",
+        "atmosphere": {
+          "day": "Daylight falls through the cracks of Lantern Quay in thin stripes. Old stones line a deep hollow beneath the water.",
+          "night": "Lantern light wavers over the submerged stones. The water here is colder, and the current pulls toward a flooded passage."
+        },
+        "actions": []
+      }
+    ]
   },
   {
     "id": "loc-lantern-lark",
@@ -1391,7 +1438,36 @@
         "Tavern cook"
       ],
       "rules": "emergent-romance.md: adults 21+ only, no youthful or school framing, names must not collide with the 25 canon leads; romanceable only after friend + player-led consent beat."
-    }
+    },
+    "room_details": [
+      {
+        "id": "taproom",
+        "name": "The Taproom",
+        "atmosphere": {
+          "day": "Honey cakes cool on the bar while dockhands swap rumors over breakfast. The guest book lies open near the door.",
+          "night": "The hearth glows low, and most of the chairs are stacked on the tables. The guest book's brass corners catch the last of the firelight."
+        },
+        "actions": []
+      },
+      {
+        "id": "upstairs",
+        "name": "The Upstairs Rooms",
+        "atmosphere": {
+          "day": "Narrow halls lead past doors with polished brass numbers. Through the end window, you can see the masts below.",
+          "night": "Floorboards creak softly along the upstairs hall. Beneath each door, the quiet is broken only by the distant ferry bell."
+        },
+        "actions": []
+      },
+      {
+        "id": "cellar",
+        "name": "The Lark Cellar",
+        "atmosphere": {
+          "day": "Cool stone walls surround cider casks and salt-stiff crates. A little daylight slips down the stairs behind you.",
+          "night": "Your lamp throws long shadows across the casks. The cellar smells of cider, damp wood, and old paper."
+        },
+        "actions": []
+      }
+    ]
   },
   {
     "id": "loc-moon-garden",
@@ -1908,7 +1984,36 @@
         "crown"
       ],
       "rules": "open-actions.md: hooks only; engine owns costs, caps (1 job shift and 1 craft per in-game day, craft rarity <= rare, +2 max) and dice."
-    }
+    },
+    "room_details": [
+      {
+        "id": "pear_walk",
+        "name": "The Pear Walk",
+        "atmosphere": {
+          "day": "White pear blossoms drift onto the gravel path. You walk beneath branches that nearly meet overhead.",
+          "night": "Fallen blossoms show pale against the dark gravel. The pear trees stand still, holding the scent of rain."
+        },
+        "actions": []
+      },
+      {
+        "id": "bell_stair",
+        "name": "An iron stair winds up toward the Moon Garden bell. A hook on the landing holds the lantern Mara hangs there at dusk.",
+        "atmosphere": {
+          "day": "An iron stair winds up toward the Moon Garden bell. An empty hook, or a blue lantern, marks the turn depending on the hour.",
+          "night": "The iron stair is cold under your hand. Above, the bell hangs silent against a sky full of stars."
+        },
+        "actions": []
+      },
+      {
+        "id": "garden_wall",
+        "name": "The Garden Wall",
+        "atmosphere": {
+          "day": "Lamps line the garden wall at even intervals, except where the ivy grows thickest.",
+          "night": "Beyond the reach of the lamps, ivy stirs against the old stones. A narrow draft carries the smell of moss through the leaves."
+        },
+        "actions": []
+      }
+    ]
   },
   {
     "id": "loc-tide-observatory",
@@ -2278,6 +2383,35 @@
           "dawn",
           "night"
         ]
+      }
+    ],
+    "room_details": [
+      {
+        "id": "dome",
+        "name": "The Copper Dome",
+        "atmosphere": {
+          "day": "Light filters through the open slit of the copper dome onto brass instruments and weighted charts.",
+          "night": "The dome opens onto the night sky. Orren's brass instruments tick softly as they follow the stars."
+        },
+        "actions": []
+      },
+      {
+        "id": "study",
+        "name": "The Study",
+        "atmosphere": {
+          "day": "Charts cover every table, held down by ink bottles and smooth harbor stones.",
+          "night": "A low lamp burns over pages of calculations. Several lines have been crossed out, and one or two underlined twice."
+        },
+        "actions": []
+      },
+      {
+        "id": "balcony",
+        "name": "The Balcony",
+        "atmosphere": {
+          "day": "From the balcony rail, you see ferries crossing the estuary like small white stitches.",
+          "night": "Cold wind moves along the balcony rail. Below you, the harbor lanterns answer the stars in broken reflections."
+        },
+        "actions": []
       }
     ]
   },
@@ -2803,7 +2937,27 @@
         "Wandering charm-maker"
       ],
       "rules": "emergent-romance.md: adults 21+ only, no youthful or school framing, names must not collide with the 25 canon leads; romanceable only after friend + player-led consent beat."
-    }
+    },
+    "room_details": [
+      {
+        "id": "stalls",
+        "name": "The Day Stalls",
+        "atmosphere": {
+          "day": "Traders call over baskets of rope charms, jars of brine, and trays of honey cakes. Salt crunches under your boots.",
+          "night": "Most day stalls are shuttered, their awnings tied down with cord. A few merchants linger to count the day's coins."
+        },
+        "actions": []
+      },
+      {
+        "id": "night_stalls",
+        "name": "The Night Stalls",
+        "atmosphere": {
+          "day": "Folded tables lean against the market wall, waiting for dusk. Only chalk marks show where the quieter traders will set up.",
+          "night": "Low lamps swing beneath patched awnings. The night traders speak softly and keep some of their wares under the counter."
+        },
+        "actions": []
+      }
+    ]
   },
   {
     "id": "loc-maren-manor",
@@ -3155,6 +3309,44 @@
           "afternoon",
           "night"
         ]
+      }
+    ],
+    "room_details": [
+      {
+        "id": "hall",
+        "name": "The Manor Hall",
+        "atmosphere": {
+          "day": "Tall windows light the stone hall, where servants pass with lowered voices. Court perfume lingers near the stairs.",
+          "night": "Rain taps at the high windows of the hall. Your footsteps echo between portraits of long-dead Marens."
+        },
+        "actions": []
+      },
+      {
+        "id": "gallery",
+        "name": "The Gallery",
+        "atmosphere": {
+          "day": "Portraits line the gallery from end to end. Their painted eyes seem to follow visitors toward the sea-facing windows.",
+          "night": "Moonlight crosses the gallery floor in pale squares. The portraits retreat into shadow, all except the newest ones."
+        },
+        "actions": []
+      },
+      {
+        "id": "library",
+        "name": "The Manor Library",
+        "atmosphere": {
+          "day": "Cedar shelves hold the household ledgers and the history of the Maren estate. Dust floats in the light above a long reading table.",
+          "night": "A single lamp burns beside the ledgers. Beyond the library windows, thunder sometimes rolls over the cliffs."
+        },
+        "actions": []
+      },
+      {
+        "id": "walled_garden",
+        "name": "Moonpetal vines climb the old garden walls, their petals closed against the daylight.",
+        "atmosphere": {
+          "day": "Moonpetal vines climb the old garden walls, their leaves closed against the bright hours.",
+          "night": "The moonpetals open along the walls, pale and fragrant. In one corner, the vines hang thick enough to hide the stone."
+        },
+        "actions": []
       }
     ]
   },
@@ -3663,7 +3855,27 @@
         "veiled-circle"
       ],
       "rules": "open-actions.md: hooks only; engine owns costs, caps (1 job shift and 1 craft per in-game day, craft rarity <= rare, +2 max) and dice."
-    }
+    },
+    "room_details": [
+      {
+        "id": "clearing",
+        "name": "Green light filters through the canopy onto a clearing ringed with roots. Near the center sits a flat stone, swept clean.",
+        "atmosphere": {
+          "day": "Green light filters through the canopy onto a clearing ringed with roots. A flat stone sits near the center, swept clean.",
+          "night": "Moonpetals glow faintly around the clearing. The harbor bell sounds very far away."
+        },
+        "actions": []
+      },
+      {
+        "id": "pool",
+        "name": "The Grove Pool",
+        "atmosphere": {
+          "day": "Clear water gathers between mossy roots. Petals turn slowly wherever a breeze touches the surface.",
+          "night": "The pool holds the moon without breaking it. Pale petals drift beneath the surface, and the water barely stirs."
+        },
+        "actions": []
+      }
+    ]
   },
   {
     "id": "loc-salt-archive",
@@ -4041,7 +4253,27 @@
         "silver-concord"
       ],
       "rules": "open-actions.md: hooks only; engine owns costs, caps (1 job shift and 1 craft per in-game day, craft rarity <= rare, +2 max) and dice."
-    }
+    },
+    "room_details": [
+      {
+        "id": "reading_room",
+        "name": "The Reading Room",
+        "atmosphere": {
+          "day": "Tide records rise in towers around the reading tables. Clerks turn pages with careful, dry fingers.",
+          "night": "The tide clock is the loudest thing in the reading room. Lamps burn over a few abandoned places at the long tables."
+        },
+        "actions": []
+      },
+      {
+        "id": "sealed_stacks",
+        "name": "The Sealed Stacks",
+        "atmosphere": {
+          "day": "Iron chains guard shelves of bundled copies tied with harbor-blue cord. The air is cold and smells of brine.",
+          "night": "Chains glint faintly in your lamplight. Deep in the sealed stacks, something rustles like a page turning on its own."
+        },
+        "actions": []
+      }
+    ]
   },
   {
     "id": "loc-ysras-cove",
@@ -4335,7 +4567,27 @@
         "enabled": false
       },
       "rating": "pg13"
-    }
+    },
+    "room_details": [
+      {
+        "id": "cove_shore",
+        "name": "The Cove Shore",
+        "atmosphere": {
+          "day": "Black rocks shelter a narrow strip of sand. The water inside the channel is calmer than the sea beyond it.",
+          "night": "The cove water lies still as glass beneath the moon. You can hear your own footsteps in the sand."
+        },
+        "actions": []
+      },
+      {
+        "id": "skiff",
+        "name": "The Skiff",
+        "atmosphere": {
+          "day": "A small skiff rests at the water's edge, its oars tucked neatly inside. A coil of rope carries the knots of a practiced sailor.",
+          "night": "The skiff rocks gently against its mooring. Lantern light from the harbor doesn't reach this far."
+        },
+        "actions": []
+      }
+    ]
   },
   {
     "id": "loc-nerissa-reef-shrine",
@@ -4611,7 +4863,36 @@
         "enabled": false
       },
       "rating": "pg13"
-    }
+    },
+    "room_details": [
+      {
+        "id": "shrine-pool",
+        "name": "The Shrine Pool",
+        "atmosphere": {
+          "day": "Clear water surrounds the pale coral shrine. Carved tide-marks circle its base just below the surface.",
+          "night": "Blue-green light moves through the shrine pool. Each carved tide-mark glows softly beneath the water."
+        },
+        "actions": []
+      },
+      {
+        "id": "moonlit-cove",
+        "name": "The Moonlit Cove",
+        "atmosphere": {
+          "day": "The hidden cove is closed in by harbor rocks, and the sea enters only through a narrow gap.",
+          "night": "Moonlight spreads across the cove like silk. The waves outside the rocks sound distant and slow."
+        },
+        "actions": []
+      },
+      {
+        "id": "sea-cave",
+        "name": "The Sea-Cave",
+        "atmosphere": {
+          "day": "Drops of seawater fall from the cave roof into shallow pools. Shells line the walls in careful rows.",
+          "night": "The sea-cave glows blue-green wherever the tide touches it. Your voice comes back softened by the stone."
+        },
+        "actions": []
+      }
+    ]
   },
   {
     "id": "loc-harbor-vaults",
@@ -4840,6 +5121,42 @@
         ]
       },
       "rating": "pg13"
+    },
+    "room_details": [
+      {
+        "id": "vault-floor",
+        "name": "The Vault Floor",
+        "atmosphere": {
+          "day": "Dim light falls from the hatch beneath Lantern Quay. Tidewater spreads across the stone floor between old storage arches.",
+          "night": "Your light reaches only as far as the nearest arch. Water moves over the floor with a sound like whispering."
+        },
+        "actions": []
+      },
+      {
+        "id": "floodgate",
+        "name": "The Floodgate",
+        "atmosphere": {
+          "day": "A bronze chain runs from the floodgate to an iron winch. The winch is dark with rust and wet from the rising tide.",
+          "night": "The floodgate chain rattles whenever the canal presses against the gate. An oil slick shines on the water below the winch."
+        },
+        "actions": []
+      },
+      {
+        "id": "canal",
+        "name": "The Black Canal",
+        "atmosphere": {
+          "day": "A black canal runs along the right wall, carrying scraps of rope toward the harbor.",
+          "night": "The canal is almost invisible until your lantern catches its surface. Cold water laps at the edge of the walkway."
+        },
+        "actions": []
+      }
+    ],
+    "time_of_day": {
+      "dawn": "A gray line of dawn falls through the hatch. The tide draws back across the vault floor, leaving rope and silt behind.",
+      "morning": "Footsteps and cart wheels sound overhead on Lantern Quay. Down here, only the floodgate chain answers them.",
+      "afternoon": "Thin daylight reaches the flooded arches. You see fresh water marks climbing the stone beside the winch.",
+      "dusk": "The light from the hatch fades to amber. Along the right wall, the black canal begins to rise.",
+      "night": "Darkness fills the vault beyond your lantern. The floodgate winch creaks, and cold water circles your boots."
     }
   }
 ]

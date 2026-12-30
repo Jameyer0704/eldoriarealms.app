@@ -37,7 +37,8 @@
         "next": [
           "parley-venn"
         ],
-        "scene": "You step out of the mist onto the red ridge overlooking the Ashbound Marches. Below, two armies clash beneath a sky split by hollow gold light, and Queen Vespera stands on the obsidian dais, raising the Crown. At the first switchback, a tiefling in a dark leather duster waits. You kept watch, Sable says calmly. So did I."
+        "scene": "You step out of the mist onto the red ridge overlooking the Ashbound Marches. Below, two armies clash beneath a sky split by hollow gold light, and Queen Vespera stands on the obsidian dais, raising the Crown. At the first switchback, a tiefling in a dark leather duster waits. You kept watch, Sable says calmly. So did I.",
+        "hint": "Follow the switchbacks down from the red ridge into the Ashbound Marches."
       },
       {
         "id": "parley-venn",
@@ -60,7 +61,8 @@
         "next": [
           "allied-aid"
         ],
-        "scene": "The parley hall is crowded with captains. Commander Venn stands at the scarred table, arms folded. Terms, Venn says. Everyone wants terms. Tell me why yours are worth more than the Crown's coin."
+        "scene": "The parley hall is crowded with captains. Commander Venn stands at the scarred table, arms folded. Terms, Venn says. Everyone wants terms. Tell me why yours are worth more than the Crown's coin.",
+        "hint": "Meet Commander Venn in Cinderwatch and listen to the terms offered by the Ashbound Companies."
       },
       {
         "id": "allied-aid",
@@ -86,7 +88,8 @@
             "item_id": "i-am-allied-banner"
           }
         ],
-        "scene": "By dusk the camp is full of new banners. Every surviving friend and allied faction has sent aid: healers, riders, smiths, spies. Garrick watches them arrive and shakes his head. Didn't think anyone would come, he says. Turns out they came for you."
+        "scene": "By dusk the camp is full of new banners. Every surviving friend and allied faction has sent aid: healers, riders, smiths, spies. Garrick watches them arrive and shakes his head. Didn't think anyone would come, he says. Turns out they came for you.",
+        "hint": "Visit Cinderwatch Camp to gather the help sent by your companions and allies."
       },
       {
         "id": "vanguard-plan",
@@ -142,7 +145,8 @@
             "item_id": "i-am-vanguard-map"
           }
         ],
-        "scene": "The map lies open on the table, two routes marked in red and black. One is a hidden ravine for a midnight strike. The other is the open plain for the allied host. Your companion looks at you. Your call, they say. I'll be beside you either way."
+        "scene": "The map lies open on the table, two routes marked in red and black. One is a hidden ravine for a midnight strike. The other is the open plain for the allied host. Your companion looks at you. Your call, they say. I'll be beside you either way.",
+        "hint": "Study both routes on the map before choosing the vanguard plan."
       },
       {
         "id": "eve-vow",
@@ -162,7 +166,8 @@
           "wards-crack"
         ],
         "scene": "The night before the storm, the camp is quiet. Your love interest finds you by the fire, and for a while neither of you speaks. Come back to me, they say at last. Promise me that much.",
-        "closed_door_note": "PG-13 closed-door vow; full heat optional in Mature Mode through the lead scenes."
+        "closed_door_note": "PG-13 closed-door vow; full heat optional in Mature Mode through the lead scenes.",
+        "hint": "Meet your love interest at Cinderwatch Camp before the battle."
       },
       {
         "id": "wards-crack",
@@ -182,7 +187,8 @@
             "flag": "chapter_9_complete"
           }
         ],
-        "scene": "The wards around the Sunken Dais crack open. Vespera turns, her eyes burning empty gold, and speaks your erased true name."
+        "scene": "The wards around the Sunken Dais crack open. Vespera turns, her eyes burning empty gold, and speaks your erased true name.",
+        "hint": "Watch the ward ring and wait for the wards to break before entering."
       }
     ],
     "rewards": {
@@ -238,7 +244,8 @@
         "next": [
           "vespera-fight"
         ],
-        "scene": "Black glass stretches ahead, and the wards lie broken in a ring around the dais. Your companion stands at your shoulder. Whatever happens, they say, we finish it together."
+        "scene": "Black glass stretches ahead, and the wards lie broken in a ring around the dais. Your companion stands at your shoulder. Whatever happens, they say, we finish it together.",
+        "hint": "Pass through the opening in the wards and approach the obsidian dais."
       },
       {
         "id": "vespera-fight",
@@ -315,7 +322,8 @@
             "type": "set_flag",
             "flag": "boss_vespera_done"
           }
-        ]
+        ],
+        "hint": "Coordinate with your partner and conserve your strength; the battle has three phases."
       },
       {
         "id": "ending-choice",
@@ -383,7 +391,8 @@
           }
         ],
         "sets_world_flag": "ending_choice",
-        "scene": "The Crown lies cracked on the obsidian, gold light leaking from its seams. Thousands of stolen voices wait inside it. The choice is yours."
+        "scene": "The Crown lies cracked on the obsidian, gold light leaking from its seams. Thousands of stolen voices wait inside it. The choice is yours.",
+        "hint": "Consider what each choice means for the Crown and for the people whose names were erased."
       },
       {
         "id": "epilogue",
@@ -406,7 +415,8 @@
             "flag": "postgame_unlocked"
           }
         ],
-        "scene": "The gold light fades from the sky. Across Eldoria, people begin to remember. Your companion takes your hand, and the road ahead is open."
+        "scene": "The gold light fades from the sky. Across Eldoria, people begin to remember. Your companion takes your hand, and the road ahead is open.",
+        "hint": "Remain at the Sunken Dais to see what follows your choice."
       }
     ],
     "rewards": {
@@ -460,7 +470,8 @@
         "next": [
           "squad-respect"
         ],
-        "scene": "Garrick stands against the wind on the ridge, watching the Company lines. He glances at you. You walk like someone who's seen a fight, he says gruffly. Stay out of mine, and we'll get along."
+        "scene": "Garrick stands against the wind on the ridge, watching the Company lines. He glances at you. You walk like someone who's seen a fight, he says gruffly. Stay out of mine, and we'll get along.",
+        "hint": "Spend time with Garrick on the Border Ridge. He respects honesty and concern for his soldiers."
       },
       {
         "id": "squad-respect",
@@ -482,7 +493,8 @@
         "next": [
           "patch-ribs"
         ],
-        "scene": "Garrick's squad watches you from the drill ground, arms folded. Captain says you're worth watching, one says. Prove it."
+        "scene": "Garrick's squad watches you from the drill ground, arms folded. Captain says you're worth watching, one says. Prove it.",
+        "hint": "Join Garrick's squad at Cinderwatch Camp and show them you can be relied on."
       },
       {
         "id": "patch-ribs",
@@ -501,7 +513,8 @@
         "next": [
           "turn-company"
         ],
-        "scene": "After the skirmish, Garrick sits against the cairn, one hand pressed to his ribs. It's nothing, he grunts. Then, more quietly: Don't stop. It's been a long time since anyone bothered."
+        "scene": "After the skirmish, Garrick sits against the cairn, one hand pressed to his ribs. It's nothing, he grunts. Then, more quietly: Don't stop. It's been a long time since anyone bothered.",
+        "hint": "Find Garrick on the Border Ridge and ask before tending his wounds."
       },
       {
         "id": "turn-company",
@@ -523,7 +536,8 @@
         "next": [
           "eve-siege-vow"
         ],
-        "scene": "In the parley hall, Garrick lays Venn's war contract on the table. We were paid to start a war that hides what the Crown did, he says. I won't bury my company for that."
+        "scene": "In the parley hall, Garrick lays Venn's war contract on the table. We were paid to start a war that hides what the Crown did, he says. I won't bury my company for that.",
+        "hint": "Stand with Garrick in Cinderwatch and help him explain the conspiracy to his company."
       },
       {
         "id": "eve-siege-vow",
@@ -620,7 +634,8 @@
           ],
           "explicit_fallback_when_geo_blocked": "steamy",
           "setting_note": "Garrick's tent at the edge of Cinderwatch Camp; the explicit beat is a quiet dawn in Cinderwatch after the Crown falls. Adults only (Garrick Vance is 35)."
-        }
+        },
+        "hint": "Visit Garrick's tent on the eve of the siege."
       }
     ],
     "rewards": {
@@ -683,7 +698,8 @@
         "next": [
           "free-brother"
         ],
-        "scene": "At the first switchback, Sable waits, twin blades at her hips. She touches the cord at her wrist. I said I'd find you at the border, she says calmly. I keep my promises."
+        "scene": "At the first switchback, Sable waits, twin blades at her hips. She touches the cord at her wrist. I said I'd find you at the border, she says calmly. I keep my promises.",
+        "hint": "Look for Sable among the travelers on the Ashbound Road."
       },
       {
         "id": "free-brother",
@@ -712,7 +728,8 @@
         "next": [
           "desert-watch"
         ],
-        "scene": "In the mercenary camps, a lean tiefling with short horns looks up from hauling water. Sable stops. Corin, she says, and her calm voice breaks just slightly. Her brother stares, then smiles."
+        "scene": "In the mercenary camps, a lean tiefling with short horns looks up from hauling water. Sable stops. Corin, she says, and her calm voice breaks just slightly. Her brother stares, then smiles.",
+        "hint": "Go with Sable to the mercenary camps and help her deal with her brother's contract."
       },
       {
         "id": "desert-watch",
@@ -734,7 +751,8 @@
         "next": [
           "eve-of-siege"
         ],
-        "scene": "The stars are clear of smoke. Sable pulls her cloak over both of you against the cold, and her tail curls softly around your wrist. He's free, she says quietly. I don't know who I am without that weight. I'd like to find out with you."
+        "scene": "The stars are clear of smoke. Sable pulls her cloak over both of you against the cold, and her tail curls softly around your wrist. He's free, she says quietly. I don't know who I am without that weight. I'd like to find out with you.",
+        "hint": "Share the night watch with Sable at Cinderwatch Camp."
       },
       {
         "id": "eve-of-siege",
@@ -753,7 +771,8 @@
         "next": [
           "eve-battle-vow"
         ],
-        "scene": "In the command tent, Sable studies the map of the dais. I chose you over the contract, she says. I'd choose you again."
+        "scene": "In the command tent, Sable studies the map of the dais. I chose you over the contract, she says. I'd choose you again.",
+        "hint": "Join Sable in the command tent before the siege."
       },
       {
         "id": "eve-battle-vow",
@@ -850,7 +869,8 @@
           ],
           "explicit_fallback_when_geo_blocked": "steamy",
           "setting_note": "The command tent on the eve of the Ashbound siege, at night. Adults only (Sable Marr is 26)."
-        }
+        },
+        "hint": "Answer Sable honestly. Friendship remains a choice she will respect."
       }
     ],
     "rewards": {
@@ -930,7 +950,9 @@
         "fail_forward_text": "A guard turns, but the dust hides you, and you count the wagons anyway.",
         "next": [
           "break-column"
-        ]
+        ],
+        "scene": "You crouch behind the rocks where the Supply Road narrows. Below, deep wagon ruts cut through the red earth, and a cloud of dust rises farther north.\n\nThe first outriders appear through the haze. You stay low and begin counting the wagons behind them.",
+        "hint": "Hide among the rocks at the narrow bend and count the Crown wagons and guards."
       },
       {
         "id": "break-column",
@@ -952,7 +974,9 @@
             "item_id": "i-am-crown-supply-seal"
           }
         ],
-        "next": []
+        "next": [],
+        "scene": "The lead wagon enters the narrow bend, its driver urging the horses between the rocks. Behind it, the rest of the column bunches together, with little room to turn.\n\nYou wait until the wagons are crowded into the passage. This is the moment to strike.",
+        "hint": "Wait until the column is crowded into the narrow bend, then attack or use tactics to stop it."
       }
     ],
     "rewards": {
@@ -1004,7 +1028,9 @@
         "fail_forward_text": "The envoy smiles too smoothly, but the seal on the message is the hollow circlet.",
         "next": [
           "envoy-choice"
-        ]
+        ],
+        "scene": "Among the charter stalls, one figure stands out by the cleanliness of a dark traveling coat. The Crown envoy holds a sealed letter between two gloved fingers, keeping it well away from the red dust.\n\n\"I need a messenger,\" the envoy says as you approach. \"Someone who can reach the Sunken Dais.\"",
+        "hint": "Find the Crown envoy in Cinderwatch's charter market and pay attention to what goes unsaid."
       },
       {
         "id": "envoy-choice",
@@ -1039,7 +1065,9 @@
               "crown_envoy:refuse"
             ]
           }
-        ]
+        ],
+        "scene": "The envoy extends the sealed letter toward you. Around the two of you, the charter market continues its endless bargaining.\n\nBeyond the market, soldiers move along the red walls toward their captains. Whatever this letter contains, someone will act on it.",
+        "hint": "Decide whether to carry the envoy's message or refuse and warn the allied captains."
       }
     ],
     "rewards": {
@@ -1087,7 +1115,9 @@
         "fail_forward_text": "The bundles are ordinary, but one holds a list of names written in careful ink.",
         "next": [
           "keep-safe"
-        ]
+        ],
+        "scene": "On the flat shelf beside the road, refugees rest beside cold fire rings. An older traveler repeats a series of names under her breath, touching a different bundle with each one.\n\nWhen she notices you, she falls silent. You approach slowly and keep your hands where she can see them.",
+        "hint": "Look among the refugees resting on the Ashbound Road for those carrying the erased names."
       },
       {
         "id": "keep-safe",
@@ -1122,7 +1152,9 @@
               "veiled_refugees:keep"
             ]
           }
-        ]
+        ],
+        "scene": "The list is folded small, and its creases are worn soft from handling. Each name has been written in careful ink.\n\nThe refugees watch you hold it. For some of them, this paper may be the only proof that the people named upon it ever lived.",
+        "hint": "Decide whether to entrust the list to the Veiled Circle or guard it yourself."
       }
     ],
     "rewards": {
@@ -1172,7 +1204,9 @@
         "fail_forward_text": "The signal mirror lies cracked, but tracks lead to a hollow in the rocks.",
         "next": [
           "bring-back"
-        ]
+        ],
+        "scene": "Garrick Vance kneels beside the red stone cairn and brushes dust from the ground. The signal mirror leans where the scouts left it.\n\n\"They should have signaled by now,\" he says. He rises and scans the ridge. \"Stay close. I don't like how quiet it is.\"",
+        "hint": "Start with Garrick at the scout post and search for the missing scouts' tracks."
       },
       {
         "id": "bring-back",
@@ -1188,7 +1222,9 @@
         },
         "fail_forward": true,
         "fail_forward_text": "The way is rough, but the camp medic meets you halfway.",
-        "next": []
+        "next": [],
+        "scene": "The camp's outer fires come into view at last. The rescued scouts are exhausted, and one leans heavily on another's shoulder as you cross the final stretch of red earth.\n\nYou slow your pace to match theirs. The drill ground lies just ahead.",
+        "hint": "Help the injured scouts across the rough ground back to Cinderwatch Camp."
       }
     ],
     "rewards": {
@@ -1235,7 +1271,9 @@
         "fail_forward_text": "Most seals are real, but one wolf stamp is pressed twice.",
         "next": [
           "debt-choice"
-        ]
+        ],
+        "scene": "Corin Marr stands before the debt board, reading the contracts pinned there. His jaw tightens as he moves from one red-inked name to the next.\n\n\"Look at the seals,\" he tells you quietly. \"Some of these aren't what they claim to be.\"",
+        "hint": "Compare the seals and handwriting on the contracts with Corin Marr."
       },
       {
         "id": "debt-choice",
@@ -1270,7 +1308,9 @@
               "debt_board:buy"
             ]
           }
-        ]
+        ],
+        "scene": "In debtors' row, workers sit outside their patched tents after a long day. One copies a line from a contract onto a scrap of cloth, as if afraid the original will change overnight.\n\nCorin's news will reach these tents soon. What happens next depends on how you handle the forgeries.",
+        "hint": "Weigh public exposure against buying the forged contracts to free the debtors."
       }
     ],
     "rewards": {
@@ -1310,7 +1350,9 @@
         },
         "fail_forward": true,
         "fail_forward_text": "Supplies are scarce, but a trader parts with a tin of salve.",
-        "next": []
+        "next": [],
+        "scene": "The charter market smells of leather, dust and, faintly, of dried herbs. At the back of a narrow stall, a trader keeps a few tins of salve beside rolls of clean linen.\n\nYou count the supplies with your eyes. The camp will need every bit you can find.",
+        "hint": "Search Cinderwatch's charter market for salve and clean bandages for the camp medic."
       }
     ],
     "rewards": {
@@ -1356,7 +1398,9 @@
         },
         "fail_forward": true,
         "fail_forward_text": "The plain is quiet, but dust rises far to the north.",
-        "next": []
+        "next": [],
+        "scene": "You climb to the top of Cinderwatch's red wall, where the previous watcher gives you a tired nod and heads down.\n\nThe plain spreads out before you. You shade your eyes and scan from the northern road to the distant dais.",
+        "hint": "Walk the wall of Cinderwatch and watch the plain for movement."
       }
     ],
     "rewards": {
@@ -1404,7 +1448,8 @@
           "location_id": "loc-cinderwatch-camp"
         },
         "next": [],
-        "scene": "The watchfire crackles. The drums are far away tonight. Your companion settles beside you, and for an hour nothing needs doing."
+        "scene": "The watchfire crackles. The drums are far away tonight. Your companion settles beside you, and for an hour nothing needs doing.",
+        "hint": "Invite a companion to sit with you by the watchfire at Cinderwatch Camp."
       }
     ],
     "rewards": {

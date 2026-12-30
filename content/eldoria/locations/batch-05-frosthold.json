@@ -115,7 +115,8 @@
         "name": "The Wolf Way-Stone",
         "atmosphere": {
           "dawn": "A tall grey stone carved with a wolf's head, facing north.",
-          "night": "Snow gathers in the wolf's carved eyes. Raven feathers stick to the ice at its base."
+          "night": "Snow gathers in the wolf's carved eyes. Raven feathers stick to the ice at its base. The pine forest closes in around the way-stone, and every gust brings the smell of snow.",
+          "day": "Pale daylight glints off the wolf's stone teeth, and pine smoke drifts south across the road."
         },
         "actions": [
           {
@@ -131,7 +132,9 @@
         "id": "frozen-ford",
         "name": "The Frozen Ford",
         "atmosphere": {
-          "afternoon": "A stream locked under clear ice. Cart tracks cross it and vanish into the trees."
+          "afternoon": "A stream locked under clear ice. Cart tracks cross it and vanish into the trees.",
+          "day": "Winter sunlight passes through the clear ice, showing dark pebbles and a few trapped leaves below.",
+          "night": "The ice ticks beneath your boots. Under the stars, the old cart tracks are little more than blue shadows."
         },
         "actions": []
       }
@@ -529,7 +532,9 @@
         "name": "The Courtyard",
         "atmosphere": {
           "morning": "Packed snow, stacked shields, and hold banners planted in a ring around a cold iron anvil.",
-          "dusk": "Braziers light the courtyard. The hold banners stir, and one pole stands bare."
+          "dusk": "Braziers light the courtyard. The hold banners stir, and one pole stands bare.",
+          "day": "By daylight, soldiers cross the courtyard quickly, stamping snow from their boots beside the braziers.",
+          "night": "After dark, the braziers circle the courtyard in amber light, and the frozen lake creaks beyond the walls."
         },
         "actions": [
           {
@@ -547,7 +552,7 @@
         "id": "scorched-tower",
         "name": "The Scorched Tower",
         "atmosphere": {
-          "day": "Black soot streaks the stones. Melted ice has frozen again in long glassy runs.",
+          "day": "Black soot streaks the stones. Melted ice has frozen again in long glassy runs. Daylight falls through the damaged roof onto heaps of snow and blackened stone.",
           "night": "The tower smells of wet ash. Wind whistles through a split in the wall."
         },
         "actions": []
@@ -556,7 +561,8 @@
         "id": "banner-hall",
         "name": "The Banner Hall",
         "atmosphere": {
-          "night": "Hold banners hang from the beams, faded and proud. One hook is empty."
+          "night": "Hold banners hang from the beams, faded and proud. One hook is empty.",
+          "day": "Cold daylight filters through high windows onto the faded banners, picking out threads of gold and iron grey."
         },
         "actions": [
           {
@@ -1216,8 +1222,8 @@
         "id": "gate-arch",
         "name": "The Gate Arch",
         "atmosphere": {
-          "day": "The great iron leaves, dented and frost-rimed, with a bar as thick as a mast.",
-          "night": "The bar sits in its brackets. Frost glitters along the rivets."
+          "day": "The great iron leaves, dented and frost-rimed, with a bar as thick as a mast. Daylight slips between the iron leaves, drawing a thin bright line across the churned snow.",
+          "night": "The bar sits in its brackets. Frost glitters along the rivets. Behind the closed gates, the night watch changes in low voices, and the wind presses cold air through the iron seams."
         },
         "actions": [
           {
@@ -1235,7 +1241,9 @@
         "id": "gate-walk",
         "name": "The Gate Walk",
         "atmosphere": {
-          "afternoon": "A narrow walk above the gates, looking out over the road and the Companies' smoke."
+          "afternoon": "A narrow walk above the gates, looking out over the road and the Companies' smoke.",
+          "day": "From the wall you see the northern road winding between pines, with smoke rising from the Companies beyond it.",
+          "night": "Night wind batters the walk. Enemy campfires flicker on the plain below, and your breath freezes on your collar."
         },
         "actions": []
       },
@@ -1243,7 +1251,8 @@
         "id": "guard-brazier",
         "name": "The Guard Brazier",
         "atmosphere": {
-          "night": "A wide iron brazier where the watch warms their hands and trades rumours."
+          "night": "A wide iron brazier where the watch warms their hands and trades rumours.",
+          "day": "The watch crowds around the brazier between changes of guard, melting snow from their gauntlets over the coals."
         },
         "actions": []
       }
@@ -1779,7 +1788,8 @@
         "name": "The Sparring Ring",
         "atmosphere": {
           "dawn": "A circle of posts wound with rope, the snow inside beaten flat.",
-          "night": "One lantern on the rack. The ring waits, quiet and pale."
+          "night": "One lantern on the rack. The ring waits, quiet and pale. Fresh snow begins to cover the day's footprints, and your breath hangs white in the lantern light.",
+          "day": "Blunted blades clack against shields while onlookers stamp their feet to keep warm."
         },
         "actions": [
           {
@@ -1797,7 +1807,8 @@
         "id": "weapon-racks",
         "name": "The Weapon Racks",
         "atmosphere": {
-          "day": "Racks of blunted swords, spears and shields, each marked with a hold's sign."
+          "day": "Racks of blunted swords, spears and shields, each marked with a hold's sign. Frost feathers the blunted blades, and fresh bootprints crowd the snow before the racks.",
+          "night": "Frost coats every weapon after nightfall. A lantern left beside the racks throws long shadows across the shields."
         },
         "actions": []
       }
@@ -2157,7 +2168,8 @@
         "id": "fire-pit",
         "name": "The Fire Pit",
         "atmosphere": {
-          "night": "A long stone pit of burning pine, sparks rising to the smoke hole."
+          "night": "A long stone pit of burning pine, sparks rising to the smoke hole.",
+          "day": "In the daytime the fire burns lower, and the hall smells of toasted bread, pine smoke and drying wool."
         },
         "actions": []
       },
@@ -2165,7 +2177,8 @@
         "id": "wager-table",
         "name": "The Wager Table",
         "atmosphere": {
-          "night": "A scarred oak table carved with names and wagers, sticky with spilled mead."
+          "night": "A scarred oak table carved with names and wagers, sticky with spilled mead.",
+          "day": "Daylight from the doorway reveals layer upon layer of old wagers carved into the worn oak."
         },
         "actions": [
           {
@@ -2183,7 +2196,9 @@
         "id": "high-bench",
         "name": "The High Bench",
         "atmosphere": {
-          "dusk": "The bench for hold chiefs, draped in pelts, facing the fire."
+          "dusk": "The bench for hold chiefs, draped in pelts, facing the fire.",
+          "day": "The pelts smell faintly of smoke and cedar oil, and the chiefs' cups stand along the bench's edge.",
+          "night": "Firelight warms the furs on the high bench. From here, the whole hall looks like one long pool of gold."
         },
         "actions": []
       }
@@ -2678,7 +2693,8 @@
         "id": "anvil-floor",
         "name": "The Anvil Floor",
         "atmosphere": {
-          "day": "Black anvils, glowing bars, and the steady ring of hammers."
+          "day": "Black anvils, glowing bars, and the steady ring of hammers. Daylight mixes with furnace glow, and the hammers beat a rhythm you can feel through the floor.",
+          "night": "After dark, the last furnaces throw red light across the anvils. A single hammer still rings now and then."
         },
         "actions": []
       },
@@ -2686,7 +2702,8 @@
         "id": "hearthstone-shelf",
         "name": "The Hearthstone Shelf",
         "atmosphere": {
-          "day": "A stone shelf of clan hearthstones, each carved with a hold's mark. One space is empty."
+          "day": "A stone shelf of clan hearthstones, each carved with a hold's mark. One space is empty. Daylight from a narrow window falls across the carved hearthstones, leaving the empty space in shadow.",
+          "night": "Lamplight moves slowly over the clan marks. In the quiet, the gap on the shelf is impossible to overlook."
         },
         "actions": [
           {
@@ -3174,7 +3191,8 @@
         "id": "hearthstone",
         "name": "The Hearthstone",
         "atmosphere": {
-          "night": "A broad hearthstone before the iron fire, a bar of cold iron laid across it."
+          "night": "A broad hearthstone before the iron fire, a bar of cold iron laid across it.",
+          "day": "Daylight reaches only partway into the chamber, where the iron hearth keeps its steady warmth."
         },
         "actions": [
           {
@@ -3192,7 +3210,8 @@
         "id": "pelt-alcove",
         "name": "The Pelt Alcove",
         "atmosphere": {
-          "night": "A deep alcove piled with wolf pelts and furs, warm from the fire."
+          "night": "A deep alcove piled with wolf pelts and furs, warm from the fire.",
+          "day": "The alcove is quiet during the day, with warm air rising from the hearth and the wind muffled by stone."
         },
         "actions": []
       }
@@ -3581,7 +3600,8 @@
         "id": "parapet",
         "name": "The Parapet",
         "atmosphere": {
-          "night": "A waist-high wall of frozen stone, the drop beyond lost in blowing snow."
+          "night": "A waist-high wall of frozen stone, the drop beyond lost in blowing snow.",
+          "day": "By day you can see the whole white plain beyond the parapet, broken by columns of dark smoke."
         },
         "actions": [
           {
@@ -3599,7 +3619,9 @@
         "id": "brazier-line",
         "name": "The Brazier Line",
         "atmosphere": {
-          "dusk": "Iron braziers along the wall walk, some overturned and black."
+          "dusk": "Iron braziers along the wall walk, some overturned and black.",
+          "day": "Grey daylight shows scratches and frozen ash along the wall walk between the braziers.",
+          "night": "The remaining braziers burn low in the wind. Between them, the battlements sink into darkness."
         },
         "actions": []
       },
@@ -3607,7 +3629,8 @@
         "id": "hound-stair",
         "name": "The Hound Stair",
         "atmosphere": {
-          "night": "A steep stair down to the kennels, claw-scarred and slick with ice."
+          "night": "A steep stair down to the kennels, claw-scarred and slick with ice.",
+          "day": "Daylight reaches a few steps down before the stair turns into shadow. You hear hounds shifting below."
         },
         "actions": []
       }
@@ -4036,7 +4059,8 @@
         "id": "command-tent",
         "name": "The Command Tent",
         "atmosphere": {
-          "night": "A hide tent with a map table, a brazier and a chest of sealed orders."
+          "night": "A hide tent with a map table, a brazier and a chest of sealed orders.",
+          "day": "Daylight seeps through the seams of the hide, showing ink stains and ash across the map table."
         },
         "actions": [
           {
@@ -4054,7 +4078,8 @@
         "id": "pay-chest",
         "name": "The Pay Chest",
         "atmosphere": {
-          "day": "An iron-bound chest stamped with a gold hollow circlet, guarded by two bored mercenaries."
+          "day": "An iron-bound chest stamped with a gold hollow circlet, guarded by two bored mercenaries. Snow rests in the grooves of the circlet stamped on the chest, picking out its shape in white.",
+          "night": "At night the chest sits beside a dying fire. Its iron bands creak whenever the cold deepens."
         },
         "actions": [
           {
@@ -4072,7 +4097,9 @@
         "id": "hound-lines",
         "name": "The Hound Lines",
         "atmosphere": {
-          "dusk": "Armoured war-hounds chained along a rail, eyes bright in the firelight."
+          "dusk": "Armoured war-hounds chained along a rail, eyes bright in the firelight.",
+          "day": "The hounds pace the length of their chains, churning the snow into grey slush.",
+          "night": "At night the chains rattle along the rail. Pair after pair of eyes opens whenever footsteps approach."
         },
         "actions": []
       }
@@ -4581,7 +4608,9 @@
         "id": "cairn",
         "name": "The Border Cairn",
         "atmosphere": {
-          "morning": "A cairn of grey stones, knocked down and scattered toward the border."
+          "morning": "A cairn of grey stones, knocked down and scattered toward the border.",
+          "day": "Daylight shows fresh breaks on the scattered stones, where the grey surface has split from the darker inside.",
+          "night": "Moonlight falls across the fallen cairn. Beyond it, the border lies dark and windswept."
         },
         "actions": [
           {
@@ -4599,7 +4628,9 @@
         "id": "lookout-rock",
         "name": "The Lookout Rock",
         "atmosphere": {
-          "dawn": "A flat shelf of rock where watchers sit, carved with tally marks of winters."
+          "dawn": "A flat shelf of rock where watchers sit, carved with tally marks of winters.",
+          "day": "From this shelf you can trace the iron border as a dark line across miles of snow.",
+          "night": "The rock is bitterly cold after sunset. Far below, the hearth fires of the northern holds shine through the dark."
         },
         "actions": []
       }
@@ -5003,7 +5034,8 @@
         "id": "spring-pool",
         "name": "The Spring Pool",
         "atmosphere": {
-          "night": "A rock pool of steaming water, cedar walls beaded with warmth."
+          "night": "A rock pool of steaming water, cedar walls beaded with warmth. Frost traces patterns across the small high windows, while the spring keeps the room comfortably warm.",
+          "day": "Daylight slants through the steam, and drops of meltwater fall from the cedar eaves outside."
         },
         "actions": []
       },
@@ -5011,7 +5043,9 @@
         "id": "cedar-benches",
         "name": "The Cedar Benches",
         "atmosphere": {
-          "dusk": "Warm benches along the wall, folded towels and a jug of spiced wine."
+          "dusk": "Warm benches along the wall, folded towels and a jug of spiced wine.",
+          "day": "The benches give off the clean scent of warm cedar, and sunlight warms the stacked towels.",
+          "night": "Lanterns glow softly along the cedar walls. Beyond the windows, snow piles against the warm glass and melts."
         },
         "actions": []
       }
@@ -5257,7 +5291,8 @@
         "id": "village-square",
         "name": "The Village Square",
         "atmosphere": {
-          "day": "A square of packed snow around a single charred beam tied with grey cloth."
+          "day": "A square of packed snow around a single charred beam tied with grey cloth. Villagers carry firewood across the square, giving the charred beam a wide and quiet berth.",
+          "night": "Lamplight spills from timber doorways onto the square. The strip of grey cloth moves gently in the night wind."
         },
         "actions": []
       },
@@ -5265,7 +5300,8 @@
         "id": "village-hall",
         "name": "The Village Hall",
         "atmosphere": {
-          "day": "A timber hall with a bare wall where a banner once hung."
+          "day": "A timber hall with a bare wall where a banner once hung. A small stove warms the hall, and the gathered scents of bread and pine fill the room.",
+          "night": "Candles burn along the hall's rough tables, though the bare wall remains in shadow."
         },
         "actions": [
           {

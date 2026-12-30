@@ -36,7 +36,8 @@
         "next": [
           "patrol-alliance"
         ],
-        "scene": "At dawn the Training Yard is empty except for Brenna Kestrel, running drills in the blue-grey light. She stops, rests her practice blade on one shoulder, and looks you over without hurry. \"So you're the one from the south. Everyone says you're dangerous.\" A dry smile. \"I'd like to see it for myself. Fair fight, blunted steel, first to yield.\" She tosses you a practice blade. \"Unless you'd rather be underestimated somewhere warmer.\""
+        "scene": "At dawn the Training Yard is empty except for Brenna Kestrel, running drills in the blue-grey light. She stops, rests her practice blade on one shoulder, and looks you over without hurry. \"So you're the one from the south. Everyone says you're dangerous.\" A dry smile. \"I'd like to see it for myself. Fair fight, blunted steel, first to yield.\" She tosses you a practice blade. \"Unless you'd rather be underestimated somewhere warmer.\"",
+        "hint": "Win the duel fairly. Brenna respects a clean fight more than a clever trick."
       },
       {
         "id": "patrol-alliance",
@@ -58,7 +59,8 @@
         "next": [
           "after-hours-spar"
         ],
-        "scene": "Brenna is waiting on the gate walk, cloak snapping. \"The watch captain wants two riders on the wall. I asked for you.\" She says it like an accusation. \"Don't read into it. I want to know if you fight as well when no one's keeping score.\" Below, Company scouts move between the pines, and the two of you fall into step, shoulders almost touching."
+        "scene": "Brenna is waiting on the gate walk, cloak snapping. \"The watch captain wants two riders on the wall. I asked for you.\" She says it like an accusation. \"Don't read into it. I want to know if you fight as well when no one's keeping score.\" Below, Company scouts move between the pines, and the two of you fall into step, shoulders almost touching.",
+        "hint": "Keep pace with Brenna and listen to what she says about the watch."
       },
       {
         "id": "after-hours-spar",
@@ -126,7 +128,8 @@
             "Keep this a friendship"
           ],
           "skip_if_romance_declined": true
-        }
+        },
+        "hint": "Join Brenna in the Training Yard. You can stop the spar or the conversation whenever you like."
       },
       {
         "id": "fought-for-you",
@@ -145,7 +148,8 @@
         "next": [
           "brenna-wolf-oath"
         ],
-        "scene": "By the guard brazier, Brenna is cleaning her blade with more care than it needs. \"My hold lost its honour when Korr bought the gates,\" she says. \"I told myself I fought to win it back.\" She looks up, amber eyes steady. \"Then I saw you go down on the wall, and I stopped thinking about the hold at all. I fought for you. Not the hold.\" She says it like a challenge, daring you to make light of it."
+        "scene": "By the guard brazier, Brenna is cleaning her blade with more care than it needs. \"My hold lost its honour when Korr bought the gates,\" she says. \"I told myself I fought to win it back.\" She looks up, amber eyes steady. \"Then I saw you go down on the wall, and I stopped thinking about the hold at all. I fought for you. Not the hold.\" She says it like a challenge, daring you to make light of it.",
+        "hint": "Find Brenna by the guard brazier and let her finish what she wants to say."
       },
       {
         "id": "brenna-wolf-oath",
@@ -253,7 +257,8 @@
           "explicit_fallback_when_geo_blocked": "steamy",
           "setting_note": "Private adult setting."
         },
-        "mature_variant_note": "Confidant or Beloved stage: PG-13 base in scene; Mature variant available."
+        "mature_variant_note": "Confidant or Beloved stage: PG-13 base in scene; Mature variant available.",
+        "hint": "Speak with Brenna at the hearthstone. Choose the kind of promise that feels right to you."
       }
     ],
     "rewards": {
@@ -314,7 +319,8 @@
         "next": [
           "korrs-orders"
         ],
-        "scene": "Theron stands at the guard brazier with his wolf-fur cloak pulled close, storm-grey eyes on the road. \"They call me exile,\" he says, without looking at you. \"They're right. I refused an order, and the order was to burn a village.\" He finally turns. \"If you're here to judge me, get in line. If you're here to help, I'll remember it.\""
+        "scene": "Theron stands at the guard brazier with his wolf-fur cloak pulled close, storm-grey eyes on the road. \"They call me exile,\" he says, without looking at you. \"They're right. I refused an order, and the order was to burn a village.\" He finally turns. \"If you're here to judge me, get in line. If you're here to help, I'll remember it.\"",
+        "hint": "Talk with Theron by the guard brazier. He trusts actions more readily than flattery."
       },
       {
         "id": "korrs-orders",
@@ -339,7 +345,8 @@
             "item_id": "i-fh-korrs-orders"
           }
         ],
-        "scene": "Korr's command tent smells of wet hide and lamp oil. A chest of sealed orders sits under the map table. Among the supply tallies, one sheet is scorched at the edges: an order to burn the border village, signed in Korr's hard black hand, with Theron's refusal scrawled across the bottom."
+        "scene": "Korr's command tent smells of wet hide and lamp oil. A chest of sealed orders sits under the map table. Among the supply tallies, one sheet is scorched at the edges: an order to burn the border village, signed in Korr's hard black hand, with Theron's refusal scrawled across the bottom.",
+        "hint": "Search the command tent in Korr's camp for the orders concerning the burned villages."
       },
       {
         "id": "stand-beside-theron",
@@ -359,7 +366,8 @@
         "next": [
           "reclaim-banner"
         ],
-        "scene": "On the frozen battlements, Korr levels his halberd at Theron. \"The oath-breaker,\" Korr sneers. Theron doesn't answer. He glances at you, once, and shifts to leave room at his side. It is the closest thing to a request he has ever made."
+        "scene": "On the frozen battlements, Korr levels his halberd at Theron. \"The oath-breaker,\" Korr sneers. Theron doesn't answer. He glances at you, once, and shifts to leave room at his side. It is the closest thing to a request he has ever made.",
+        "hint": "Stay close to Theron and avoid fighting too near the edge of the frozen parapet."
       },
       {
         "id": "reclaim-banner",
@@ -388,7 +396,8 @@
             "item_id": "i-fh-ashvein-banner"
           }
         ],
-        "scene": "Rolled behind the orders chest, grey wool stiff with frost: the Ashvein banner, a wolf beneath falling ash. Theron takes it as if it might break. \"The village kept it hidden for a year,\" he says quietly. \"Then Korr's men found it.\" He looks at you. \"Will you help me hang it again?\""
+        "scene": "Rolled behind the orders chest, grey wool stiff with frost: the Ashvein banner, a wolf beneath falling ash. Theron takes it as if it might break. \"The village kept it hidden for a year,\" he says quietly. \"Then Korr's men found it.\" He looks at you. \"Will you help me hang it again?\"",
+        "hint": "Look for the Ashvein banner in the command tent of Korr's camp."
       },
       {
         "id": "snowstorm-wolf-oath",
@@ -496,7 +505,8 @@
           "explicit_fallback_when_geo_blocked": "steamy",
           "setting_note": "Private adult setting."
         },
-        "mature_variant_note": "Confidant or Beloved stage: PG-13 base in scene; Mature variant available."
+        "mature_variant_note": "Confidant or Beloved stage: PG-13 base in scene; Mature variant available.",
+        "hint": "Go to the Iron Hearth at night to meet Theron during the snowstorm."
       }
     ],
     "rewards": {
@@ -553,7 +563,8 @@
         "next": [
           "arm-wrestle"
         ],
-        "scene": "Freya Stonehelm brings her hammer down on a bent shield rim, and the ring of it fills the forge. She looks up, red braids swinging, silver beads clicking. \"You're the one from the south! Good. Hold this.\" She grins. \"Anyone who can hold a shield steady while I hammer it is a friend of mine.\""
+        "scene": "Freya Stonehelm brings her hammer down on a bent shield rim, and the ring of it fills the forge. She looks up, red braids swinging, silver beads clicking. \"You're the one from the south! Good. Hold this.\" She grins. \"Anyone who can hold a shield steady while I hammer it is a friend of mine.\"",
+        "hint": "Talk to Freya between hammer blows. Ask about her clan and the hall she hopes to rebuild."
       },
       {
         "id": "arm-wrestle",
@@ -579,7 +590,8 @@
         "next": [
           "hold-the-pass"
         ],
-        "scene": "The wager table is crowded and loud. Freya slams two cups down. \"Arm-wrestle or drinking match, your choice. Winner gets a song. Loser sings it.\" The hall roars its approval."
+        "scene": "The wager table is crowded and loud. Freya slams two cups down. \"Arm-wrestle or drinking match, your choice. Winner gets a song. Loser sings it.\" The hall roars its approval.",
+        "hint": "Choose whichever contest suits you. Freya enjoys either a strong grip or good company over a cup."
       },
       {
         "id": "hold-the-pass",
@@ -601,7 +613,8 @@
         "next": [
           "hearthstone-trail"
         ],
-        "scene": "Raiders from the Companies climb the pass below the ridge, torches bobbing in the dusk. Freya plants her shield beside yours. \"Back to back,\" she says. \"And if we live, you're buying the wine.\""
+        "scene": "Raiders from the Companies climb the pass below the ridge, torches bobbing in the dusk. Freya plants her shield beside yours. \"Back to back,\" she says. \"And if we live, you're buying the wine.\"",
+        "hint": "Use the narrow pass to your advantage and stay beside Freya's shield."
       },
       {
         "id": "hearthstone-trail",
@@ -629,7 +642,8 @@
             "item_id": "i-fh-stonehelm-hearthstone"
           }
         ],
-        "scene": "The hearthstone shelf has one empty space. Freya touches it and, for the first time, doesn't laugh. \"My clan's stone. Without it, we can't rebuild the hall.\" Tracks lead out through the forge door toward the Companies' camp."
+        "scene": "The hearthstone shelf has one empty space. Freya touches it and, for the first time, doesn't laugh. \"My clan's stone. Without it, we can't rebuild the hall.\" Tracks lead out through the forge door toward the Companies' camp.",
+        "hint": "Begin your search at the empty place on the forge's hearthstone shelf."
       },
       {
         "id": "mead-hall-vow",
@@ -737,7 +751,8 @@
           "explicit_fallback_when_geo_blocked": "steamy",
           "setting_note": "Private adult setting."
         },
-        "mature_variant_note": "Confidant or Beloved stage: PG-13 base in scene; Mature variant available."
+        "mature_variant_note": "Confidant or Beloved stage: PG-13 base in scene; Mature variant available.",
+        "hint": "Meet Freya beside the fire pit. She will hear whatever answer you give."
       }
     ],
     "rewards": {
@@ -791,7 +806,8 @@
         "next": [
           "clan-ballad"
         ],
-        "scene": "Torin Skaldsson stands on the lookout rock, greatsword on his back, a lute case beside him. He watches the border fires for a long moment before he speaks. \"You're far from the south,\" he says softly. \"Most who come north want something. What do you want?\" He waits for the answer as if it matters."
+        "scene": "Torin Skaldsson stands on the lookout rock, greatsword on his back, a lute case beside him. He watches the border fires for a long moment before he speaks. \"You're far from the south,\" he says softly. \"Most who come north want something. What do you want?\" He waits for the answer as if it matters.",
+        "hint": "Join Torin on the lookout rock. Give him time; he rarely hurries his words."
       },
       {
         "id": "clan-ballad",
@@ -814,7 +830,8 @@
         "next": [
           "rival-holds"
         ],
-        "scene": "The cairn has been knocked down, its stones scattered toward the border. Torin kneels and sets them back one by one. Then, quietly, he sings: a ballad of the clans before the Crown's taxes, before the wars. \"My clan forbade this song,\" he says. \"They said it would make us dream of peace.\" He looks at you. \"I think that was the point.\""
+        "scene": "The cairn has been knocked down, its stones scattered toward the border. Torin kneels and sets them back one by one. Then, quietly, he sings: a ballad of the clans before the Crown's taxes, before the wars. \"My clan forbade this song,\" he says. \"They said it would make us dream of peace.\" He looks at you. \"I think that was the point.\"",
+        "hint": "Meet Torin at the border cairn and listen without interrupting the ballad."
       },
       {
         "id": "rival-holds",
@@ -836,7 +853,8 @@
         "next": [
           "blizzard-stand"
         ],
-        "scene": "Two hold chiefs face each other across the Banner Hall, old grudges loud between them. Torin stands between them, patient as granite. \"They'll listen to an outsider before they listen to each other,\" he murmurs to you. \"Speak, and I'll stand behind you.\""
+        "scene": "Two hold chiefs face each other across the Banner Hall, old grudges loud between them. Torin stands between them, patient as granite. \"They'll listen to an outsider before they listen to each other,\" he murmurs to you. \"Speak, and I'll stand behind you.\"",
+        "hint": "Let each hold speak about what it needs before proposing terms for peace."
       },
       {
         "id": "blizzard-stand",
@@ -857,7 +875,8 @@
         "next": [
           "verse-wolf-oath"
         ],
-        "scene": "The blizzard comes down off the ridge without warning, and with it a band of Company raiders. Torin draws his greatsword and sets his back against yours. \"Stay close,\" he says. \"I'll hold my side. I trust you to hold yours.\""
+        "scene": "The blizzard comes down off the ridge without warning, and with it a band of Company raiders. Torin draws his greatsword and sets his back against yours. \"Stay close,\" he says. \"I'll hold my side. I trust you to hold yours.\"",
+        "hint": "Stay back-to-back with Torin so neither of you is lost in the blizzard."
       },
       {
         "id": "verse-wolf-oath",
@@ -965,7 +984,8 @@
           "explicit_fallback_when_geo_blocked": "steamy",
           "setting_note": "Private adult setting."
         },
-        "mature_variant_note": "Confidant or Beloved stage: PG-13 base in scene; Mature variant available."
+        "mature_variant_note": "Confidant or Beloved stage: PG-13 base in scene; Mature variant available.",
+        "hint": "Meet Torin at the Iron Hearth after nightfall."
       }
     ],
     "rewards": {
@@ -1024,7 +1044,8 @@
             "item_id": "i-fh-raven-summons"
           }
         ],
-        "scene": "The silver cedars thin behind you, and the road climbs into pines heavy with snow. At a way-stone carved with a wolf's head, an ash-black feather is frozen to the ice beside a scrap of vellum. The seal is a wolf pressed in black wax. Blackmere burns. Come north. Ahead, a smear of smoke hangs over the walls."
+        "scene": "The silver cedars thin behind you, and the road climbs into pines heavy with snow. At a way-stone carved with a wolf's head, an ash-black feather is frozen to the ice beside a scrap of vellum. The seal is a wolf pressed in black wax. Blackmere burns. Come north. Ahead, a smear of smoke hangs over the walls.",
+        "hint": "Follow the wolf-carved way-stones north through the pines."
       },
       {
         "id": "rally-theron",
@@ -1043,7 +1064,8 @@
         "next": [
           "rally-holds"
         ],
-        "scene": "Blackmere's courtyard is full of smoke and shouting. Theron Ashvein stands by a cold iron anvil, wolf-fur cloak stiff with frost, arguing with a knot of hold captains who won't meet his eyes. \"An exile can't lead the holds,\" one says. Theron sees you and goes still. \"You came,\" he says. \"Then maybe there's someone here they'll listen to.\""
+        "scene": "Blackmere's courtyard is full of smoke and shouting. Theron Ashvein stands by a cold iron anvil, wolf-fur cloak stiff with frost, arguing with a knot of hold captains who won't meet his eyes. \"An exile can't lead the holds,\" one says. Theron sees you and goes still. \"You came,\" he says. \"Then maybe there's someone here they'll listen to.\"",
+        "hint": "Find Theron Ashvein in the courtyard of Blackmere Castle."
       },
       {
         "id": "rally-holds",
@@ -1068,7 +1090,8 @@
         "next": [
           "hold-iron-gate"
         ],
-        "scene": "Hold banners hang from the beams, and one hook stands empty. Captains argue beneath them: some want to fight, some want to pay Korr to leave, some want the Crown's envoy to settle it. Torin waits by the hearth. Freya leans on her hammer. The room turns to you."
+        "scene": "Hold banners hang from the beams, and one hook stands empty. Captains argue beneath them: some want to fight, some want to pay Korr to leave, some want the Crown's envoy to settle it. Torin waits by the hearth. Freya leans on her hammer. The room turns to you.",
+        "hint": "In the Banner Hall, address the holds' doubts directly and stand by your reason for trusting Theron."
       },
       {
         "id": "hold-iron-gate",
@@ -1091,7 +1114,8 @@
         "next": [
           "snowstorm-shelter"
         ],
-        "scene": "The Companies hit the Iron Gates at dusk with a ram and fire. The left gate groans off true. Theron braces the bar with his shoulder. \"Hold it!\" he shouts over the hammering. \"If the gates fall, the castle falls.\""
+        "scene": "The Companies hit the Iron Gates at dusk with a ram and fire. The left gate groans off true. Theron braces the bar with his shoulder. \"Hold it!\" he shouts over the hammering. \"If the gates fall, the castle falls.\"",
+        "hint": "Defend the gate arch alongside Theron and Brenna."
       },
       {
         "id": "snowstorm-shelter",
@@ -1114,7 +1138,8 @@
           "two_spark_partners": "Across the hearth, someone you care for watches you with someone else, and looks away a heartbeat too late. (Jealousy cue: fires only if you are juggling two spark+ love interests.)",
           "no_partner": "You sit alone by the fire and listen to the storm. Tomorrow, the battlements."
         },
-        "notes": "Romance intersection from main-story.md ch 6: firelit snowstorm shelter scene; first beloved vow opportunity."
+        "notes": "Romance intersection from main-story.md ch 6: firelit snowstorm shelter scene; first beloved vow opportunity.",
+        "hint": "Rest in the warm alcove of the Iron Hearth before climbing to the battlements."
       },
       {
         "id": "boss-korr",
@@ -1155,7 +1180,8 @@
             "i-boss-wolf-mantle",
             "i-boss-korr-halberd"
           ]
-        }
+        },
+        "hint": "Keep your footing on the ice and coordinate your attacks with Theron."
       },
       {
         "id": "frosthold-oath",
@@ -1209,7 +1235,8 @@
         ],
         "scene": "The holds gather at the Iron Hearth around the cold iron bar. Theron stands at one side. At the other, Crown envoy Isolde Varr holds a sealed offer of truce. \"The north can stand alone,\" Theron says. \"Or it can buy time.\" Both of them wait for you.",
         "sets_world_flag": "frosthold_oath",
-        "notes": "Branch values independence and crown_truce are proposed; main-story.md names the flag but not its values."
+        "notes": "Branch values independence and crown_truce are proposed; main-story.md names the flag but not its values.",
+        "hint": "Weigh both futures carefully. Your choice at the Iron Hearth decides Frosthold's next step."
       },
       {
         "id": "korr-dying-words",
@@ -1232,7 +1259,8 @@
             "item_id": "i-fh-ember-pact-sketch"
           }
         ],
-        "scene": "Korr lies against the frozen parapet, breath rattling. \"You think this ends here,\" he rasps. \"The Ember Pact is forging a weapon that can shatter the Hollow Crown. And the Crown's assassins are already inside Ironspire.\" His hand falls open on a charcoal sketch of a long, rune-lit blade."
+        "scene": "Korr lies against the frozen parapet, breath rattling. \"You think this ends here,\" he rasps. \"The Ember Pact is forging a weapon that can shatter the Hollow Crown. And the Crown's assassins are already inside Ironspire.\" His hand falls open on a charcoal sketch of a long, rune-lit blade.",
+        "hint": "Return to Korr on the battlements and listen to his final words."
       }
     ],
     "rewards": {
@@ -1294,7 +1322,8 @@
         "next": [
           "gather-testimony"
         ],
-        "scene": "Elder Hildi Brann splits wood beside the charred beam in the square. \"We'd speak for the exile,\" she says. \"Every one of us. But Korr's riders said the next fire wouldn't stop.\" She sets down the axe. \"Find a way to keep us safe, and you'll have our words.\""
+        "scene": "Elder Hildi Brann splits wood beside the charred beam in the square. \"We'd speak for the exile,\" she says. \"Every one of us. But Korr's riders said the next fire wouldn't stop.\" She sets down the axe. \"Find a way to keep us safe, and you'll have our words.\"",
+        "hint": "Find Elder Hildi Brann near the charred beam in the village square."
       },
       {
         "id": "gather-testimony",
@@ -1316,7 +1345,8 @@
         "next": [
           "testimony-choice"
         ],
-        "scene": "In the village hall, a bare wall shows where a banner once hung. Villagers gather by the hearth, quiet and watchful."
+        "scene": "In the village hall, a bare wall shows where a banner once hung. Villagers gather by the hearth, quiet and watchful.",
+        "hint": "Meet the villagers in the hall and reassure them that their safety matters."
       },
       {
         "id": "testimony-choice",
@@ -1358,7 +1388,8 @@
             ]
           }
         ],
-        "scene": "Hildi holds out a folded page. \"Carry our words, or carry us. Either way, let the holds hear them.\""
+        "scene": "Hildi holds out a folded page. \"Carry our words, or carry us. Either way, let the holds hear them.\"",
+        "hint": "Consider whether the villagers are safer traveling with you or remaining unnamed."
       }
     ],
     "rewards": {
@@ -1403,7 +1434,8 @@
         "next": [
           "free-hounds"
         ],
-        "scene": "Freya scowls toward the camp. \"Those hounds were northern dogs once. Korr starves them and armours them. Free them, and they'll never fight for him again.\""
+        "scene": "Freya scowls toward the camp. \"Those hounds were northern dogs once. Korr starves them and armours them. Free them, and they'll never fight for him again.\"",
+        "hint": "Find Freya at the Blackmere Forge to hear her plan for the hounds."
       },
       {
         "id": "free-hounds",
@@ -1420,7 +1452,8 @@
         "fail_forward": true,
         "fail_forward_text": "A hound barks and a sentry turns. You free two of the hounds before you have to slip away.",
         "next": [],
-        "scene": "The hounds watch you from the ends of their chains, ribs showing under iron plates. One lowers its head, uncertain."
+        "scene": "The hounds watch you from the ends of their chains, ribs showing under iron plates. One lowers its head, uncertain.",
+        "hint": "Approach the hungry hounds slowly and quietly along the edge of Korr's camp."
       }
     ],
     "rewards": {
@@ -1474,7 +1507,8 @@
         "next": [
           "pay-chest"
         ],
-        "scene": "Theron holds up a gold coin stamped with a hollow circlet. \"Company pay,\" he says. \"Crown mint. Find me the writ, and the holds will know who bought our gates.\""
+        "scene": "Theron holds up a gold coin stamped with a hollow circlet. \"Company pay,\" he says. \"Crown mint. Find me the writ, and the holds will know who bought our gates.\"",
+        "hint": "Speak with Theron at the Iron Gates to hear what makes him suspect the Crown."
       },
       {
         "id": "pay-chest",
@@ -1499,7 +1533,8 @@
             "item_id": "i-fh-ashbound-pay-writ"
           }
         ],
-        "scene": "The pay chest sits under a scorched wolf banner, stamped with a gold hollow circlet."
+        "scene": "The pay chest sits under a scorched wolf banner, stamped with a gold hollow circlet.",
+        "hint": "Look for the chest stamped with a hollow circlet, and watch for its two guards."
       },
       {
         "id": "writ-choice",
@@ -1540,7 +1575,8 @@
             }
           }
         ],
-        "scene": "The writ is clear: Crown gold, paid to the Companies, to hold the Iron Gates."
+        "scene": "The writ is clear: Crown gold, paid to the Companies, to hold the Iron Gates.",
+        "hint": "Decide whether the writ will do more good in Theron's hands or as a bargain with the Companies."
       }
     ],
     "rewards": {
@@ -1589,7 +1625,8 @@
         "next": [
           "terms-check"
         ],
-        "scene": "Isolde Varr waits beneath the hold banners, immaculate in Crown blue. \"The Crown regrets the Companies' excesses,\" she says smoothly. \"We offer peace. In return, a Crown garrison on your walls. For your protection.\""
+        "scene": "Isolde Varr waits beneath the hold banners, immaculate in Crown blue. \"The Crown regrets the Companies' excesses,\" she says smoothly. \"We offer peace. In return, a Crown garrison on your walls. For your protection.\"",
+        "hint": "Meet Isolde Varr in the Banner Hall of Blackmere Castle."
       },
       {
         "id": "terms-check",
@@ -1611,7 +1648,8 @@
         "next": [
           "terms-choice"
         ],
-        "scene": "The terms are written in elegant court script. Near the bottom, a clause mentions the holds' records and registers."
+        "scene": "The terms are written in elegant court script. Near the bottom, a clause mentions the holds' records and registers.",
+        "hint": "Read the later clauses as carefully as the opening offer of peace."
       },
       {
         "id": "terms-choice",
@@ -1659,7 +1697,8 @@
             ]
           }
         ],
-        "scene": "Isolde folds her hands. \"Well? The Crown is patient, but not infinitely.\""
+        "scene": "Isolde folds her hands. \"Well? The Crown is patient, but not infinitely.\"",
+        "hint": "Consider what the presence of Crown officers would mean for the northern holds."
       }
     ],
     "rewards": {
@@ -1708,7 +1747,8 @@
         "next": [
           "decode-sketch"
         ],
-        "scene": "Freya squints at the charcoal sketch. \"Ember Pact shorthand. I learned a little of it trading iron south.\" She taps the margins. \"This says star-silver. And this says Crown.\""
+        "scene": "Freya squints at the charcoal sketch. \"Ember Pact shorthand. I learned a little of it trading iron south.\" She taps the margins. \"This says star-silver. And this says Crown.\"",
+        "hint": "Take the blade sketch to Freya at the Blackmere Forge."
       },
       {
         "id": "decode-sketch",
@@ -1728,7 +1768,8 @@
         "fail_forward": true,
         "fail_forward_text": "The shorthand resists you. Freya pieces together enough: a blade, Ironspire, and danger.",
         "next": [],
-        "scene": "By forge light, the cramped notes resolve: a blade tempered with star-silver, meant to wound the Hollow Crown, and a warning that the Crown knows."
+        "scene": "By forge light, the cramped notes resolve: a blade tempered with star-silver, meant to wound the Hollow Crown, and a warning that the Crown knows.",
+        "hint": "Compare the marginal notes with the markings on the sketched blade."
       }
     ],
     "rewards": {
@@ -1793,7 +1834,8 @@
         "next": [
           "deliver-north"
         ],
-        "scene": "Freya waves you over to the fire pit. \"Someone left this for you. Or for someone like you.\""
+        "scene": "Freya waves you over to the fire pit. \"Someone left this for you. Or for someone like you.\"",
+        "hint": "Ask Freya in the Mead Hall if anything needs carrying north."
       },
       {
         "id": "deliver-north",
@@ -1805,7 +1847,9 @@
           "type": "visit",
           "location_id": "loc-iron-gates"
         },
-        "next": []
+        "next": [],
+        "scene": "You tuck the packet beneath your cloak, where the wind cannot reach it. By the time you reach the Iron Gates, your eyelashes are white with frost, and the watch is waving you toward the brazier.",
+        "hint": "Carry the delivery from the Mead Hall to the watch at the Iron Gates."
       }
     ],
     "rewards": {
@@ -1851,7 +1895,9 @@
           "type": "talk",
           "npc_id": "companion"
         },
-        "next": []
+        "next": [],
+        "scene": "The iron hearth hums behind the stone, and the cold outside seems very far away. Your companion makes room for you on the furs, leaving the rest of the hour to conversation or comfortable silence.",
+        "hint": "Spend a quiet hour at the Iron Hearth with a companion who is already your friend."
       }
     ],
     "rewards": {

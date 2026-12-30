@@ -112,7 +112,9 @@
         "id": "abandoned-caravan",
         "name": "The Abandoned Caravan",
         "atmosphere": {
-          "dusk": "A caravan with torn canvas, lanterns still burning, and no horses in the traces."
+          "dusk": "A caravan with torn canvas, lanterns still burning, and no horses in the traces.",
+          "day": "Daylight shines through the torn canvas, and dust motes drift above the empty driver's seat.",
+          "night": "At night the caravan's lanterns still burn, though the road around them is silent. Leaves move in the trees beyond the light."
         },
         "actions": [
           {
@@ -133,7 +135,9 @@
         "id": "roadside-milestone",
         "name": "The Mossy Milestone",
         "atmosphere": {
-          "morning": "A milestone furred with moss, its carving nearly worn away: SILKWOOD, and a warning beneath."
+          "morning": "A milestone furred with moss, its carving nearly worn away: SILKWOOD, and a warning beneath.",
+          "day": "Sunlight warms the moss on the milestone. You lean closer to make out the warning beneath the forest's name.",
+          "night": "The moss glimmers faintly after dark. Beyond the milestone, the forest begins as a wall of blue-black trunks."
         },
         "actions": [
           {
@@ -457,7 +461,9 @@
         "id": "ranger-shelter",
         "name": "The Ranger's Shelter",
         "atmosphere": {
-          "dawn": "A lean-to of woven branches with a bow rack, a kettle, and a neat bedroll."
+          "dawn": "A lean-to of woven branches with a bow rack, a kettle, and a neat bedroll.",
+          "day": "A bundle of dried herbs hangs from the shelter's branches, and the kettle sits clean beside a circle of cold stones.",
+          "night": "At night the woven branches keep out the mist. A faint scent of pine and cold tea lingers around the shelter."
         },
         "actions": [
           {
@@ -474,7 +480,9 @@
         "id": "way-lanterns",
         "name": "The Way-Lantern Ring",
         "atmosphere": {
-          "dusk": "A ring of old lanterns hung between trunks, glowing pale green as dusk falls."
+          "dusk": "A ring of old lanterns hung between trunks, glowing pale green as dusk falls.",
+          "day": "In daylight the lanterns look ordinary, their glass clouded and their chains woven with green leaves.",
+          "night": "At night every lantern burns pale green. Together they mark a safe ring at the edge of the forest."
         },
         "actions": [
           {
@@ -974,7 +982,9 @@
         "id": "bargain-hollow",
         "name": "The Bargain Hollow",
         "atmosphere": {
-          "dusk": "A hollow of moss and roots where a lantern hangs low, and a guide waits with a patient smile."
+          "dusk": "A hollow of moss and roots where a lantern hangs low, and a guide waits with a patient smile.",
+          "day": "Green daylight filters into the hollow, where roots curl around small offerings left by passing travelers.",
+          "night": "After dark the hanging lantern lights only the center of the hollow. The surrounding roots seem to listen."
         },
         "actions": [
           {
@@ -991,7 +1001,8 @@
         "id": "shifting-fork",
         "name": "The Shifting Fork",
         "atmosphere": {
-          "night": "Three paths meet under a knot of roots, and none of them is where it was a moment ago."
+          "night": "Three paths meet under a knot of roots, and none of them is where it was a moment ago.",
+          "day": "By day, shafts of sunlight fall across several paths. When you turn your head, the number of paths changes."
         },
         "actions": [
           {
@@ -1011,7 +1022,8 @@
         "id": "orchid-bough",
         "name": "The Orchid Bough",
         "atmosphere": {
-          "night": "A low bough heavy with night-blooming orchids, pale as moonlight."
+          "night": "A low bough heavy with night-blooming orchids, pale as moonlight. Their sweet perfume fills the path, and pale moths circle the blossoms in silence.",
+          "day": "During the day the orchids are folded shut, their petals edged with silver, and tiny moths rest beneath them."
         },
         "actions": [
           {
@@ -1591,7 +1603,9 @@
         "id": "silk-loom",
         "name": "The Silk Loom",
         "atmosphere": {
-          "afternoon": "A tall loom strung with mist-silk, a half-finished tapestry hanging from its beam."
+          "afternoon": "A tall loom strung with mist-silk, a half-finished tapestry hanging from its beam.",
+          "day": "Daylight passes through the mist-silk threads, drawing bright lines across the moss below the loom.",
+          "night": "At night the loom shimmers by firelight. Loose threads stir as though someone nearby has begun a story."
         },
         "actions": [
           {
@@ -1612,7 +1626,8 @@
         "id": "fire-ring",
         "name": "The Story Fire Ring",
         "atmosphere": {
-          "night": "A ring of smooth stones around a low fire, logs set for listeners."
+          "night": "A ring of smooth stones around a low fire, logs set for listeners.",
+          "day": "A thin ribbon of smoke rises from the morning embers, and dew still beads on the listening logs."
         },
         "actions": [
           {
@@ -1632,7 +1647,8 @@
         "id": "glade-camp",
         "name": "The Glade Camp",
         "atmosphere": {
-          "night": "Bedrolls and small tents at the glade's edge, a campfire glowing between them."
+          "night": "Bedrolls and small tents at the glade's edge, a campfire glowing between them.",
+          "day": "Daylight turns the camp's silk tents translucent, and someone has draped wet cloaks over the nearby branches."
         },
         "actions": [
           {
@@ -2228,7 +2244,9 @@
         "id": "first-lantern",
         "name": "The First Lantern",
         "atmosphere": {
-          "dusk": "A lantern of green glass hanging from a crooked branch."
+          "dusk": "A lantern of green glass hanging from a crooked branch.",
+          "day": "The green glass lantern casts a small pool of color even in daylight, and the path beneath it is soft with moss.",
+          "night": "At night the green lantern brightens as you approach. Its light reaches just far enough to show the next few steps."
         },
         "actions": [
           {
@@ -2249,7 +2267,8 @@
         "id": "thorn-turn",
         "name": "The Thorn Turn",
         "atmosphere": {
-          "night": "A bend in the path where black briars creep across the moss."
+          "night": "A bend in the path where black briars creep across the moss.",
+          "day": "By day, black briars lie still across the moss, dotted here and there with dark red buds."
         },
         "actions": []
       }
@@ -2593,7 +2612,8 @@
         "id": "moss-platform",
         "name": "The Moss Platform",
         "atmosphere": {
-          "night": "A wide platform of living moss, cushions of woven silk, fireflies drifting."
+          "night": "A wide platform of living moss, cushions of woven silk, fireflies drifting.",
+          "day": "Daylight filters through the canopy onto silk cushions. The fireflies rest among the leaves, waiting for evening."
         },
         "actions": []
       },
@@ -2601,7 +2621,9 @@
         "id": "treasure-nook",
         "name": "The Treasure Nook",
         "atmosphere": {
-          "dusk": "Shelves of small traded things: combs, ribbons, a cracked music box."
+          "dusk": "Shelves of small traded things: combs, ribbons, a cracked music box.",
+          "day": "Sunlight catches the teeth of a bone comb and the tarnished brass of the music box.",
+          "night": "At night fireflies settle along the shelves, lighting one small keepsake after another."
         },
         "actions": []
       }
@@ -2899,7 +2921,8 @@
         "id": "altar-stone",
         "name": "The Altar Stone",
         "atmosphere": {
-          "night": "A flat stone carved with leaves, a silver arrowhead at its center."
+          "night": "A flat stone carved with leaves, a silver arrowhead at its center.",
+          "day": "Daylight falls through the trees onto the altar, revealing carved leaves beneath the moss and small offerings of bread and flowers."
         },
         "actions": [
           {
@@ -3120,7 +3143,8 @@
         "id": "warm-spring",
         "name": "The Warm Spring",
         "atmosphere": {
-          "night": "A pool of warm water edged with moss, lanterns reflected on its surface."
+          "night": "A pool of warm water edged with moss, lanterns reflected on its surface.",
+          "day": "Soft daylight enters through a gap in the grotto roof. Ferns grow thick beside the spring, and warm mist rises from the water."
         },
         "actions": []
       }
@@ -3342,7 +3366,8 @@
         "id": "mirage-hall",
         "name": "The Mirage Hall",
         "atmosphere": {
-          "night": "A hall of black roses where the air shimmers like heat."
+          "night": "A hall of black roses where the air shimmers like heat. Familiar shapes wait at the far end of the hall, but they dissolve into petals whenever you look directly at them.",
+          "day": "Even in daylight the hall is dim, and the black roses give off a sweetness that makes the air feel heavy."
         },
         "actions": [
           {
@@ -3363,7 +3388,9 @@
         "id": "thorn-throne",
         "name": "The Thorn Throne",
         "atmosphere": {
-          "dusk": "A throne woven of black briars and roses, empty and waiting."
+          "dusk": "A throne woven of black briars and roses, empty and waiting.",
+          "night": "At night, pale points of light move across the throne's black roses. The thorns gleam as if they were wet.",
+          "day": "Daylight filters through a canopy of thorns, laying a net of shadows across the empty seat."
         },
         "actions": []
       }
@@ -3780,7 +3807,9 @@
         "id": "ridge-overlook",
         "name": "The Ridge Overlook",
         "atmosphere": {
-          "dusk": "A shelf of red stone looking out over the borderlands."
+          "dusk": "A shelf of red stone looking out over the borderlands.",
+          "day": "The wind here carries the dry smell of ash, and the last green trees stand a little behind you.",
+          "night": "At night, watch-fires dot the Ashbound Marches below. Behind you, Silkwood glows with scattered green lights."
         },
         "actions": []
       }

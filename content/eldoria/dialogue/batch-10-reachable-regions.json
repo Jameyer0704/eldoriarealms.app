@@ -1,0 +1,1428 @@
+[
+  {
+    "id": "slice10-lantern-bridge-kael-thornmantle",
+    "npc_id": "kael-thornmantle",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-lantern-bridge"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Stand here long enough and you'll learn everything about Rivervale,\" Kael says, tapping the toll post. \"Who's paying, who's pretending, and who brought no coins at all.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"And which are you?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Me? I'm the one telling you the view is free.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-tarnished-flagon-gran-hesk",
+    "npc_id": "gran-hesk",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-tarnished-flagon"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"That table by the window is for people who want to see trouble coming,\" Gran Hesk says. \"The one by the fire is for people who want to forget it a while.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Where do you sit?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"I don't, mostly. But if I did, it'd be by the fire.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-cider-cellar-isyra-vale",
+    "npc_id": "isyra-vale",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-cider-cellar"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Isyra pauses beside a row of barrels and tilts their head toward the ceiling. \"The Flagon is louder upstairs,\" they whisper. \"Down here, you hear what people try to hide.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"What should I listen for?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Anything that sounds like ink when it ought to sound like cider.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-rivervale-quays-rivervale-bargeman-bram-tallow",
+    "npc_id": "rivervale-bargeman-bram-tallow",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-rivervale-quays"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Don't step on the green planks,\" Bram Tallow calls from the moorings. \"They're older than the toll house and twice as stubborn.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Which way should I go, then?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Follow the dry rope. It leads where the honest cargo goes.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-rivervale-quays-nyx-arden",
+    "npc_id": "nyx-arden",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-rivervale-quays"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Nyx Arden watches a barge slip beneath the bridge. \"Everyone on these quays carries something,\" they say. \"Only a few carry it twice.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"What does that mean?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Ask me when the river is quieter.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-rivervale-priory-tomas-briar",
+    "npc_id": "tomas-briar",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-rivervale-priory"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Tomas crushes a sprig of rosemary between his fingers and holds it out for you to smell. \"The cloister garden survives on very little,\" he says. \"I find that comforting.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Do you come here often?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Whenever the loft feels too small. You're welcome to walk with me.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-hesk-orchard-gran-hesk",
+    "npc_id": "gran-hesk",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-hesk-orchard"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Gran Hesk picks up a fallen apple, turns it over, and sets it in her basket. \"Good ones for cider, bruised ones for cider tomorrow,\" she says. \"Nothing gets wasted if I can help it.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Can I help you carry those?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Take the smaller basket. And don't tell Kael I let you do my work.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-rivervale-prior-aldrin",
+    "npc_id": "prior-aldrin",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-rivervale"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The valley looks peaceful from the road,\" Prior Aldrin says. \"It is, in places. Peace here takes a great deal of tending.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Who tends it?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"More people than the Crown ever writes down.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-sunken-court-tide-clerk-celeste-renard",
+    "npc_id": "tide-clerk-celeste-renard",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-sunken-court"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"If the water reaches the second stair, the court calls it weather,\" Celeste Renard says. \"If it reaches the third, the court calls it a scandal.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"And the fourth?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Then the clerks move, and the lords pretend they always meant to live upstairs.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-marble-spires-court-herald-aurelien-moreau",
+    "npc_id": "court-herald-aurelien-moreau",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-marble-spires"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Aurélien Moreau unrolls a list and sighs at its length. \"Three audiences, two feuds, and a betrothal everyone denies,\" he says. \"A quiet morning.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Is there ever a truly quiet morning?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Only when everyone is waiting to hear who will speak first.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-llerivalen-masked-gallery-seraphine-dumont",
+    "npc_id": "seraphine-dumont",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-llerivalen-masked-gallery"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Don't trust the mirrors to tell you who is behind you,\" Seraphine says. \"Trust them to tell you who wants to be seen.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Which would you rather be?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Neither, if I can help it. Both, when the court requires it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-llerivalen-queens-stair-high-queen-vespera",
+    "npc_id": "high-queen-vespera",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-llerivalen-queens-stair"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "High Queen Vespera pauses on the landing, and the courtiers around her fall silent.\\n\\n\"You climbed all this way,\" she says. \"I hope you have something worth saying.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"I'm still learning the court, Your Majesty.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Then learn quickly. The court rarely waits.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-llerivalen-tide-ledger-tide-clerk-celeste-renard",
+    "npc_id": "tide-clerk-celeste-renard",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-llerivalen-tide-ledger"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Celeste moves another bundle of papers onto a higher shelf. \"The river has a fine appetite for records,\" she says. \"I try to keep it hungry.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Can I help?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Hold that lamp steady. Thank you. Most visitors only ask where the ballroom is.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-privy-gallery-seraphine-dumont",
+    "npc_id": "seraphine-dumont",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-privy-gallery"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Speak softly here,\" Seraphine whispers. \"This gallery was built so that a conversation at one end carries to the other.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Why build it that way?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Because someone always wanted to listen.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-privy-vault-voss-valen",
+    "npc_id": "voss-valen",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-privy-vault"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Cassian keeps his distance from the sealed wells. \"I dislike this room,\" he says. \"It smells of promises written by other people.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Do you want to leave?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Soon. First, I would like to know what it wants from us.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-glass-masquerade-balcony-voss-valen",
+    "npc_id": "voss-valen",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-glass-masquerade-balcony"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Cassian rests one gloved hand on the marble rail. \"Out here, at least, the whispers have to compete with the waves,\" he says."
+      },
+      {
+        "speaker": "player",
+        "text": "\"Do you come here to escape the court?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"To hear myself think. It's a rare luxury.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-silvergale-road-concord-courier-elowen-farrow",
+    "npc_id": "concord-courier-elowen-farrow",
+    "context": "idle",
+    "conditions": {
+      "location_id": "silvergale-road"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The chimes tell you when the wind changes,\" Elowen Farrow says, adjusting a courier's satchel. \"Learn to listen, and you'll never lose this road.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"And if I can't hear them?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Then wait. The wind always comes back.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-moon-silver-groves-zephyr-quill",
+    "npc_id": "zephyr-quill",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-moon-silver-groves"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Zephyr traces a line across the air with a silver pen. The line fades almost at once. \"There,\" they say. \"You saw that, didn't you?\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"I saw it disappear.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Excellent. Most people miss both parts.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-starfall-academy-lyra-moonwhisper",
+    "npc_id": "lyra-moonwhisper",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-starfall-academy"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Welcome to Starfall,\" Lyra says. \"Please return what you borrow. Books are forgiving. Memories are less so.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Is that a rule?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"A suggestion. The rule is considerably longer.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-silvergale-archive-stair-lyra-moonwhisper",
+    "npc_id": "lyra-moonwhisper",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-silvergale-archive-stair"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Lyra steadies a leaning shelf with one hand. \"If you're going down, keep to the wall,\" she says. \"If you're coming up, tell me which book you're carrying.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"What if I'm not carrying a book?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Then I shall be pleasantly surprised.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-silvergale-memory-vault-corvus-ash",
+    "npc_id": "corvus-ash",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-silvergale-memory-vault"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Listen,\" Corvus says softly. A whisper drifts from the golden light along the wall. \"These vaults remember what their owners could not bear to lose.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Do you remember all of it?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"No. And some days I am grateful for that.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-silvergale-vow-grove-vow-keeper-sael-rowan",
+    "npc_id": "vow-keeper-sael-rowan",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-silvergale-vow-grove"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sael Rowan lays a palm against the bark of a silver tree. \"The trees keep promises,\" Sael says. \"They don't judge whether the promises were wise.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Should they?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"That's a question for the people who make them.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-silvergale-moonwell-moonwell-keeper-tamsin-wren",
+    "npc_id": "moonwell-keeper-tamsin-wren",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-silvergale-moonwell"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Look into the moonwell if you like,\" Tamsin Wren says. \"It shows the sky. People are often disappointed until they stop looking for themselves.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"What do you see?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Tonight, a little cloud. Tomorrow, perhaps something else.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-blackmere-castle-theron-ashvein",
+    "npc_id": "theron-ashvein",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-blackmere-castle"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Theron looks up at the scorched tower, then back to you. \"Keep to the inner wall. The stones are still coming loose.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Is there anyone still working up there?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Too many. I'll be with them shortly.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-iron-gates-brenna-kestrel",
+    "npc_id": "brenna-kestrel",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-iron-gates"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Brenna tests the strap of her shield and glances at your boots. \"If you're walking out there, watch the left hinge. The gate drags.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Noted. Any other advice?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Come back before the light goes. I'd rather not send a search party.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-blackmere-training-yard-brenna-kestrel",
+    "npc_id": "brenna-kestrel",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-blackmere-training-yard"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Take a blunted sword,\" Brenna says, nodding toward the racks. \"The one on the left is lighter. That isn't an invitation to make excuses.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"And the one on the right?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Mine. Earn your way to it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-blackmere-mead-hall-freya-stonehelm",
+    "npc_id": "freya-stonehelm",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-blackmere-mead-hall"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Freya slides a cup of spiced wine across the table. \"Sit! There's a song coming, and I need someone who isn't afraid of the chorus.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Is the chorus difficult?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Not if you sing louder than your mistakes.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-blackmere-forge-freya-stonehelm",
+    "npc_id": "freya-stonehelm",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-blackmere-forge"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Freya taps a hammer against her palm. \"Every hearthstone on that shelf came from a clan hall. When we build, we start with the fire.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Even before the walls?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Walls keep the winter out. A fire brings people home.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-iron-hearth-torin-skaldsson",
+    "npc_id": "torin-skaldsson",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-iron-hearth"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Torin sits beside the iron hearth, turning a carving knife slowly between his fingers. \"In the north, we say a fire has three voices. Wood, wind, and the people who sit beside it.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Which one are you listening to?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Tonight, the third.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-blackmere-battlements-theron-ashvein",
+    "npc_id": "theron-ashvein",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-blackmere-battlements"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Theron stands with his cloak drawn close, watching the plain. \"From here, the snow hides everything that happened below.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Does it help?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"No. But it gives the land a little rest.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-korrs-camp-general-korr",
+    "npc_id": "general-korr",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-korrs-camp"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "General Korr regards you from beneath a frost-stiff hood. \"State your business. Soldiers who linger are usually looking for trouble.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Then I'll be brief.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Good. Brevity is the first virtue of winter.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-frosthold-ridge-torin-skaldsson",
+    "npc_id": "torin-skaldsson",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-frosthold-ridge"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Torin gestures toward the distant smoke of the holds. \"Each of those fires belongs to a clan that has feuded with another. Look closely, and the smoke all rises into the same sky.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"You'd make a song of that?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"I already have. I'm still working on the ending.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-hot-spring-lodge-freya-stonehelm",
+    "npc_id": "freya-stonehelm",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-hot-spring-lodge"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Freya stretches out on a cedar bench and sighs with satisfaction. \"Now this,\" she says, \"is the finest fortress in Frosthold.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"I don't see any guards.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Exactly. Turn your boots over. They'll dry faster.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-spared-village-spared-village-elder-hildi-brann",
+    "npc_id": "spared-village-elder-hildi-brann",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-spared-village"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Elder Hildi Brann brushes snow from a bench and offers you a seat. \"We mend what we can. Some days that's a roof. Some days it's only a kettle.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"May I help?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"You can hold that timber while I mark it. Thank you.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-emberforge-road-sable-marr",
+    "npc_id": "sable-marr",
+    "context": "idle",
+    "conditions": {
+      "location_id": "emberforge-road"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sable nudges a shard of slag off the road with her boot. \"Northerners complain about the heat. Emberforge folk complain about the cold. The road doesn't listen to either.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Which side are you on?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"The side with water in its flask.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-emberforge-caravan-gate-gate-quartermaster-brakka-holt",
+    "npc_id": "gate-quartermaster-brakka-holt",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-emberforge-caravan-gate"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Brakka Holt counts wagons under her breath as they pass. \"If you're looking for escort work, read the whole board. The best jobs rarely hang highest.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Why not?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Because the honest ones don't need to shout.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-ironspire-ignis-ashborn",
+    "npc_id": "ignis-ashborn",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-ironspire"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Ignis studies the iron court as though she could already see it redesigned. \"Half this city was built to impress people,\" she says. \"The other half keeps it from burning down.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Which half would you change?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"The first. I'm not a fool.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-magma-crucibles-daren-coalhand",
+    "npc_id": "daren-coalhand",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-magma-crucibles"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Daren turns a small gear between his soot-dark fingers. \"Don't lean on the rail,\" he says cheerfully. \"It's hot. I learned that twice, which is once more than a smith likes to admit.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Twice?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"The second time I was testing whether it had cooled. Very scientific.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-ironspire-guild-hall-ignis-ashborn",
+    "npc_id": "ignis-ashborn",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-ironspire-guild-hall"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Every mark in this hall belongs to someone who thought they would sit here forever,\" Ignis says. \"Brass remembers better than people do.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Do you want your mark here?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"I want the next person through that door to have a fair chance at putting theirs here.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-magma-terrace-ignis-ashborn",
+    "npc_id": "ignis-ashborn",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-magma-terrace"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Ignis rests her hands on the warm rail and watches the lava fall. \"My family brought me here when I was old enough to bargain,\" she says. \"They told me to count the forges.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Did you?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Every one. Then I asked why so few of the workers owned anything.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-ironspire-undercroft-malakai-dusk",
+    "npc_id": "malakai-dusk",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-ironspire-undercroft"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Malakai turns the brass pen between two fingers. \"Welcome. Nothing you say down here is binding,\" he says, smiling. \"Until you sign it.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"That's reassuring, in a way.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"I do try to be reassuring. In a way.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-emberforge-back-room-salon-malakai-dusk",
+    "npc_id": "malakai-dusk",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-emberforge-back-room-salon"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Malakai squares the deck of cards and sets it down. \"The wine is better than the company,\" he says. \"Present company excepted, naturally.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Naturally.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"You don't believe me. Good. Keep that habit in this room.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-forge-quarter-tavern-tavern-keeper-osric-brann",
+    "npc_id": "tavern-keeper-osric-brann",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-forge-quarter-tavern"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Osric Brann sets a cool cup in front of you. \"First one's water,\" he says. \"Anyone coming up from the crucibles needs it, whether they know it or not.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"What if I didn't come from the crucibles?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Then you've got ash on your sleeves for the fashion of it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-daren-workshop-loft-daren-coalhand",
+    "npc_id": "daren-coalhand",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-daren-workshop-loft"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Daren gathers a few loose sketches and only scatters three more. \"Mind the floor. And the beams. Mostly the beams.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"How many designs are up here?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Not enough good ones. Too many to throw away.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-silkwood-road-sylva-nightbloom",
+    "npc_id": "sylva-nightbloom",
+    "context": "idle",
+    "conditions": {
+      "location_id": "silkwood-road"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sylva stands beside the abandoned caravan, studying the ground. \"The forest starts before the trees do,\" she says softly. \"Walk where I walk.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Do you know who left this caravan?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Not yet. That's why I'm still looking.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-silkwood-border-sylva-nightbloom",
+    "npc_id": "sylva-nightbloom",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-silkwood-border"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sylva pours hot water into a wooden cup and offers it to you. \"If you lose the path, stop walking,\" she says. \"Wait by a light you recognize.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"And if I don't see a light?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Then stay where you are. I'll come looking.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-shifting-canopy-rowan-belladonna",
+    "npc_id": "rowan-belladonna",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-shifting-canopy"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Rowan drops from a low branch without disturbing a single leaf. \"Lost already? Delightful. Most people take at least another ten steps.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"I'm not lost.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Even better. Then you can tell me where we are.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-weavers-glade-rowan-belladonna",
+    "npc_id": "rowan-belladonna",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-weavers-glade"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Rowan watches a weaver draw silk through the loom. \"Every thread here was paid for with a story,\" they say. \"Some of them are even true.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"What did you trade?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"That, I'm afraid, would cost you another story.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-lantern-path-marrow-wick",
+    "npc_id": "marrow-wick",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-lantern-path"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Marrow Wick adjusts the green glass lantern. \"Keep your voice low here,\" Marrow says. \"The path remembers conversations longer than it remembers travelers.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Can I ask where it goes?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"You can ask. The path may answer differently.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-rowan-treehouse-rowan-belladonna",
+    "npc_id": "rowan-belladonna",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-rowan-treehouse"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Rowan winds the cracked music box, and three notes tumble into the air before it stops. \"It only knows the beginning,\" Rowan says. \"I rather like it that way.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Don't you want to hear the rest?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Some evenings. Ask me again.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-sylva-forest-shrine-sylva-nightbloom",
+    "npc_id": "sylva-nightbloom",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-sylva-forest-shrine"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sylva sets a small piece of wrapped bread on the altar. \"For anyone who reaches this place hungry,\" she says."
+      },
+      {
+        "speaker": "player",
+        "text": "\"Do you leave something every time?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Whenever I can. Someone once left food here for me.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-silkwood-grotto-sylva-nightbloom",
+    "npc_id": "sylva-nightbloom",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-silkwood-grotto"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sylva sits on a mossy stone beside the spring, restringing nothing, simply resting. \"This is the only place in the forest where I put my bow down,\" she says quietly."
+      },
+      {
+        "speaker": "player",
+        "text": "\"Should I leave you in peace?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"You can stay. Just sit quietly.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-briar-queens-court-briar-queen-sylphira",
+    "npc_id": "briar-queen-sylphira",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-briar-queens-court"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Black rose petals turn as Sylphira regards you. \"You look tired, traveler,\" she says. \"My court has no use for weariness.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Everyone gets tired.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Not everyone. Not here, if they choose to stay.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-ashbound-road-sable-marr",
+    "npc_id": "sable-marr",
+    "context": "idle",
+    "conditions": {
+      "location_id": "ashbound-road"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sable Marr steps aside to let a family pass up the road, then offers them the last of her water. \"Keep to the inside of the bends,\" she tells you. \"The outer edge breaks away.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"How long have they been traveling?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Longer than they should have to.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-ashbound-border-ridge-garrick-vance",
+    "npc_id": "garrick-vance",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-ashbound-border-ridge"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Garrick squints across the plain. \"If you're here to admire the view, pick a better ridge.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Is there a better one?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"No. That's the trouble with this whole border.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-cinderwatch-commander-venn",
+    "npc_id": "commander-venn",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-cinderwatch"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Commander Venn looks you over with the quick attention of someone counting supplies. \"Cinderwatch holds because every company here wants something,\" Venn says. \"Remember that before you ask anyone for a favor.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"What do you want?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"To still be holding Cinderwatch tomorrow.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-cinderwatch-camp-garrick-vance",
+    "npc_id": "garrick-vance",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-cinderwatch-camp"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Garrick checks the buckles on a row of saddles along the picket line. \"Bored soldiers make bad decisions,\" he grumbles. \"So do hungry ones. Have you eaten?\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Not yet.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Cookfire's that way. Go on.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-mercenary-camps-corin-marr",
+    "npc_id": "corin-marr",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-mercenary-camps"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Corin Marr folds a scrap of paper and slips it into his sleeve. \"Don't sign anything in these camps without reading it twice,\" he says. \"And read the back.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"What's on the back?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Usually the part that costs you.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-command-tent-sable-marr",
+    "npc_id": "sable-marr",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-command-tent"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sable studies the map table, tracing a route with one finger. \"Every map makes this plain look smaller than it is,\" she says."
+      },
+      {
+        "speaker": "player",
+        "text": "\"Which route would you take?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"The one that brings the most people home.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-garrick-tent-garrick-vance",
+    "npc_id": "garrick-vance",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-garrick-tent"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Garrick sets down his whetstone when you reach the tent flap. \"It's not much,\" he says. \"But nobody else has to share it with me.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"I can leave you to your peace.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Didn't say that. There's room on the crate.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-ashbound-supply-road-garrick-vance",
+    "npc_id": "garrick-vance",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-ashbound-supply-road"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Garrick examines the ruts in the road. \"Heavy wagons,\" he says. \"Grain, arrows, maybe both. Armies run on wagons long before they run on courage.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"You sound like you've driven one.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"I've guarded them. Same dust, fewer decisions.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice10-sunken-dais-high-queen-vespera",
+    "npc_id": "high-queen-vespera",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-sunken-dais"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Vespera regards you across the black glass of the dais. \"You have come a long way from the harbor,\" she says. \"Did you ever wonder how many names were lost to bring you here?\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"I came here because of those names.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Then remember them well. Memory is a heavier crown than gold.\""
+      }
+    ],
+    "rating": "pg13"
+  }
+]

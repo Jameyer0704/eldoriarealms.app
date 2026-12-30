@@ -37,7 +37,8 @@
         "next": [
           "lyra-meeting"
         ],
-        "scene": "The marble of the capital falls away behind you. White cedar closes over the road, and silver chimes tick in the branches. A Concord courier waits at a way-stone, reins loose in one hand. \"If you are the one who left the masquerade in a hurry,\" she says, \"Lyra Moonwhisper is expecting you. If you are not, the Crown's riders are. Either way, walk quickly.\""
+        "scene": "The marble of the capital falls away behind you. White cedar closes over the road, and silver chimes tick in the branches. A Concord courier waits at a way-stone, reins loose in one hand. \"If you are the one who left the masquerade in a hurry,\" she says, \"Lyra Moonwhisper is expecting you. If you are not, the Crown's riders are. Either way, walk quickly.\"",
+        "hint": "Follow the white stone markers north. Elowen Farrow, the Concord courier, knows this road."
       },
       {
         "id": "lyra-meeting",
@@ -56,7 +57,8 @@
         "next": [
           "descend-vaults"
         ],
-        "scene": "The readers' hall smells of ink and cedar. At a table by the stair, a woman with silver pins in her dark hair looks up from a shard-shaped gap in a catalogue. Her gaze is steady, fierce and strangely gentle. \"You came,\" Lyra Moonwhisper says. \"I wasn't sure you would remember the way. You were never meant to.\""
+        "scene": "The readers' hall smells of ink and cedar. At a table by the stair, a woman with silver pins in her dark hair looks up from a shard-shaped gap in a catalogue. Her gaze is steady, fierce and strangely gentle. \"You came,\" Lyra Moonwhisper says. \"I wasn't sure you would remember the way. You were never meant to.\"",
+        "hint": "Meet Lyra at Starfall Conclave. Let her finish before deciding what her account means to you."
       },
       {
         "id": "descend-vaults",
@@ -75,7 +77,8 @@
         "next": [
           "open-vault"
         ],
-        "scene": "The shelves lean in until the two of you must choose who turns sideways. Lyra yields first, with a dry smile. \"Down here, the vaults keep living vellum. Records that remember. One of them cracked the year your name vanished from the harbor.\" At the bottom, gold threads of light leak from a split in the stone."
+        "scene": "The shelves lean in until the two of you must choose who turns sideways. Lyra yields first, with a dry smile. \"Down here, the vaults keep living vellum. Records that remember. One of them cracked the year your name vanished from the harbor.\" At the bottom, gold threads of light leak from a split in the stone.",
+        "hint": "Stay close to Lyra on the narrow archive stair and mind the leaning shelves."
       },
       {
         "id": "open-vault",
@@ -97,7 +100,8 @@
         "next": [
           "the-witness"
         ],
-        "scene": "Lyra sets a cracked prism against the split. Gold light spills across the antechamber, and the whispers rise into words. \"Whatever you see,\" she says quietly, \"it is yours. I only kept it safe.\""
+        "scene": "Lyra sets a cracked prism against the split. Gold light spills across the antechamber, and the whispers rise into words. \"Whatever you see,\" she says quietly, \"it is yours. I only kept it safe.\"",
+        "hint": "Work with Lyra to open the vault without widening the crack."
       },
       {
         "id": "the-witness",
@@ -116,7 +120,8 @@
         "next": [
           "vault-truth"
         ],
-        "scene": "The light gathers into a memory. A forge, a circlet of pale gold, voices raised in fear. You stand among the witnesses. Then a hand you loved takes yours and leads you away, and the world behind you goes quiet and blank. Lyra's voice reaches you from far off. \"You were there. Someone who loved you erased your past so the Crown could never find you. It kept you alive. It also took everything.\""
+        "scene": "The light gathers into a memory. A forge, a circlet of pale gold, voices raised in fear. You stand among the witnesses. Then a hand you loved takes yours and leads you away, and the world behind you goes quiet and blank. Lyra's voice reaches you from far off. \"You were there. Someone who loved you erased your past so the Crown could never find you. It kept you alive. It also took everything.\"",
+        "hint": "Watch the memory as it unfolds. Lyra is beside you if you need to turn away."
       },
       {
         "id": "vault-truth",
@@ -176,7 +181,8 @@
           }
         ],
         "sets_world_flag": "vault_truth",
-        "scene": "The memory hangs in the gold light, waiting. Lyra stands beside you, close enough that her sleeve brushes yours. \"You can take it all back,\" she says. \"It will make you powerful, and it will cost you. Or you can leave it sealed, and decide who you are from here.\" She does not tell you which to choose. \"Either way, I'll be here when you open your eyes.\""
+        "scene": "The memory hangs in the gold light, waiting. Lyra stands beside you, close enough that her sleeve brushes yours. \"You can take it all back,\" she says. \"It will make you powerful, and it will cost you. Or you can leave it sealed, and decide who you are from here.\" She does not tell you which to choose. \"Either way, I'll be here when you open your eyes.\"",
+        "hint": "Either choice is yours. Consider what recovering the memory would mean, and what you could build without it."
       },
       {
         "id": "frosthold-ravens",
@@ -203,7 +209,8 @@
             "item_id": "i-sg-vault-prism"
           }
         ],
-        "scene": "Outside, the grove chimes ring all at once. Ash-black ravens drop from the sky and settle along the conclave gate, each with a sealed scrap tied to its leg. Lyra unties one and reads it, and her face goes still. \"Frosthold,\" she says. \"The Ashbound Companies have crossed the iron border.\""
+        "scene": "Outside, the grove chimes ring all at once. Ash-black ravens drop from the sky and settle along the conclave gate, each with a sealed scrap tied to its leg. Lyra unties one and reads it, and her face goes still. \"Frosthold,\" she says. \"The Ashbound Companies have crossed the iron border.\"",
+        "hint": "Read the summons with Lyra at Starfall Conclave."
       }
     ],
     "rewards": {
@@ -266,7 +273,9 @@
         },
         "next": [
           "grove-at-dusk"
-        ]
+        ],
+        "scene": "Lyra Moonwhisper looks up from a table of carefully labeled fragments.\n\n\"Please don't touch the left side,\" she says. \"Or the right. The middle is... also quite delicate.\" She pauses, then smiles. \"You may sit, though. I'd like that.\"",
+        "hint": "Visit Lyra at Starfall Conclave. She warms to people who treat her work, and other people's memories, with care."
       },
       {
         "id": "grove-at-dusk",
@@ -317,7 +326,8 @@
         "next": [
           "secret-under-leaves"
         ],
-        "scene": "You hold one sliver; she holds the other. As they draw close, they hum, and the silver leaves overhead lean toward the sound. Her hand is warm beside yours."
+        "scene": "You hold one sliver; she holds the other. As they draw close, they hum, and the silver leaves overhead lean toward the sound. Her hand is warm beside yours.",
+        "hint": "Match the twin shards slowly. Lyra can tell you when their light begins to answer."
       },
       {
         "id": "secret-under-leaves",
@@ -336,7 +346,8 @@
         "next": [
           "lyra-confidant"
         ],
-        "scene": "The gold line between the shards shows a path, and at its end, a name. Yours, written in an older hand. Lyra watches you read it. \"I knew your bloodline was in the erased records,\" she says. \"I hid it from you. I told myself it was to keep you safe. The truth is I was afraid of what you would think of me.\" She lets the silence stand. \"Now you know what I kept.\""
+        "scene": "The gold line between the shards shows a path, and at its end, a name. Yours, written in an older hand. Lyra watches you read it. \"I knew your bloodline was in the erased records,\" she says. \"I hid it from you. I told myself it was to keep you safe. The truth is I was afraid of what you would think of me.\" She lets the silence stand. \"Now you know what I kept.\"",
+        "hint": "Listen to Lyra beneath the silver trees. She has kept this secret for years."
       },
       {
         "id": "lyra-confidant",
@@ -433,7 +444,8 @@
           ],
           "explicit_fallback_when_geo_blocked": "steamy",
           "setting_note": "Lyra's private rooms in the silver groves, at night. Adults only (Lyra is 30)."
-        }
+        },
+        "hint": "Answer Lyra in your own words. You can choose closeness or friendship."
       }
     ],
     "rewards": {
@@ -497,7 +509,8 @@
         "next": [
           "ask-keeper"
         ],
-        "scene": "Silver leaves float on the moonwell and do not sink. On the cold rim lies a woven silver-thread bracelet. The name stitched inside is clear, and Tamsin Wren, the keeper, shakes their head. \"The woman who left it answers to another name now. She comes every dusk to see if the well kept it.\""
+        "scene": "Silver leaves float on the moonwell and do not sink. On the cold rim lies a woven silver-thread bracelet. The name stitched inside is clear, and Tamsin Wren, the keeper, shakes their head. \"The woman who left it answers to another name now. She comes every dusk to see if the well kept it.\"",
+        "hint": "Examine the bracelet on the rim of the moonwell and note the name stitched into it."
       },
       {
         "id": "ask-keeper",
@@ -515,7 +528,9 @@
         },
         "next": [
           "trace-name"
-        ]
+        ],
+        "scene": "Tamsin Wren kneels to clear a silver leaf from the moonwell's edge.\n\n\"People leave many things here,\" Tamsin says. \"Most of them come back for nothing. Show me what you found.\"",
+        "hint": "Ask Tamsin about the woman who left the bracelet."
       },
       {
         "id": "trace-name",
@@ -533,7 +548,9 @@
         "fail_forward_text": "The catalogues skip a line where the name should be. The gap itself tells you something: someone paid to have it removed.",
         "next": [
           "return-bracelet"
-        ]
+        ],
+        "scene": "The Concord catalogues fill a long shelf in Starfall Conclave. You spread the first volume open and place your notes beside it.\n\nNames run down the pages in several hands, and some entries have been corrected more than once.",
+        "hint": "Search the Concord catalogues for the stitched name and for any record of a changed name."
       },
       {
         "id": "return-bracelet",
@@ -550,7 +567,8 @@
           "location_id": "loc-silvergale-moonwell"
         },
         "next": [],
-        "scene": "At dusk a woman waits at the rim, older, steady, her hands folded. When you hold out the bracelet, she reads the name inside and breathes out. \"I thought the well had forgotten me too,\" she says. \"Thank you for remembering.\""
+        "scene": "At dusk a woman waits at the rim, older, steady, her hands folded. When you hold out the bracelet, she reads the name inside and breathes out. \"I thought the well had forgotten me too,\" she says. \"Thank you for remembering.\"",
+        "hint": "Return to the moonwell at dusk with the bracelet."
       }
     ],
     "rewards": {
@@ -601,7 +619,9 @@
         },
         "next": [
           "open-drawer"
-        ]
+        ],
+        "scene": "Halden Thalas places an index card on the table between you.\n\n\"Empty,\" he reads, tapping the card. \"That is what the catalogue says. The catalogue has been wrong before, but rarely so deliberately.\"",
+        "hint": "Ask Halden where the drawer is and why its index entry concerns him."
       },
       {
         "id": "open-drawer",
@@ -625,7 +645,9 @@
         ],
         "next": [
           "read-folio"
-        ]
+        ],
+        "scene": "The archive stair is quiet except for the creak of settling shelves. You crouch before the drawer and examine its brass front.\n\nSomething shifts faintly inside when you touch the handle.",
+        "hint": "Take your time with the lock. The drawer is locked from the inside, so don't force it."
       },
       {
         "id": "read-folio",
@@ -642,7 +664,8 @@
           "npc_id": "starfall-archivist-halden-thalas"
         },
         "next": [],
-        "scene": "The folio lists witnesses to the forging of the Hollow Crown. One entry has been scraped away so carefully that only the pressure of the pen remains. The archivist reads the blank and goes pale. \"Keep this safe,\" he says. \"And do not tell me where.\""
+        "scene": "The folio lists witnesses to the forging of the Hollow Crown. One entry has been scraped away so carefully that only the pressure of the pen remains. The archivist reads the blank and goes pale. \"Keep this safe,\" he says. \"And do not tell me where.\"",
+        "hint": "Read the folio and report its contents accurately to Archivist Thalas."
       }
     ],
     "rewards": {
@@ -702,7 +725,9 @@
         ],
         "next": [
           "keeper-reads"
-        ]
+        ],
+        "scene": "The moss around the tree is undisturbed except for a few bright drops of sap.\n\nYou lean closer. Beneath the sap, the bark curls slowly inward, trying to hide the name cut into it.",
+        "hint": "Look closely at the cut before the bark closes over the name."
       },
       {
         "id": "keeper-reads",
@@ -719,7 +744,8 @@
           "npc_id": "vow-keeper-sael-rowan"
         },
         "next": [],
-        "scene": "Sael holds the rubbing to the dusk light. \"A vow to protect someone, sealed by the one who made it,\" Sael says. \"They tried to hide it, not break it.\" Beside the name is a second mark, like a witness's sign. \"Someone stood here and watched.\""
+        "scene": "Sael holds the rubbing to the dusk light. \"A vow to protect someone, sealed by the one who made it,\" Sael says. \"They tried to hide it, not break it.\" Beside the name is a second mark, like a witness's sign. \"Someone stood here and watched.\"",
+        "hint": "Let Sael Rowan read the rubbing. Ask what the keeper knows about the person who sealed the name."
       }
     ],
     "rewards": {
@@ -766,7 +792,9 @@
         },
         "next": [
           "road-tracks"
-        ]
+        ],
+        "scene": "Dame Ilsa Brennick waits by the conclave doors with her traveling gloves still on.\n\n\"A memory-vault shard left Silvergale without permission,\" she says. \"Or so the gate records would have us believe. I would prefer the Concord find it before the Crown does.\"",
+        "hint": "Ask Dame Ilsa where the shard was last seen."
       },
       {
         "id": "road-tracks",
@@ -787,7 +815,9 @@
         "fail_forward_text": "The trail fades in the needles. Elowen Farrow points to a chime that hangs silent while the others ring. Something passed beneath it.",
         "next": [
           "shard-alcove"
-        ]
+        ],
+        "scene": "Cedar needles blanket the Silvergale Road. Elowen Farrow crouches beside a set of prints and points along the verge.\n\n\"Several riders came through here,\" Elowen says. \"Not all of them wanted to be followed.\"",
+        "hint": "Search the verges as well as the road, and check with Elowen before leaving the trail."
       },
       {
         "id": "shard-alcove",
@@ -806,7 +836,9 @@
         },
         "fail_forward": true,
         "fail_forward_text": "The niches are empty, but one label is newer than the rest. Lyra reads it twice. \"North,\" she says. \"Toward the iron border.\"",
-        "next": []
+        "next": [],
+        "scene": "Lyra holds a lamp beside the empty niches in the shard alcove.\n\n\"I labeled every one of these myself,\" she says. \"If anything here has changed, I want you to see it too.\"",
+        "hint": "Compare the niches with Lyra's labels and look for traces left behind."
       }
     ],
     "rewards": {
@@ -859,7 +891,9 @@
         },
         "next": [
           "copy-ledger"
-        ]
+        ],
+        "scene": "Halden Thalas closes his office door before speaking.\n\n\"The Crown envoy has made an offer,\" he says. \"A generous one, if generosity is measured by how little choice it leaves.\"",
+        "hint": "Ask Halden exactly what the Crown envoy wants and what was offered in return."
       },
       {
         "id": "copy-ledger",
@@ -877,7 +911,9 @@
         "fail_forward_text": "Your hand slips on one line. The copy is usable, but the envoy will notice the blot, and wonder.",
         "next": [
           "hand-over"
-        ]
+        ],
+        "scene": "You sit at a readers' hall table beneath a green-shaded lamp. The ledger of erased names lies open before you.\n\nAround you, other scholars scratch away at their own work. Each name on the page deserves more care than a hurried copy.",
+        "hint": "Keep the ledger out of sight of anyone watching too closely, and decide how faithfully to copy it."
       },
       {
         "id": "hand-over",
@@ -921,7 +957,8 @@
             }
           }
         ],
-        "scene": "The envoy waits at the gate, gloved hands folded. \"The Crown values accuracy,\" the envoy says. \"And discretion.\" The copy sits heavy in your satchel."
+        "scene": "The envoy waits at the gate, gloved hands folded. \"The Crown values accuracy,\" the envoy says. \"And discretion.\" The copy sits heavy in your satchel.",
+        "hint": "The full copy tells the Crown every name. A partial copy protects some people but may draw suspicion."
       }
     ],
     "rewards": {
@@ -970,7 +1007,9 @@
         },
         "next": [
           "deliver"
-        ]
+        ],
+        "scene": "A sealed letter waits on the ledge beside the conclave gate, weighted with a smooth white stone.\n\nThe address is written in silver ink that points you toward the groves.",
+        "hint": "Collect the sealed letter at the conclave gate and keep its seal intact."
       },
       {
         "id": "deliver",
@@ -986,7 +1025,9 @@
         },
         "fail_forward": true,
         "fail_forward_text": "You take the long way around a fallen cedar, and arrive late but with the seal unbroken.",
-        "next": []
+        "next": [],
+        "scene": "Silver leaves drift across the grove path as you carry the letter beneath the cedars.\n\nThe chimes overhead ring once, then again, guiding you toward a fork in the path.",
+        "hint": "Stay on the marked paths through the groves and keep the letter dry."
       }
     ],
     "rewards": {
@@ -1032,7 +1073,9 @@
         },
         "next": [
           "moonwell-stars"
-        ]
+        ],
+        "scene": "You find a mossy place beneath a white cedar. Your companion sits beside you and watches the silver leaves turn in the breeze.\n\nNeither of you feels obliged to fill the silence.",
+        "hint": "Share a quiet moment in the groves with a companion who counts you a friend."
       },
       {
         "id": "moonwell-stars",
@@ -1045,7 +1088,9 @@
           "type": "visit",
           "location_id": "loc-silvergale-moonwell"
         },
-        "next": []
+        "next": [],
+        "scene": "The moonwell lies still before you. Your companion steps up to the rim and looks down.\n\nStars gather in the water, brighter there than they seem overhead.",
+        "hint": "Watch the stars reflected in the moonwell with your companion."
       }
     ],
     "rewards": {
@@ -1096,7 +1141,9 @@
         },
         "next": [
           "chase-star-mote"
-        ]
+        ],
+        "scene": "Zephyr Thorne is pinning a map to the wall upside down, and appears entirely aware of it.\n\n\"North is a convention,\" Zephyr says. \"A useful one, usually. Are you here to help or to correct me?\"",
+        "hint": "Talk with Zephyr about their maps. They enjoy curiosity more than certainty."
       },
       {
         "id": "chase-star-mote",
@@ -1118,7 +1165,8 @@
         "next": [
           "truename-secret"
         ],
-        "scene": "A mote of starlight zips between the silver leaves, trailing sparks. Zephyr dashes after it, cape flying. \"Don't let it reach the leyline!\" they call."
+        "scene": "A mote of starlight zips between the silver leaves, trailing sparks. Zephyr dashes after it, cape flying. \"Don't let it reach the leyline!\" they call.",
+        "hint": "Follow the star-mote's light and watch for the places where it doubles back."
       },
       {
         "id": "truename-secret",
@@ -1142,7 +1190,8 @@
           "stage": "spark",
           "label": "A moment with Zephyr Thorne",
           "note": "Spark stage: stays closed-door (PG-13); Mature Mode intimacy begins at Confidant."
-        }
+        },
+        "hint": "Share only what you freely choose to share. A true name is a secret to keep carefully."
       },
       {
         "id": "leyline-breach",
@@ -1170,7 +1219,8 @@
         "next": [
           "dome-vow"
         ],
-        "scene": "The leyline splits open in a seam of silver light, and the grove paths twist around it. Zephyr kneels at the edge, hands steady. \"Hold it with me,\" they say."
+        "scene": "The leyline splits open in a seam of silver light, and the grove paths twist around it. Zephyr kneels at the edge, hands steady. \"Hold it with me,\" they say.",
+        "hint": "Coordinate with Zephyr and focus on stabilizing the breach rather than forcing it closed."
       },
       {
         "id": "dome-vow",
@@ -1270,7 +1320,8 @@
           ],
           "explicit_fallback_when_geo_blocked": "steamy",
           "setting_note": "Cushion-strewn astronomer's tower under a meteor shower; Zephyr is 29."
-        }
+        },
+        "hint": "Meet Zephyr under the observatory dome at night."
       }
     ],
     "rewards": {
@@ -1325,7 +1376,9 @@
         },
         "next": [
           "match-wards"
-        ]
+        ],
+        "scene": "Dr. Corvus Sterling stands before the vellum doors of the Memory-Vaults, one hand resting on a heavy ring of keys.\n\n\"Visitors,\" he says. \"I had hoped for a quiet afternoon. Still, hope and reality have rarely been on speaking terms.\"",
+        "hint": "Respect Corvus's duty to the vaults. He is more willing to talk when he knows you won't take anything."
       },
       {
         "id": "match-wards",
@@ -1347,7 +1400,8 @@
         "next": [
           "vault-tremor"
         ],
-        "scene": "Old sigils glow along the vault doors. Corvus traces one with a claw-tipped finger. \"Match this,\" he says. \"If you can.\""
+        "scene": "Old sigils glow along the vault doors. Corvus traces one with a claw-tipped finger. \"Match this,\" he says. \"If you can.\"",
+        "hint": "Study each ward's pattern and reproduce it in the same order Corvus uses."
       },
       {
         "id": "vault-tremor",
@@ -1374,7 +1428,8 @@
           "stage": "spark",
           "label": "A moment with Dr. Corvus Sterling",
           "note": "Spark stage: stays closed-door (PG-13); Mature Mode intimacy begins at Confidant."
-        }
+        },
+        "hint": "Speak calmly to Corvus and remind him that the vault and its records can still be protected."
       },
       {
         "id": "hoarded-memory",
@@ -1399,7 +1454,8 @@
         "next": [
           "cliffside-vow"
         ],
-        "scene": "On the upper conclave terrace, Corvus opens a small bronze box. Inside, a single memory glows like an ember. \"I kept this,\" he says quietly. \"A moment of you. Dragons hoard what they fear to lose.\""
+        "scene": "On the upper conclave terrace, Corvus opens a small bronze box. Inside, a single memory glows like an ember. \"I kept this,\" he says quietly. \"A moment of you. Dragons hoard what they fear to lose.\"",
+        "hint": "Let Corvus explain why he kept this memory before you decide how you feel about it."
       },
       {
         "id": "cliffside-vow",
@@ -1499,7 +1555,8 @@
           ],
           "explicit_fallback_when_geo_blocked": "steamy",
           "setting_note": "His private stone spire chamber, firelit; Corvus is 36."
-        }
+        },
+        "hint": "Meet Corvus on the cliffside overlook when the moon is up."
       }
     ],
     "rewards": {

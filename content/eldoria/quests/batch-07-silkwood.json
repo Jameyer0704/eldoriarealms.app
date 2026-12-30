@@ -37,7 +37,8 @@
         "next": [
           "forest-edge"
         ],
-        "scene": "South of the Caravan Gate the ash gives way to moss, and the first silk-pale trunks rise out of the green. A mossy milestone reads: never give your true name to a stranger in the trees. At the roadside, a wood elf with a silver longbow watches from the ferns. Turn back before dusk, she says softly. Or stay close to me."
+        "scene": "South of the Caravan Gate the ash gives way to moss, and the first silk-pale trunks rise out of the green. A mossy milestone reads: never give your true name to a stranger in the trees. At the roadside, a wood elf with a silver longbow watches from the ferns. Turn back before dusk, she says softly. Or stay close to me.",
+        "hint": "Follow the Silkwood Road south and stop at the mossy milestone before entering the forest."
       },
       {
         "id": "forest-edge",
@@ -56,7 +57,8 @@
         "next": [
           "the-toll"
         ],
-        "scene": "The canopy closes overhead, and the path behind you curls away into mist. A figure in a long coat steps from behind a trunk, lantern swinging, smiling. Welcome to Silkwood. I'm Marrow Wick. And you are? Don't answer that. Names are expensive here."
+        "scene": "The canopy closes overhead, and the path behind you curls away into mist. A figure in a long coat steps from behind a trunk, lantern swinging, smiling. Welcome to Silkwood. I'm Marrow Wick. And you are? Don't answer that. Names are expensive here.",
+        "hint": "Look for Marrow Wick in the hollow beneath the shifting canopy."
       },
       {
         "id": "the-toll",
@@ -127,7 +129,8 @@
             "flag": "silkwood_toll_chosen"
           }
         ],
-        "scene": "Marrow tilts the lantern. The forest demands a toll, they say. A true secret, or a cherished memory. I'll take a secret about the Crown. Or you can refuse. The forest loves a refusal. The mist thickens, waiting."
+        "scene": "Marrow tilts the lantern. The forest demands a toll, they say. A true secret, or a cherished memory. I'll take a secret about the Crown. Or you can refuse. The forest loves a refusal. The mist thickens, waiting.",
+        "hint": "Decide whether you are willing to give Marrow a secret about the Crown."
       },
       {
         "id": "briar-court",
@@ -146,7 +149,8 @@
         "next": [
           "briar-fight"
         ],
-        "scene": "Black roses climb walls of woven thorn, and the air is thick with a sweetness that makes your eyes heavy. A voice you know calls to you from deeper in the thorns."
+        "scene": "Black roses climb walls of woven thorn, and the air is thick with a sweetness that makes your eyes heavy. A voice you know calls to you from deeper in the thorns.",
+        "hint": "Be careful of familiar voices calling from the thorns. They may be illusions."
       },
       {
         "id": "briar-fight",
@@ -221,7 +225,8 @@
             "type": "set_flag",
             "flag": "boss_briar_done"
           }
-        ]
+        ],
+        "hint": "Trust what you know to be real rather than the dreams Sylphira offers."
       },
       {
         "id": "after-briar",
@@ -241,7 +246,8 @@
           "red-ridge"
         ],
         "scene": "The thorn throne stands empty, black petals drifting down like slow ash. Someone binds a cut on your arm. The dream is gone, and what remains is real, and warm, and beside you.",
-        "wound_callback": "[WOUND] callback: companions tend wounds from the Briar Queen fight."
+        "wound_callback": "[WOUND] callback: companions tend wounds from the Briar Queen fight.",
+        "hint": "Rest with your companions and check their wounds before leaving the court."
       },
       {
         "id": "red-ridge",
@@ -261,7 +267,8 @@
             "flag": "ashbound_road_open"
           }
         ],
-        "scene": "You step out of the mist onto the red ridge overlooking the Ashbound Marches. Below, two armies clash beneath a sky split by hollow gold light, and Queen Vespera stands on the obsidian dais, raising the Crown."
+        "scene": "You step out of the mist onto the red ridge overlooking the Ashbound Marches. Below, two armies clash beneath a sky split by hollow gold light, and Queen Vespera stands on the obsidian dais, raising the Crown.",
+        "hint": "Follow the path out of the mist toward the far edge of the forest."
       }
     ],
     "rewards": {
@@ -317,7 +324,8 @@
         "next": [
           "glade-dance"
         ],
-        "scene": "Rowan drops from a branch in a drift of orchid petals, moss-emerald silk slipping off one shoulder. Tell me your name, they say, smiling. Or don't. I like a mystery that talks back."
+        "scene": "Rowan drops from a branch in a drift of orchid petals, moss-emerald silk slipping off one shoulder. Tell me your name, they say, smiling. Or don't. I like a mystery that talks back.",
+        "hint": "Spend time with Rowan in the Shifting Canopy, and keep your true name to yourself."
       },
       {
         "id": "glade-dance",
@@ -339,7 +347,8 @@
         "next": [
           "traded-secrets"
         ],
-        "scene": "Music rises from the silk threads. Rowan holds out a hand. Dance with me. The glade moves, so you have to move with it."
+        "scene": "Music rises from the silk threads. Rowan holds out a hand. Dance with me. The glade moves, so you have to move with it.",
+        "hint": "Follow Rowan's steps and pay attention as the glade changes around you."
       },
       {
         "id": "traded-secrets",
@@ -358,7 +367,8 @@
         "next": [
           "break-illusion"
         ],
-        "scene": "At the shifting fork, Rowan leans close. I'll trade you a real secret for one of yours, they say, and for once they aren't smiling. I used to guide for the Briar Queen. I led people into her dreams. I'm trying to lead them out now."
+        "scene": "At the shifting fork, Rowan leans close. I'll trade you a real secret for one of yours, they say, and for once they aren't smiling. I used to guide for the Briar Queen. I led people into her dreams. I'm trying to lead them out now.",
+        "hint": "Share only a secret you are willing to give. You don't have to reveal your true name."
       },
       {
         "id": "break-illusion",
@@ -377,7 +387,8 @@
         "next": [
           "dawn-canopy-vow"
         ],
-        "scene": "In the mirage hall, Rowan grips your sleeve. She'll wear a face you love, they whisper. Don't believe the dream. Believe what you know."
+        "scene": "In the mirage hall, Rowan grips your sleeve. She'll wear a face you love, they whisper. Don't believe the dream. Believe what you know.",
+        "hint": "Listen to Rowan and help them find what holds the illusion together."
       },
       {
         "id": "dawn-canopy-vow",
@@ -474,7 +485,8 @@
           ],
           "explicit_fallback_when_geo_blocked": "steamy",
           "setting_note": "Rowan's moss-soft treehouse canopy lit by fireflies, at night. Adults only (Rowan Belladonna is 28)."
-        }
+        },
+        "hint": "Climb to Rowan's treehouse at dawn."
       }
     ],
     "rewards": {
@@ -528,7 +540,8 @@
         "next": [
           "track-courier"
         ],
-        "scene": "Sylva checks the ferns for tracks, bow unslung. She glances at you. You walk loudly, she says softly. But you walk toward trouble, not away. I notice that."
+        "scene": "Sylva checks the ferns for tracks, bow unslung. She glances at you. You walk loudly, she says softly. But you walk toward trouble, not away. I notice that.",
+        "hint": "Meet Sylva at the Silkwood Border. Respect her quiet; she values patience."
       },
       {
         "id": "track-courier",
@@ -556,7 +569,8 @@
         "next": [
           "campfire-tending"
         ],
-        "scene": "An abandoned caravan sits by the road, lanterns still lit. A courier's satchel lies under the bench, strap cut clean. Sylva studies the tracks leading into the trees. Two nights ago, she says. The forest kept them."
+        "scene": "An abandoned caravan sits by the road, lanterns still lit. A courier's satchel lies under the bench, strap cut clean. Sylva studies the tracks leading into the trees. Two nights ago, she says. The forest kept them.",
+        "hint": "Search beside the abandoned caravan on the Silkwood Road for the courier's tracks."
       },
       {
         "id": "campfire-tending",
@@ -578,7 +592,8 @@
         "next": [
           "stand-beside"
         ],
-        "scene": "The campfire burns low. Sylva cleans a scrape on your hand with careful fingers. I couldn't bring all of them home, she says quietly. I keep trying anyway."
+        "scene": "The campfire burns low. Sylva cleans a scrape on your hand with careful fingers. I couldn't bring all of them home, she says quietly. I keep trying anyway.",
+        "hint": "Join Sylva by the fire in Weaver's Glade."
       },
       {
         "id": "stand-beside",
@@ -597,7 +612,8 @@
         "next": [
           "forest-shrine-vow"
         ],
-        "scene": "Sylva nocks a silver arrow and stands at your shoulder. Whatever face she wears, she says softly, look at me when you're unsure. I'll be real."
+        "scene": "Sylva nocks a silver arrow and stands at your shoulder. Whatever face she wears, she says softly, look at me when you're unsure. I'll be real.",
+        "hint": "Stay close to Sylva and guard each other against the Briar Queen's illusions."
       },
       {
         "id": "forest-shrine-vow",
@@ -694,7 +710,8 @@
           ],
           "explicit_fallback_when_geo_blocked": "steamy",
           "setting_note": "The lantern-lit mossy grotto by the warm forest spring, at night. Adults only (Sylva Nightbloom is 30)."
-        }
+        },
+        "hint": "Meet Sylva at the forest shrine and give her your honest answer."
       }
     ],
     "rewards": {
@@ -745,7 +762,9 @@
         },
         "next": [
           "follow-lanterns"
-        ]
+        ],
+        "scene": "Marrow Wick leans beneath the crooked branch, one finger hooked through the handle of an unlit lantern. Ahead, three green lights drift between the trees.\n\n\"A small test,\" Marrow says. \"Three lanterns, one path. Try not to tell the forest anything it can sell.\"",
+        "hint": "Speak with Marrow Wick beside the first lantern."
       },
       {
         "id": "follow-lanterns",
@@ -764,7 +783,9 @@
         },
         "fail_forward": true,
         "fail_forward_text": "A lantern drifts toward the thorns, and a whisper asks your name. You bite it back and find the path again.",
-        "next": []
+        "next": [],
+        "scene": "The first lantern lifts from its branch and floats ahead of you. A second answers farther down the path, and a third flickers somewhere to your left.\n\nFrom the mist comes a whisper that sounds almost like your own voice, waiting for you to finish it.",
+        "hint": "Keep still long enough to see which lantern leads onward, and never speak your true name."
       }
     ],
     "rewards": {
@@ -811,7 +832,9 @@
         "fail_forward_text": "The trail circles, but a scrap of wax seal clings to a thorn.",
         "next": [
           "deliver-letters"
-        ]
+        ],
+        "scene": "Behind the ranger's shelter, the moss is pressed flat in the shape of a hurried footprint. A single thread of blue wool clings to a low branch.\n\nYou crouch to examine the ground. The tracks lead away from the shelter and into the trees.",
+        "hint": "Start at the ranger's shelter and look for footprints or scraps left by the courier."
       },
       {
         "id": "deliver-letters",
@@ -852,7 +875,9 @@
             "type": "give_item",
             "item_id": "i-sw-courier-satchel"
           }
-        ]
+        ],
+        "scene": "Beside the fire ring, you hold the courier's sealed letters in your lap. The wax is still whole, and the warmth of the fire softens its edges only slightly.\n\nAround you, the glade waits. Opening the letters would tell you what they carry, but the courier trusted those seals.",
+        "hint": "Consider who should receive the letters and whether you need to break their seals."
       }
     ],
     "rewards": {
@@ -894,7 +919,9 @@
         "fail_forward_text": "You hear humming, faint and sleepy, from deeper in the mist.",
         "next": [
           "lead-out"
-        ]
+        ],
+        "scene": "At the shifting fork, mist curls around your ankles. You call out, and the trees return your voice from three different directions.\n\nYou fall silent and listen. Beneath the rustle of leaves, something moves off the nearest path.",
+        "hint": "Pause at the shifting fork and listen for signs of the lost traveler."
       },
       {
         "id": "lead-out",
@@ -910,7 +937,9 @@
         },
         "fail_forward": true,
         "fail_forward_text": "The path turns twice, but the fire ring's light guides you in.",
-        "next": []
+        "next": [],
+        "scene": "The traveler stays close behind you, catching at your sleeve whenever the path bends. Through the mist, a warm orange glow appears and disappears between the trunks.\n\n\"Is that a fire?\" the traveler whispers. You tell them to keep looking at the light.",
+        "hint": "Guide the traveler toward the firelight of Weaver's Glade and stay together when the path shifts."
       }
     ],
     "rewards": {
@@ -955,7 +984,9 @@
         "fail_forward_text": "The lines shimmer and slip, but one holds long enough to mark.",
         "next": [
           "concord-report"
-        ]
+        ],
+        "scene": "You spread your chart across a broad root at the shifting fork. For a moment the parchment shows only your unfinished lines. Then a silver thread of light passes beneath the moss, and the ink beside it trembles.\n\nYou mark the place before the light can move.",
+        "hint": "Watch for shimmering lines of magic at the shifting fork and mark them as they appear."
       },
       {
         "id": "concord-report",
@@ -990,7 +1021,9 @@
               "concord_leylines:partial"
             ]
           }
-        ]
+        ],
+        "scene": "Beside the silk loom, you compare your chart with the tapestry. Several of the threads follow the same courses as the leylines you found.\n\nThe loom holds still under your gaze. Whatever you send to the Silver Concord, the forest will have to live with it.",
+        "hint": "Weigh the Concord's request against the forest's need to keep its paths hidden."
       }
     ],
     "rewards": {
@@ -1038,7 +1071,9 @@
         "fail_forward_text": "Moss hides the marks, but one knot of thread is tied in a moth pattern.",
         "next": [
           "pass-on"
-        ]
+        ],
+        "scene": "The shrine is quiet except for water dripping from the leaves. You circle the altar stone, studying the carved foliage without disturbing the silver arrowhead.\n\nSome of the leaves are cut deeper than others. You run your fingers along the edge of the stone.",
+        "hint": "Examine the carvings and moss around the altar for hidden threads or marks."
       },
       {
         "id": "pass-on",
@@ -1073,7 +1108,9 @@
               "veiled_whispers:keep"
             ]
           }
-        ]
+        ],
+        "scene": "The hidden messages lie in your hand, small enough to fit beneath a fallen leaf. Nothing in the forest moves while you consider them.\n\nYou could leave them where they were meant to be found, or carry them away and keep their contents to yourself.",
+        "hint": "Decide whether the Veiled Circle should receive the messages you found."
       }
     ],
     "rewards": {
@@ -1121,7 +1158,9 @@
         "fail_forward_text": "Boot prints, heavy and iron-shod, lead toward the ridge.",
         "next": [
           "scout-choice"
-        ]
+        ],
+        "scene": "Near the ring of way-lanterns, you find a dark smear on a pale root. You rub it between your fingers. Ash.\n\nThe air here smells of wet leaves and orchids, nothing that would leave ash behind. You follow the smear with your eyes toward the trees.",
+        "hint": "Look around the way-lanterns for ash, bootprints or other signs of the scouts."
       },
       {
         "id": "scout-choice",
@@ -1156,7 +1195,9 @@
               "company_scouts:warn"
             ]
           }
-        ]
+        ],
+        "scene": "Beyond the ring of lanterns, the trees stand close together. You can make out the faint clink of metal somewhere toward the ridge.\n\nBehind you, the forest edge is open to anyone who comes looking for a guide. You weigh which side needs to hear from you first.",
+        "hint": "Decide whether to approach the Company scouts or warn the forest's guides."
       }
     ],
     "rewards": {
@@ -1200,7 +1241,9 @@
         },
         "fail_forward": true,
         "fail_forward_text": "A thread snaps, and the weaver hands you another with a smile.",
-        "next": []
+        "next": [],
+        "scene": "You draw a length of mist-silk between your fingers. It is cool and almost weightless, and it clings to the air as much as to your skin.\n\nAt the loom, you guide the thread beneath the others. The tapestry shifts slightly, making room for your work.",
+        "hint": "Gather mist-silk threads and weave them gently at the loom in Weaver's Glade."
       }
     ],
     "rewards": {
@@ -1247,7 +1290,9 @@
         },
         "fail_forward": true,
         "fail_forward_text": "One lantern sputters, then catches.",
-        "next": []
+        "next": [],
+        "scene": "The first way-lantern swings open on a quiet hinge. Inside, the wick is dry and silver at the tip.\n\nYou cup your hand around the glass to keep out the damp forest air, then move along the ring from one lantern to the next.",
+        "hint": "Tend each lantern in the ring at the Silkwood Border so travelers can find their way."
       }
     ],
     "rewards": {
@@ -1295,7 +1340,8 @@
           "location_id": "loc-weavers-glade"
         },
         "next": [],
-        "scene": "The fire crackles. Silk threads stir overhead. Your companion settles beside you, and for an hour nothing needs doing."
+        "scene": "The fire crackles. Silk threads stir overhead. Your companion settles beside you, and for an hour nothing needs doing.",
+        "hint": "Invite a companion to sit with you by the fire ring in Weaver's Glade."
       }
     ],
     "rewards": {

@@ -111,7 +111,9 @@
         "id": "first-switchback",
         "name": "The First Switchback",
         "atmosphere": {
-          "dusk": "A bend in the road where the ridge falls away to the plain below."
+          "dusk": "A bend in the road where the ridge falls away to the plain below.",
+          "day": "Red dust rises around your boots in the heat, and the two armies below look like dark threads across the plain.",
+          "night": "At night the switchback is lit by stars and distant campfires. The road down is steep, and loose stones skitter into the dark."
         },
         "actions": [
           {
@@ -131,7 +133,9 @@
         "id": "refugee-rest",
         "name": "The Refugee Rest",
         "atmosphere": {
-          "morning": "A flat shelf of rock where refugees stop to rest, with cold fire rings and abandoned bundles."
+          "morning": "A flat shelf of rock where refugees stop to rest, with cold fire rings and abandoned bundles.",
+          "day": "By day, travelers share what shade the rocks provide, passing waterskins from hand to hand.",
+          "night": "After dark, small groups huddle around the fire rings on the shelf. The wind carries the sound of distant drums up from the plain."
         },
         "actions": []
       }
@@ -493,7 +497,9 @@
         "id": "scout-post",
         "name": "The Scout Post",
         "atmosphere": {
-          "dawn": "A cairn of red stones with a signal mirror propped against it."
+          "dawn": "A cairn of red stones with a signal mirror propped against it.",
+          "day": "The signal mirror flashes when the sun catches it, and red dust settles over the stones of the cairn.",
+          "night": "At night the mirror reflects only stars. Scouts keep low behind the cairn and watch the fires on the plain."
         },
         "actions": [
           {
@@ -514,7 +520,8 @@
         "id": "ridge-cairn",
         "name": "The Ridge Cairn",
         "atmosphere": {
-          "night": "An old cairn where soldiers leave tokens before battle."
+          "night": "An old cairn where soldiers leave tokens before battle. Moonlight outlines the tokens left on the stones, and a strip of cloth flutters in the cold desert wind.",
+          "day": "Daylight reveals small tokens tucked between the old stones: buttons, coins and strips of faded cloth."
         },
         "actions": []
       }
@@ -874,7 +881,9 @@
         "id": "parley-hall",
         "name": "The Parley Hall",
         "atmosphere": {
-          "morning": "A long hall of red stone with a scarred table and banners of a dozen companies."
+          "morning": "A long hall of red stone with a scarred table and banners of a dozen companies.",
+          "day": "Daylight falls through high slits onto the scarred table, where captains spread maps beneath their companies' banners.",
+          "night": "At night, torches smoke along the red stone walls, and the companies' banners hang motionless above the long table."
         },
         "actions": [
           {
@@ -895,7 +904,9 @@
         "id": "charter-market",
         "name": "The Charter Market",
         "atmosphere": {
-          "afternoon": "Stalls of brokers selling contracts, debts and safe passage."
+          "afternoon": "Stalls of brokers selling contracts, debts and safe passage.",
+          "day": "By day the market is loud with bargaining, and brokers pin fresh contracts to sun-bleached boards.",
+          "night": "After nightfall, lanterns shine over the remaining stalls. Brokers lower their voices, and contracts pass from hand to hand."
         },
         "actions": []
       },
@@ -903,7 +914,9 @@
         "id": "wall-walk",
         "name": "The Wall Walk",
         "atmosphere": {
-          "dusk": "The top of the red wall, looking out over the plain and the distant dais."
+          "dusk": "The top of the red wall, looking out over the plain and the distant dais.",
+          "day": "Heat shimmers above the plain, blurring the outline of the distant dais.",
+          "night": "At night, enemy and allied fires burn on opposite sides of the plain. A cool wind finally crosses the red wall."
         },
         "actions": []
       }
@@ -1433,7 +1446,8 @@
         "id": "picket-line",
         "name": "The Picket Line",
         "atmosphere": {
-          "night": "A line of tethered horses and a low watchfire at the camp's edge."
+          "night": "A line of tethered horses and a low watchfire at the camp's edge.",
+          "day": "By day the horses flick their tails against the flies, and dust hangs over the tether line."
         },
         "actions": [
           {
@@ -1450,7 +1464,8 @@
         "id": "sable-fire",
         "name": "Sable's Watchfire",
         "atmosphere": {
-          "night": "A small fire beside a patched tent, a cloak folded on a log."
+          "night": "A small fire beside a patched tent, a cloak folded on a log.",
+          "day": "Daylight shows the careful stitches on the patched tent. A small kettle rests on the warm stones beside the fire."
         },
         "actions": []
       },
@@ -1458,7 +1473,9 @@
         "id": "drill-ground",
         "name": "The Drill Ground",
         "atmosphere": {
-          "morning": "A trampled square of red earth ringed with practice posts."
+          "morning": "A trampled square of red earth ringed with practice posts.",
+          "day": "At midday, wooden weapons clack across the drill ground, and every movement raises a cloud of red dust.",
+          "night": "At night the drill ground is empty and quiet. The practice posts stand like a row of patient sentries under the stars."
         },
         "actions": [
           {
@@ -1990,7 +2007,9 @@
         "id": "debt-board",
         "name": "The Debt Board",
         "atmosphere": {
-          "morning": "A board of contracts and debts, names crossed out and rewritten."
+          "morning": "A board of contracts and debts, names crossed out and rewritten.",
+          "day": "Sunlight fades the older contracts on the board, while fresh red ink marks the debts most recently put up for sale.",
+          "night": "At night a lantern hangs beside the debt board. Workers stop to read the notices, then hurry on."
         },
         "actions": [
           {
@@ -2011,7 +2030,9 @@
         "id": "debtors-row",
         "name": "Debtors' Row",
         "atmosphere": {
-          "dusk": "A row of patched tents where contract-bound workers sleep."
+          "dusk": "A row of patched tents where contract-bound workers sleep.",
+          "day": "Thin smoke rises between the patched tents, and workers sit in the narrow shade to mend their gear.",
+          "night": "At night the row is quiet. Behind the patched canvas, a few lamps burn as workers wait out the hours before dawn."
         },
         "actions": []
       }
@@ -2376,7 +2397,8 @@
         "id": "map-table",
         "name": "The Map Table",
         "atmosphere": {
-          "night": "A table spread with maps of the dais and the plain."
+          "night": "A table spread with maps of the dais and the plain. A hanging lamp swings gently overhead, moving shadows of battle markers across the plain.",
+          "day": "Daylight filters through the tent canvas onto the maps, where small stones mark the positions of both armies."
         },
         "actions": [
           {
@@ -2593,7 +2615,8 @@
         "id": "tent-interior",
         "name": "Inside the Tent",
         "atmosphere": {
-          "night": "A bedroll, a crate, a lamp, and a whetstone."
+          "night": "A bedroll, a crate, a lamp, and a whetstone. The lamp burns low, and the orderly little space smells of oiled leather and woodsmoke.",
+          "day": "Daylight slips through the tent flap onto a neatly rolled blanket and a coat hung beside the crate."
         },
         "actions": []
       }
@@ -2856,7 +2879,8 @@
         "id": "column-bend",
         "name": "The Column Bend",
         "atmosphere": {
-          "night": "A bend where the road narrows between rocks."
+          "night": "A bend where the road narrows between rocks. At night the rocks hide the moon, and only the stars reveal the pale dust of the wagon tracks.",
+          "day": "By day the rocks throw short shadows across the narrow bend, and dust lies thick in the wagon ruts."
         },
         "actions": [
           {
@@ -3114,7 +3138,8 @@
         "id": "ward-ring",
         "name": "The Ward Ring",
         "atmosphere": {
-          "night": "A ring of standing stones carved with ward-marks around the dais."
+          "night": "A ring of standing stones carved with ward-marks around the dais. The ward-marks glow with a hollow golden light, and the air between the stones hums against your skin.",
+          "day": "Harsh daylight makes the wards almost invisible, until the air between the standing stones shivers."
         },
         "actions": []
       },
@@ -3122,7 +3147,8 @@
         "id": "obsidian-dais",
         "name": "The Obsidian Dais",
         "atmosphere": {
-          "night": "The black platform at the center, where the Queen stands."
+          "night": "The black platform at the center, where the Queen stands. The black glass reflects neither stars nor moon, only a faint golden shimmer rising from its center.",
+          "day": "By day the black platform reflects a pale sky, and a hollow golden shimmer clings to its carved edges."
         },
         "actions": [
           {
