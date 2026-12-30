@@ -527,18 +527,6 @@ describe("concurrent writes (story_memory save race)", () => {
   // persistTrackedQuestAction reads with SELECT ... FOR UPDATE inside a transaction.
   // The in-memory double ignores that lock, so injecting a write here is not proof of a Postgres bug.
   it.todo("tracked-quest write concurrent with a position save: requires real Postgres row locking")
-
-})
-    fixture.afterNextRead = () => {
-      fixture.state!.session.story_memory = applyPositionSql(
-        { ...mem(), questProgress: [{ questId: "q1", status: "complete" }] },
-        { ...HARBOR, tileX: 50 },
-      )
-    }
-    await persistTrackedQuestAction(SESSION_ID, "q_x")
-    expect((explore().world2d as Record<string, unknown>).tileX).toBe(50)
-    expect(mem().questProgress).toEqual([{ questId: "q1", status: "complete" }])
-  })
 })
 
 describe("corrupt or partial saves", () => {
