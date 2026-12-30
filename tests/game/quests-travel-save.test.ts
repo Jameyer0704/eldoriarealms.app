@@ -188,7 +188,7 @@ describe("P1-5 Harbor Docks and Lantern Bridge are two-way", () => {
     expect(regionIdForGameLocation("loc-rivervale-quays")).toBe("rivervale")
 
     const arrived = confirmMapArrivalInMemory(
-      { world: { currentLocationId: "loc_harbor_docks" }, scene: { where: "Harbor Docks" } },
+      { world: { currentLocationId: "loc_harbor_docks" }, scene: { where: "Harbor Docks" }, questFlags: ["chapter_2_complete"] },
       "loc_lantern_bridge" as LocationId,
     )
     expect(arrived.world).toMatchObject({ currentLocationId: "loc_lantern_bridge" })
