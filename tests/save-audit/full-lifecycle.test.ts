@@ -464,7 +464,7 @@ describe("corrupt or partial saves through load and save actions", () => {
     if ("error" in ctx) throw new Error(ctx.error)
     expect(ctx.memory.npcs).toEqual([])
     expect(ctx.memory.companions.map((c) => c.id)).toEqual(["c1"])
-    expect(parseExploreState(ctx.memory.explore ?? null).pos).toEqual({})
+    expect(parseExploreState((ctx.memory as unknown as Record<string, unknown>).explore ?? null).pos).toEqual({})
     expect(ctx.playerLocation).toBe("Harbor Docks")
   })
 

@@ -439,7 +439,7 @@ describe("story_memory round-trip", () => {
     expect(parsed).not.toBeNull()
     expect(parseStoryMemory(JSON.parse(JSON.stringify(parsed)))).toEqual(parsed)
     expect(parsed?.version).toBe(1)
-    expect(parsed?.companions.map((c) => c.id)).toEqual(m.companions.map((c) => c.id))
+    expect(parsed?.companions.map((c) => c.id)).toEqual((m.companions as { id: string }[]).map((c) => c.id))
   })
 
   it("explore state inside story_memory survives parseStoryMemory", async () => {
