@@ -17,6 +17,8 @@ import {
   type QuestRecord,
 } from "./schemas"
 
+import harborDialogueConditions from "@/content/eldoria/dialogue-conditions/harbor11.json"
+
 export type AuthoredContentKind = "quests" | "items" | "locations" | "dialogue"
 
 export type RatedRecord = { id: string; rating: ContentRating }
@@ -397,8 +399,23 @@ export function loadAuthoredDialogue(options?: LoadAuthoredOptions): DialogueRec
     dialogueBatchSchema,
     "dialogue",
   )
-  maybeAssertStrictCrossRefs("dialogue", options, contentRoot, { dialogue })
-  return dialogue
+  // Sage's Harbor batch can land independently; an inline condition takes precedence.
+  const defaults = new Map<string, string>(Object.entries(harborDialogueConditions))
+  const conditioned = dialogue.map((row) => {
+    const questId = defaults.get(row.id)
+    if (
+      !questId ||
+      (row.context !== "greeting" && row.context !== "idle") ||
+      (row.conditions && Object.hasOwn(row.conditions, "hide_when_quest_complete"))
+    )
+      return row
+    return {
+      ...row,
+      conditions: { ...row.conditions, hide_when_quest_complete: questId },
+    }
+  })
+  maybeAssertStrictCrossRefs("dialogue", options, contentRoot, { dialogue: conditioned })
+  return conditioned
 }
 
 export function filterByContentRating<T extends RatedRecord>(
