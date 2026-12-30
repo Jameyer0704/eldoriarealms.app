@@ -782,7 +782,10 @@ export function exactLocation(raw: string): LocationDef | undefined {
 /** Region ids and region names resolve to that region's travel hub. */
 function regionHubLocationId(raw: string): LocationId | undefined {
   const key = locationKey(raw).replace(/[\s-]+/g, "_")
-  if (key === "rivervale") return "loc_lantern_bridge"
+  if (key === "rivervale" || key === "loc_rivervale") return "loc_lantern_bridge"
+  // Region-qualified Rivervale prose ("Rivervale — the Briarwood", "Rivervale — the
+  // village green") names the region, not a room; land it on the Rivervale hub.
+  if (/^rivervale\s*[—–-]\s*\S/.test(locationKey(raw))) return "loc_lantern_bridge"
   if (key === "harbor_estuary") return "loc_harbor_docks"
   return undefined
 }

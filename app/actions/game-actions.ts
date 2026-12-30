@@ -44,6 +44,37 @@ import { GAME_SESSION_ACCESS_DENIED } from "@/lib/auth/game-session-access"
 import { assertSessionAccess, SESSION_NOT_FOUND } from "@/lib/auth/assert-session-access"
 import { omitTurnReactionsFromMemory } from "@/lib/game/turn-reactions"
 
+/**
+ * New games whose insert names no place start on the Harbor docks, a playable 2D
+ * region. Written explicitly so the players.location column default ("Rivervale")
+ * never decides the start. The tile inside the region is still the seeded spawn.
+ */
+const DEFAULT_NEW_GAME_LOCATION = "Harbor Docks"
+
+function locationRecord(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null
+}
+
+/** Original start location for a player joining a party. Explicit for every insert. */
+function recordedGameStartLocation(memory: unknown): string | null {
+  const m = locationRecord(memory)
+  if (!m) return null
+  const text = (v: unknown) => (typeof v === "string" && v.trim() ? v : null)
+  const recorded = text(m.gameStartLocation)
+  if (recorded) return recorded
+  if (m.tideglass) return tidePlaces[0]
+  if (m.startRegion === "rivervale") return "Rivervale Quays"
+  const scenario = typeof m.starterScenarioId === "string"
+    ? starterScenarioById(m.starterScenarioId)
+    : undefined
+  if (scenario) return scenario.location
+  const custom = parseCustomWorld(m.customWorld)
+  if (custom) return custom.location
+  return null
+}
+
 // Validation schemas
 const createSessionSchema = z.object({
   sessionName: z.string().min(1).max(100),
@@ -189,6 +220,14 @@ export async function createGameWithEmptyPlayer(
       ? applyCustomWorld(seedMemory, custom)
       : seedMemory
   const memory = harborStart ? applyHarborCampaignStart(seeded) : seeded
+  // Default games (no scenario, custom world, or tideglass slice start) seed the
+  // Rivervale scene. Multiplayer boards read the scene directly (savedScene only
+  // rewrites solo scenes from the player row), so point the scene at Harbor too.
+  const defaultHarborStart =
+    !sliceStartEligible && !scenario && !custom && !memory.tideglass && !memory.lastTurn
+  if (defaultHarborStart && memory.scene && /^rivervale$/i.test(String(memory.scene.where ?? "").trim())) {
+    memory.scene = { ...memory.scene, where: DEFAULT_NEW_GAME_LOCATION }
+  }
 
   if (harborStart) {
     memory.tideglass = tideStart()
@@ -199,6 +238,23 @@ export async function createGameWithEmptyPlayer(
       currentLocationId: startPick.locationId,
     }
     ;(memory as unknown as Record<string, unknown>).startRegion = startPick.regionId
+  }
+
+  const startLocation: string = memory.tideglass
+    ? tidePlaces[0]
+    : rivervaleStart && startPick
+      ? startPick.label
+      : scenario
+        ? scenario.location
+        : custom
+          ? custom.location
+          : DEFAULT_NEW_GAME_LOCATION
+  const storedMemory = memory as unknown as Record<string, unknown>
+  if (!sliceStartEligible && !memory.tideglass) {
+    storedMemory.gameStartLocation = startLocation
+  }
+  if ((scenario || custom) && !sliceStartEligible && !memory.tideglass) {
+    storedMemory.harborBoardFallback = true
   }
 
   // Session + empty player are one atomic unit: a half-created game (session
@@ -221,15 +277,7 @@ export async function createGameWithEmptyPlayer(
     await tx.insert(players).values({
       user_id: userId,
       session_id: sessionId,
-      ...(memory.tideglass
-        ? { location: tidePlaces[0] }
-        : rivervaleStart && startPick
-          ? { location: startPick.label }
-          : scenario
-            ? { location: scenario.location }
-          : custom
-            ? { location: custom.location }
-            : {}),
+      location: startLocation,
       // character_name, character_class, character_race, background, alignment are nullable
       // and intentionally omitted — CharacterCreator will fill them via createCharacter().
     })
@@ -632,6 +680,26 @@ export async function createSessionInvite(session_id: string, maxUses?: number):
   return inviteToken
 }
 
+type GameTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0]
+
+async function partyJoinLocation(
+  tx: GameTransaction,
+  session: Pick<typeof gameSessions.$inferSelect, "id" | "owner_user_id" | "story_memory">,
+): Promise<string> {
+  const recorded = recordedGameStartLocation(session.story_memory)
+  if (recorded) return recorded
+  // Older games did not record a start. Keep a new joiner with the host without
+  // rewriting the older game.
+  const [host] = await tx
+    .select({ location: players.location })
+    .from(players)
+    .where(and(eq(players.session_id, session.id), eq(players.user_id, session.owner_user_id)))
+  if (host?.location?.trim()) return host.location
+  const scene = locationRecord(locationRecord(session.story_memory)?.scene)
+  if (typeof scene?.where === "string" && scene.where.trim()) return scene.where
+  return DEFAULT_NEW_GAME_LOCATION
+}
+
 // Join a game session via invite
 export async function joinGameSessionWithInvite(
   inviteToken: string,
@@ -703,6 +771,7 @@ export async function joinGameSessionWithInvite(
         id: randomUUID(),
         user_id: userId,
         session_id: invite.session_id,
+        location: await partyJoinLocation(tx, session),
         character_name: character_name,
         character_class: character_class,
         character_race: character_race,
@@ -808,6 +877,7 @@ export async function joinGameSession(
         id: randomUUID(),
         user_id: userId,
         session_id: input.session_id,
+        location: await partyJoinLocation(tx, locked),
         character_name: input.character_name,
         character_class: input.character_class,
         character_race: input.character_race,
@@ -900,6 +970,7 @@ export async function joinGameSessionEmpty(session_id: string): Promise<Player> 
       const [created] = await tx.insert(players).values({
         user_id: userId,
         session_id: sessionIdParsed,
+        location: await partyJoinLocation(tx, locked),
         // character fields intentionally null — CharacterCreator fills them
       }).returning()
       return created

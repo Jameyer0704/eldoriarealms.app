@@ -22,10 +22,9 @@ import { BoardToolPanels } from "@/components/game/board-tool-panels"
 import { WorldCanvas } from "@/components/game/world-canvas"
 import { ExploreBoardMount } from "@/components/explore/explore-board-mount"
 import { WorldView2D } from "@/components/world2d/world-view-2d"
-import { isWorld2dSliceRegion } from "@/lib/world2d/region-slice"
 import { regionMapUrl } from "@/lib/world2d/tile-manifest"
-import { regionIdForGameLocation } from "@/lib/world/regions/location-bridge"
 import { resolveExploreBoardLocationId } from "@/lib/game/explore/board-location"
+import { resolveWorld2dBoard, warnWorld2dBoardFallback } from "@/lib/game/explore/world2d-board"
 import { isWorld2dEnabled } from "@/lib/world2d/kill-switch"
 import type { ExploreScene } from "@/lib/game/explore/schema"
 import type { ExploreActionRequest } from "@/lib/game/explore/action-types"
@@ -1636,11 +1635,16 @@ export function GameBoard({
     [readerMemory, currentLocation],
   )
   const exploreScene = exploreLocationId ? exploreScenesByLocationId?.[exploreLocationId] : undefined
-  const world2dRegionId = useMemo(() => {
-    if (!exploreLocationId) return null
-    const rid = regionIdForGameLocation(exploreLocationId)
-    return isWorld2dSliceRegion(rid) ? rid : null
-  }, [exploreLocationId])
+  const world2dBoard = useMemo(
+    () => resolveWorld2dBoard(readerMemory, currentLocation, exploreLocationId, exploreScenesByLocationId),
+    [readerMemory, currentLocation, exploreLocationId, exploreScenesByLocationId],
+  )
+  const world2dRegionId = world2dBoard.regionId
+  const world2dScene = world2dBoard.scene
+  const world2dFallbackLocation = world2dBoard.fallbackLocation
+  useEffect(() => {
+    warnWorld2dBoardFallback(world2dFallbackLocation)
+  }, [world2dFallbackLocation])
   const missingScenes = exploreScenesByLocationId &&
     LOCATIONS.some(({ id }) => !exploreScenesByLocationId[id])
 
@@ -1699,8 +1703,16 @@ export function GameBoard({
     item.quantity > 0 && scene.loot?.includes(item.item_name))?.item_name : undefined
   const canvas = !isInitializing && (hasOpeningNarration || harbor) && (!scene.enemy || scene.enemy.current_hp <= 0) && position
   const hasWorld2dMap = Boolean(world2dRegionId && regionMapUrl(world2dRegionId))
+  // Some custom settings have no illustrated-map pin. The 2D Harbor fallback
+  // still needs a canvas, while retaining the other opening and combat gates.
+  const world2dCanvas = Boolean(canvas) || Boolean(
+    world2dFallbackLocation &&
+    !isInitializing &&
+    (hasOpeningNarration || harbor) &&
+    (!scene.enemy || scene.enemy.current_hp <= 0)
+  )
   const useWorld2D = Boolean(
-    world2dKillSwitchOn && canvas && world2dRegionId && exploreScene && hasWorld2dMap,
+    world2dKillSwitchOn && world2dCanvas && world2dRegionId && world2dScene && hasWorld2dMap,
   )
   const sceneCompanion = scene.companion ?? openingPage?.companion ?? (!hasOpeningNarration && harbor ?
     scene.place === "tavern" ? "Miri" : scene.place === "tower" ? "Orren Vale" :
@@ -1820,13 +1832,13 @@ export function GameBoard({
     ) : null
 
   const world2dView =
-    useWorld2D && exploreScene && world2dRegionId ? (
+    useWorld2D && world2dScene && world2dRegionId ? (
       <WorldView2D
         key={world2dRegionId}
         className="h-full w-full"
         sessionId={initialSession.id}
         regionId={world2dRegionId}
-        scene={exploreScene}
+        scene={world2dScene}
         exploreScenesByLocationId={exploreScenesByLocationId ?? {}}
         storyMemory={readerMemory as Record<string, unknown> | null}
         harborLook={character?.harborLook}
