@@ -10,6 +10,7 @@ import {
   talkDialogueNpcId,
   talkList,
   talkRecord,
+  type TalkRecord,
   type NpcAuthoredDialogue,
   type NpcDialogueRequest,
 } from "./dialogue-request"
@@ -62,7 +63,7 @@ export function selectNpcTalkDialogue(
         id: npcId,
         affection: typeof row.affection === "number" ? row.affection : 0,
       }))
-  const npcs = normalizeActors(raw.npcs)
+  const npcs: TalkRecord[] = normalizeActors(raw.npcs)
   const companions = normalizeActors(raw.companions)
   // The 2D map also allows talking to locals absent from older saves.
   // Use a neutral, temporary actor without changing the saved roster.
