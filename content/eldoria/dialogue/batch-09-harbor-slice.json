@@ -1,0 +1,1104 @@
+[
+  {
+    "id": "slice-harbor-names-that-fade-sign-list-ysra-venn",
+    "npc_id": "ysra-venn",
+    "context": "quest:q-harbor-names-that-fade",
+    "conditions": {
+      "quest_step": "sign-list"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Read the twelve names aloud,\" Ysra says, keeping the gangplank steady under her boot. \"I'll remember them with you.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Why would anyone erase ferry passengers?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Because passengers talk on the far bank. I intend to get these ones there.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-names-that-fade-trust-register-orren-vale",
+    "npc_id": "orren-vale",
+    "context": "quest:q-harbor-names-that-fade",
+    "conditions": {
+      "quest_step": "trust-register"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"I know Ysra wants to cast off,\" Orren says. \"If you give me the register, I can show you the notch in that seal before anyone destroys the proof.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"And if the twelve are left waiting here?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Then I'll work quickly. I won't pretend either choice is easy.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-names-that-fade-trust-register-ysra-venn",
+    "npc_id": "ysra-venn",
+    "context": "quest:q-harbor-names-that-fade",
+    "conditions": {
+      "quest_step": "trust-register"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The tide won't wait for a scholar,\" Ysra says. \"Nor will whoever paid to cut that list. Give me the book and come aboard.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-names-that-fade-cross-ysra-ysra-venn",
+    "npc_id": "ysra-venn",
+    "context": "quest:q-harbor-names-that-fade",
+    "conditions": {
+      "quest_step": "cross-ysra"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Take the bow line,\" Ysra says. \"If the quay guards shout, let them. We're carrying people, not cargo.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"What should I look for when we come back?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Salt glass, under the pier. Bring a harbor lantern if you have one. Mine always seems to find what the tide hides.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-names-that-fade-copy-orren-orren-vale",
+    "npc_id": "orren-vale",
+    "context": "quest:q-harbor-names-that-fade",
+    "conditions": {
+      "quest_step": "copy-orren"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Hold the paper flat at the corners,\" Orren says. \"Gently. The wax has already lied once; I'd rather the charcoal didn't.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Could this seal have been cut by someone at Maren Manor?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Possibly. First we prove it's false. Then we find out who used it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-names-that-fade-archive-search-orren-vale",
+    "npc_id": "orren-vale",
+    "context": "quest:q-harbor-names-that-fade",
+    "conditions": {
+      "quest_step": "archive-search"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The tide records are shelved by crossing,\" Orren says, keeping his voice low. \"Someone copied one page twice. Honest clerks don't waste parchment like that.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-names-that-fade-trace-buyer-cael-maren",
+    "npc_id": "cael-maren",
+    "context": "quest:q-harbor-names-that-fade",
+    "conditions": {
+      "quest_step": "trace-buyer"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Show me the receipt,\" Cael says. Rain runs from the collar of his greatcoat. \"If it bears my seal, I want to see it before the Crown tells me what it means.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Someone paid for a quiet copy of the ferry register.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Then someone has been using my name to buy silence. I would like to meet them.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-names-that-fade-vane-ambush-cael-maren",
+    "npc_id": "cael-maren",
+    "context": "quest:q-harbor-names-that-fade",
+    "conditions": {
+      "quest_step": "vane-ambush"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Vane keeps to the vaults beneath Lantern Quay,\" Cael says. \"Watch the floodgate winch. If the water rises, he'll want you looking at his chain-hook.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-names-that-fade-vane-ambush-ysra-venn",
+    "npc_id": "ysra-venn",
+    "context": "quest:q-harbor-names-that-fade",
+    "conditions": {
+      "quest_step": "vane-ambush"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"I know that vault,\" Ysra says. \"Black canal on the right, oil on the water, and no honest reason for either. Stay where I can see you.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"What can stop the flooding?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Jam the winch. And if you have a harbor lantern, that oil slick can do some work for us.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-names-that-fade-vane-ambush-orren-vale",
+    "npc_id": "orren-vale",
+    "context": "quest:q-harbor-names-that-fade",
+    "conditions": {
+      "quest_step": "vane-ambush"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The vault floods in stages,\" Orren says. \"Vane controls the floodgate from the winch. Take that away from him, and the water stops being his weapon.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-names-that-fade-vane-ambush-miri-lark",
+    "npc_id": "miri-lark",
+    "context": "quest:q-harbor-names-that-fade",
+    "conditions": {
+      "quest_step": "vane-ambush"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"People went down under that quay and didn't come back to my inn,\" Miri says. \"You are coming back. I'll keep a lamp in the window, and I expect to be annoyed by how late you are.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-names-that-fade-manor-pact-nyx-arden",
+    "npc_id": "nyx-arden",
+    "context": "quest:q-harbor-names-that-fade",
+    "conditions": {
+      "quest_step": "manor-pact"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You carry proof that can ruin a lord or save one,\" Nyx Arden says. \"The Veiled Circle would keep Cael's name out of it. Think about who else gets to use that proof.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-names-that-fade-manor-pact-cael-maren",
+    "npc_id": "cael-maren",
+    "context": "quest:q-harbor-names-that-fade",
+    "conditions": {
+      "quest_step": "manor-pact"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Whatever you choose, choose it with your eyes open,\" Cael says. \"I am asking you to stand beside me. I won't order you to.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-ysra-crossing-ysra-friend-ysra-venn",
+    "npc_id": "ysra-venn",
+    "context": "quest:q-harbor-ysra-crossing",
+    "conditions": {
+      "quest_step": "ysra-friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You can make yourself useful,\" Ysra says, tossing you a length of rope. \"Or you can stand there and tell me a story. I'll accept either.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Tell me about the far bank.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"I drop people there. They walk inland. That's all I know.\" She turns back to the water. \"Ask me again sometime.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-ysra-crossing-grove-dusk-ysra-venn",
+    "npc_id": "ysra-venn",
+    "context": "quest:q-harbor-ysra-crossing",
+    "conditions": {
+      "quest_step": "grove-dusk"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Don't laugh,\" Ysra says. \"I can read a current in the dark, and still I've never walked ten steps past my own landing.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"I'm not laughing.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"No,\" she says, sounding surprised. \"You're not.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-ysra-crossing-sail-cove-ysra-venn",
+    "npc_id": "ysra-venn",
+    "context": "quest:q-harbor-ysra-crossing",
+    "conditions": {
+      "quest_step": "sail-cove"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Hands on the oar. Eyes on me when the water turns,\" Ysra says. \"This channel doesn't forgive showing off.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-orren-star-prove-seal-orren-vale",
+    "npc_id": "orren-vale",
+    "context": "quest:q-harbor-orren-star",
+    "conditions": {
+      "quest_step": "prove-seal"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Lay the seal beside the harbor die,\" Orren says. \"There. That notch. Once you've seen it, you'll see it everywhere.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"How long have you been collecting proof?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Long enough to run out of ink twice. Having a witness is new.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-orren-star-pier-night-orren-vale",
+    "npc_id": "orren-vale",
+    "context": "quest:q-harbor-orren-star",
+    "conditions": {
+      "quest_step": "pier-night"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The star hasn't moved,\" Orren says. \"I've repeated that fact to myself for years. It's considerably less interesting than your reaction to it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-orren-star-give-lens-orren-vale",
+    "npc_id": "orren-vale",
+    "context": "quest:q-harbor-orren-star",
+    "conditions": {
+      "quest_step": "give-lens"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The dawn lens,\" Orren says softly, closing his fingers around it. \"I had prepared a very precise thank-you. I seem to have lost it.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"If you'd rather keep the dawn to the stars,\" he says softly, \"I'll understand. Tell me what you want.\"",
+        "choices": [
+          {
+            "text": "heart: Stay, and let your hand find his.",
+            "intent": "lean_in"
+          },
+          {
+            "text": "Step back",
+            "intent": "not_yet"
+          },
+          {
+            "text": "\"Keep this a friendship\"",
+            "intent": "friendship"
+          }
+        ]
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-miri-signed-yesterday-miri-page-miri-lark",
+    "npc_id": "miri-lark",
+    "context": "quest:q-harbor-miri-signed-yesterday",
+    "conditions": {
+      "quest_step": "miri-page"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Look at those downstrokes,\" Miri says. \"Hard and even, like someone pressing a stamp. And there's harbor-blue wax on the corner.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"I didn't sign this.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"I believe you. Now I need to know who wanted me not to.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-miri-signed-yesterday-miri-friend-miri-lark",
+    "npc_id": "miri-lark",
+    "context": "quest:q-harbor-miri-signed-yesterday",
+    "conditions": {
+      "quest_step": "miri-friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"My guests tell me things because they think an innkeeper forgets,\" Miri says. \"I don't forget. I just don't sell.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Then I won't ask you to.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Good answer.\" She slides a honey cake across the bar. \"That one's not a test.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-miri-signed-yesterday-miri-cellar-miri-lark",
+    "npc_id": "miri-lark",
+    "context": "quest:q-harbor-miri-signed-yesterday",
+    "conditions": {
+      "quest_step": "miri-cellar"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"I'll hold the lantern,\" Miri says. \"You check the crates. And if you find a bottle with my name on it, you didn't.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-miri-signed-yesterday-miri-listen-miri-lark",
+    "npc_id": "miri-lark",
+    "context": "quest:q-harbor-miri-signed-yesterday",
+    "conditions": {
+      "quest_step": "miri-listen"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You don't have to fix this,\" Miri says, turning her cup between her hands. \"I'd like someone to hear it. That's all.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-cael-garden-door-cael-dusk-cael-maren",
+    "npc_id": "cael-maren",
+    "context": "quest:q-harbor-cael-garden-door",
+    "conditions": {
+      "quest_step": "cael-dusk"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You came,\" Cael says. \"I had already invented three reasons you wouldn't. Sit, before I invent a fourth.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"What does the court want from your house?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"The land, the name, and the pleasure of watching me lose both. The ledgers may tell you which comes first.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-cael-garden-door-cael-ledgers-cael-maren",
+    "npc_id": "cael-maren",
+    "context": "quest:q-harbor-cael-garden-door",
+    "conditions": {
+      "quest_step": "cael-ledgers"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The library's accounts are more honest than I am,\" Cael says. \"Start with the household volumes. I'll try not to interrupt you with charm.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-cael-garden-door-cael-door-cael-maren",
+    "npc_id": "cael-maren",
+    "context": "quest:q-harbor-cael-garden-door",
+    "conditions": {
+      "quest_step": "cael-door"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"My mother kept this garden herself,\" Cael says. \"Please don't pull the vines. They've survived enough of the court already.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-bell-keepers-lantern-ask-mara-mara",
+    "npc_id": "mara",
+    "context": "quest:q-harbor-bell-keepers-lantern",
+    "conditions": {
+      "quest_step": "ask-mara"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Blue glass, frayed rope handle,\" Mara says. \"I hang it on the bell stair every dusk. Whoever borrows it always brings it back with river mud.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Do you want me to find out who took it?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"I want the lantern back before dark. The thief can wait until I've had my tea.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-bell-keepers-lantern-return-lantern-mara",
+    "npc_id": "mara",
+    "context": "quest:q-harbor-bell-keepers-lantern",
+    "conditions": {
+      "quest_step": "return-lantern"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"There it is,\" Mara says, and her stern face eases. \"Thank you. Hold it steady while I tie on a new handle.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-letters-never-sent-search-crates-miri-lark",
+    "npc_id": "miri-lark",
+    "context": "quest:q-harbor-letters-never-sent",
+    "conditions": {
+      "quest_step": "search-crates"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Those letters were in my cellar before I knew to look for them,\" Miri says. \"If you can learn who they belong to, I'd rather they reached someone than rot down there.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-letters-never-sent-deliver-letters-dame-ilsa-brennick",
+    "npc_id": "dame-ilsa-brennick",
+    "context": "quest:q-harbor-letters-never-sent",
+    "conditions": {
+      "quest_step": "deliver-letters"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Salt preserves some things and destroys others,\" Dame Ilsa says. \"Set those letters beside the tide records. Match the crossings, not just the dates.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"The ink hasn't faded at all.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Then someone wanted these words to last. Let us find out whose name they were meant for.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-gap-in-the-ivy-find-gap-mara",
+    "npc_id": "mara",
+    "context": "quest:q-harbor-gap-in-the-ivy",
+    "conditions": {
+      "quest_step": "find-gap"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The lamps won't stay lit along that part of the wall,\" Mara says. \"I've stopped arguing with them. If you go looking, mind where you put your feet.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-gap-in-the-ivy-clearing-keepsake-ysra-venn",
+    "npc_id": "ysra-venn",
+    "context": "quest:q-harbor-gap-in-the-ivy",
+    "conditions": {
+      "quest_step": "clearing-keepsake"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Someone keeps leaving little things by the pool,\" Ysra says. \"I leave them where they are. Go on and look, if you're curious.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-salt-market-ledger-ask-trader-pell-ashby",
+    "npc_id": "pell-ashby",
+    "context": "quest:q-harbor-salt-market-ledger",
+    "conditions": {
+      "quest_step": "ask-trader"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Every stall in this market owes somebody,\" Pell Ashby says. \"My ledger kept it fair. Whoever took it wasn't interested in fair.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Why take the names along with the debts?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"That's what I intend to find out. Try the night stalls. The quiet traders talk more after dusk.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-salt-market-ledger-return-ledger-pell-ashby",
+    "npc_id": "pell-ashby",
+    "context": "quest:q-harbor-salt-market-ledger",
+    "conditions": {
+      "quest_step": "return-ledger"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You found it.\" Pell puts both palms flat on her counter. \"Whatever's inside, those debts belong to my neighbors. I'll take the book back now.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-crown-quiet-copies-clerk-offer-corwin-tamsell",
+    "npc_id": "corwin-tamsell",
+    "context": "quest:q-harbor-crown-quiet-copies",
+    "conditions": {
+      "quest_step": "clerk-offer"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"I'm not accusing you of anything,\" Corwin Tamsell says. \"I'm offering the Crown's gratitude in exchange for a copy. Gratitude is much easier to carry than evidence.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"And if I refuse?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Then I'll write that you refused. I do keep accurate notes.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-crown-quiet-copies-clerk-choice-corwin-tamsell",
+    "npc_id": "corwin-tamsell",
+    "context": "quest:q-harbor-crown-quiet-copies",
+    "conditions": {
+      "quest_step": "clerk-choice"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Take your time,\" Corwin says, though his eyes go to the tide clock. \"Within reason.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-concord-star-ledger-orren-ledger-orren-vale",
+    "npc_id": "orren-vale",
+    "context": "quest:q-harbor-concord-star-ledger",
+    "conditions": {
+      "quest_step": "orren-ledger"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The Silver Concord wants my star ledger kept safe,\" Orren says. \"So do I. We disagree, potentially, about what safety means.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Where is it now?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Hidden. Read my notes in the study if you want to help me decide where it goes next.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-concord-star-ledger-concord-meet-dame-ilsa-brennick",
+    "npc_id": "dame-ilsa-brennick",
+    "context": "quest:q-harbor-concord-star-ledger",
+    "conditions": {
+      "quest_step": "concord-meet"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Orren's work deserves a locked shelf and several honest copies,\" Dame Ilsa says. \"But it is his work. What does he want, and what do you advise?\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-veiled-moth-mark-circle-meet-nyx-arden",
+    "npc_id": "nyx-arden",
+    "context": "quest:q-harbor-veiled-moth-mark",
+    "conditions": {
+      "quest_step": "circle-meet"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Black ink, rose veins,\" Nyx says, tracing a moth in the air with one gloved finger. \"It means someone else is still asking questions.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Why lead me here?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"To see whether you'd come alone, and whether you'd listen. You've done both.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-veiled-moth-mark-cellar-moth-miri-lark",
+    "npc_id": "miri-lark",
+    "context": "quest:q-harbor-veiled-moth-mark",
+    "conditions": {
+      "quest_step": "cellar-moth"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"A moth in the margins?\" Miri says. \"I've seen that drawing downstairs. Look through the cellar letters, and bring me anything that names my guests.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-daily-ferry-watch-watch-ysra-venn",
+    "npc_id": "ysra-venn",
+    "context": "quest:q-harbor-daily-ferry-watch",
+    "conditions": {
+      "quest_step": "watch"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Count lamps first, faces second,\" Ysra says. \"Lamps don't mind being counted.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-daily-ferry-watch-report-ysra-ysra-venn",
+    "npc_id": "ysra-venn",
+    "context": "quest:q-harbor-daily-ferry-watch",
+    "conditions": {
+      "quest_step": "report-ysra"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Well?\" Ysra asks. \"Who boarded, and which ferries came home with their lights?\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-daily-honey-cakes-collect-cakes-miri-lark",
+    "npc_id": "miri-lark",
+    "context": "quest:q-harbor-daily-honey-cakes",
+    "conditions": {
+      "quest_step": "collect-cakes"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Straight to the quay,\" Miri says. \"And yes, I counted them before I wrapped them.\" She pauses. \"I counted one extra for you. Don't make a fuss.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-daily-honey-cakes-return-cloth-miri-lark",
+    "npc_id": "miri-lark",
+    "context": "quest:q-harbor-daily-honey-cakes",
+    "conditions": {
+      "quest_step": "return-cloth"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Empty cloth, sticky corners,\" Miri says. \"Perfect. The night crew liked them.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-daily-tide-charts-check-charts-orren-vale",
+    "npc_id": "orren-vale",
+    "context": "quest:q-harbor-daily-tide-charts",
+    "conditions": {
+      "quest_step": "check-charts"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Evening tide in the left column, stars in the right,\" Orren says. \"If they disagree, we check both. The sky is rarely wrong, but I occasionally am.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-daily-tide-charts-balcony-stars-orren-vale",
+    "npc_id": "orren-vale",
+    "context": "quest:q-harbor-daily-tide-charts",
+    "conditions": {
+      "quest_step": "balcony-stars"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"There,\" Orren says, pointing above the harbor. \"The first one. You don't have to know its name to watch it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-nerissa-salt-gold-nerissa-friend-nerissa-tide",
+    "npc_id": "nerissa-tide",
+    "context": "quest:q-harbor-nerissa-salt-gold",
+    "conditions": {
+      "quest_step": "nerissa-friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The harbor keeps what it steals and calls it salvage,\" Nerissa says. \"My reef calls it theft.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"What did they take from you?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"A treaty stone. Earn a little of my trust and I'll show you where they dropped it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-nerissa-salt-gold-dive-lantern-quay-nerissa-tide",
+    "npc_id": "nerissa-tide",
+    "context": "quest:q-harbor-nerissa-salt-gold",
+    "conditions": {
+      "quest_step": "dive-lantern-quay"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Stay close to the sea-stairs until you're used to the cold,\" Nerissa says. \"When I signal, follow me down.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-nerissa-salt-gold-outwit-crown-divers-nerissa-tide",
+    "npc_id": "nerissa-tide",
+    "context": "quest:q-harbor-nerissa-salt-gold",
+    "conditions": {
+      "quest_step": "outwit-crown-divers"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Crown divers swim like dropped anvils,\" Nerissa whispers. \"Their lamps are the dangerous part. Wait for the light to pass.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-nerissa-salt-gold-reef-shrine-nerissa-tide",
+    "npc_id": "nerissa-tide",
+    "context": "quest:q-harbor-nerissa-salt-gold",
+    "conditions": {
+      "quest_step": "reef-shrine"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Set it down gently,\" Nerissa says. \"It has waited long enough. It doesn't need to be dropped on the last step.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-nerissa-salt-gold-cove-vow-nerissa-tide",
+    "npc_id": "nerissa-tide",
+    "context": "quest:q-harbor-nerissa-salt-gold",
+    "conditions": {
+      "quest_step": "cove-vow"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"No bargains tonight,\" Nerissa says. \"Whatever you answer, the stone is home, and I'm glad you brought it with me.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-mara-moon-garden-greeting",
+    "npc_id": "mara",
+    "context": "greeting",
+    "conditions": {
+      "location_id": "loc-moon-garden"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Mind the gravel,\" Mara says. \"The bell's settled for now, and I'd like the garden to stay that way.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-pell-ashby-salt-market-greeting",
+    "npc_id": "pell-ashby",
+    "context": "greeting",
+    "conditions": {
+      "location_id": "loc-salt-market"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Brine, rope, or a rumor?\" Pell Ashby asks. \"Only the first two have fixed prices.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-corwin-tamsell-harbor-docks-greeting",
+    "npc_id": "corwin-tamsell",
+    "context": "greeting",
+    "conditions": {
+      "location_id": "loc-harbor-docks"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Corwin Tamsell, Crown customs,\" he says with a small nod. \"Passing through, or carrying something I ought to record?\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-dame-ilsa-brennick-salt-archive-greeting",
+    "npc_id": "dame-ilsa-brennick",
+    "context": "greeting",
+    "conditions": {
+      "location_id": "loc-salt-archive"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Welcome to the Salt Archive,\" Dame Ilsa says. \"Dry hands, please. These records have survived enough water.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-nyx-arden-moonpetal-grove-greeting",
+    "npc_id": "nyx-arden",
+    "context": "greeting",
+    "conditions": {
+      "location_id": "loc-moonpetal-grove"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You found the grove,\" Nyx Arden says from beneath their hood. \"Most people turn back at the wall.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-rope-seller-tobin-hale-greeting",
+    "npc_id": "harbor-rope-seller-tobin-hale",
+    "context": "greeting",
+    "conditions": {
+      "location_id": "loc-harbor-docks"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Tobin Hale sets a fresh coil of rope on the counter and brushes salt from the hemp.\n\n\"Tobin Hale. If it holds a boat, a lantern, or a promise, I can probably tie it.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"What about the ferry-rope bracelets?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"The dockhands knot those for luck before the spring crossings. Luck helps. A good knot helps more.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-harbor-rope-seller-tobin-hale-idle",
+    "npc_id": "harbor-rope-seller-tobin-hale",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-harbor-docks"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Check a rope along its whole length before you trust it,\" Tobin says. \"Salt gets into the strands quietly. So does a lie, come to think of it.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Do you sell lanterns as well?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Harbor lanterns, when I have them. Take one if you mean to search under the pier. The tide hides more than it gives back.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-salt-market-night-trader-sella-quill-greeting",
+    "npc_id": "salt-market-night-trader-sella-quill",
+    "context": "greeting",
+    "conditions": {
+      "location_id": "loc-salt-market"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sella Quill turns up the wick of a small lamp beneath the awning. Brass and glass glimmer on the counter.\n\n\"Welcome to the quieter half of the Salt Market,\" Sella says. \"Look as long as you like. The lamp is part of the shop.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Why trade only after dusk?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Some things are easier to judge at night. Star charts, for one.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-salt-market-night-trader-sella-quill-idle",
+    "npc_id": "salt-market-night-trader-sella-quill",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-salt-market"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Sella holds a brass-rimmed piece of glass toward the nearest lantern, then sets it carefully back on its cloth.\n\n\"Everything on this table has changed hands at least twice,\" Sella says. \"I only ask where it came from. I don't ask why its owner let it go.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"And if I only want to browse?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Then browse. Curiosity costs nothing here.\""
+      }
+    ],
+    "rating": "pg13"
+  }
+]

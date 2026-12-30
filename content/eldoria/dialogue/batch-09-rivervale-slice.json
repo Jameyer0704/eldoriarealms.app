@@ -1,0 +1,721 @@
+[
+  {
+    "id": "slice-rv-miri-cider-letters-miri-rv-arrive-miri-lark",
+    "npc_id": "miri-lark",
+    "context": "quest:q-rv-miri-cider-letters",
+    "conditions": {
+      "quest_step": "miri-rv-arrive"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Pull up a chair,\" Miri says. \"I followed the cider barges because the letters in my cellar were answers. The questions started here.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-miri-cider-letters-miri-rv-gran-gran-hesk",
+    "npc_id": "gran-hesk",
+    "context": "quest:q-rv-miri-cider-letters",
+    "conditions": {
+      "quest_step": "miri-rv-gran"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"I pour the cider. I don't write the notes,\" Gran Hesk says. \"But I saw which barrels came up from the Lark, and I saw who was too careful setting them down.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Will you tell Miri what you saw?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"I'll tell you both. Sit down and stop looming over my bar.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-miri-cider-letters-miri-rv-crates-miri-lark",
+    "npc_id": "miri-lark",
+    "context": "quest:q-rv-miri-cider-letters",
+    "conditions": {
+      "quest_step": "miri-rv-crates"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Check the bungs,\" Miri says. \"If I've learned anything from Gran, it's that nobody hides a secret where the cider actually leaks.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-miri-cider-letters-miri-rv-read-miri-lark",
+    "npc_id": "miri-lark",
+    "context": "quest:q-rv-miri-cider-letters",
+    "conditions": {
+      "quest_step": "miri-rv-read"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"I'll read it aloud if you want,\" Miri says. \"Or you can read it first. It's about you, after all.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-cael-treaty-debts-cael-rv-arrive-cael-maren",
+    "npc_id": "cael-maren",
+    "context": "quest:q-rv-cael-treaty-debts",
+    "conditions": {
+      "quest_step": "cael-rv-arrive"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"No signet today,\" Cael says, noticing your glance at his hand. \"I thought I might try being listened to without it.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"And is it working?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"You're here. I'll count that as a beginning.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-cael-treaty-debts-cael-rv-priory-prior-aldrin",
+    "npc_id": "prior-aldrin",
+    "context": "quest:q-rv-cael-treaty-debts",
+    "conditions": {
+      "quest_step": "cael-rv-priory"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Four copies went to the capital,\" Prior Aldrin says. \"The fifth stayed in Rivervale until someone paid to move it. Look in the river chapel, my lord.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-cael-treaty-debts-cael-rv-search-cael-maren",
+    "npc_id": "cael-maren",
+    "context": "quest:q-rv-cael-treaty-debts",
+    "conditions": {
+      "quest_step": "cael-rv-search"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"I'll take the near side of the chapel,\" Cael says. \"If you find a page that makes my family look honorable, do let me enjoy it for a moment before you check the date.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-bridge-ledger-bridge-meet-kael-kael-thornmantle",
+    "npc_id": "kael-thornmantle",
+    "context": "quest:q-rv-bridge-ledger",
+    "conditions": {
+      "quest_step": "bridge-meet-kael"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You came up from the harbor with a story,\" Kael says. \"Everyone does. Yours just happens to involve a silver toll-coin.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"I found it in Bailiff Vane's satchel.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "Kael's smile fades a little. \"Then look at the toll slate before you spend another word. Some coins here shouldn't exist.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-bridge-ledger-toll-slate-kael-thornmantle",
+    "npc_id": "kael-thornmantle",
+    "context": "quest:q-rv-bridge-ledger",
+    "conditions": {
+      "quest_step": "toll-slate"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Copper, copper, copper,\" Kael murmurs over the tray. \"And one silver that's pretending to be ordinary. See it?\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-bridge-ledger-cellar-isyra-isyra-vale",
+    "npc_id": "isyra-vale",
+    "context": "quest:q-rv-bridge-ledger",
+    "conditions": {
+      "quest_step": "cellar-isyra"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Close the door behind you,\" Isyra says. \"The cellar keeps cider better than it keeps conversations.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Kael sent me.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Kael sends many people. I'm deciding whether to listen to this one.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-bridge-ledger-smuggling-ledger-isyra-vale",
+    "npc_id": "isyra-vale",
+    "context": "quest:q-rv-bridge-ledger",
+    "conditions": {
+      "quest_step": "smuggling-ledger"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Apples, barrels, rope,\" Isyra reads. \"And between them, memory-ink. The estuary supplies it, and Llerivalen receives it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-bridge-ledger-rivervale-loyalty-kael-thornmantle",
+    "npc_id": "kael-thornmantle",
+    "context": "quest:q-rv-bridge-ledger",
+    "conditions": {
+      "quest_step": "rivervale-loyalty"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"If that courier reaches the capital, the Crown takes the Flagon,\" Kael says. \"Gran built that inn with her own hands. I'm not asking for me.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-bridge-ledger-rivervale-loyalty-isyra-vale",
+    "npc_id": "isyra-vale",
+    "context": "quest:q-rv-bridge-ledger",
+    "conditions": {
+      "quest_step": "rivervale-loyalty"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Saving one inn matters,\" Isyra says quietly. \"So does learning whose names are in that shipment. I won't choose for you.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-bridge-ledger-sera-carriage-seraphine-dumont",
+    "npc_id": "seraphine-dumont",
+    "context": "quest:q-rv-bridge-ledger",
+    "conditions": {
+      "quest_step": "sera-carriage"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You look as though you've been expecting a worse carriage,\" Seraphine DuMont says. \"This one is only an invitation. Do read it before you refuse.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-kael-debt-kael-friend-kael-thornmantle",
+    "npc_id": "kael-thornmantle",
+    "context": "quest:q-rv-kael-debt",
+    "conditions": {
+      "quest_step": "kael-friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Before you ask,\" Kael says, \"I'm charming, I'm broke, and both conditions are temporary.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Which one is temporary?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Cruel. I like you already.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-kael-debt-kael-gran-debt-gran-hesk",
+    "npc_id": "gran-hesk",
+    "context": "quest:q-rv-kael-debt",
+    "conditions": {
+      "quest_step": "kael-gran-debt"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Kael thinks he's protecting me,\" Gran says. \"He's protecting a debt. There's a difference.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-kael-debt-kael-swap-bond-kael-thornmantle",
+    "npc_id": "kael-thornmantle",
+    "context": "quest:q-rv-kael-debt",
+    "conditions": {
+      "quest_step": "kael-swap-bond"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Original out, copy in,\" Kael whispers. \"Simple. You'd be amazed how often simple goes wrong.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-kael-debt-kael-collector-escape-kael-thornmantle",
+    "npc_id": "kael-thornmantle",
+    "context": "quest:q-rv-kael-debt",
+    "conditions": {
+      "quest_step": "kael-collector-escape"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Left at the broken cask,\" Kael says. \"The river door sticks, so put your shoulder into it. I'll be right behind you.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-kael-debt-kael-bridge-night-kael-thornmantle",
+    "npc_id": "kael-thornmantle",
+    "context": "quest:q-rv-kael-debt",
+    "conditions": {
+      "quest_step": "kael-bridge-night"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"I had a joke ready for this,\" Kael says. \"It was a good one. I'd still rather just stand here with you, if that's all right.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-isyra-veils-isyra-friend-isyra-vale",
+    "npc_id": "isyra-vale",
+    "context": "quest:q-rv-isyra-veils",
+    "conditions": {
+      "quest_step": "isyra-friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"You returned,\" Isyra says. \"Most people find one conversation with me sufficient.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Did you want it to be sufficient?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"I hadn't decided. I'm still not deciding. Sit down.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-isyra-veils-isyra-cellar-night-isyra-vale",
+    "npc_id": "isyra-vale",
+    "context": "quest:q-rv-isyra-veils",
+    "conditions": {
+      "quest_step": "isyra-cellar-night"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"The ink-runner carries names before they're erased,\" Isyra says. \"We follow him to learn where they go. We don't let him see us.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-isyra-veils-isyra-informant-isyra-vale",
+    "npc_id": "isyra-vale",
+    "context": "quest:q-rv-isyra-veils",
+    "conditions": {
+      "quest_step": "isyra-informant"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Take a moment,\" Isyra says, holding the lamp away from the page. \"Whatever we do to this name, we can't do it twice.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-gran-orchard-tithe-gran-asks-gran-hesk",
+    "npc_id": "gran-hesk",
+    "context": "quest:q-rv-gran-orchard-tithe",
+    "conditions": {
+      "quest_step": "gran-asks"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Forty baskets last year, sixty this year,\" Gran says. \"Go up to the orchard and count the tallies yourself. The trees will tell you I'm right.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"What happens if the collector isn't stopped?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"He takes the harvest, and then he'll come back for the trees.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-priory-fifth-copy-aldrin-asks-prior-aldrin",
+    "npc_id": "prior-aldrin",
+    "context": "quest:q-rv-priory-fifth-copy",
+    "conditions": {
+      "quest_step": "aldrin-asks"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Start with the lending book in the scriptorium,\" Prior Aldrin says. \"Books leave a priory the same way money does. Someone signs, or someone scrapes.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-priory-fifth-copy-fifth-copy-choice-prior-aldrin",
+    "npc_id": "prior-aldrin",
+    "context": "quest:q-rv-priory-fifth-copy",
+    "conditions": {
+      "quest_step": "fifth-copy-choice"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"I would like the copy back on its shelf,\" Prior Aldrin says. \"I would like it to survive even more. Tell me which you think is wiser.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-concord-river-rubbings-ilsa-asks-dame-ilsa-brennick",
+    "npc_id": "dame-ilsa-brennick",
+    "context": "quest:q-rv-concord-river-rubbings",
+    "conditions": {
+      "quest_step": "ilsa-asks"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Press the charcoal evenly,\" Dame Ilsa says. \"And take the scraped stone as well. An erasure is a record, if you know how to keep it.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-concord-river-rubbings-ilsa-return-dame-ilsa-brennick",
+    "npc_id": "dame-ilsa-brennick",
+    "context": "quest:q-rv-concord-river-rubbings",
+    "conditions": {
+      "quest_step": "ilsa-return"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Let me see them before the damp gets in,\" Dame Ilsa says, clearing the table with both arms."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-crown-toll-audit-corwin-asks-corwin-tamsell",
+    "npc_id": "corwin-tamsell",
+    "context": "quest:q-rv-crown-toll-audit",
+    "conditions": {
+      "quest_step": "corwin-asks"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"A second pair of eyes would speed this audit considerably,\" Corwin says. \"The toll slate is just there. I'm sure its figures are impeccable.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"And if they aren't?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Then we shall both have had a very interesting afternoon.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-crown-toll-audit-audit-answer-corwin-tamsell",
+    "npc_id": "corwin-tamsell",
+    "context": "quest:q-rv-crown-toll-audit",
+    "conditions": {
+      "quest_step": "audit-answer"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"My report can be brief or thorough,\" Corwin says. \"Which will it need to be?\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-circle-moth-drops-nyx-meet-nyx-arden",
+    "npc_id": "nyx-arden",
+    "context": "quest:q-rv-circle-moth-drops",
+    "conditions": {
+      "quest_step": "nyx-meet"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Chalk washes off the quays,\" Nyx says. \"You must have looked closely.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Where does the memory-ink go next?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"That depends on who is carrying it. Share what you've seen, and I'll tell you what the Circle knows.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-daily-letters-flagon-rumor-gran-hesk",
+    "npc_id": "gran-hesk",
+    "context": "quest:q-rv-daily-letters",
+    "conditions": {
+      "quest_step": "flagon-rumor"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Quays, down the hill,\" Gran says, tapping the bar. \"Deliver first, gossip second. Or gossip while you walk. I'm not your keeper.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-daily-hearth-quiet-cider-gran-hesk",
+    "npc_id": "gran-hesk",
+    "context": "quest:q-rv-daily-hearth",
+    "conditions": {
+      "quest_step": "quiet-cider"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Take the seats by the fire,\" Gran says. \"Nobody's collecting anything from you tonight except empty cups.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-tomas-wolf-moon-tomas-friend-tomas-briar",
+    "npc_id": "tomas-briar",
+    "context": "quest:q-rv-tomas-wolf-moon",
+    "conditions": {
+      "quest_step": "tomas-friend"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"If you're hurt, I can help,\" Tomas says. \"If you're only here to talk, I can do that too. I'm a little out of practice.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Talking sounds good.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Good.\" He smiles and sets aside his mortar. \"Then tell me something that isn't a symptom.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-tomas-wolf-moon-gather-moon-herb-tomas-briar",
+    "npc_id": "tomas-briar",
+    "context": "quest:q-rv-tomas-wolf-moon",
+    "conditions": {
+      "quest_step": "gather-moon-herb"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Silver veins,\" Tomas says. \"Leave the roots in the ground, and the plant will come back next moon.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-tomas-wolf-moon-controlled-shift-tomas-briar",
+    "npc_id": "tomas-briar",
+    "context": "quest:q-rv-tomas-wolf-moon",
+    "conditions": {
+      "quest_step": "controlled-shift"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"If I stop answering, say my name,\" Tomas says. \"And if you need to leave at any point, the door is behind you. I won't hold it against you.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"I'll stay as long as we're both all right.\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Thank you.\" He lets out a slow breath."
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rv-tomas-wolf-moon-confront-hunter-tomas-briar",
+    "npc_id": "tomas-briar",
+    "context": "quest:q-rv-tomas-wolf-moon",
+    "conditions": {
+      "quest_step": "confront-hunter"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Please,\" Tomas says under his breath. \"Don't get hurt for me. We may still be able to talk him down.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-gran-hesk-tarnished-flagon-greeting",
+    "npc_id": "gran-hesk",
+    "context": "greeting",
+    "conditions": {
+      "location_id": "loc-tarnished-flagon"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Wipe your boots,\" Gran Hesk says. \"Cider's warm, fire's warmer, and the bench by the door wobbles.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-prior-aldrin-rivervale-priory-greeting",
+    "npc_id": "prior-aldrin",
+    "context": "greeting",
+    "conditions": {
+      "location_id": "loc-rivervale-priory"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Peace of the river to you,\" Prior Aldrin says. \"Come in out of the mist.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-tomas-briar-hesk-orchard-greeting",
+    "npc_id": "tomas-briar",
+    "context": "greeting",
+    "conditions": {
+      "location_id": "loc-hesk-orchard"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "\"Careful under this tree,\" Tomas says. \"The apples drop without much warning. I learned that the undignified way.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rivervale-bargeman-bram-tallow-greeting",
+    "npc_id": "rivervale-bargeman-bram-tallow",
+    "context": "greeting",
+    "conditions": {
+      "location_id": "loc-rivervale-quays"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Bram Tallow stands beside a stack of cider crates, testing a mooring line with both hands.\n\n\"Mind the wet edge,\" Bram says. \"The river takes a boot from someone every autumn, and it's had enough this year.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Have you worked these quays long?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Long enough to know which barges creak in greeting and which ones creak because they're about to leak.\""
+      }
+    ],
+    "rating": "pg13"
+  },
+  {
+    "id": "slice-rivervale-bargeman-bram-tallow-idle",
+    "npc_id": "rivervale-bargeman-bram-tallow",
+    "context": "idle",
+    "conditions": {
+      "location_id": "loc-rivervale-quays"
+    },
+    "lines": [
+      {
+        "speaker": "npc",
+        "text": "Mist drifts across Bram's folding table, where bridge lanterns hang from a wooden frame.\n\n\"Upriver or downriver, the fog doesn't care,\" Bram says. \"Carry a light and keep to the side you know.\""
+      },
+      {
+        "speaker": "player",
+        "text": "\"Do the lanterns on the bridge really burn at noon?\""
+      },
+      {
+        "speaker": "npc",
+        "text": "\"Every day I've been here. I stopped asking years ago. The bridge and I get along better that way.\""
+      }
+    ],
+    "rating": "pg13"
+  }
+]

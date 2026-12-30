@@ -28,7 +28,8 @@
           "trust-register"
         ],
         "scene": "The quill scratches. Under your name, twelve others thin like breath on glass. Ysra's hand tightens on the gangplank rope. From the lantern post, Orren says quietly, \"Someone is paying to make them disappear.\"",
-        "sets_flags": []
+        "sets_flags": [],
+        "hint": "The tide register waits beside the gangplank at the Harbor Docks. Say the fading names aloud so you remember them."
       },
       {
         "id": "trust-register",
@@ -79,7 +80,8 @@
             ]
           }
         ],
-        "scene": "\"Last ferry,\" Ysra says. \"Those names go with you, or they stay here and vanish.\" Orren adjusts his cuff. \"Hold the ferry. I can prove who cut the list.\" Both of them are waiting for you to choose."
+        "scene": "\"Last ferry,\" Ysra says. \"Those names go with you, or they stay here and vanish.\" Orren adjusts his cuff. \"Hold the ferry. I can prove who cut the list.\" Both of them are waiting for you to choose.",
+        "hint": "Ysra wants to carry the twelve to safety now. Orren wants time to prove who altered the register."
       },
       {
         "id": "cross-ysra",
@@ -145,7 +147,8 @@
         ],
         "on_complete_flags": [
           "rumour_manor_buyer"
-        ]
+        ],
+        "scene": "Brine and lamp smoke fill the Salt Archive reading room. You set your elbows between two towers of tide records, each shelf labeled by crossing.\n\nSomewhere in the stacks, a chain shifts against iron. You open the first ledger and start with the margins."
       },
       {
         "id": "trace-buyer",
@@ -163,7 +166,8 @@
         "next": [
           "vane-ambush"
         ],
-        "scene": "Rain sheets down the manor steps. Cael reads the receipt twice, and his half-smile goes out like a pinched candle. \"That is my seal,\" he says quietly. \"I did not press it. The Crown is seizing my estate with my own wax, and someone in this harbor is paid to make sure no one asks.\" Thunder rolls over the cliffs."
+        "scene": "Rain sheets down the manor steps. Cael reads the receipt twice, and his half-smile goes out like a pinched candle. \"That is my seal,\" he says quietly. \"I did not press it. The Crown is seizing my estate with my own wax, and someone in this harbor is paid to make sure no one asks.\" Thunder rolls over the cliffs.",
+        "hint": "Show Lord Cael Maren the receipt and compare its seal with the wax on the ferry register."
       },
       {
         "id": "vane-ambush",
@@ -238,7 +242,8 @@
             ]
           }
         ],
-        "scene": "Vane's chain-hook lies still in the draining vault. The proof is wet but readable. At the manor, Cael waits by the rain-streaked window. Somewhere in the harbor, Nyx Arden, hood drawn low, leaves a moth inked in black on a folded note. Both are waiting to learn what you will do with the truth."
+        "scene": "Vane's chain-hook lies still in the draining vault. The proof is wet but readable. At the manor, Cael waits by the rain-streaked window. Somewhere in the harbor, Nyx Arden, hood drawn low, leaves a moth inked in black on a folded note. Both are waiting to learn what you will do with the truth.",
+        "hint": "Cael is waiting at Maren Manor. Decide who should hold the proof before you speak."
       }
     ],
     "rewards": {
@@ -343,7 +348,9 @@
         },
         "next": [
           "grove-dusk"
-        ]
+        ],
+        "scene": "Ysra coils a wet rope at her feet and grins when she sees you.\n\n\"Everyone on this quay wants a ride somewhere,\" she says. \"You keep coming back. I'm trying to work out why.\"",
+        "hint": "Spend time with Ysra and listen when she talks about her passengers. She remembers small kindnesses."
       },
       {
         "id": "grove-dusk",
@@ -364,7 +371,8 @@
         "next": [
           "ysra-trust"
         ],
-        "scene": "Pear-white petals drift over the clearing. Ysra stands at the pool's edge with her boots in the moss, looking anywhere but at the path that leads inland. \"I've crossed this river ten thousand times,\" she says. \"I've never once gone past the far bank. Everyone leaves once they reach dry land.\""
+        "scene": "Pear-white petals drift over the clearing. Ysra stands at the pool's edge with her boots in the moss, looking anywhere but at the path that leads inland. \"I've crossed this river ten thousand times,\" she says. \"I've never once gone past the far bank. Everyone leaves once they reach dry land.\"",
+        "hint": "Come to Moonpetal Grove at dusk. Ysra waits by the pool."
       },
       {
         "id": "ysra-trust",
@@ -398,7 +406,8 @@
         "hint": "The pear-blossom comb and the salt glass bead are the gifts Ysra loves most.",
         "next": [
           "sail-cove"
-        ]
+        ],
+        "scene": "Ysra hands you one end of a line and waits while you find the knot.\n\n\"Most people make promises on the water,\" she says lightly. \"Fewer remember them on shore.\" She watches your hands, and there's no teasing in her eyes now."
       },
       {
         "id": "sail-cove",
@@ -418,7 +427,9 @@
         "fail_forward_text": "The skiff scrapes a rock and swings wide. Ysra laughs, breathless, and hauls the line in hand over hand. You reach the cove soaked, and somehow closer.",
         "next": [
           "cove-spark"
-        ]
+        ],
+        "scene": "Ysra pushes the skiff away from the pier and offers you the spare oar.\n\nBlack rocks rise ahead, with a silver line of water between them. \"That's my channel,\" she says. \"Follow the quiet water, not the bright.\"",
+        "hint": "Watch the narrow channel as the tide turns. Keep the skiff in line with Ysra's steering."
       },
       {
         "id": "cove-spark",
@@ -475,7 +486,8 @@
           ]
         },
         "mature_variant": null,
-        "mature_variant_note": "Spark stage: spec allows mature intimacy only at confidant or beloved, so this stays closed-door."
+        "mature_variant_note": "Spark stage: spec allows mature intimacy only at confidant or beloved, so this stays closed-door.",
+        "hint": "Ysra is waiting for your answer. You can stay close, ask for more time, or keep this a friendship."
       }
     ],
     "rewards": {
@@ -527,7 +539,9 @@
         },
         "next": [
           "prove-seal"
-        ]
+        ],
+        "scene": "Orren closes a notebook as you approach, then, after a moment, opens it again.\n\n\"I don't usually share unfinished work,\" he says. \"You seem to be an exception. I'm still calculating why.\"",
+        "hint": "Visit Orren and ask about his work. He is more honest when no one hurries him."
       },
       {
         "id": "prove-seal",
@@ -554,7 +568,9 @@
         ],
         "next": [
           "pier-night"
-        ]
+        ],
+        "scene": "Under the copper dome, Orren has spread the tide register beside a brass harbor die. Ink darkens two of his fingers.\n\n\"Either bring me the rubbing, or we'll make one together,\" he says. \"The Crown can't argue with wax. It will try, of course.\"",
+        "hint": "If you don't have the forged-seal rubbing, meet Orren at the Tide Observatory and copy the seal with him."
       },
       {
         "id": "pier-night",
@@ -575,7 +591,8 @@
         "next": [
           "recover-lens"
         ],
-        "scene": "The pier is empty but for Orren and one blue ferry lamp. He points down. \"There. The evening star, caught under the water. I check it every night, the way other people check a lock.\" He glances at you, then away. \"I've never shown anyone.\""
+        "scene": "The pier is empty but for Orren and one blue ferry lamp. He points down. \"There. The evening star, caught under the water. I check it every night, the way other people check a lock.\" He glances at you, then away. \"I've never shown anyone.\"",
+        "hint": "Meet Orren on the pier at night and look for the evening star reflected in the water."
       },
       {
         "id": "recover-lens",
@@ -607,7 +624,8 @@
         "fail_forward_text": "The trader smiles and names a price you don't have. Then she mentions who sold her the lens: a clerk in manor gray.",
         "next": [
           "give-lens"
-        ]
+        ],
+        "scene": "Lanterns sway over the Salt Market's night stalls. Behind a row of brass trinkets, a trader notices you looking and rests her hand on the counter.\n\n\"If you're after Orren's glass,\" she says, \"you're not the first to ask.\""
       },
       {
         "id": "give-lens",
@@ -675,7 +693,8 @@
             "IA"
           ],
           "explicit_fallback_when_geo_blocked": "steamy"
-        }
+        },
+        "hint": "Bring the dawn lens to Orren at the Tide Observatory."
       }
     ],
     "rewards": {
@@ -744,7 +763,9 @@
         },
         "next": [
           "miri-cellar"
-        ]
+        ],
+        "scene": "Miri pours a second cup of tea without asking and sets it on your side of the bar.\n\n\"That's hospitality,\" she says. A beat later, she smiles. \"Mostly. Sit down and tell me about your day. Leave my other guests out of it.\"",
+        "hint": "Respect the privacy of Miri's guests. She trusts people who keep what they hear to themselves."
       },
       {
         "id": "miri-cellar",
@@ -765,7 +786,8 @@
         "scene": "Cool stone, casks, and the smell of cider. Miri holds the lantern while you pry at the crates. \"People leave things here when they don't want them found upstairs,\" she says. \"Including me.\" Behind a cask, a stub of harbor-blue sealing wax lies in the dust.",
         "next": [
           "miri-listen"
-        ]
+        ],
+        "hint": "Check the gaps between the salt-stiff boards, and look behind the cider casks."
       },
       {
         "id": "miri-listen",
@@ -818,7 +840,8 @@
             ]
           }
         ],
-        "scene": "The hearth breathes slower once the night crowd thins. Miri sets down two cups. \"Someone I trusted once sold my guests' secrets for a warm bed and a drink.\" She tilts her head. \"So I keep the book closed now. Mostly.\""
+        "scene": "The hearth breathes slower once the night crowd thins. Miri sets down two cups. \"Someone I trusted once sold my guests' secrets for a warm bed and a drink.\" She tilts her head. \"So I keep the book closed now. Mostly.\"",
+        "hint": "Return to the Lantern & Lark at night, after closing, and listen to Miri."
       },
       {
         "id": "miri-song",
@@ -875,7 +898,8 @@
           ]
         },
         "mature_variant": null,
-        "mature_variant_note": "Spark stage: stays closed-door per spec."
+        "mature_variant_note": "Spark stage: stays closed-door per spec.",
+        "hint": "Stay at the Lantern & Lark after closing. Choose whether to draw closer, wait, or remain friends."
       }
     ],
     "rewards": {
@@ -927,7 +951,9 @@
         },
         "next": [
           "cael-dusk"
-        ]
+        ],
+        "scene": "Cael greets you with an elegant bow that costs him no effort at all.\n\n\"Have you come to admire the portraits or the debts?\" he asks. \"Both families are equally old.\" When you don't laugh on cue, his smile turns a little more real.",
+        "hint": "Look past Cael's polished answers. He responds to honesty more than flattery."
       },
       {
         "id": "cael-dusk",
@@ -948,7 +974,8 @@
         "next": [
           "cael-ledgers"
         ],
-        "scene": "Cael sits in the corner where the lantern light doesn't quite reach, a cup untouched in front of him. \"The court would like my house,\" he says lightly. \"They would like it very much, and very soon.\" His half-smile doesn't reach his eyes."
+        "scene": "Cael sits in the corner where the lantern light doesn't quite reach, a cup untouched in front of him. \"The court would like my house,\" he says lightly. \"They would like it very much, and very soon.\" His half-smile doesn't reach his eyes.",
+        "hint": "Cael meets you at the Lantern & Lark at dusk, in the corner farthest from the door."
       },
       {
         "id": "cael-ledgers",
@@ -968,7 +995,9 @@
         "fail_forward_text": "The columns blur into debt and interest. Cael closes the ledger gently. \"You'll find it faster if I stop pretending it isn't there.\" He opens to a page marked with a faded ribbon.",
         "next": [
           "cael-door"
-        ]
+        ],
+        "scene": "The Maren Manor library smells of cedar and rain-damp wool. Cael sets a lamp between you and a stack of household ledgers.\n\n\"The court claims this house by arithmetic,\" he says. \"I've never liked arithmetic.\" He opens the first volume and leaves the rest within your reach.",
+        "hint": "Look for the volume marked with a faded ribbon, and compare the court's claim with the household accounts."
       },
       {
         "id": "cael-door",
@@ -987,7 +1016,8 @@
           "cael-secret"
         ],
         "on_complete_flags": [],
-        "scene": "Moonpetal vines lace the wall where a door should not be. Cael brushes the leaves aside with the back of his hand. \"My mother planted these,\" he says. \"She said every house needs one way out that no one else knows.\""
+        "scene": "Moonpetal vines lace the wall where a door should not be. Cael brushes the leaves aside with the back of his hand. \"My mother planted these,\" he says. \"She said every house needs one way out that no one else knows.\"",
+        "hint": "Search the walled garden at Maren Manor for moonpetal vines growing over the stone."
       },
       {
         "id": "cael-secret",
@@ -1083,7 +1113,8 @@
             "IA"
           ],
           "explicit_fallback_when_geo_blocked": "steamy"
-        }
+        },
+        "hint": "Meet Cael in Moonpetal Grove. Answer him honestly, in whatever way feels right to you."
       }
     ],
     "rewards": {
@@ -1135,7 +1166,8 @@
         "next": [
           "climb-bell"
         ],
-        "scene": "Mara comes down the iron steps with her key at her belt and frowns at an empty hook. \"Someone takes it every few nights,\" she says. \"And every few nights it comes back smelling of river mud.\""
+        "scene": "Mara comes down the iron steps with her key at her belt and frowns at an empty hook. \"Someone takes it every few nights,\" she says. \"And every few nights it comes back smelling of river mud.\"",
+        "hint": "Mara keeps the Moon Garden bell. Ask her where the lantern went and when it came back."
       },
       {
         "id": "climb-bell",
@@ -1152,7 +1184,9 @@
         "fail_forward_text": "The mist hides the paths. But you hear glass chime against stone, somewhere below the garden wall.",
         "next": [
           "under-pier-lantern"
-        ]
+        ],
+        "scene": "The iron stair trembles under your boots. Above you, the Moon Garden bell holds the last of the daylight along its bronze lip.\n\nYou climb to the landing and lean over the rail. Pear branches hide most of the paths, but the harbor shows beyond the wall.",
+        "hint": "Look down toward the garden wall and listen for glass against stone."
       },
       {
         "id": "under-pier-lantern",
@@ -1167,7 +1201,8 @@
         "next": [
           "return-lantern"
         ],
-        "scene": "Under the pier the tide curls through the pilings. Wedged above the waterline, a blue-glass lantern swings on a frayed rope handle, its base crusted with river mud."
+        "scene": "Under the pier the tide curls through the pilings. Wedged above the waterline, a blue-glass lantern swings on a frayed rope handle, its base crusted with river mud.",
+        "hint": "Follow the river mud along the pilings. Mara's blue-glass lantern was kept above the waterline."
       },
       {
         "id": "return-lantern",
@@ -1182,7 +1217,9 @@
           "type": "talk",
           "npc_id": "mara"
         },
-        "next": []
+        "next": [],
+        "scene": "The blue-glass lantern is heavier than it looks, and river mud flakes from its handle onto the garden gravel.\n\nAt the foot of the bell stair, Mara has laid out a coil of new rope. She looks up before you call her name.",
+        "hint": "Bring the lantern back to Mara at the Moon Garden before night falls."
       }
     ],
     "rewards": {
@@ -1226,7 +1263,9 @@
         "fail_forward_text": "You find only one letter, its ink blurred. The address is still readable: the Salt Archive reading room.",
         "next": [
           "read-letters"
-        ]
+        ],
+        "scene": "The Lantern & Lark cellar is cool enough to raise a shiver. Cider drips somewhere behind the casks.\n\nYou run your fingers along the nearest crate. Between two salt-stiff boards, the corner of an envelope catches on your skin.",
+        "hint": "Check the gaps in the cellar crates. The letters are tucked between the boards."
       },
       {
         "id": "read-letters",
@@ -1251,7 +1290,8 @@
         "next": [
           "archive-address"
         ],
-        "hint": "Miri knows which travelers stayed in the rooms above the cellar."
+        "hint": "Miri knows which travelers stayed in the rooms above the cellar.",
+        "scene": "You carry the letters up to a quiet table. The parchment is stiff with salt, yet the ink is as dark as if it were written this morning.\n\nEvery letter ends halfway through a sentence. You turn the last envelope over and study the address."
       },
       {
         "id": "archive-address",
@@ -1265,7 +1305,9 @@
         },
         "next": [
           "deliver-letters"
-        ]
+        ],
+        "scene": "You slip the letters inside your coat to keep them dry and cross the threshold of the Salt Archive.\n\nThe reading room is hushed. On the nearest shelf, the address written on each envelope appears again in the archive's own neat hand.",
+        "hint": "Take the letters to the Salt Archive reading room and leave them in order."
       },
       {
         "id": "deliver-letters",
@@ -1280,7 +1322,9 @@
         },
         "fail_forward": true,
         "fail_forward_text": "The record is gone, scraped clean. In the margin, though, someone pressed hard enough to leave the shape of a name.",
-        "next": []
+        "next": [],
+        "scene": "The tide records stand shoulder to shoulder in front of you. You lay the letters out beside them and compare dates, crossings, and the faint marks where names should be.\n\nThe archive lamp burns low. One record's cover smells of the same salt as the letters.",
+        "hint": "Match each letter's date to a crossing in the tide records. Check the margins of any scraped pages."
       }
     ],
     "rewards": {
@@ -1321,7 +1365,9 @@
         },
         "next": [
           "enter-grove"
-        ]
+        ],
+        "scene": "You walk the length of the Moon Garden wall. Lanterns hang at even intervals until one stretch where the ivy grows too thick for the light.\n\nA cool breeze moves the leaves toward you, carrying the scent of moss and still water.",
+        "hint": "Look where the garden lamps leave the wall in shadow."
       },
       {
         "id": "enter-grove",
@@ -1335,7 +1381,9 @@
         },
         "next": [
           "clearing-keepsake"
-        ]
+        ],
+        "scene": "You part the ivy and step through the break in the wall. On the other side, a narrow path winds between roots silvered with dew.\n\nMoonpetals brush your sleeves. Ahead, the trees open into a clearing.",
+        "hint": "Follow the narrow path beyond the wall. It leads into Moonpetal Grove."
       },
       {
         "id": "clearing-keepsake",
@@ -1352,7 +1400,9 @@
         "fail_forward_text": "You find nothing but petals, until the pool ripples and shows a glint at its edge.",
         "next": [
           "pool-moon"
-        ]
+        ],
+        "scene": "The grove clearing is quiet except for water touching the edge of the pool. A flat stone near the water has been swept clean of petals.\n\nWhatever was left here was placed with care. You kneel and look more closely.",
+        "hint": "Search around the swept stone and along the edge of the pool."
       },
       {
         "id": "pool-moon",
@@ -1369,7 +1419,8 @@
           "night"
         ],
         "next": [],
-        "scene": "The pool catches the moon whole. Beneath the surface, pale petals turn slowly, and for a moment the reflection looking back at you is not quite alone."
+        "scene": "The pool catches the moon whole. Beneath the surface, pale petals turn slowly, and for a moment the reflection looking back at you is not quite alone.",
+        "hint": "Look into the grove pool at dusk or night."
       }
     ],
     "rewards": {
@@ -1412,7 +1463,9 @@
         },
         "next": [
           "night-stalls"
-        ]
+        ],
+        "scene": "Pell Ashby's stall is stacked with brine jars, but the space where she keeps her book is bare.\n\n\"Salt-stained cover,\" she tells you, lowering her voice. \"Every stall's debts were in it. And a few names that aren't on the ferry list anymore.\" Nearby traders suddenly become very interested in their own wares.",
+        "hint": "Ask the Salt Market traders about a salt-stained ledger. Some may wait until the night stalls open to talk."
       },
       {
         "id": "night-stalls",
@@ -1430,7 +1483,9 @@
         ],
         "next": [
           "manor-library"
-        ]
+        ],
+        "scene": "After dusk, the Salt Market changes its voice. Lamps swing under low awnings, and traders unfold tables that disappear again by morning.\n\nYou stop beside a stall with a square of clean wood on its salt-gritted counter, just the size of a missing book.",
+        "hint": "Come to the Salt Market at dusk or night and ask who has been carrying books up to Maren Manor."
       },
       {
         "id": "manor-library",
@@ -1447,7 +1502,9 @@
         "fail_forward_text": "A servant moves the book before you reach it. You glimpse a salt-stained cover, and the servant's guilty glance toward the hall.",
         "next": [
           "return-ledger"
-        ]
+        ],
+        "scene": "The Maren Manor library shelves gleam with matching leather spines. Cael's servants move quietly through the hall outside.\n\nYou scan the lower shelves for anything that doesn't belong among the manor's polished bindings.",
+        "hint": "Look for a rough, salt-stained cover among the manor ledgers."
       },
       {
         "id": "return-ledger",
@@ -1481,7 +1538,9 @@
               "ledger_read"
             ]
           }
-        ]
+        ],
+        "scene": "The ledger rests under your arm as the noise of the Salt Market closes around you again. Pell sees you from behind her jars and sets down the cloth in her hands.\n\nShe doesn't come around the counter. She waits to see what you'll do.",
+        "hint": "Pell is at her stall in the Salt Market. You may return the ledger unopened or read the debts first."
       }
     ],
     "rewards": {
@@ -1533,7 +1592,9 @@
         },
         "next": [
           "clerk-choice"
-        ]
+        ],
+        "scene": "Corwin Tamsell stands beside the customs gate, his coat buttoned against the salt wind. He doesn't open the thin folder under his arm.\n\n\"Bring the Crown a copy of your proof about the forged seal,\" he says quietly. \"The Crown values discretion. The choice remains yours, naturally.\"",
+        "hint": "Corwin waits near the customs gate on the Harbor Docks. You can hear him out without agreeing."
       },
       {
         "id": "clerk-choice",
@@ -1567,7 +1628,9 @@
               "crown_refused"
             ]
           }
-        ]
+        ],
+        "scene": "A gull lands on the customs gate above Corwin. He ignores it.\n\n\"I can write down a yes, a no, or a question,\" he says. His pen hovers over the page. \"I'd simply prefer to finish before the tide comes in.\"",
+        "hint": "Decide whether to hear Corwin's terms or refuse him. Either way, he is asking for the proof of the forged seal."
       },
       {
         "id": "clerk-archive",
@@ -1582,7 +1645,8 @@
         "next": [
           "sealed-stacks"
         ],
-        "hint": "The sealed stacks stay locked until you have the archive key."
+        "hint": "The sealed stacks stay locked until you have the archive key.",
+        "scene": "Past the Salt Archive reading room, iron chains hang across the door to the sealed stacks. The air beyond them is colder.\n\nA clerk's tally is pinned beside the lock. Several entries say only 'copy,' followed by a payment."
       },
       {
         "id": "sealed-stacks",
@@ -1597,7 +1661,9 @@
         },
         "fail_forward": true,
         "fail_forward_text": "The chains rattle as you search. You find a single copy, torn, with Corwin Tamsell's hand in the margin.",
-        "next": []
+        "next": [],
+        "scene": "Inside the sealed stacks, bundles of copies lie tied with harbor-blue cord. Dust has settled unevenly, as though someone has been removing bundles in a hurry.\n\nYou lift your light and read the first label.",
+        "hint": "Check bundles tied with harbor-blue cord, and read the notes in their margins."
       }
     ],
     "rewards": {
@@ -1658,7 +1724,9 @@
         },
         "next": [
           "study-notes"
-        ]
+        ],
+        "scene": "Orren slides a star chart over another book, misses, and gives up the pretense.\n\n\"Yes, I keep a ledger,\" he says. \"Each star for a name on the tide register. Names can be scraped off paper. Stars are more stubborn.\"",
+        "hint": "Ask Orren about his star ledger at the Tide Observatory."
       },
       {
         "id": "study-notes",
@@ -1675,7 +1743,9 @@
         "fail_forward_text": "The notes are in cipher. One line is underlined twice: 'below, where the bell used to ring.'",
         "next": [
           "concord-meet"
-        ]
+        ],
+        "scene": "Orren's study is crowded with loose calculations. Circles of brass weights hold the pages down against the draft from the balcony.\n\nYou begin with the newest notes. Several mention a hiding place only by describing a sound.",
+        "hint": "Read the underlined passages in Orren's notes."
       },
       {
         "id": "concord-meet",
@@ -1719,7 +1789,8 @@
         "npc_ids": [
           "dame-ilsa-brennick"
         ],
-        "scene": "Dame Ilsa Brennick waits between the tide-record shelves, a silver crescent pin at her collar. \"The Concord keeps what kings would rather rewrite,\" she says. \"Where should Orren's ledger rest?\""
+        "scene": "Dame Ilsa Brennick waits between the tide-record shelves, a silver crescent pin at her collar. \"The Concord keeps what kings would rather rewrite,\" she says. \"Where should Orren's ledger rest?\"",
+        "hint": "Dame Ilsa Brennick of the Silver Concord waits in the Salt Archive. Decide whether she or Orren should keep the ledger."
       }
     ],
     "rewards": {
@@ -1766,7 +1837,9 @@
         "fail_forward_text": "You miss it at first. A child selling pear slices points at the corner of a dropped receipt: a small black moth.",
         "next": [
           "cellar-moth"
-        ]
+        ],
+        "scene": "Wind tumbles receipts and notices between the Salt Market stalls. You catch a harbor paper before it blows into a puddle.\n\nMost of its margins are blank. You check the next sheet, and the next, for a black moth with rose-colored veins.",
+        "hint": "Look at the corners and margins of discarded harbor papers in the Salt Market."
       },
       {
         "id": "cellar-moth",
@@ -1780,7 +1853,9 @@
         },
         "next": [
           "circle-meet"
-        ]
+        ],
+        "scene": "You carry a lamp down into the Lantern & Lark cellar. The letters between the crates cast thin shadows on the stone.\n\nYou turn one envelope toward the light, looking for the same inked wings.",
+        "hint": "Check the letters hidden in the Lark cellar for the black moth mark."
       },
       {
         "id": "circle-meet",
@@ -1818,7 +1893,8 @@
         "scene": "Nyx Arden waits at the edge of the clearing, face shadowed by a hood. \"We hunt the one who supplies the Crown its names,\" they say. \"You have been asking the same questions. Quietly, I hope.\"",
         "npc_ids": [
           "nyx-arden"
-        ]
+        ],
+        "hint": "Follow the moth marks to Moonpetal Grove. You decide how much to tell whoever is waiting."
       }
     ],
     "rewards": {
@@ -1863,7 +1939,9 @@
         },
         "next": [
           "report-ysra"
-        ]
+        ],
+        "scene": "Ysra points you to the end of the pier.\n\n\"Count the lamps and watch who boards,\" she says. \"If anything looks odd, remember it. Don't start a fight unless the fight starts first.\"\n\nThe first ferry bell rings across the water.",
+        "hint": "Stay on the pier and note each ferry's lamps and passengers."
       },
       {
         "id": "report-ysra",
@@ -1878,7 +1956,9 @@
           "type": "talk",
           "npc_id": "ysra-venn"
         },
-        "next": []
+        "next": [],
+        "scene": "Ysra is tying off the last ferry when you return. She makes room for you on the piling beside her.\n\n\"All right,\" she says, brushing salt from her palms. \"Tell me what I missed.\"",
+        "hint": "Find Ysra at the Harbor Docks and tell her what you saw."
       }
     ],
     "rewards": {
@@ -1935,7 +2015,9 @@
         },
         "next": [
           "deliver-cakes"
-        ]
+        ],
+        "scene": "Miri folds a checked cloth over a stack of honey cakes and knots the corners.\n\n\"For the night crew,\" she says. \"They'll say they aren't hungry. They're lying.\" The parcel warms your hands as she passes it over.",
+        "hint": "Collect the wrapped honey cakes from Miri at the Lantern & Lark."
       },
       {
         "id": "deliver-cakes",
@@ -1949,7 +2031,9 @@
         },
         "next": [
           "return-cloth"
-        ]
+        ],
+        "scene": "The night crew gathers by the quay lamps, shoulders dark with spray. One dockhand catches the smell of honey and straightens at once.\n\n\"From the Lark?\" he asks. Within moments, the rest of the crew is coming up from the ferry.",
+        "hint": "Hand the parcel to the night crew at the Harbor Docks, and keep Miri's cloth."
       },
       {
         "id": "return-cloth",
@@ -1964,7 +2048,9 @@
           "type": "talk",
           "npc_id": "miri-lark"
         },
-        "next": []
+        "next": [],
+        "scene": "The cloth is empty except for a few crumbs and a sticky corner. You shake it out on the steps of the Lantern & Lark.\n\nInside, Miri glances toward the door and raises an eyebrow at the empty bundle.",
+        "hint": "Return the empty cloth to Miri at the Lantern & Lark."
       }
     ],
     "rewards": {
@@ -2022,7 +2108,9 @@
         "fail_forward_text": "Your numbers disagree with his. Orren smiles faintly. \"Then we check them together.\"",
         "next": [
           "balcony-stars"
-        ]
+        ],
+        "scene": "Orren turns his star charts so you can read them beside him.\n\n\"I'll call the tide heights,\" he says. \"You find the matching stars. It's a remarkably peaceful arrangement, unless we disagree.\" The corner of his mouth lifts.",
+        "hint": "Work through the evening tide heights with Orren in the observatory dome."
       },
       {
         "id": "balcony-stars",
@@ -2041,7 +2129,9 @@
           "dusk",
           "night"
         ],
-        "next": []
+        "next": [],
+        "scene": "On the observatory balcony, the wind carries salt up from the harbor. Orren rests his forearms on the rail and leaves you plenty of room.\n\nOne by one, lamps appear along the quay. Above them, the first star shows through the fading blue.",
+        "hint": "Step onto the observatory balcony at dusk or night to watch for the first stars."
       }
     ],
     "rewards": {
@@ -2096,7 +2186,9 @@
         },
         "next": [
           "dive-lantern-quay"
-        ]
+        ],
+        "scene": "Nerissa sits on the sea-stairs with her boots in the wash of the tide. Teal scales at her collar catch the lamplight.\n\n\"Careful,\" she says. \"That third step has drowned better sailors than you.\" She grins and moves over to make room. \"Come sit anyway. I'll tell you which ones lie.\"",
+        "hint": "Spend time with Nerissa on the Harbor Docks. She trusts people who listen to what the sea has to say."
       },
       {
         "id": "dive-lantern-quay",
@@ -2124,7 +2216,8 @@
         "next": [
           "outwit-crown-divers"
         ],
-        "scene": "The water under Lantern Quay is green and cold, lit in wavering stripes by the lamps above. Nerissa moves through it as if it were air, scales flashing teal. She points down to a hollow in the old stones, where something pale and carved waits under silt."
+        "scene": "The water under Lantern Quay is green and cold, lit in wavering stripes by the lamps above. Nerissa moves through it as if it were air, scales flashing teal. She points down to a hollow in the old stones, where something pale and carved waits under silt.",
+        "hint": "Dive beneath Lantern Quay with Nerissa and look for the pale carved stone in the old masonry."
       },
       {
         "id": "outwit-crown-divers",
@@ -2146,7 +2239,8 @@
         "next": [
           "reef-shrine"
         ],
-        "scene": "Lantern beams cut through the water ahead. Three Crown divers comb the passage, weighted belts gleaming. Nerissa presses close to the stone beside you. \"They think the sea belongs to them,\" she whispers through a bubble of charmed air. \"Let's teach them otherwise.\""
+        "scene": "Lantern beams cut through the water ahead. Three Crown divers comb the passage, weighted belts gleaming. Nerissa presses close to the stone beside you. \"They think the sea belongs to them,\" she whispers through a bubble of charmed air. \"Let's teach them otherwise.\"",
+        "hint": "Stay behind the fallen stones and avoid the Crown divers' lantern beams."
       },
       {
         "id": "reef-shrine",
@@ -2171,7 +2265,8 @@
         "next": [
           "cove-vow"
         ],
-        "scene": "The reef shrine rises from a clear pool in the hidden cove, pale coral carved with tide-marks. The hollow at its heart is empty. As Nerissa lifts the treaty stone, the water around it brightens, and the carved marks begin to glow faintly, one by one."
+        "scene": "The reef shrine rises from a clear pool in the hidden cove, pale coral carved with tide-marks. The hollow at its heart is empty. As Nerissa lifts the treaty stone, the water around it brightens, and the carved marks begin to glow faintly, one by one.",
+        "hint": "Carry the treaty stone into the hidden cove and set it in the hollow at the heart of the reef shrine."
       },
       {
         "id": "cove-vow",
@@ -2271,7 +2366,8 @@
           ],
           "explicit_fallback_when_geo_blocked": "steamy",
           "setting_note": "Hidden sea-cave grotto lit by bioluminescent tide; Nerissa is 29."
-        }
+        },
+        "hint": "Meet Nerissa at the reef shrine cove at night. Any answer you give is yours to choose."
       }
     ],
     "rewards": {

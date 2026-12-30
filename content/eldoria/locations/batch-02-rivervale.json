@@ -134,7 +134,8 @@
         "name": "Midspan",
         "atmosphere": {
           "dusk": "The rail is cool under your hands. Lanterns sway overhead and the river slides by below.",
-          "night": "Fog wraps the lanterns. It is the quietest place in Rivervale, and the most watched."
+          "night": "Fog wraps the lanterns. It is the quietest place in Rivervale, and the most watched.",
+          "day": "Barges pass beneath the middle arch while travelers pause by lanterns that burn even at noon."
         },
         "actions": []
       },
@@ -892,7 +893,8 @@
         "id": "guest-rooms",
         "name": "Guest Rooms",
         "atmosphere": {
-          "night": "Low ceilings, quilts, and the warmth of the chimney rising through the floor."
+          "night": "Low ceilings, quilts, and the warmth of the chimney rising through the floor.",
+          "day": "Daylight slips under the low beams of the guest rooms. Folded quilts wait on narrow beds, and the windows smell of apple trees."
         },
         "actions": []
       }
@@ -1462,7 +1464,8 @@
         "id": "isyra-alcove",
         "name": "Isyra's Alcove",
         "atmosphere": {
-          "night": "A desk, a ledger, one candle, and a chair set to face the stair."
+          "night": "A desk, a ledger, one candle, and a chair set to face the stair.",
+          "day": "The alcove is tidy and almost bare by day. A clean desk faces the stair, with no sign of the ledger kept there."
         },
         "actions": []
       },
@@ -1470,7 +1473,8 @@
         "id": "bond-chest",
         "name": "Bond Chest",
         "atmosphere": {
-          "night": "An iron-bound chest behind the last row of barrels."
+          "night": "An iron-bound chest behind the last row of barrels.",
+          "day": "Dust settles on the iron-bound chest. Fresh scratches shine around its lock, behind the last row of barrels."
         },
         "actions": [
           {
@@ -1488,7 +1492,8 @@
         "id": "copy-room",
         "name": "Copy-Room",
         "atmosphere": {
-          "night": "A hidden room behind a cider rack, a table, and lists written in ink that drinks the light."
+          "night": "A hidden room behind a cider rack, a table, and lists written in ink that drinks the light.",
+          "day": "A thread of air moves through the cider rack and into the hidden copy-room. Stoppered ink bottles stand in a neat row on the table."
         },
         "actions": []
       }
@@ -1976,7 +1981,8 @@
         "id": "treaty-stones",
         "name": "Treaty Stones",
         "atmosphere": {
-          "day": "Three carved stones at the quay's edge, one name scraped flat."
+          "day": "Three carved stones at the quay's edge, one name scraped flat.",
+          "night": "River mist gathers around the treaty stones. In lantern light, the scraped face of one stone looks paler than the rest."
         },
         "actions": [
           {
@@ -1994,7 +2000,8 @@
         "id": "crate-stacks",
         "name": "Crate Stacks",
         "atmosphere": {
-          "night": "Stacked cider crates, good cover for anyone following someone."
+          "night": "Stacked cider crates, good cover for anyone following someone.",
+          "day": "Cider crates stand in uneven towers along the quay, stamped with orchard marks and river mud."
         },
         "actions": []
       }
@@ -2472,7 +2479,8 @@
         "id": "cloister",
         "name": "Cloister",
         "atmosphere": {
-          "day": "Arched walks around a small garden, quiet but for bells."
+          "day": "Arched walks around a small garden, quiet but for bells.",
+          "night": "Moonlight falls into the small cloister garden. Your steps echo softly under the arches."
         },
         "actions": []
       },
@@ -2480,7 +2488,8 @@
         "id": "scriptorium",
         "name": "Scriptorium",
         "atmosphere": {
-          "day": "Slanted desks, shelves of records, and one empty shelf."
+          "day": "Slanted desks, shelves of records, and one empty shelf.",
+          "night": "Covered inkpots rest on the slanted desks. A candle burns low beside the shelves, and the empty place among the records is still visible."
         },
         "actions": [
           {
@@ -2517,7 +2526,9 @@
         "id": "apothecary-loft",
         "name": "The Apothecary Loft",
         "atmosphere": {
-          "morning": "A sun-warmed loft hung with drying herbs above the priory stillroom."
+          "morning": "A sun-warmed loft hung with drying herbs above the priory stillroom.",
+          "day": "Bundles of herbs hang from the loft rafters, filling the room with a clean, bitter scent.",
+          "night": "A small lamp warms the apothecary loft. Glass jars cast amber shadows between the hanging herbs."
         }
       }
     ],
@@ -3015,7 +3026,8 @@
         "id": "orchard-rows",
         "name": "Orchard Rows",
         "atmosphere": {
-          "day": "Rows of apple trees sloping to the river."
+          "day": "Rows of apple trees sloping to the river.",
+          "night": "The apple trees stand dark against the river mist. Silver-veined leaves glimmer low in the grass."
         },
         "actions": []
       },
@@ -3023,7 +3035,8 @@
         "id": "orchard-gate",
         "name": "Orchard Gate",
         "atmosphere": {
-          "day": "Split tally sticks hang from the gatepost."
+          "day": "Split tally sticks hang from the gatepost.",
+          "night": "The orchard gate is shut with a wooden latch. Tally sticks knock together in the wind."
         },
         "actions": [
           {
@@ -3041,7 +3054,8 @@
         "id": "press-shed",
         "name": "Press Shed",
         "atmosphere": {
-          "day": "A small shed with baskets and a hand press."
+          "day": "A small shed with baskets and a hand press.",
+          "night": "Moonlight enters through a gap in the shed roof and falls across the workbench. The hand press stands silent."
         },
         "actions": []
       },
@@ -3049,7 +3063,9 @@
         "id": "dawn-meadow",
         "name": "The Dawn Meadow",
         "atmosphere": {
-          "dawn": "Wet grass beyond the orchard rows, gold with first light."
+          "dawn": "Wet grass beyond the orchard rows, gold with first light.",
+          "day": "Tall grass bends across the meadow beyond the orchard, and bees move among the wildflowers.",
+          "night": "The meadow lies quiet under the open sky. Beyond it, the orchard is a dark line against the river."
         }
       }
     ],
