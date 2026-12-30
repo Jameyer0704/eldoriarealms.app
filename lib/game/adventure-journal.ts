@@ -184,7 +184,7 @@ export function buildAdventureJournal(memory: StoryMemory | null | undefined): A
         id: q.id,
         title: collapseWS(q.title, 80),
         kind: q.kind,
-        status: q.status,
+        status: q.status === "complete" ? "complete" : "active",
         objective: collapseWS(obj.text, 180),
         objectiveDone: obj.done,
       }
