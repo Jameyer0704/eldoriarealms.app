@@ -171,6 +171,11 @@ import {
   spawnAuthoredWorldNpc,
 } from "@/lib/world2d/models/characters/phaser-adapter"
 import { authoredWorldCharacter } from "@/lib/world2d/models/characters/world-visual"
+import {
+  NpcCombatAnimRegistry,
+  WORLD2D_NPC_COMBAT_ANIM_EVENT,
+  parseNpcCombatAnimEvent,
+} from "@/lib/world2d/models/characters/npc-combat-anim"
 import type { LoadedWorldRegion, World2dPersistedPosition, WorldRegionWarp } from "@/lib/world2d/types"
 import type { WorldView2DProps } from "@/components/world2d/world-view-2d"
 import { VirtualJoystick } from "@/components/world2d/virtual-joystick"
@@ -872,6 +877,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           }
         >()
         path: Array<{ col: number; row: number }> = []
+        npcCombatAnims: NpcCombatAnimRegistry | null = null
         warpCooldown = 0
         userZoomMult = 1
         lastSafeFeet = { x: 0, y: 0 }
@@ -1250,6 +1256,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           actor.zone.destroy()
           actor.sprite.destroy()
           this.npcActors.delete(npcId)
+          this.npcCombatAnims?.detach(npcId)
         }
 
         placeQuestPin(actor: {
@@ -1315,6 +1322,9 @@ export default function WorldView2DInner(props: WorldView2DProps) {
           const actor = { snapshot, sprite, pin: null as Phaser.GameObjects.Image | null, zone }
           this.placeQuestPin(actor)
           this.npcActors.set(snapshot.npcId, actor)
+          if (authored) {
+            this.npcCombatAnims?.attach(snapshot.npcId, sprite, facing)
+          }
         }
 
         updateNpcActor(snapshot: ActorMarkerSnapshot) {
@@ -1337,12 +1347,10 @@ export default function WorldView2DInner(props: WorldView2DProps) {
             const facing = npcFacingToWalkDirection(snapshot.facing)
             this.playNpcMotion(actor.sprite, snapshot.npcId, stepped, facing)
           } else if (authoredWorldCharacter(snapshot.npcId)) {
-            playAuthoredWorldNpcAnim(
-              actor.sprite,
-              snapshot.npcId,
-              "idle",
-              npcFacingToWalkDirection(snapshot.facing),
-            )
+            const idleFacing = npcFacingToWalkDirection(snapshot.facing)
+            if (!this.npcCombatAnims?.motion(snapshot.npcId, false, idleFacing)) {
+              playAuthoredWorldNpcAnim(actor.sprite, snapshot.npcId, "idle", idleFacing)
+            }
           }
           this.placeQuestPin(actor)
         }
@@ -1355,6 +1363,8 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         ) {
           if (authoredWorldCharacter(npcId)) {
             sprite.setFlipX(false)
+            // Combat poses (attack/hurt/death) own the sprite until they finish.
+            if (this.npcCombatAnims?.motion(npcId, moving, facing)) return
             playAuthoredWorldNpcAnim(sprite, npcId, moving ? "walk" : "idle", facing)
             return
           }
@@ -1469,11 +1479,24 @@ export default function WorldView2DInner(props: WorldView2DProps) {
             this.clampPlayerToArcadeGrid()
           })
           this.placeDoors()
+          this.npcCombatAnims = new NpcCombatAnimRegistry({
+            hasTexture: (key) => this.textures.exists(key),
+            hasAnim: (key) => this.anims.exists(key),
+          })
           this.spawnFallbackNpcs()
           const onActorsChanged = () => this.reconcileFallbackNpcs()
+          const onNpcCombatAnim = (event: Event) => {
+            const parsed = parseNpcCombatAnimEvent((event as CustomEvent<unknown>).detail)
+            if (!parsed) return
+            this.npcCombatAnims?.trigger(parsed.npcId, parsed.hook)
+          }
+          window.addEventListener(WORLD2D_NPC_COMBAT_ANIM_EVENT, onNpcCombatAnim)
           window.addEventListener(WORLD2D_ACTORS_CHANGED_EVENT, onActorsChanged)
           const stopActorSync = () => {
             window.removeEventListener(WORLD2D_ACTORS_CHANGED_EVENT, onActorsChanged)
+            window.removeEventListener(WORLD2D_NPC_COMBAT_ANIM_EVENT, onNpcCombatAnim)
+            this.npcCombatAnims?.clear()
+            this.npcCombatAnims = null
           }
           this.events.once(Phaser.Scenes.Events.SHUTDOWN, stopActorSync)
           this.events.once(Phaser.Scenes.Events.DESTROY, stopActorSync)
