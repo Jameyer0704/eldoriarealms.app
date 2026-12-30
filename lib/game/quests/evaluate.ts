@@ -1,5 +1,6 @@
 import { ALL_QUEST_DEFS, questDefById } from "@/lib/game/quests/authored"
-import { buildPrerequisiteContext, questStartEligible } from "@/lib/game/quests/prerequisites"
+import { buildPrerequisiteContext, questLibraryPrerequisitesMet, questStartEligible } from "@/lib/game/quests/prerequisites"
+import { sameQuestId } from "@/lib/game/quests/quest-ids"
 import {
   finalizeQuestCompletion,
   maintainQuestLibrary,
@@ -122,6 +123,12 @@ function campaignStartEligible(memory: unknown, locationId: string): boolean {
   if (resolved === "loc_harbor_docks") return true
   const hook = (memory as { provisionalTurn1Hook?: { answered?: unknown } } | null)?.provisionalTurn1Hook
   return hook?.answered === "heart"
+}
+
+/** Mirrors the scenario guard inside campaignStartEligible without changing that gate. */
+function scenarioBlocksCampaignStart(memory: unknown): boolean {
+  const scenario = readStarterScenarioId(memory)
+  return !!scenario && scenario !== "sunken-court"
 }
 
 function startConditionMet(def: QuestDef, memory: unknown, ctx: QuestTurnInput): boolean {
@@ -453,15 +460,39 @@ export function evaluateQuestTurn(input: QuestTurnInput): QuestTurnResult {
   if (input.regionId) prereqCtx.regionIdsUnlocked.push(input.regionId)
 
   for (const def of catalog.defs) {
-    const existing = progress.find((p) => p.questId === def.id)
+    const existing = progress.find((p) => sameQuestId(p.questId, def.id))
     if (existing && existing.status !== "available") continue
     const baseStart = startConditionMet(def, mem, ctxBase)
-    if (!questStartEligible(def, prereqCtx, baseStart)) continue
+    if (!questStartEligible(def, prereqCtx, baseStart)) {
+      // Offered state: a campaign-start main quest that is not accepted yet (for example a
+      // start away from the Docks, before the hook's heart choice) is recorded as
+      // "available" so quest state and the journal show the offer. It becomes active
+      // below once startConditionMet holds (Docks arrival or acceptance).
+      if (
+        !existing &&
+        def.startWhen === "campaign_start" &&
+        !scenarioBlocksCampaignStart(mem) &&
+        questLibraryPrerequisitesMet(def, prereqCtx)
+      ) {
+        progress = [
+          ...progress,
+          {
+            questId: def.id,
+            status: "available",
+            currentStepIds: [def.startStepId],
+            doneStepIds: [],
+            branchChoices: {},
+            updatedTurn: input.turn,
+          },
+        ]
+      }
+      continue
+    }
     const row = progressFor(def)
     row.updatedTurn = input.turn
     if (existing?.completionCount) row.completionCount = existing.completionCount
     if (existing) {
-      progress = progress.map((p) => (p.questId === def.id ? row : p))
+      progress = progress.map((p) => (sameQuestId(p.questId, def.id) ? row : p))
     } else {
       progress = [...progress, row]
     }
