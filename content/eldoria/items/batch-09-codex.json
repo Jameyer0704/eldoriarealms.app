@@ -1,0 +1,483 @@
+[
+  {
+    "id": "i-harbor-sounding-float",
+    "repo_id": "i_harbor_sounding_float",
+    "name": "Brass Sounding Float",
+    "kind": "gear",
+    "rarity": "uncommon",
+    "value_gp": 35,
+    "description": "A hollow brass pear on a knotted cord for sounding shallow water.",
+    "story": "Ysra saved the spare float from the knocking pier and fitted it with a line.",
+    "look": "A little dent rings under a thumbnail. The knots are dark with tar.",
+    "lore": "Before the Harbor kept tide books, each ferry crew cut its own depth into the pier. When the timbers came out for repairs, the shipwrights could still play the old fleet in order of draft.",
+    "giftable": false,
+    "slot": "accessory",
+    "effects": [
+      {
+        "stat": "perception",
+        "amount": 1,
+        "condition": "when gauging water depth"
+      }
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "perception",
+        "bonus": 1,
+        "condition": "when gauging water depth"
+      }
+    ],
+    "quest_ids": ["q-harbor-ysra-hollow-pier"],
+    "drop_from": "q-harbor-ysra-hollow-pier",
+    "region_id": "harbor_estuary",
+    "rating": "pg13",
+    "library": {
+      "sensory": "A little dent rings under a thumbnail. The knots are dark with tar.",
+      "mechanical": "Accessory. +1 Perception when gauging water depth.",
+      "itemType": "gear"
+    }
+  },
+  {
+    "id": "i-harbor-rain-sieve",
+    "repo_id": "i_harbor_rain_sieve",
+    "name": "Pocket Rain Sieve",
+    "kind": "gift",
+    "rarity": "common",
+    "value_gp": 12,
+    "description": "A palm-sized double sieve filled with a pinch of polished seed.",
+    "story": "A miniature of the rainmaker from Miri's tavern play.",
+    "look": "Shaking the willow rim sends a summer shower ticking past your ear.",
+    "lore": "Lantern & Lark players once had to compete with a real storm. They turned the sieves over in unison, waited for the rain to stop, and took the credit.",
+    "giftable": true,
+    "gift_npc_ids": ["torin-skaldsson", "rowan-belladonna"],
+    "reactions": {
+      "torin-skaldsson": {
+        "kind": "gift_loved",
+        "text": "Torin tilts it in time with a quiet verse. The rain falls exactly between the words."
+      },
+      "rowan-belladonna": {
+        "kind": "gift_liked",
+        "text": "Rowan shakes it over a mushroom and gravely apologizes for the drought."
+      }
+    },
+    "quest_ids": ["q-harbor-miri-taproom-thunder"],
+    "drop_from": "q-harbor-miri-taproom-thunder",
+    "region_id": "harbor_estuary",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Shaking the willow rim sends a summer shower ticking past your ear.",
+      "mechanical": "Gift. Loved by Torin and liked by Rowan.",
+      "itemType": "keepsake"
+    }
+  },
+  {
+    "id": "i-harbor-chorus-cup",
+    "repo_id": "i_harbor_chorus_cup",
+    "name": "Echo Scallop",
+    "kind": "collectible",
+    "rarity": "uncommon",
+    "value_gp": 30,
+    "description": "An eighth shell that hums when held near a singing voice.",
+    "story": "The stallholder kept this shell under the seven that took the pirate song.",
+    "look": "Inside a peach-pink hollow, fine rings quiver like ripples in a cup.",
+    "lore": "Reef choirs pass an empty shell along the line before setting sail. By the last singer it knows the whole crew, and a navigator can hear at once if a voice is missing.",
+    "giftable": false,
+    "quest_ids": ["q-harbor-nerissa-pearl-dividend"],
+    "drop_from": "q-harbor-nerissa-pearl-dividend",
+    "region_id": "harbor_estuary",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Inside a peach-pink hollow, fine rings quiver like ripples in a cup.",
+      "mechanical": "Collectible from the Harbor sea-stairs. Hums along with a singer.",
+      "itemType": "keepsake"
+    }
+  },
+  {
+    "id": "i-rv-finish-ribbon",
+    "repo_id": "i_rv_finish_ribbon",
+    "name": "Magistrate's Finish Ribbon",
+    "kind": "collectible",
+    "rarity": "common",
+    "value_gp": 8,
+    "description": "Green silk salvaged from the fastest eel in Rivervale.",
+    "story": "Kael dried it on the Flagon's sweepstake board beside a list of refunded wagers.",
+    "look": "A frayed ribbon streaked with mica, still faintly damp at the edges.",
+    "lore": "Rivervale races began as a way to time the opening of the press sluices. The official record is measured in verses of a drinking song, which has grown steadily shorter since betting began.",
+    "giftable": false,
+    "quest_ids": ["q-rv-kael-eel-run"],
+    "drop_from": "q-rv-kael-eel-run",
+    "region_id": "rivervale",
+    "rating": "pg13",
+    "library": {
+      "sensory": "A frayed ribbon streaked with mica, still faintly damp at the edges.",
+      "mechanical": "Collectible awarded for releasing Magistrate.",
+      "itemType": "keepsake"
+    }
+  },
+  {
+    "id": "i-rv-scent-leaf",
+    "repo_id": "i_rv_scent_leaf",
+    "name": "Copper Scent Leaf",
+    "kind": "gear",
+    "rarity": "uncommon",
+    "value_gp": 40,
+    "description": "A little leaf that turns its point toward a familiar scent.",
+    "story": "Tomas shaped a smaller version of the priory draft ward to clip to a travel bag.",
+    "look": "Hammered veins catch the light. A bead of green wax holds a trace of lavender.",
+    "lore": "Orchard healers once wore these on their satchels during flood season. A sliver of bark in the wax could lead a healer back to a particular tree even when the river covered every path.",
+    "giftable": false,
+    "slot": "accessory",
+    "effects": [
+      {
+        "stat": "survival",
+        "amount": 1,
+        "condition": "when following a scent"
+      }
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "survival",
+        "bonus": 1,
+        "condition": "when following a scent"
+      }
+    ],
+    "quest_ids": ["q-rv-tomas-lost-scents"],
+    "drop_from": "q-rv-tomas-lost-scents",
+    "region_id": "rivervale",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Hammered veins catch the light. A bead of green wax holds a trace of lavender.",
+      "mechanical": "Accessory. +1 Survival when following a scent.",
+      "itemType": "gear"
+    }
+  },
+  {
+    "id": "i-ll-petition-pitch",
+    "repo_id": "i_ll_petition_pitch",
+    "name": "Petitioner's Pitch Pipe",
+    "kind": "gear",
+    "rarity": "uncommon",
+    "value_gp": 45,
+    "description": "A single-note pipe for beginning an address in a crowded hall.",
+    "story": "Seraphine had this pipe cut to match the first note sung on the Queen's Stair.",
+    "look": "A short reed in a silver sleeve, polished bright at one end.",
+    "lore": "The first pipes were sold outside the Sunken Court in pairs. A petitioner kept one and gave the other to a stranger at the back, who could carry the tune if the speaker lost heart.",
+    "giftable": false,
+    "slot": "accessory",
+    "effects": [
+      {
+        "stat": "performance",
+        "amount": 1,
+        "condition": "when singing before an audience"
+      }
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "performance",
+        "bonus": 1,
+        "condition": "when singing before an audience"
+      }
+    ],
+    "quest_ids": ["q-ll-seraphine-dry-step"],
+    "drop_from": "q-ll-seraphine-dry-step",
+    "region_id": "llerivalen",
+    "rating": "pg13",
+    "library": {
+      "sensory": "A short reed in a silver sleeve, polished bright at one end.",
+      "mechanical": "Accessory. +1 Performance when singing before an audience.",
+      "itemType": "gear"
+    }
+  },
+  {
+    "id": "i-ll-summer-flask",
+    "repo_id": "i_ll_summer_flask",
+    "name": "Last Flask of August",
+    "kind": "gift",
+    "rarity": "uncommon",
+    "value_gp": 45,
+    "description": "A blue glass flask that casts the fleeting shadow of an orchard.",
+    "story": "A little of the casket's daylight caught in the bubbles of the glass.",
+    "look": "Tiny leaves drift through the blue wherever candlelight touches it.",
+    "lore": "Llerivalen glassblowers used to trap the last hour of harvest in a bottle for crews leaving on winter voyages. Collectors prize the cloudy years. You can see the wind moving through them.",
+    "giftable": true,
+    "gift_npc_ids": ["cael-maren", "calista-vane"],
+    "reactions": {
+      "cael-maren": {
+        "kind": "gift_loved",
+        "text": "Cael turns the flask until a pear tree grows over his account books. He leaves it there."
+      },
+      "calista-vane": {
+        "kind": "gift_liked",
+        "text": "Calista lets a little green shadow dance over her rings and asks for the name of the glassblower."
+      }
+    },
+    "quest_ids": ["q-ll-cassian-last-light"],
+    "drop_from": "q-ll-cassian-last-light",
+    "region_id": "llerivalen",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Tiny leaves drift through the blue wherever candlelight touches it.",
+      "mechanical": "Gift. Loved by Cael and liked by Calista.",
+      "itemType": "keepsake"
+    }
+  },
+  {
+    "id": "i-sg-cedar-guard",
+    "repo_id": "i_sg_cedar_guard",
+    "name": "Cedar Page Guard",
+    "kind": "gear",
+    "rarity": "uncommon",
+    "value_gp": 55,
+    "description": "A thin clasp that keeps a chosen page closed while its neighbors turn.",
+    "story": "Lyra carved this from a cedar offcut after sealing the courier's case.",
+    "look": "Two leaves of pale wood meet with a dry click. Blue roots curl along the grain.",
+    "lore": "The first Silver Concord memoirs came bound with a clasp for every living contributor. A reader could borrow the volume, but each writer decided which pages it would open to.",
+    "giftable": false,
+    "slot": "accessory",
+    "effects": [
+      {
+        "stat": "investigation",
+        "amount": 1,
+        "condition": "when examining a book's binding"
+      }
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "investigation",
+        "bonus": 1,
+        "condition": "when examining a book's binding"
+      }
+    ],
+    "quest_ids": ["q-sg-lyra-last-page"],
+    "drop_from": "q-sg-lyra-last-page",
+    "region_id": "silvergale",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Two leaves of pale wood meet with a dry click. Blue roots curl along the grain.",
+      "mechanical": "Accessory. +1 Investigation when examining a book's binding.",
+      "itemType": "gear"
+    }
+  },
+  {
+    "id": "i-sg-ash-script",
+    "repo_id": "i_sg_ash_script",
+    "name": "Vial of Ash Script",
+    "kind": "gift",
+    "rarity": "uncommon",
+    "value_gp": 50,
+    "description": "Gray ink whose letters linger in the air when the page burns.",
+    "story": "A small vial from Corvus's first successful reading of the basalt tablets.",
+    "look": "Cool glass holds a swirl of ash. Each stroke dries to the gray of a winter sky.",
+    "lore": "Dragon librarians wrote evacuation directions in this ink along the edges of their shelves. When a library caught fire, the way out hung bright and legible in the smoke.",
+    "giftable": true,
+    "gift_npc_ids": ["lyra-moonwhisper", "isyra-vale"],
+    "reactions": {
+      "lyra-moonwhisper": {
+        "kind": "gift_loved",
+        "text": "Lyra writes the first line of a song across her blotter and watches it dry with shining eyes."
+      },
+      "isyra-vale": {
+        "kind": "gift_liked",
+        "text": "Isyra writes a warning on the label in a careful hand. They put the vial a long way from their ordinary ink."
+      }
+    },
+    "quest_ids": ["q-sg-corvus-first-edition"],
+    "drop_from": "q-sg-corvus-first-edition",
+    "region_id": "silvergale",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Cool glass holds a swirl of ash. Each stroke dries to the gray of a winter sky.",
+      "mechanical": "Gift. Loved by Lyra and liked by Isyra.",
+      "itemType": "keepsake"
+    }
+  },
+  {
+    "id": "i-fh-yard-standard",
+    "repo_id": "i_fh_yard_standard",
+    "name": "Blackmere Measure",
+    "kind": "gear",
+    "rarity": "uncommon",
+    "value_gp": 50,
+    "description": "A locking brass rule for settling disputes over length and reach.",
+    "story": "Brenna insisted the next yard standard fit inside a warm pocket.",
+    "look": "A hinged rule with black enamel ticks and a tiny snowflake stamped at zero.",
+    "lore": "At Blackmere, both finalists scratch their marks on the same rule before a bout. The oldest surviving measure bears so many signatures that the smiths had to put the numbers on the back.",
+    "giftable": false,
+    "slot": "accessory",
+    "effects": [
+      {
+        "stat": "investigation",
+        "amount": 1,
+        "condition": "when comparing measurements"
+      }
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "investigation",
+        "bonus": 1,
+        "condition": "when comparing measurements"
+      }
+    ],
+    "quest_ids": ["q-fh-brenna-short-measure"],
+    "drop_from": "q-fh-brenna-short-measure",
+    "region_id": "frosthold",
+    "rating": "pg13",
+    "library": {
+      "sensory": "A hinged rule with black enamel ticks and a tiny snowflake stamped at zero.",
+      "mechanical": "Accessory. +1 Investigation when comparing measurements.",
+      "itemType": "gear"
+    }
+  },
+  {
+    "id": "i-fh-watch-broth",
+    "repo_id": "i_fh_watch_broth",
+    "name": "Shield Wall Broth",
+    "kind": "consumable",
+    "rarity": "common",
+    "value_gp": 12,
+    "description": "A stoneware cup of rich broth with a lid that keeps the heat in.",
+    "story": "Freya saved the last cup from the supper cooked behind a wall of shields.",
+    "look": "A twist of steam escapes through a wolf-shaped hole in the lid.",
+    "lore": "Blackmere watch crews used to trade recipes by striking the ingredients into the rims of their shields. A battered shield in the mead hall still has instructions for twelve different soups.",
+    "giftable": false,
+    "quest_ids": ["q-fh-freya-stone-soup"],
+    "drop_from": "q-fh-freya-stone-soup",
+    "region_id": "frosthold",
+    "rating": "pg13",
+    "library": {
+      "sensory": "A twist of steam escapes through a wolf-shaped hole in the lid.",
+      "mechanical": "Consumable. Restores 4 HP.",
+      "itemType": "consumable"
+    },
+    "effects": [
+      {
+        "stat": "hp",
+        "amount": 4
+      }
+    ]
+  },
+  {
+    "id": "i-ef-iron-fiddlehead",
+    "repo_id": "i_ef_iron_fiddlehead",
+    "name": "Iron Fiddlehead",
+    "kind": "gift",
+    "rarity": "uncommon",
+    "value_gp": 40,
+    "description": "A coil of iron hammered so fine it springs back under a finger.",
+    "story": "The first clean curl worked with the reversed tongs, made into a pin with its maker's blessing.",
+    "look": "A thumb-sized fern uncurls in bands of straw gold, indigo and blue.",
+    "lore": "Emberforge smiths send the first curl of a good day's work to whoever mended their tools. The smith with the most curls on the mantel buys the first round at midwinter.",
+    "giftable": true,
+    "gift_npc_ids": ["freya-stonehelm", "ignis-ashborn"],
+    "reactions": {
+      "freya-stonehelm": {
+        "kind": "gift_loved",
+        "text": "Freya clips the fern into a braid and shakes her head until it rings against the silver beads."
+      },
+      "ignis-ashborn": {
+        "kind": "gift_liked",
+        "text": "Ignis studies the turn at the tip and asks which smith she should commission for the next guild doors."
+      }
+    },
+    "quest_ids": ["q-ef-daren-left-hand"],
+    "drop_from": "q-ef-daren-left-hand",
+    "region_id": "emberforge",
+    "rating": "pg13",
+    "library": {
+      "sensory": "A thumb-sized fern uncurls in bands of straw gold, indigo and blue.",
+      "mechanical": "Gift. Loved by Freya and liked by Ignis.",
+      "itemType": "keepsake"
+    }
+  },
+  {
+    "id": "i-ef-hush-blotter",
+    "repo_id": "i_ef_hush_blotter",
+    "name": "Velvet Blotter",
+    "kind": "gear",
+    "rarity": "uncommon",
+    "value_gp": 60,
+    "description": "A velvet pad that muffles the scratch of a pen and the protests of enchanted ink.",
+    "story": "Malakai trimmed a travel pad from the blotter that silenced his loudest contract.",
+    "look": "Wine-dark nap covers a block of cork. Held to the ear, it whispers a single unintelligible syllable.",
+    "lore": "Pact scribes stitch a scrap of velvet into every formal sleeve. When a client asks for time to think, the scribe lays an arm across the page so the contract cannot interrupt.",
+    "giftable": false,
+    "slot": "accessory",
+    "effects": [
+      {
+        "stat": "stealth",
+        "amount": 1,
+        "condition": "while copying enchanted documents"
+      }
+    ],
+    "dice_bonuses": [
+      {
+        "scope": "stealth",
+        "bonus": 1,
+        "condition": "while copying enchanted documents"
+      }
+    ],
+    "quest_ids": ["q-ef-malakai-unpriced"],
+    "drop_from": "q-ef-malakai-unpriced",
+    "region_id": "emberforge",
+    "rating": "pg13",
+    "library": {
+      "sensory": "Wine-dark nap covers a block of cork. Held to the ear, it whispers a single unintelligible syllable.",
+      "mechanical": "Accessory. +1 Stealth while copying enchanted documents.",
+      "itemType": "gear"
+    }
+  },
+  {
+    "id": "i-sw-double-bill",
+    "repo_id": "i_sw_double_bill",
+    "name": "Two-Sided Playbill",
+    "kind": "collectible",
+    "rarity": "uncommon",
+    "value_gp": 35,
+    "description": "A pale leaf with two signatures, each claiming the space above the other.",
+    "story": "Rowan and their shadow both signed the first bill of their new partnership.",
+    "look": "The leaf smells of woodsmoke. When backlit, one signature gives the other a little bow.",
+    "lore": "Silkwood players hang old bills in the canopy after a show. A traveler passing underneath on a windy night may catch the last joke, followed a moment later by the sound of leaves applauding.",
+    "giftable": false,
+    "quest_ids": ["q-sw-rowan-shadow-puppet"],
+    "drop_from": "q-sw-rowan-shadow-puppet",
+    "region_id": "silkwood",
+    "rating": "pg13",
+    "library": {
+      "sensory": "The leaf smells of woodsmoke. When backlit, one signature gives the other a little bow.",
+      "mechanical": "Collectible from the puppet performance in Weaver's Glade.",
+      "itemType": "keepsake"
+    }
+  },
+  {
+    "id": "i-am-road-square",
+    "repo_id": "i_am_road_square",
+    "name": "Square of the Free Road",
+    "kind": "gift",
+    "rarity": "uncommon",
+    "value_gp": 45,
+    "description": "A small patch of canvas embroidered with a wagon wheel and a spoon.",
+    "story": "The road crews gave Garrick a spare square to pass on to the witness who stood with them.",
+    "look": "A wheel of yellow thread crosses faded checks. The stitches are thick enough to feel through gloves.",
+    "lore": "Before Cinderwatch had a charter market, cooks stitched a spoon onto the wagon covers of crews willing to feed a stranger. The wheel came later, when the first of those strangers returned with a cartload of grain.",
+    "giftable": true,
+    "gift_npc_ids": ["sable-marr", "miri-lark"],
+    "reactions": {
+      "sable-marr": {
+        "kind": "gift_loved",
+        "text": "Sable sews it to the outside of her pack where the next hungry traveler will see it."
+      },
+      "miri-lark": {
+        "kind": "gift_liked",
+        "text": "Miri pins the little square above the inn door and puts another serving on the fire."
+      }
+    },
+    "quest_ids": ["q-am-garrick-stray-banner"],
+    "drop_from": "q-am-garrick-stray-banner",
+    "region_id": "ashbound",
+    "rating": "pg13",
+    "library": {
+      "sensory": "A wheel of yellow thread crosses faded checks. The stitches are thick enough to feel through gloves.",
+      "mechanical": "Gift. Loved by Sable and liked by Miri.",
+      "itemType": "keepsake"
+    }
+  }
+]
