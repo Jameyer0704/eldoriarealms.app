@@ -95,6 +95,7 @@ import { commitNpcTalk } from "@/lib/world2d/npc/talk"
 import { readWorldClock } from "@/lib/game/world-clock"
 import { canonicalNpcId } from "@/lib/world2d/hotspot-ids"
 import { DialoguePanel } from "@/components/world2d/dialogue-panel"
+import { getWorld2dNpcDialogue } from "@/app/actions/world2d-dialogue-actions"
 import { InteractPrompt } from "@/components/world2d/interact-prompt"
 import type { PromptVerb } from "@/lib/world2d/interact/objects"
 import {
@@ -712,7 +713,13 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         })
         setDialogue(talk)
         window.dispatchEvent(new Event("eldoria-world2d-talk"))
-        await handlers.onTalk(talk)
+        let authored = null
+        try {
+          authored = talk.dialogueRequest ? await getWorld2dNpcDialogue(talk.dialogueRequest) : null
+        } catch {
+          authored = null
+        }
+        if (!authored?.text?.trim()) await handlers.onTalk(talk)
       } else if (resolved) {
         await handlers.onHotspot(resolved.hotspotId)
       } else {
@@ -1560,7 +1567,13 @@ export default function WorldView2DInner(props: WorldView2DProps) {
                 setSignTextRef.current(null)
                 window.dispatchEvent(new Event("eldoria-world2d-talk"))
                 deps.setNearHotspot(ctx.hotspotId ?? ctx.npc_id)
-                await dmHandlers.onTalk(ctx)
+                let authored = null
+                try {
+                  authored = ctx.dialogueRequest ? await getWorld2dNpcDialogue(ctx.dialogueRequest) : null
+                } catch {
+                  authored = null
+                }
+                if (!authored?.text?.trim()) await dmHandlers.onTalk(ctx)
               },
               onDoor: (door: {
                 target_map: string

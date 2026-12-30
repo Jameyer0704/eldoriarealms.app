@@ -1,5 +1,11 @@
 "use client"
 
+import { getWorld2dNpcDialogue } from "@/app/actions/world2d-dialogue-actions"
+import { DialoguePanel } from "@/components/world2d/dialogue-panel"
+import { buildNpcTalkContext } from "@/lib/world2d/npc/context"
+import { buildNpcDialogueRequest } from "@/lib/world2d/npc/dialogue-request"
+import type { NpcTalkContext } from "@/lib/world2d/npc/context"
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { ExploreStage } from "@/components/explore/explore-stage"
 import { patchExploreCombat, patchExploreState } from "@/app/actions/explore-state-actions"
@@ -73,6 +79,11 @@ export function ExploreBoardMount({
       setTravelSceneId(null)
     }
   }, [activeScene.locationId, scene.locationId, storyMemory, travelSceneId])
+  const [authoredTalk, setAuthoredTalk] = useState<{
+    context: NpcTalkContext
+    text: string
+  } | null>(null)
+  const talkSeq = useRef(0)
   const [clientTurn, setClientTurn] = useState(0)
   const [combat, setCombat] = useState<ExploreCombatPhase | null>(() =>
     readCombatFromMemory(storyMemory ?? {}),
@@ -182,6 +193,42 @@ export function ExploreBoardMount({
     [buildRequest, disabled, onSubmitExploreTurn],
   )
 
+  const talkToNpc = useCallback(
+    async (hotspotId: string) => {
+      if (disabled) return
+      const seq = ++talkSeq.current
+      const hotspot = activeScene.hotspots.find((h) => h.id === hotspotId)
+      const npcId = hotspot?.refId || hotspotId
+      const request = buildNpcDialogueRequest({
+        npcId,
+        mapId: activeScene.locationId,
+        locationId: activeScene.locationId,
+        memory: storyMemory,
+      })
+      let authored: { text: string } | null = null
+      try {
+        authored = await getWorld2dNpcDialogue(request)
+      } catch {
+        authored = null
+      }
+      if (seq !== talkSeq.current) return
+      if (authored?.text?.trim()) {
+        const context = buildNpcTalkContext({
+          npcId,
+          mapId: activeScene.locationId,
+          locationId: activeScene.locationId,
+          memory: storyMemory,
+          hotspotId,
+        })
+        setAuthoredTalk({ context, text: authored.text })
+        return
+      }
+      setAuthoredTalk(null)
+      await runRadialToDm("talk", hotspotId)
+    },
+    [activeScene, disabled, runRadialToDm, storyMemory],
+  )
+
   const runEnemyTurns = useCallback(
     (phase: ExploreCombatPhase) => {
       const actor = phase.fighters.find((f) => f.id === phase.order[phase.turnIndex])
@@ -243,6 +290,7 @@ export function ExploreBoardMount({
   )
 
   return (
+    <>
     <ExploreStage
       key={activeScene.locationId}
       className={className}
@@ -278,10 +326,22 @@ export function ExploreBoardMount({
       onRequestCombat={onRequestCombat}
       onDmVerbSelect={(verb, hotspotId) => {
         if (!DM_VERBS.has(verb)) return false
+        if (verb === "talk") {
+          void talkToNpc(hotspotId)
+          return true
+        }
         void runRadialToDm(verb, hotspotId)
         return true
       }}
       interactionDisabled={disabled}
     />
+    <DialoguePanel
+      open={Boolean(authoredTalk)}
+      context={authoredTalk?.context ?? null}
+      body={authoredTalk?.text}
+      onClose={() => setAuthoredTalk(null)}
+    />
+    </>
+
   )
 }
