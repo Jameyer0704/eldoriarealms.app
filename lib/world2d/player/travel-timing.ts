@@ -1,3 +1,5 @@
+import { restoreWorld2dTextures, snapshotWorld2dTextures } from "@/lib/world2d/render/texture-reuse"
+
 /**
  * Dev-only travel-cover timing. Records performance marks/measures for each
  * door travel so the cover hold can be split into phases:
@@ -27,6 +29,7 @@ export type TravelTimingStore = {
   runs: TravelTimingRun[]
   last: TravelTimingRun | null
 }
+
 
 const PREFIX = "eldoria-travel:"
 const ORDER: TravelPhase[] = [
@@ -67,6 +70,15 @@ function summarize(run: TravelTimingRun) {
 }
 
 export function markTravelPhase(phase: TravelPhase): void {
+  // Runs in production too: reuse decoded textures across travel remounts.
+  if (typeof window !== "undefined" && (phase === "scene-teardown" || phase === "scene-create")) {
+    try {
+      if (phase === "scene-teardown") snapshotWorld2dTextures()
+      else restoreWorld2dTextures()
+    } catch {
+      /* reuse is an optimisation; loading normally still works */
+    }
+  }
   if (!enabled()) return
   const s = store()
   const now = performance.now()
