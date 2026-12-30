@@ -1,5 +1,7 @@
 "use client"
 
+import { CommandForm, navigateButtons } from "./command-form"
+import { choiceIndex, commandText } from "@/lib/game/action-commands"
 import { placeLabel } from "@/lib/game/place-label"
 import { useId, useState } from "react"
 import { tidePlaces } from "@/lib/game/tideglass"
@@ -222,10 +224,13 @@ export function TideMap({
       </svg>
   )
   if (sceneryOnly) return panorama
+  function toggle(index: number) {
+    setInspect(inspect === index ? null : index)
+  }
   return (
     <section aria-label="Map of Llerivalen" className={styles.map}>
       {panorama}
-      <div className="grid grid-cols-3">
+      <div className="grid grid-cols-3" role="group" aria-label="Landmarks" onKeyDown={event => navigateButtons(event)}>
         {notes.map((note, i) => (
           <button
             type="button"
@@ -234,7 +239,7 @@ export function TideMap({
             aria-controls={id + "landmark"}
             aria-current={current === i ? "location" : undefined}
             className={styles.landmark}
-            onClick={() => setInspect(inspect === i ? null : i)}
+            onClick={() => toggle(i)}
           >
             {placeLabel(tidePlaces[i])}
             <span>
@@ -249,6 +254,12 @@ export function TideMap({
           </button>
         ))}
       </div>
+      <CommandForm label="Landmark command" hint="Type a place name to show or hide its notes." run={text => {
+        const index = choiceIndex(commandText(text).replace(/^inspect /, ""), notes.map((_, i) => placeLabel(tidePlaces[i])))
+        if (index < 0) return false
+        toggle(index)
+        return true
+      }} />
       <div id={id + "landmark"} aria-live="polite" aria-atomic="true">
         {inspect !== null && (
           <div className="p-4 text-sm">

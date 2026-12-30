@@ -1,6 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { ReplyControls } from "@/components/game/command-form"
+
+import { useState, type Ref } from "react"
 import { tideView, type TideSave } from "@/lib/game/tideglass"
 import styles from "./quay-interlude.module.css"
 
@@ -24,13 +26,13 @@ export function quayAccount(save: TideSave, question: QuayQuestion) {
       : "Mara crumbles a fleck of red sealing wax between her fingers. “I can swear I saw him stamp the page. I can’t swear whose names were on it.”"
 }
 
-export function QuayInterlude({ save }: { save: TideSave }) {
+export function QuayInterlude({ save, summaryRef }: { save: TideSave; summaryRef?: Ref<HTMLElement> }) {
   const [answer, setAnswer] = useState<QuayQuestion>()
 
   return (
     <section className={styles.encounter} aria-label="Optional Harbor Docks encounter">
       <details className={styles.details}>
-        <summary>A note beneath the quay bell</summary>
+        <summary ref={summaryRef}>A note beneath the quay bell</summary>
         <svg
           className={styles.illustration}
           viewBox="0 0 320 112"
@@ -55,34 +57,36 @@ export function QuayInterlude({ save }: { save: TideSave }) {
             Mara Pell, 42, unpins a damp note from the beam. “Twenty years tending this bell and
             I’ve never had to write a name twice. Until tonight.”
           </p>
-          <div className={styles.actions} role="group" aria-label="Ask Mara about the quay">
-            <button
-              type="button"
-              aria-pressed={answer === "ferry"}
-              onClick={() => setAnswer("ferry")}
-            >
-              Ask Mara about the ferry
-            </button>
-            <button
-              type="button"
-              aria-pressed={answer === "register"}
-              onClick={() => setAnswer("register")}
-            >
-              Ask Mara about the register
-            </button>
-          </div>
-          <div role="status" aria-live="polite">
-            {answer && <p className={styles.answer}>{quayAccount(save, answer)}</p>}
-          </div>
-          {answer && (
-            <button
-              type="button"
-              className={styles.replay}
-              onClick={() => setAnswer(answer === "ferry" ? "register" : "ferry")}
-            >
-              Read the other account
-            </button>
-          )}
+          <ReplyControls label="Ask Mara">
+            <div className={styles.actions} role="group" aria-label="Ask Mara about the quay">
+              <button
+                type="button" data-reply=""
+                aria-pressed={answer === "ferry"}
+                onClick={() => setAnswer("ferry")}
+              >
+                Ask Mara about the ferry
+              </button>
+              <button
+                type="button" data-reply=""
+                aria-pressed={answer === "register"}
+                onClick={() => setAnswer("register")}
+              >
+                Ask Mara about the register
+              </button>
+            </div>
+            <div role="status" aria-live="polite">
+              {answer && <p className={styles.answer}>{quayAccount(save, answer)}</p>}
+            </div>
+            {answer && (
+              <button
+                type="button" data-reply=""
+                className={styles.replay}
+                onClick={() => setAnswer(answer === "ferry" ? "register" : "ferry")}
+              >
+                Read the other account
+              </button>
+            )}
+          </ReplyControls>
         </div>
       </details>
     </section>

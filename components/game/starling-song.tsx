@@ -1,6 +1,6 @@
 "use client"
 
-import { useId, useState } from "react"
+import { useId, useState, type Ref } from "react"
 import { useReaderPreferences } from "@/hooks/useReaderPreferences"
 import { playSfx, unlockSfx } from "@/lib/audio/sfx"
 import { tideView, type TideSave } from "@/lib/game/tideglass"
@@ -40,7 +40,7 @@ export function starlingVerse(save: TideSave) {
   return `${refrain} Back at ${place}, try ‘${next.label}’. ${next.stake}`
 }
 
-export function StarlingSong({ save }: { save: TideSave }) {
+export function StarlingSong({ save, buttonRef }: { save: TideSave; buttonRef?: Ref<HTMLButtonElement> }) {
   const [open, setOpen] = useState(false)
   const id = useId()
   const { prefs } = useReaderPreferences()
@@ -49,6 +49,7 @@ export function StarlingSong({ save }: { save: TideSave }) {
   return (
     <div className={styles.song}>
       <button
+        ref={buttonRef}
         type="button"
         aria-expanded={open}
         aria-controls={id}

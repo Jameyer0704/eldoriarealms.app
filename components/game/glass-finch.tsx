@@ -80,6 +80,7 @@ export function FinchPage({
                 key={option.id}
                 disabled={blocked}
                 type="button"
+                data-reply={option.title}
                 onClick={() => draft(option.draft)}
               >
                 <small>{option.id === "town" ? "Tavia’s offer" : quest.name + "’s offer"}</small>
@@ -121,7 +122,7 @@ export function FinchPage({
                 </details>
               </>
             ) : (
-              <button type="button" disabled={blocked} onClick={() => draft(chosen.finish)}>
+              <button type="button" disabled={blocked} data-reply={chosen.next} onClick={() => draft(chosen.finish)}>
                 <strong>{chosen.next}</strong>
                 {chosen.finish}
               </button>

@@ -2,6 +2,7 @@
 
 import type React from "react"
 import { useRef, useState } from "react"
+import { useHydrated } from "@/hooks/useHydrated"
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 
 export function DisclosureSheet({
@@ -18,6 +19,7 @@ export function DisclosureSheet({
   onOpenChange?: (open: boolean) => void
 }) {
   const previousFocus = useRef<HTMLElement | null>(null)
+  const interactive = useHydrated()
   const [internalOpen, setInternalOpen] = useState(false)
   const open = controlledOpen ?? internalOpen
   const setOpen = controlledOnOpenChange ?? setInternalOpen
@@ -26,6 +28,9 @@ export function DisclosureSheet({
     <>
       <button
         type="button"
+        disabled={!interactive}
+        aria-haspopup="dialog"
+        aria-expanded={open}
         className="inline-flex min-h-11 items-center rounded-md text-base text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
         onClick={() => setOpen(true)}
       >

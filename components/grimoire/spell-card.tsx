@@ -76,7 +76,8 @@ export function SpellCard({
         <button
           type="button"
           className={styles.castBtn}
-          disabled={!castEnabled}
+          disabled={!castEnabled || !onCast}
+          data-reply={`${GRIMOIRE_COPY.cast} ${spell.name}`}
           onClick={() => onCast?.(spell.id)}
           aria-label={`${GRIMOIRE_COPY.cast} ${spell.name}`}
         >

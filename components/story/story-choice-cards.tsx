@@ -1,5 +1,7 @@
 "use client"
 
+import { ReplyControls } from "@/components/game/command-form"
+
 import type { ChoiceStake } from "@/lib/game/dm-choices"
 import { parseStakedChoice, stakeDisplayLabel } from "@/lib/game/dm-choices"
 import { cn } from "@/lib/utils"
@@ -29,6 +31,7 @@ export function StoryChoiceCards({
       <li key={`${choice}-${index}`}>
         <button
           type="button"
+          data-reply={text}
           disabled={disabled}
           aria-label={ariaLabel}
           onClick={() => onSelect(choice)}
@@ -56,13 +59,15 @@ export function StoryChoiceCards({
   return (
     <div className="mt-3 border-t border-primary/25 pt-3 space-y-2">
       <p className="font-display text-lg text-primary">What do you do?</p>
-      <ul className="flex flex-col gap-2">{buttons.slice(0, 3)}</ul>
-      {buttons.length > 3 && (
-        <details>
-          <summary className="min-h-11 cursor-pointer py-3 text-primary touch-target">More choices</summary>
-          <ul className="flex flex-col gap-2">{buttons.slice(3)}</ul>
-        </details>
-      )}
+      <ReplyControls disabled={disabled}>
+        <ul className="flex flex-col gap-2">{buttons.slice(0, 3)}</ul>
+        {buttons.length > 3 && (
+          <details>
+            <summary className="min-h-11 cursor-pointer py-3 text-primary touch-target">More choices</summary>
+            <ul className="flex flex-col gap-2">{buttons.slice(3)}</ul>
+          </details>
+        )}
+      </ReplyControls>
     </div>
   )
 }

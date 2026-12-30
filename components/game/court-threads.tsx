@@ -1,6 +1,8 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { ReplyControls } from "@/components/game/command-form"
+
+import { useImperativeHandle, useRef, useState, type Ref } from "react"
 import { BookOpen } from "lucide-react"
 import {
   Sheet,
@@ -22,15 +24,21 @@ export function CourtThreads({
   hasDraft,
   onDraft,
   onReturn,
+  openRef,
 }: {
   save: TideSave
   blocked: boolean
   hasDraft: boolean
   onDraft: (text: string) => void
   onReturn: () => void
+  openRef?: Ref<() => void>
 }) {
   const [open, setOpen] = useState(false)
   const requested = useRef<{ prompt?: string } | null>(null)
+  useImperativeHandle(openRef, () => () => {
+    requested.current = {}
+    setOpen(true)
+  }, [])
   const prompts = courtThreads(save)
   const note = useCourtProgress()
   const scene = note?.crossing
@@ -86,39 +94,42 @@ export function CourtThreads({
                   : "Choose a thought to edit in the action field. You decide when to send it."}
             </SheetDescription>
           </SheetHeader>
-          {quest && (
-            <FinchPage
-              quest={quest}
+          <ReplyControls label="Journal command">
+            {quest && (
+              <FinchPage
+                quest={quest}
+                blocked={blocked || hasDraft}
+                draft={draft}
+                expanded={ready}
+                onReturn={() => {
+                  requested.current = {}
+                  setOpen(false)
+                }}
+              />
+            )}
+            {note && <CourtNote note={note} blocked={blocked || hasDraft} draft={draft} />}
+            {note?.returnLetter?.answered && <WitnessInterlude save={save} />}
+            <div className="grid gap-2 pb-4">
+              {prompts.map((prompt) => (
+                <button
+                  key={prompt}
+                  data-reply={prompt}
+                  type="button"
+                  disabled={blocked || hasDraft}
+                  className="min-h-11 rounded-xl border border-amber-200/30 p-3 text-left text-base leading-relaxed text-amber-100 hover:bg-amber-100/10 disabled:opacity-60"
+                  onClick={() => draft(prompt)}
+                >
+                  {prompt}
+                </button>
+              ))}
+            </div>
+            <TideJournal
+              save={save}
+              note={note}
+              onReply={note ? undefined : draft}
               blocked={blocked || hasDraft}
-              draft={draft}
-              expanded={ready}
-              onReturn={() => {
-                requested.current = {}
-                setOpen(false)
-              }}
             />
-          )}
-          {note && <CourtNote note={note} blocked={blocked || hasDraft} draft={draft} />}
-          {note?.returnLetter?.answered && <WitnessInterlude save={save} />}
-          <div className="grid gap-2 pb-4">
-            {prompts.map((prompt) => (
-              <button
-                key={prompt}
-                type="button"
-                disabled={blocked || hasDraft}
-                className="min-h-11 rounded-xl border border-amber-200/30 p-3 text-left text-base leading-relaxed text-amber-100 hover:bg-amber-100/10 disabled:opacity-60"
-                onClick={() => draft(prompt)}
-              >
-                {prompt}
-              </button>
-            ))}
-          </div>
-          <TideJournal
-            save={save}
-            note={note}
-            onReply={note ? undefined : draft}
-            blocked={blocked || hasDraft}
-          />
+          </ReplyControls>
         </div>
       </SheetContent>
     </Sheet>

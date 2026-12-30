@@ -115,7 +115,7 @@ export function HarborReturn({
       </header>
       <p>{scene.change}</p>
       <p className={styles.detail}>{detail}</p>
-      <button type="button" disabled={blocked} onClick={() => draft(scene.prompt)}>
+      <button type="button" disabled={blocked} data-reply={scene.invitation} onClick={() => draft(scene.prompt)}>
         <span>Preview</span>
         {scene.invitation}
       </button>

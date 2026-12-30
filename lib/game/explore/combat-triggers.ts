@@ -1,7 +1,23 @@
+import { enemyTemplate } from "@/lib/game/explore/combat-encounters"
 import type { ExploreHotspot } from "@/lib/game/explore/schema"
 import type { ExploreScene } from "@/lib/game/explore/schema"
 import type { CombatStartInput } from "@/lib/game/explore/combat-types"
 import { defaultPlayerCellForScene } from "@/lib/game/explore/combat-start"
+
+/** A few encounters have a spawn but no separate interactable marker. */
+export function encounterHotspots(scene: ExploreScene): ExploreHotspot[] {
+  if (!scene.combat?.enabled) return []
+  const targets: ExploreHotspot[] = []
+  for (const { enemyId, at } of scene.combat.enemySpawns ?? []) {
+    const enemy = enemyTemplate(enemyId)
+    if (!enemy || scene.hotspots.some(h => h.type === "enemy" && h.refId === enemyId)) continue
+    targets.push({
+      id: "enemy-" + enemyId, type: "enemy", label: enemy.name, refId: enemyId,
+      shape: { kind: "circle", ...at, r: .035 }, standAt: at, defaultAction: "attack", actions: ["attack"],
+    })
+  }
+  return targets
+}
 
 export function combatStartFromHotspot(input: {
   sessionId: string

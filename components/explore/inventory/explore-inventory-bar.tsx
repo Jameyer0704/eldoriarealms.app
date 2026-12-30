@@ -1,18 +1,20 @@
 "use client"
 
-import { useState } from "react"
+import { useId } from "react"
 
 import styles from "@/components/explore/inventory/explore-inventory.module.css"
 import { catalogItemById } from "@/lib/game/items/catalog"
 import type { InventoryStackRow } from "@/lib/game/items/types"
 
 export type ExploreInventoryBarProps = {
+  open: boolean
+  onToggle: () => void
   goldGp: number
   stacks: InventoryStackRow[]
 }
 
-export function ExploreInventoryBar({ goldGp, stacks }: ExploreInventoryBarProps) {
-  const [open, setOpen] = useState(false)
+export function ExploreInventoryBar({ goldGp, stacks, open, onToggle }: ExploreInventoryBarProps) {
+  const id = useId()
   const hasItems = stacks.some((s) => s.quantity > 0)
 
   return (
@@ -23,13 +25,14 @@ export function ExploreInventoryBar({ goldGp, stacks }: ExploreInventoryBarProps
           type="button"
           className={styles.satchelButton}
           aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
+          aria-controls={open ? id : undefined}
+          onClick={onToggle}
         >
           Satchel{hasItems ? ` · ${stacks.reduce((n, s) => n + s.quantity, 0)}` : ""}
         </button>
       </div>
       {open ? (
-        <div className={styles.drawer} role="region" aria-label="Satchel">
+        <div id={id} className={styles.drawer} role="region" aria-label="Satchel">
           <h4>Satchel</h4>
           {!hasItems ? (
             <p className={styles.empty}>Your satchel is light</p>

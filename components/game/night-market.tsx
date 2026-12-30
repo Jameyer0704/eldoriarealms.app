@@ -57,6 +57,7 @@ export function NightMarket({
           {scene.choices.map((option) => (
             <button
               key={option.id}
+              data-reply={option.label}
               type="button"
               aria-pressed={choice === option.id}
               onClick={() => {
@@ -88,6 +89,7 @@ export function NightMarket({
                 type="button"
                 disabled={blocked}
                 className="w-full"
+                data-reply="Preview a follow-up"
                 onClick={() => draft(harborDraft(path, choice))}
               >
                 <strong>Preview a follow-up</strong>
@@ -103,6 +105,7 @@ export function NightMarket({
         )}
         <button
           type="button"
+          data-reply=""
           onClick={onReturn}
           className="min-h-11 rounded-lg px-3 py-2 font-medium text-amber-200 underline decoration-amber-200/50 underline-offset-4 hover:text-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200"
         >

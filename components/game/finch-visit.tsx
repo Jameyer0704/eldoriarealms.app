@@ -135,6 +135,7 @@ export function ReturnVisit({
       <p>{visit.scene}</p>
       <button
         type="button"
+        data-reply={revealed ? "Close scene" : visit.action}
         aria-expanded={revealed}
         aria-controls={id}
         onClick={() => show(!revealed)}
@@ -147,7 +148,7 @@ export function ReturnVisit({
         <blockquote>
           “{visit.line}” <cite>— {visit.speaker}</cite>
         </blockquote>
-        <button type="button" disabled={blocked} onClick={() => draft(visit.question)}>
+        <button type="button" disabled={blocked} data-reply="Preview a story turn" onClick={() => draft(visit.question)}>
           <strong>Preview a story turn</strong>
           {visit.question}
           <small>
@@ -157,7 +158,7 @@ export function ReturnVisit({
           </small>
         </button>
       </div>
-      <button type="button" onClick={onReturn}>
+      <button type="button" data-reply="" onClick={onReturn}>
         Back to story
       </button>
     </section>
