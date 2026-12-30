@@ -56,7 +56,7 @@ export interface StoryMemoryQuest {
   kind: "main" | "side"
   objectives: StoryMemoryQuestObjective[]
   reward: string
-  status: "active" | "complete"
+  status: "active" | "complete" | "available"
 }
 
 export interface StoryMemoryCompanion extends NpcBondFields {

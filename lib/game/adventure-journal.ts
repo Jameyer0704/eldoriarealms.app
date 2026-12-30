@@ -6,6 +6,7 @@ import { npcDefinitionById } from "@/lib/world/npc-cast"
 import { ELDORIA_FACTIONS } from "@/lib/world/eldoria-bible"
 import { questDefById } from "@/lib/game/quests/authored"
 import { journalQuestDefinition } from "@/lib/game/quests/mirror"
+import { canonicalQuestId, sameQuestId } from "@/lib/game/quests/quest-ids"
 import {
   QUEST_LOCATION_LABELS,
   type QuestKind,
@@ -64,7 +65,7 @@ export interface QuestJournalCardView {
   questId: string
   title: string
   kind: QuestKind
-  status: "active" | "complete"
+  status: "active" | "complete" | "available"
   currentJournalText: string
   whereLabel?: string
   withName?: string
@@ -294,7 +295,7 @@ export function buildQuestJournalView(memory: StoryMemory | null | undefined): Q
   const cards: QuestJournalCardView[] = []
   for (const row of progress) {
     if (row.status !== "active" && row.status !== "complete" && row.status !== "available") continue
-    const mirror = memory?.quests?.find((q) => q.id === row.questId)
+    const mirror = memory?.quests?.find((q) => sameQuestId(q.id, row.questId))
     const def = journalQuestDefinition(mirror) ?? questDefById(row.questId)
     if (!def) continue
     const currentId = row.currentStepIds[0]
@@ -318,10 +319,10 @@ export function buildQuestJournalView(memory: StoryMemory | null | undefined): Q
     })
     const whereId = currentStep?.locationId
     cards.push({
-      questId: def.id,
+      questId: canonicalQuestId(def.id),
       title: def.title,
       kind: def.kind,
-      status: row.status === "complete" ? "complete" : "active",
+      status: row.status === "complete" ? "complete" : row.status === "available" ? "available" : "active",
       currentJournalText: currentStep?.journalText ?? def.summary,
       ...(whereId ? { whereLabel: QUEST_LOCATION_LABELS[whereId] ?? whereId } : {}),
       ...(def.romanceNpcId ? { withName: romanceName(def.romanceNpcId) } : {}),
@@ -332,10 +333,10 @@ export function buildQuestJournalView(memory: StoryMemory | null | undefined): Q
     })
   }
 
-  const seenQuestIds = new Set(cards.map((card) => card.questId))
+  const seenQuestIds = new Set(cards.map((card) => canonicalQuestId(card.questId)))
   for (const quest of memory?.quests ?? []) {
-    if (quest.status !== "active" && quest.status !== "complete") continue
-    if (seenQuestIds.has(quest.id)) continue
+    if (quest.status !== "active" && quest.status !== "complete" && quest.status !== "available") continue
+    if (seenQuestIds.has(canonicalQuestId(quest.id))) continue
     const steps: QuestJournalStepView[] = (quest.objectives ?? []).map((objective) => ({
       id: objective.id,
       journalText: objective.text,
@@ -345,25 +346,25 @@ export function buildQuestJournalView(memory: StoryMemory | null | undefined): Q
     if (open) open.state = "now"
     const kind: QuestKind = quest.kind === "main" ? "main" : "world"
     cards.push({
-      questId: quest.id,
+      questId: canonicalQuestId(quest.id),
       title: quest.title,
       kind,
-      status: quest.status === "complete" ? "complete" : "active",
+      status: quest.status === "complete" ? "complete" : quest.status === "available" ? "available" : "active",
       currentJournalText: open?.journalText ?? quest.objectives?.[0]?.text ?? quest.title,
       doneCount: steps.filter((step) => step.state === "done").length,
       totalSteps: steps.length,
       steps,
       tracked: pinId === quest.id,
     })
-    seenQuestIds.add(quest.id)
+    seenQuestIds.add(canonicalQuestId(quest.id))
   }
 
   return {
-    main: cards.filter((c) => c.kind === "main" && c.status === "active"),
-    romance: cards.filter((c) => c.kind === "romance" && c.status === "active"),
-    faction: cards.filter((c) => c.kind === "faction" && c.status === "active"),
+    main: cards.filter((c) => c.kind === "main" && c.status !== "complete"),
+    romance: cards.filter((c) => c.kind === "romance" && c.status !== "complete"),
+    faction: cards.filter((c) => c.kind === "faction" && c.status !== "complete"),
     world: cards.filter(
-      (c) => (c.kind === "world" || c.kind === "repeatable") && c.status === "active",
+      (c) => (c.kind === "world" || c.kind === "repeatable") && c.status !== "complete",
     ),
     completed: cards.filter((c) => c.status === "complete"),
     ...(pinId ? { trackedQuestId: pinId } : {}),
