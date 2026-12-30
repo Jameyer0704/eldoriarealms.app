@@ -44,6 +44,13 @@ import { omitPlayerNotesFromMemory } from "@/lib/game/player-notes"
 import { GAME_SESSION_ACCESS_DENIED } from "@/lib/auth/game-session-access"
 import { omitTurnReactionsFromMemory } from "@/lib/game/turn-reactions"
 
+/**
+ * New games whose insert names no place start on the Harbor docks, a playable 2D
+ * region. Written explicitly so the players.location column default ("Rivervale")
+ * never decides the start. The tile inside the region is still the seeded spawn.
+ */
+const DEFAULT_NEW_GAME_LOCATION = "Harbor Docks"
+
 // Validation schemas
 const createSessionSchema = z.object({
   sessionName: z.string().min(1).max(100),
@@ -189,6 +196,14 @@ export async function createGameWithEmptyPlayer(
       ? applyCustomWorld(seedMemory, custom)
       : seedMemory
   const memory = harborStart ? applyHarborCampaignStart(seeded) : seeded
+  // Default games (no scenario, custom world, or tideglass slice start) seed the
+  // Rivervale scene. Multiplayer boards read the scene directly (savedScene only
+  // rewrites solo scenes from the player row), so point the scene at Harbor too.
+  const defaultHarborStart =
+    !sliceStartEligible && !scenario && !custom && !memory.tideglass && !memory.lastTurn
+  if (defaultHarborStart && memory.scene && /^rivervale$/i.test(String(memory.scene.where ?? "").trim())) {
+    memory.scene = { ...memory.scene, where: DEFAULT_NEW_GAME_LOCATION }
+  }
 
   if (harborStart) {
     memory.tideglass = tideStart()
@@ -229,7 +244,7 @@ export async function createGameWithEmptyPlayer(
             ? { location: scenario.location }
           : custom
             ? { location: custom.location }
-            : {}),
+            : { location: DEFAULT_NEW_GAME_LOCATION }),
       // character_name, character_class, character_race, background, alignment are nullable
       // and intentionally omitted — CharacterCreator will fill them via createCharacter().
     })
