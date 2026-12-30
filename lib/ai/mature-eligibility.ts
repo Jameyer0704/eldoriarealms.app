@@ -1,5 +1,5 @@
 import { resolveEffectiveContentMode } from "@/lib/ai/content-mode"
-import type { SiteExplicitMetrics, TaleBeatHeatCounts } from "@/lib/ai/mature-cap"
+import { perTaleExplicitCooldownBlocked, type PerTaleExplicitCooldownState, type SiteExplicitMetrics, type TaleBeatHeatCounts } from "@/lib/ai/mature-cap"
 import { explicitTextAllowed, type RegionGateRequest } from "@/lib/ai/mature-explicit-gate"
 import type { RomanceHeatLevel } from "@/lib/ai/mature-heat"
 import { clampRequestedHeat, resolveEffectiveRomanceHeat } from "@/lib/ai/mature-heat"
@@ -19,6 +19,8 @@ export type MatureAccessInput = {
   req?: RegionGateRequest
   beatCounts?: TaleBeatHeatCounts
   siteMetrics?: SiteExplicitMetrics
+  /** Trusted server counters only. Never derive these from player text or client claims. */
+  pacing?: PerTaleExplicitCooldownState
 }
 
 /**
@@ -31,10 +33,8 @@ export function isMatureNarrationEligible(input: {
   hasRecordedMatureAttestation: boolean
   sessionContentMode: string | null | undefined
 }): boolean {
-  if (input.isGuest) return false
-  if (!input.isAdult) return false
-  if (!input.accountMatureOptIn) return false
-  if (!input.hasRecordedMatureAttestation) return false
+  if (input.isGuest !== false || input.isAdult !== true) return false
+  if (input.accountMatureOptIn !== true || input.hasRecordedMatureAttestation !== true) return false
   return (
     resolveEffectiveContentMode({
       sessionContentMode: input.sessionContentMode,
@@ -60,7 +60,16 @@ export function resolveStrictEffectiveContentMode(input: {
  */
 export function isExplicitHeatEligible(input: MatureAccessInput): boolean {
   if (!isMatureNarrationEligible(input)) return false
-  if (!explicitTextAllowed(input.req)) return false
+  if (input.fadeToBlack || !explicitTextAllowed(input.req)) return false
+  if (!input.pacing || perTaleExplicitCooldownBlocked(input.pacing)) return false
+  const counts = input.beatCounts
+  const metrics = input.siteMetrics
+  if (!counts || !metrics) return false
+  const valid = (total: number, explicit: number) => Number.isSafeInteger(total) &&
+    Number.isSafeInteger(explicit) && explicit >= 0 && explicit <= total
+  if (!valid(counts.taleTotal, counts.taleExplicit) || !valid(counts.rollingTotal, counts.rollingExplicit) ||
+      !valid(metrics.rolling30DayTotalTurns, metrics.rolling30DayExplicitTurns) ||
+      !valid(metrics.calendarMonthTotalPageViews, metrics.calendarMonthExplicitPageViews)) return false
   return (
     clampRequestedHeat("explicit", input.req, input.beatCounts, input.siteMetrics) ===
     "explicit"
@@ -72,6 +81,9 @@ export function isExplicitHeatEligible(input: MatureAccessInput): boolean {
  */
 export function resolveMatureAccess(input: MatureAccessInput): RomanceHeatLevel {
   if (!isMatureNarrationEligible(input)) return "closed-door"
+
+  if (input.fadeToBlack) return "closed-door"
+  if (input.requestedHeat === "explicit") return isExplicitHeatEligible(input) ? "explicit" : "steamy"
 
   return resolveEffectiveRomanceHeat({
     isGuest: false,

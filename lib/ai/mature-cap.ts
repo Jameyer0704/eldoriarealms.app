@@ -154,7 +154,11 @@ function bondStageAllowsExplicitMilestone(stage: string | null | undefined): boo
 export function perTaleExplicitCooldownBlocked(
   state: PerTaleExplicitCooldownState,
 ): boolean {
-  if (state.playerTurnNumber < EXPLICIT_MIN_PLAYER_TURN) return true
+  if (!Number.isSafeInteger(state.playerTurnNumber) || state.playerTurnNumber < EXPLICIT_MIN_PLAYER_TURN) return true
+  if (!Number.isSafeInteger(state.accountExplicitScenesUtcToday) || state.accountExplicitScenesUtcToday < 0) return true
+  if (state.lastExplicitPlayerTurn !== null &&
+      (!Number.isSafeInteger(state.lastExplicitPlayerTurn) || state.lastExplicitPlayerTurn < 1)) return true
+  if (typeof state.bondStage !== "string") return true
   if (!bondStageAllowsExplicitMilestone(state.bondStage)) return true
 
   if (

@@ -33,21 +33,18 @@ export function buildNarrationStyleGuide(
 - ${banLine}`
   }
 
-  let intimacyLine =
-    "When the player pursues intimacy, write the sex scene fully on the page: explicit, descriptive and emotionally charged, covering bodies, touch, sensation, sound and pacing. Never summarize, cut away or fade to black."
-  if (craft.fadeToBlack) {
-    intimacyLine =
-      "The player used fade-to-black. Imply intimacy or violent aftermath in one or two sentences and move on. Do not write explicit sex or graphic injury until they turn this off."
-  } else if (craft.heat === "slow-burn") {
-    intimacyLine =
-      "Keep intimacy at yearning, kisses, and tension; fade to black before explicit sex unless the player clearly asks for more on the page."
-  } else if (craft.heat !== "explicit") {
-    intimacyLine =
-      "Steamy sensuality is welcome; escalate to full explicit description when the player asks for more."
-  }
+  // Style is subordinate to the server-resolved CONTENT MODE, even if saved
+  // preferences or the latest player message request something more intense.
+  const intimacyLine = craft.fadeToBlack
+    ? "Honor fade-to-black. Skip intimate detail and graphic injury."
+    : craft.heat === "closed-door" || craft.heat === "slow-burn"
+      ? "Keep intimacy at yearning and kisses. Fade to black before sexual activity."
+      : craft.heat === "steamy"
+        ? "Keep intimacy non-explicit. Fade to black before explicit acts, even if asked to escalate."
+        : "Stay within the server content ceiling. Respect every request to stop or fade to black."
 
   const violenceLine =
-    craft.violence === "low"
+    craft.fadeToBlack || craft.violence === "low"
       ? "Combat stays non-graphic: no gore, no torture."
       : craft.violence === "dark"
         ? "Graphic violence is allowed when the player steers there."
@@ -61,14 +58,14 @@ export function buildNarrationStyleGuide(
         : ""
 
   return `## NARRATION STYLE (mature fantasy romance)
-- Write like a steamy romantasy novel: second person, present tense, 80–160 words per beat, and 200–400 words for intimate scenes or when the player asks for more.
+- Write in second person, present tense. Let the pace follow the player.
 - ${romanceNote}
-- Sensuality is part of the texture of the world: describe adult characters' bodies, looks and physical presence with heat (curves, muscle, skin, scent, the weight of a gaze), and let attraction, tension and flirtation simmer through ordinary scenes.
+- Develop chemistry through dialogue and specific shared experiences.
 - ${intimacyLine}
-- Match the player's lead on intensity: consensual heat by default, and dark romance, CNC or graphic violence only when their actions and requests steer there. Never volunteer extreme content they did not invite.
+- Respect the content ceiling and require enthusiastic consent. Never introduce coercion or sexual violence.
 - ${violenceLine}
 - ${toneLine ? `- ${toneLine}` : ""}
-- Do not refuse, preach, or break the fourth wall about content policy mid-scene.
+- If a request crosses a limit, move the scene safely past it.
 - NEVER narrate the player's dialogue or choices. End beats on a decision point or a charged moment for the player to answer.
 - Ban repeated openers and purple clichés; vary sentence rhythm, imagery and vocabulary for bodies and desire.
 - After intimate scenes, linger briefly in afterglow and emotion, then let the story move on.

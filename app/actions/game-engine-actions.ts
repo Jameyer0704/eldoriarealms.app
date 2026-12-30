@@ -67,7 +67,6 @@ import { clientActionAlreadyResolved, keepFreshClientActionId, readLastClientAct
 import type { DiceRoll, GameEvent } from "@/lib/types"
 import { revalidatePath } from "next/cache"
 import { generateText, streamText } from "ai"
-import { createVisibleNarrationFilter } from "@/lib/ai/visible-stream"
 import { createHash, randomUUID } from "crypto"
 import { roll as rollDiceRoll } from "@/lib/game/dice"
 import { parseRollRequest } from "@/lib/game/roll-request"
@@ -103,7 +102,7 @@ import {
   parseMatureCraft,
   STORY_INIT_FAILED,
 } from "@/lib/ai/content-mode"
-import { guardMatureTurn } from "@/lib/ai/mature-prompt-guard"
+import { releaseNarration } from "@/lib/ai/mature-prompt-guard"
 import { getMatureTurnMeter } from "@/lib/ai/mature-turn-meter"
 import {
   resolveNarrationContentContext,
@@ -913,7 +912,6 @@ Continue with the direct consequence of the player's words or action. Use only t
             route.provider === "xai" ? textProviderOptions(route.modelName) : undefined,
           ),
         })
-        const visible = createVisibleNarrationFilter()
         let streamed = ""
         const ttftStart = Date.now()
         let loggedTtft = false
@@ -929,20 +927,10 @@ Continue with the direct consequence of the player's words or action. Use only t
             })
           }
           streamed += delta
-          const shown = visible.push(delta)
-          if (shown) {
-            streamedToClient = true
-            onDelta?.(shown)
-          }
         }
-        const tail = visible.flush()
-        if (tail) {
-          streamedToClient = true
-          onDelta?.(tail)
-        }
-        const text = assertDmCompletion((await result.text) || streamed)
+        const completed = assertDmCompletion((await result.text) || streamed)
         const finishReason = await result.finishReason
-        if (isTruncatedDmCompletion(text, finishReason)) {
+        if (isTruncatedDmCompletion(completed, finishReason)) {
           logger.warn("dm_truncated_completion", {
             sessionId: session_id,
             qualityAttempt,
@@ -952,6 +940,16 @@ Continue with the direct consequence of the player's words or action. Use only t
           throw new Error("DM_UNAVAILABLE")
         }
         const usage = await result.usage
+        const text = releaseNarration(
+          completed,
+          action,
+          narration,
+          onDelta &&
+            ((shown) => {
+              streamedToClient = true
+              onDelta(shown)
+            }),
+        )
         return {
           text,
           modelName: route.modelName,
@@ -1624,16 +1622,6 @@ async function processPlayerAction(
   }
 
   let rawNarration = dmResult.text
-  if (fictionLimitViolation(rawNarration)) {
-    rawNarration = FICTION_SKIP_NARRATION
-  } else if (narrationContent.contentMode === "mature") {
-    const guarded = guardMatureTurn({
-      playerText: actionForDm,
-      modelText: rawNarration,
-      tier: "mature",
-    })
-    if (!guarded.ok) rawNarration = guarded.skip
-  }
 
   if (narrationContent.heatNotice && !isDiceResult) {
     await addGameEvent(session_id, "system", narrationContent.heatNotice, player.id)
@@ -3165,11 +3153,11 @@ async function ensureGameStoryInitialized(
 
   const loveHint =
     openingMeta?.loveInterest === "men"
-      ? " When romance or flirtation appears, lean toward a consenting adult man (18+) the protagonist might connect with."
+      ? " When romance or flirtation appears, lean toward a consenting fictional adult man (21+) the protagonist might connect with."
       : openingMeta?.loveInterest === "women"
-        ? " When romance or flirtation appears, lean toward a consenting adult woman (18+) the protagonist might connect with."
+        ? " When romance or flirtation appears, lean toward a consenting fictional adult woman (21+) the protagonist might connect with."
         : openingMeta
-          ? " Romance or flirtation may appear with any consenting adult (18+) the story earns—follow chemistry."
+          ? " Romance or flirtation may appear with any consenting fictional adult (21+) the story earns—follow chemistry."
           : ""
 
   let narration: string
@@ -3191,7 +3179,7 @@ ${sceneLine}${loveHint} ${
     mature
       ? openingNarration.romanceHeat === "explicit"
         ? "Mature mode is on with explicit romance heat permitted for this verified adult campaign. Follow the player's lead; graphic combat violence is allowed."
-        : "Mature mode is on: open-door romance and graphic combat violence for adults 18+. Follow the player's lead; respect the current romance heat ceiling."
+        : "Mature mode is on. Respect the current content ceiling and fade preferences. Romance requires consenting fictional adults 21+."
       : "Keep intimacy PG-13: yearning and tension, no explicit sex."
   } End with [CHOICES] and 2–4 concrete actions grounded in this scene. Omit [CHOICES] only on rolls. Never speak my dialogue or decide my feelings.`
   const openingUserId = billableUserId({

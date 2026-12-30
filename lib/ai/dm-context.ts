@@ -1,6 +1,6 @@
 import { DEFAULT_MATURE_CRAFT, FICTION_ABSOLUTE_LIMITS, type MatureCraft } from "@/lib/ai/content-mode"
 import { buildNarratorAudienceParityPrompt } from "@/lib/ai/audience-parity"
-import { buildHeatContentGuidelines, type RomanceHeatLevel } from "@/lib/ai/mature-heat"
+import { buildHeatContentGuidelines, clampRequestedHeat, type RomanceHeatLevel } from "@/lib/ai/mature-heat"
 import type { RegionGateRequest } from "@/lib/ai/mature-explicit-gate"
 import type { TaleBeatHeatCounts } from "@/lib/ai/mature-cap"
 import { buildConsentRulesSnippet } from "@/lib/ai/mature-consent"
@@ -83,7 +83,7 @@ export function buildDmStablePrefix(input: {
   heroPronouns?: string
 }): string {
   const heat: RomanceHeatLevel = input.mature
-    ? (input.romanceHeat ?? "closed-door")
+    ? clampRequestedHeat(input.romanceHeat, input.regionReq, input.beatCounts)
     : "closed-door"
   const contentBlock = buildHeatContentGuidelines(heat, input.regionReq, input.beatCounts)
   const consentBlock =
@@ -99,7 +99,7 @@ ${contentBlock}
 ${FICTION_ABSOLUTE_LIMITS}
 ${consentBlock}
 ${audienceBlock}
-${buildNarrationStyleGuide(input.mature, "story-first", DEFAULT_MATURE_CRAFT)}
+${buildNarrationStyleGuide(input.mature, "story-first", { ...DEFAULT_MATURE_CRAFT, heat })}
 
 ${CHOICE_CONTRACT}
 
@@ -176,7 +176,10 @@ export function buildDmVolatileTail(input: DmContextInput): string {
     : ""
   const styleVolatile =
     mature && styleCraft !== DEFAULT_MATURE_CRAFT
-      ? `${buildNarrationStyleGuide(mature, loveInterest, styleCraft)}\n`
+      ? `${buildNarrationStyleGuide(mature, loveInterest, {
+          ...styleCraft,
+          heat: clampRequestedHeat(input.romanceHeat, input.regionReq, input.beatCounts),
+        })}\n`
       : ""
   const libraryBlock = libraryBlockForMemory(memory)
   const presentIds = presentNpcIdsFromMemory(memory)

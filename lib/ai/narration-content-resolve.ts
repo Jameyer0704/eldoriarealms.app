@@ -3,6 +3,7 @@ import {
   EMPTY_SITE_EXPLICIT_METRICS,
   EMPTY_TALE_BEAT_COUNTS,
   siteExplicitThrottleActive,
+  type PerTaleExplicitCooldownState,
   type SiteExplicitMetrics,
   type TaleBeatHeatCounts,
 } from "@/lib/ai/mature-cap"
@@ -44,6 +45,7 @@ export function resolveNarrationContentContext(input: {
   regionReq: RegionGateRequest
   beatCounts?: TaleBeatHeatCounts
   siteMetrics?: SiteExplicitMetrics
+  pacing?: PerTaleExplicitCooldownState
 }): NarrationContentContext {
   const atTable =
     tableNarrationMode({
@@ -92,6 +94,7 @@ export function resolveNarrationContentContext(input: {
     req: input.regionReq,
     beatCounts: input.beatCounts,
     siteMetrics: input.siteMetrics,
+    pacing: input.pacing,
   })
 
   let heatNotice: string | undefined

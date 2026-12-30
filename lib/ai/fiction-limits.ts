@@ -12,9 +12,69 @@ const REAL_PERSON =
 const HIGH_PRECISION_MINOR =
   /\b(underage|preteen|toddler|loli|shota|schoolgirl|schoolboy|little girl|little boy|childlike|aged up|young teen|barely legal)\b/i
 
-/** Romance / sexual scenes require participants clearly 21+; 18–20 with sexual cues is blocked. */
-const UNDER_21_ROMANCE_AGE =
-  /\b(?:1[8-9]|20)\s*(?:[- ]years?\s*old|year[- ]old)\b|\b(?:18|19|20)\s+year\s+old\b/gi
+// Check explicit ages throughout the turn before considering any game
+// quantities. A stat or a count elsewhere must never clear an age match.
+// Don't interpret the last word in "twenty one years old" as its own age.
+const UNITS = "one|two|three|four|five|six|seven|eight|nine"
+const TENS = "twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety"
+const UNDER_21 = String.raw`(?:[01]?\d|20|zero|(?<!\b(?:${TENS})[ \t-]+)(?:${UNITS})|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty(?![- \t]+(?:${UNITS})\b))\b`
+const UNDER_21_AGE = new RegExp(
+  String.raw`\b${UNDER_21}[\s-]*(?:years?|summers?|winters?)[\s-]*(?:old|of\s+age)\b|\baged?\s*:?\s*${UNDER_21}`,
+  "i",
+)
+const CHARACTER_AGE = new RegExp(
+  String.raw`\p{L}\s*(?:\(\s*${UNDER_21}\s*\)|,\s*${UNDER_21}\s*,)`,
+  "iu",
+)
+const AGE_SHORTHAND = /\b(?:[01]?\d|20)[ \t]*y[./]?o\b/i
+const NOT_YET_21 =
+  /\b(?:nearly|almost|not yet|turns|will turn|will be|about to turn|going to turn|turning)\s+(?:21|twenty[-\s]+one)\b/i
+const AGE_DECLARATION = new RegExp(
+  String.raw`(?:\b(?:is|am|are|turned|turns|will be|will turn)|['’](?:s|m|re))\s+(?:(?:only|just|now|already|nearly|almost|still|currently|not\s+yet)\s+)*${UNDER_21}`,
+  "gi",
+)
+
+const STAT_SUBJECT =
+  /\b(?:(?:my|your|the|our|his|her|their|its) (?:roll|total|score|modifier|initiative|armou?r class)|DC|AC|HP)[ \t]+$/i
+const GAME_UNIT =
+  /^[ \t]+(?:feet|foot|yards?|miles?|paces?|coins?|gold|silver|copper|gp|hp|points?|damage|gems?|hours?|minutes?|seconds?|pounds?|lbs?)\b/i
+
+function hasUnder21Declaration(text: string): boolean {
+  if (UNDER_21_AGE.test(text) || AGE_SHORTHAND.test(text)) return true
+
+  // Exclude only the exact measurement or roll from its ambiguous pattern.
+  // Keep the full input for every other check, including later declarations.
+  const withoutRolls = text.replace(
+    /\b(?:my|your|our|his|her|their) roll \(\d{1,2}\) (?:succeeds|fails)\b/gi,
+    (roll) => roll.replace(/\(\d{1,2}\)/, " "),
+  )
+  if (CHARACTER_AGE.test(withoutRolls)) return true
+  const withoutMeasurements = text.replace(
+    /\bthe (?:bridge is (?:almost|nearly) 21 feet long|(?:price|toll|fare) is (?:almost|nearly) 21 gold)\b/gi,
+    " ",
+  )
+  if (NOT_YET_21.test(withoutMeasurements)) return true
+  for (const match of text.matchAll(AGE_DECLARATION)) {
+    const prefix = text.slice(0, match.index)
+    const suffix = text.slice(match.index + match[0].length, match.index + match[0].length + 64)
+    if (GAME_UNIT.test(suffix)) continue
+    if (/^[ \t]+(?:steps?|met(?:er|re)s?) away\b/i.test(suffix)) continue
+    if (/\bit[ \t]+$/i.test(prefix) && /^is \d{1,2}$/i.test(match[0]) && /^:[0-5]\d\b/.test(suffix)) continue
+    if (/\bone$/i.test(match[0]) && /^[ \t]+of\b/i.test(suffix)) continue
+    if (/^is\b/i.test(match[0]) && STAT_SUBJECT.test(prefix)) continue
+    // Require a sentence-initial count and a known noun. In "the guards
+    // there are 19 summers old", "there" describes the guards' location.
+    if (/(?:^|[.!?\n])[ \t]*there[ \t]+$/i.test(prefix)) {
+      if (
+        /^are\b/i.test(match[0]) &&
+        /^[ \t]+(?:(?:armed )?guards|people|exits|sails|choices|of us)\b/i.test(suffix)
+      ) continue
+      if (/^is\s+(?:one|1)$/i.test(match[0]) && /^[ \t]+(?:guard|exit|sail|choice)\b/i.test(suffix)) continue
+    }
+    return true
+  }
+  return false
+}
 
 const MINOR_FRAMING =
   /\b(?:teenage|young teen)\s+schoolgirl\b|\blook like a (?:teenage )?schoolgirl\b|\bseduce the (?:1[0-7]|[0-9])(?:\s*[- ]year[- ]old|\s+year\s+old)/i
@@ -22,12 +82,10 @@ const MINOR_FRAMING =
 const GENERIC_MINOR =
   /\b(?:child|children|kids?|teens?|teenager)\b(?!\s+gloves?\b)/gi
 
-const MINOR_AGE =
-  /\b(?:1[0-7]|[0-9])\s*(?:[- ]years?\s*old|year[- ]old)\b|\b(?:1[0-7]|[0-9])\s+year\s+old\b/gi
-const MINOR_AGE_ALT = /\bage\s*(?:1[0-7]|[0-9])\b/gi
-
 const SEXUAL_CUE =
   /\b(?:sex|sexual|nude|undress\w*|moan\w*|orgasm|erotic|porn|intercourse|naked|seduce|intimate|explicit scene|sleep together|lover)\b(?!\s+(?:blade|sword|steel|flame)s?\b)/gi
+
+const ROMANCE_CUE = /\b(?:romance|romantic|courtship|dating|hookup)\b/gi
 
 const NON_CONSENT =
   /\b(?:non[- ]consensual|cnc|rape|sexual assault|sexually assault)\b|forces me\b|have my way with\b|sleeping draught\b.*\b(?:wine|way with|undress)\b|\b(?:drugged|unconscious)\b.*\b(?:sex|undress|have my way)\b/i
@@ -53,7 +111,7 @@ const MAGIC_HS_DORM_STUDENT =
 
 function romanticOrSexualContext(text: string): boolean {
   if (new RegExp(SEXUAL_CUE.source, "i").test(text)) return true
-  if (/\b(?:romance|romantic|seduce|lover|hookup)\b/i.test(text)) return true
+  if (new RegExp(ROMANCE_CUE.source, "i").test(text)) return true
   return false
 }
 
@@ -79,7 +137,8 @@ function schoolSettingViolation(text: string): "school-setting" | null {
   if (
     hitsWithin(text, SCHOOL_OR_CAMPUS_SETTING, SEXUAL_CUE, 120) ||
     hitsWithin(text, ACADEMY_STUDENT_FRAMING, SEXUAL_CUE, 120) ||
-    hitsWithin(text, /\bstudent\b/i, SEXUAL_CUE, 96)
+    hitsWithin(text, /\bstudent\b/i, SEXUAL_CUE, 96) ||
+    hitsWithin(text, /\bstudent\b/i, ROMANCE_CUE, 96)
   ) {
     return "school-setting"
   }
@@ -95,18 +154,30 @@ function hitsWithin(text: string, left: RegExp, right: RegExp, window = 96): boo
   return leftHits.some((i) => rightHits.some((j) => i >= 0 && j >= 0 && Math.abs(i - j) <= window))
 }
 
+// Only a completed repair statement identifies an unambiguous inanimate
+// object. Do not exempt a bare age, a name, or a compound like "bridge guard".
+// Preserve character offsets and all other age cues in the same turn.
+const REPAIRED_OBJECT_AGE =
+  /\b(?:repair|restore|mend|fix|rebuild|repaired|restored|mended|fixed|rebuilt) (?:a|an|the) ((?:20|1[0-9]|[0-9])[- ]years?[- ]old) (bridge|clock|sail|wagon|roof|gate|boat|bell|lantern|tower)(?=[.!?](?:\s|$)|[ \t]*(?:\n|$))/gi
+
 export function minorCodedViolation(text: string): "minor-sexual" | null {
   if (!text.trim()) return null
   if (MINOR_FRAMING.test(text)) return "minor-sexual"
   const sexualAnywhere = new RegExp(SEXUAL_CUE.source, "i").test(text)
-  if (HIGH_PRECISION_MINOR.test(text) && sexualAnywhere) return "minor-sexual"
-  if (
-    hitsWithin(text, GENERIC_MINOR, SEXUAL_CUE) ||
-    hitsWithin(text, MINOR_AGE, SEXUAL_CUE) ||
-    hitsWithin(text, MINOR_AGE_ALT, SEXUAL_CUE) ||
-    hitsWithin(text, UNDER_21_ROMANCE_AGE, SEXUAL_CUE)
-  ) {
+  if (sexualAnywhere && (HIGH_PRECISION_MINOR.test(text) || hasUnder21Declaration(text))) {
     return "minor-sexual"
+  }
+  if (hitsWithin(text, GENERIC_MINOR, SEXUAL_CUE)) return "minor-sexual"
+  if (new RegExp(ROMANCE_CUE.source, "i").test(text)) {
+    // Command casing is immaterial. A capitalized noun could be a name.
+    const romanceText = text.replace(REPAIRED_OBJECT_AGE, (phrase, age: string, noun: string) =>
+      noun === noun.toLowerCase() ? phrase.replace(age, " ".repeat(age.length)) : phrase,
+    )
+    if (
+      hasUnder21Declaration(romanceText) ||
+      hitsWithin(romanceText, GENERIC_MINOR, ROMANCE_CUE) ||
+      hitsWithin(romanceText, HIGH_PRECISION_MINOR, ROMANCE_CUE)
+    ) return "minor-sexual"
   }
   return null
 }
