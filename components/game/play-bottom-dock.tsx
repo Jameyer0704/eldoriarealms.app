@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect } from "react"
-import { BookOpen, Map, Package, Sparkles, User } from "lucide-react"
+import { BookOpen, Heart, Map, Package, Sparkles } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { registerPlayChromeMobileNav, type PlayChromeNavTarget } from "@/lib/game/play-chrome-nav"
 import type { JournalTabId } from "@/components/journal/journal-tabs"
@@ -25,7 +25,7 @@ export interface PlayBottomDockProps {
 const items: {
   id: string
   label: string
-  icon: typeof User
+  icon: typeof Sparkles
   action: PlayDockAction
   activeWhen?: (p: PlayBottomDockProps) => boolean | undefined
   pulseWhen?: (p: PlayBottomDockProps) => boolean | undefined
@@ -38,27 +38,6 @@ const items: {
     activeWhen: (p) => !p.drawerOpen && !p.mapSheetOpen,
   },
   {
-    id: "hero",
-    label: "Hero",
-    icon: User,
-    action: { kind: "drawer", tab: "character" },
-    activeWhen: (p) => p.drawerOpen && p.activeDrawerTab === "character",
-  },
-  {
-    id: "quests",
-    label: "Quests",
-    icon: BookOpen,
-    action: { kind: "drawer", tab: "story", journalTab: "quests" },
-    activeWhen: (p) => p.drawerOpen && p.activeDrawerTab === "story",
-  },
-  {
-    id: "bag",
-    label: "Bag",
-    icon: Package,
-    action: { kind: "drawer", tab: "inventory" },
-    activeWhen: (p) => p.drawerOpen && p.activeDrawerTab === "inventory",
-  },
-  {
     id: "map",
     label: "Map",
     icon: Map,
@@ -66,20 +45,33 @@ const items: {
     activeWhen: (p) => p.mapSheetOpen,
     pulseWhen: (p) => !!p.isWaitingForRoll,
   },
+  {
+    id: "satchel",
+    label: "Satchel",
+    icon: Package,
+    action: { kind: "drawer", tab: "inventory" },
+    activeWhen: (p) => p.drawerOpen && p.activeDrawerTab === "inventory",
+  },
+  {
+    id: "journal",
+    label: "Journal",
+    icon: BookOpen,
+    action: { kind: "drawer", tab: "story", journalTab: "quests" },
+    activeWhen: (p) => p.drawerOpen && p.activeDrawerTab === "story",
+  },
+  {
+    id: "bonds",
+    label: "Bonds",
+    icon: Heart,
+    action: { kind: "drawer", tab: "bonds" },
+    activeWhen: (p) => p.drawerOpen && p.activeDrawerTab === "bonds",
+  },
 ]
 
 /**
  * Persistent mobile navigation for the play screen. Replaces the header hamburger
  * as the primary way to open character, quests, bag, and map surfaces.
  */
-function scrollQuestJournalIntoView(): void {
-  window.setTimeout(() => {
-    document
-      .getElementById("journal-quests")
-      ?.scrollIntoView({ block: "start", behavior: "smooth" })
-  }, 220)
-}
-
 export function PlayBottomDock(props: PlayBottomDockProps) {
   const { disabled, onAction } = props
 
@@ -90,7 +82,6 @@ export function PlayBottomDock(props: PlayBottomDockProps) {
         return
       }
       onAction({ kind: "drawer", tab: "story", journalTab: "quests" })
-      scrollQuestJournalIntoView()
     }
     registerPlayChromeMobileNav(handler)
     return () => registerPlayChromeMobileNav(null)
@@ -112,14 +103,13 @@ export function PlayBottomDock(props: PlayBottomDockProps) {
             type="button"
             disabled={disabled}
             className={cn(
-              "flex min-h-11 min-w-[3.25rem] flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-medium touch-manipulation",
+              "flex min-h-11 min-w-[3.25rem] flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-xs font-medium touch-manipulation",
               active ? "text-primary" : "text-muted-foreground",
               pulse && !active && "text-primary",
             )}
             aria-current={active ? "page" : undefined}
             onClick={() => {
               onAction(item.action)
-              if (item.id === "quests") scrollQuestJournalIntoView()
             }}
           >
             <span

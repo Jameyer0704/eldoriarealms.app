@@ -19,13 +19,13 @@ import { SceneImage } from "@/components/scene-image"
 import { SceneHeaderArt } from "@/components/game/scene-header-art"
 import { CachedArtImage } from "@/components/art/cached-art-image"
 import { detectSpeakingNpcName, npcAssetKeyFromName, regionSlugFromLocation } from "@/lib/game/scene-location"
+import { isBlockedSpeakerName } from "@/lib/game/speaker-guard"
 import { NpcPortrait } from "@/components/art/npc-portrait"
 import { npcDefinitionByName } from "@/lib/world/npc-cast"
 import { useTTS } from "@/hooks/useTTS"
 import { LootReveal } from "@/components/motion/loot-reveal"
 import { NarrationLayout } from "@/components/hud/narration-layout"
 import { NarrationSkeleton } from "@/components/hud/narration-skeleton"
-import { StoryChoiceCards } from "@/components/story/story-choice-cards"
 import { CelebrationBurst } from "@/components/motion/celebration-burst"
 import { AffectionPulse } from "@/components/motion/affection-pulse"
 import { CaptureKeepsakeButton } from "@/components/game/capture-keepsake-button"
@@ -60,6 +60,7 @@ interface NarrationPanelProps {
   bookmarks?: StoryBookmark[]
   onBookmarksChange?: (bookmarks: StoryBookmark[]) => void
   onChoiceSelect?: (choice: string) => void
+  choices?: string[]
   highlightedMessageId?: string | null
   canReact?: boolean
   turnReactions?: TurnReactions
@@ -132,6 +133,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
     bookmarks = [],
     onBookmarksChange,
     onChoiceSelect,
+    choices,
     highlightedMessageId = null,
     canReact = false,
     turnReactions,
@@ -277,6 +279,7 @@ export const NarrationPanel = forwardRef<HTMLDivElement, NarrationPanelProps>(
                   readerFontSize={prefs.fontSize}
                   readerLineComfort={prefs.lineComfort}
                   onChoiceSelect={onChoiceSelect}
+                  panelChoices={choices}
                   highlighted={highlightedMessageId === event.id}
                   canReact={canReact}
                   turnReactions={turnReactions}
@@ -335,6 +338,7 @@ function EventMessage({
   readerFontSize,
   readerLineComfort,
   onChoiceSelect,
+  panelChoices,
   highlighted = false,
   canReact = false,
   turnReactions,
@@ -359,6 +363,7 @@ function EventMessage({
   readerFontSize: ReaderFontSize
   readerLineComfort: ReaderLineComfort
   onChoiceSelect?: (choice: string) => void
+  panelChoices?: string[]
   highlighted?: boolean
   canReact?: boolean
   turnReactions?: TurnReactions
@@ -373,10 +378,11 @@ function EventMessage({
   const heroMeta = currentPlayer ? characterMetaFromConditions(currentPlayer.conditions) : null
   const heroLookLine =
     heroMeta ? formatAppearanceSummary(heroMeta).slice(0, 120) : characterLook ?? null
-  const { narration: displayMessage, choices } = useMemo(
+  const { narration: displayMessage, choices: derivedChoices } = useMemo(
     () => event.event_type === "narration" ? playableNarration(event.message) : decodeNarrationMessage(event.message),
     [event.message, event.event_type],
   )
+  const choices = isLatest && panelChoices && panelChoices.length > 0 ? panelChoices : derivedChoices
   const config = EVENT_CONFIG[event.event_type] || EVENT_CONFIG.system
   const Icon = config.icon
   const isNarration = event.event_type === "narration"
@@ -425,10 +431,10 @@ function EventMessage({
             {playerActionParts?.speaker ? (
               <>
                 <span className="font-medium not-italic text-chart-5">{playerActionParts.speaker}: </span>
-                {formatInline(playerActionParts.body)}
+                {formatInline(playerActionParts.body.replace(/\*\*/g, ""))}
               </>
             ) : (
-              formatInline(event.message)
+              formatInline((playerActionParts?.body ?? event.message).replace(/\*\*/g, ""))
             )}
           </p>
           <span className="text-[10px] text-muted-foreground shrink-0">{formatTime(event.created_at)}</span>
@@ -512,19 +518,21 @@ function EventMessage({
             {(() => {
               const speaker = detectSpeakingNpcName(event.message)
               const npcKey = speaker ? npcAssetKeyFromName(speaker) : null
-              if (speaker) {
+              if (speaker && !isBlockedSpeakerName(speaker)) {
                 const npc = npcDefinitionByName(speaker)
-                return (
-                  <NpcPortrait
-                    name={speaker}
-                    npcSlug={npc?.id ?? speaker}
-                    size={44}
-                    className="h-11 w-11 shrink-0 sm:h-14 sm:w-14"
-                    speaking
-                  />
-                )
+                if (npc) {
+                  return (
+                    <NpcPortrait
+                      name={speaker}
+                      npcSlug={npc.id}
+                      size={44}
+                      className="h-11 w-11 shrink-0 sm:h-14 sm:w-14"
+                      speaking
+                    />
+                  )
+                }
               }
-              if (speakerName) {
+              if (speakerName && npcDefinitionByName(speakerName) && !isBlockedSpeakerName(speakerName)) {
                 const npc = npcDefinitionByName(speakerName)
                 return (
                   <NpcPortrait
@@ -538,7 +546,7 @@ function EventMessage({
               return (
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border-[1.5px] border-[var(--gold-deep)] bg-gradient-to-b from-[var(--el-raised)] to-[var(--el-bg)] sm:h-14 sm:w-14">
                   <span className="font-display text-lg text-primary sm:text-xl">✦</span>
-                  <span className="sr-only">The Story</span>
+                  <span className="sr-only">{beatTitle || sceneLocation || "Narration"}</span>
                 </div>
               )
             })()}
@@ -582,14 +590,17 @@ function EventMessage({
               readerFontSize={readerFontSize}
               readerLineComfort={readerLineComfort}
               useLegacyChoiceCards={false}
+              isLatest={isLatest}
+              choices={isLatest ? choices : []}
+              onChoiceSelect={isLatest ? onChoiceSelect : undefined}
             />
           </div>
 
-          {event.dice_data && (
+          {event.dice_data && event.event_type !== "narration" && event.event_type !== "dice_roll" ? (
             <div className="mt-3">
               <DiceRollDisplay roll={event.dice_data} />
             </div>
-          )}
+          ) : null}
 
           {isLatest && bondLine && (
             <p
@@ -598,9 +609,6 @@ function EventMessage({
             >
               {bondLine}
             </p>
-          )}
-          {isLatest && choices.length > 0 && onChoiceSelect && (
-            <StoryChoiceCards choices={choices} onSelect={onChoiceSelect} />
           )}
           <details className="mt-2 border-t border-primary/20">
             <summary className="min-h-11 cursor-pointer py-3 text-sm text-muted-foreground hover:text-primary focus-visible:outline-2 focus-visible:outline-primary">

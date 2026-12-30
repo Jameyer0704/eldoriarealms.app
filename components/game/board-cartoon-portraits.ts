@@ -3,6 +3,7 @@ import {
   portraitSlugForNpc,
   type PortraitMood,
 } from "@/lib/art/eldoria-plates"
+import { isBlockedSpeakerName } from "@/lib/game/speaker-guard"
 
 const CARTOON_PORTRAIT_ROOT = "/assets/cartoon/portraits"
 
@@ -44,6 +45,7 @@ export function boardPortraitSrc(
   npcIdOrSlug: string,
   mood: PortraitMood = "neutral",
 ): string {
+  if (isBlockedSpeakerName(npcIdOrSlug) || isBlockedSpeakerName(portraitSlugForNpc(npcIdOrSlug))) return ""
   const cartoon = boardCartoonPortraitPath(npcIdOrSlug, mood)
   if (cartoon) return cartoon
   // Painted plates ship neutral only, so the fallback always uses the neutral plate.

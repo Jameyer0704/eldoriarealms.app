@@ -47,16 +47,16 @@ test("signed-in Play creates a hero and reloads the same Harbor board", async ({
   await expect(board).toBeVisible()
   await page.goto("/")
   await expect(page.getByText(/Mira Vale · Harbor Docks/)).toBeVisible()
-  await page.getByRole("link", { name: "Resume", exact: true }).click()
+  await page.getByRole("link", { name: "Continue", exact: true }).click()
   await expect(page).toHaveURL(url)
   await expect(board).toBeVisible()
 })
 
-test("signed-in Resume reopens the existing unfinished hero", async ({ page }) => {
+test("signed-in Continue reopens the existing unfinished hero", async ({ page }) => {
   const url = await startAdventure(page)
   await page.goto("/")
   await expect(page.getByText(/Hero in progress · Harbor Docks/)).toBeVisible()
-  await page.getByRole("link", { name: "Resume", exact: true }).click()
+  await page.getByRole("link", { name: "Continue", exact: true }).click()
   await expect(page).toHaveURL(url)
   await expect(page.getByRole("heading", { name: "Create your hero" })).toBeVisible()
 })
@@ -69,7 +69,7 @@ test.describe("malformed scene batch", () => {
   test.use({ baseURL: `http://127.0.0.1:${port}` })
 
   for (const scope of ["partial", "whole"] as const) {
-    test(`signed-in reload and Resume preserve the story after a ${scope} batch loss`, async ({
+    test(`signed-in reload and Continue preserve the story after a ${scope} batch loss`, async ({
       page,
     }) => {
       await withBrokenSceneBatch(port, scope, async (repair) => {
@@ -99,7 +99,7 @@ test.describe("malformed scene batch", () => {
         await expect(reply).toBeVisible()
         await page.goto("/")
         await expect(page.getByText(/Mira Vale · Harbor Docks/)).toBeVisible()
-        await page.getByRole("link", { name: "Resume", exact: true }).click()
+        await page.getByRole("link", { name: "Continue", exact: true }).click()
         await checkDegradedBoard()
         await expect(reply).toBeVisible()
 

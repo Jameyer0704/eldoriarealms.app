@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 import { InventoryPanel, PartyPanel } from "@/components/hud"
 import { CharacterSheet } from "@/components/hud/character-sheet"
 import { JournalPanel } from "@/components/hud/journal-panel"
+import type { JournalTabId } from "@/components/journal/journal-tabs"
 import { CompanionsPanel } from "@/components/hud/companions-panel"
 import { CompanionCodex } from "@/components/game/companion-codex"
 import type { HeroCardData } from "@/lib/game/hero-card"
@@ -54,6 +55,8 @@ export interface GameSidebarProps {
   timelineMessages?: readonly ChapterTimelineMessage[]
   searchRequest?: number
   onOpenStorybook?: () => void
+  journalTabRequest?: JournalTabId | null
+  journalTabNonce?: number
 }
 
 const TOOL_BUTTONS = [
@@ -100,6 +103,8 @@ export function GameSidebar({
   timelineMessages,
   searchRequest,
   onOpenStorybook,
+  journalTabRequest,
+  journalTabNonce = 0,
 }: GameSidebarProps) {
   return (
     <aside
@@ -141,6 +146,7 @@ export function GameSidebar({
                 onDropItem={onDropItem}
                 onOpenStorybook={onOpenStorybook}
               />
+              <div id="play-journal">
               <JournalPanel
                 memory={storyMemory}
                 recap={recap}
@@ -158,8 +164,13 @@ export function GameSidebar({
                 canReact={isHost}
                 searchRequest={searchRequest}
                 onOpenStorybook={onOpenStorybook}
+                journalTabRequest={journalTabRequest}
+                journalTabNonce={journalTabNonce}
               />
-              <CompanionsPanel memory={storyMemory} deltas={bondDeltas} />
+              </div>
+              <div id="play-bonds">
+                <CompanionsPanel memory={storyMemory} deltas={bondDeltas} />
+              </div>
               <CompanionCodex memory={storyMemory} onSpeak={onSpeakCompanion} />
 
               {/* Tool Buttons */}

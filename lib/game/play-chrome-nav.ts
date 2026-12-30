@@ -61,7 +61,7 @@ export function fallbackOpenQuests(): void {
     clickButton(
       (b) =>
         b.closest('[data-testid="play-bottom-dock"]') !== null &&
-        /\bQuests\b/.test(b.textContent ?? ""),
+        /\b(Quests|Journal)\b/.test(b.textContent ?? ""),
     )
   ) {
     scrollToQuests()

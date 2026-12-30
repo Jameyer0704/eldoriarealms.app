@@ -10,4 +10,17 @@ describe("narration style guide", () => {
     expect(pg).not.toMatch(/third-person/i)
     expect(mature).not.toMatch(/third-person/i)
   })
+
+  it("asks standard beats for [CHOICES] instead of an inline You could list", () => {
+    const pg = buildNarrationStyleGuide(false, "anyone")
+    expect(pg).toContain("End every non-roll beat with [CHOICES] and 2–4 distinct actions.")
+    expect(pg).not.toMatch(/You could/)
+    expect(pg).not.toMatch(/optional choice hints/)
+  })
+
+  it("leaves the mature fade-to-black line unchanged", async () => {
+    const fs = await import("node:fs")
+    const src = fs.readFileSync("lib/ai/narration-style.ts", "utf8")
+    expect(src).toContain("Never summarize, cut away or fade to black.")
+  })
 })

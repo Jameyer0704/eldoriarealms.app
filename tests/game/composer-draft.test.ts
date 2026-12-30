@@ -101,5 +101,6 @@ describe("composer draft", () => {
     expect(isTransportTurnFailure("AI_QUOTA_EXCEEDED")).toBe(false)
     expect(isTransportTurnFailure("PARTY_MUTED")).toBe(false)
     expect(isTransportTurnFailure("CHARACTER_DEATH")).toBe(false)
+    expect(isTransportTurnFailure("GUEST_TURN_LIMIT")).toBe(false)
   })
 })

@@ -102,4 +102,28 @@ describe("parseRollRequest", () => {
   it("returns null for a string with no ROLL keyword", () => {
     expect(parseRollRequest("The goblin attacks you for 5 damage!")).toBeNull()
   })
+
+  it("parses ROLL lines without the word for", () => {
+    const result = parseRollRequest("🎲 ROLL: d20+2 Stealth (DC 14)")
+    expect(result).not.toBeNull()
+    expect(result!.dice).toBe("d20")
+    expect(result!.modifier).toBe(2)
+    expect(result!.purpose).toBe("Stealth")
+    expect(result!.dc).toBe(14)
+  })
+
+  it("parses markdown around the ROLL keyword", () => {
+    const result = parseRollRequest("**ROLL:** d20+2 for Stealth")
+    expect(result).not.toBeNull()
+    expect(result!.purpose).toBe("Stealth")
+    expect(result!.modifier).toBe(2)
+  })
+
+  it("treats Roll a skill check as a d20 request", () => {
+    const result = parseRollRequest("Roll a Stealth check (DC 14)")
+    expect(result).not.toBeNull()
+    expect(result!.dice).toBe("d20")
+    expect(result!.purpose).toBe("Stealth")
+    expect(result!.dc).toBe(14)
+  })
 })

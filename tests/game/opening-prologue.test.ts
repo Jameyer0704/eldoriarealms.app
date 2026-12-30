@@ -7,11 +7,13 @@ function wordCount(text: string): number {
 }
 
 describe("opening prologue", () => {
-  it("allows a short opening with no suggested actions", () => {
+  it("requires three tagged opening choices", () => {
     expect(OPENING_DM_WORD_CAP).toMatch(/70–110 words/)
     expect(OPENING_DM_WORD_CAP).not.toMatch(/Rivervale/)
     expect(OPENING_DM_WORD_CAP).toMatch(/\[CHOICES\]/)
-    expect(OPENING_DM_WORD_CAP).toMatch(/Optionally add .*up to 3.*Omit on rolls/)
+    expect(OPENING_DM_WORD_CAP).toMatch(/exactly 3 distinct actions, each tagged risk:, heart: or wit:/)
+    expect(OPENING_DM_WORD_CAP).toMatch(/Omit \[CHOICES\] only on rolls/)
+    expect(OPENING_DM_WORD_CAP).not.toMatch(/Optionally add/)
     expect(OPENING_DM_WORD_CAP).not.toMatch(/150–250/)
     expect(OPENING_DM_WORD_CAP).not.toMatch(/mature|21\+/i)
   })

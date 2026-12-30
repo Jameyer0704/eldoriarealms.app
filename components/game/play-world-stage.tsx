@@ -45,11 +45,11 @@ export function PlayWorldStage({
         <div
           className={cn(
             play.worldChrome,
-            "pointer-events-none max-md:[&_[data-testid=play-narration-sheet][data-expanded=false]_#adventure-log]:pointer-events-auto",
-            "max-md:[&_[data-testid=play-narration-sheet][data-expanded=false]_#adventure-log]:max-h-[5.75rem]",
-            "max-md:[&_[data-testid=play-narration-sheet][data-expanded=false]_#adventure-log]:overflow-hidden",
-            "max-md:[&_[data-testid=play-narration-sheet][data-expanded=false]_#adventure-log]:opacity-100",
-            "max-md:[&_[data-testid=play-narration-sheet][data-expanded=false]_[data-story-event=narration]]:line-clamp-3",
+            "pointer-events-none [&_[data-testid=play-narration-sheet][data-expanded=false]_#adventure-log]:pointer-events-auto",
+            "[&_[data-testid=play-narration-sheet][data-expanded=false]_#adventure-log]:max-h-[6.5rem]",
+            "[&_[data-testid=play-narration-sheet][data-expanded=false]_#adventure-log]:overflow-hidden",
+            "[&_[data-testid=play-narration-sheet][data-expanded=false]_#adventure-log]:opacity-100",
+            "[&_[data-testid=play-narration-sheet][data-expanded=false]_[data-story-event=narration]]:line-clamp-3",
             "[&_*]:pointer-events-auto",
           )}
         >

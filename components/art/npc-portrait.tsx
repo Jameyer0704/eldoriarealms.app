@@ -8,6 +8,7 @@ import {
   portraitSlugForNpc,
 } from "@/lib/art/eldoria-plates"
 import { cn } from "@/lib/utils"
+import { isBlockedSpeakerName } from "@/lib/game/speaker-guard"
 import styles from "./plates.module.css"
 
 export type NpcPortraitShape = "rect" | "circle"
@@ -50,9 +51,9 @@ export function NpcPortrait({
 }: NpcPortraitProps) {
   const resolvedSrc = useMemo(() => {
     if (src) return src
-    if (!npcSlug) return undefined
+    if (!npcSlug || isBlockedSpeakerName(npcSlug) || isBlockedSpeakerName(name)) return undefined
     return eldoriaPortraitPath(portraitSlugForNpc(npcSlug), mood)
-  }, [src, npcSlug, mood])
+  }, [src, npcSlug, mood, name])
 
   const [broken, setBroken] = useState(false)
   const showMonogram = !resolvedSrc || broken

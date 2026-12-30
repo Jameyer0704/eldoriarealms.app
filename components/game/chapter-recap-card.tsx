@@ -39,6 +39,11 @@ export function ChapterRecapCard({
   )
 }
 
+function recapChipPlace(where: string): string {
+  const match = where.match(/You are (?:in|heading to) (.+?)\.?$/)
+  return (match?.[1] ?? where).replace(/\.$/, "").trim() || "Eldoria"
+}
+
 export function ChapterRecapBanner({
   sessionId,
   recap,
@@ -49,6 +54,7 @@ export function ChapterRecapBanner({
   visible: boolean
 }) {
   const [dismissed, setDismissed] = useState(false)
+  const [sessionReady, setSessionReady] = useState(false)
 
   useEffect(() => {
     try {
@@ -56,9 +62,19 @@ export function ChapterRecapBanner({
     } catch {
       /* storage unavailable */
     }
+    setSessionReady(true)
   }, [sessionId])
 
-  if (!visible || dismissed) return null
+  useEffect(() => {
+    if (!visible || dismissed) return
+    try {
+      sessionStorage.setItem(dismissKey(sessionId), "1")
+    } catch {
+      /* best-effort */
+    }
+  }, [visible, dismissed, sessionId])
+
+  if (!sessionReady || !visible || dismissed) return null
 
   const onDismiss = () => {
     setDismissed(true)
@@ -71,7 +87,19 @@ export function ChapterRecapBanner({
 
   return (
     <div className="mx-3 mt-2 min-w-0 max-w-full overflow-x-hidden">
-      <ChapterRecapCard recap={recap} onDismiss={onDismiss} />
+      <div className="flex max-h-14 min-w-0 items-center gap-2 rounded-lg border border-primary/25 bg-primary/5 px-3">
+        <p className="min-w-0 flex-1 truncate text-sm leading-snug">
+          Previously · {recapChipPlace(recap.where)}
+        </p>
+        <button
+          type="button"
+          onClick={onDismiss}
+          className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+          aria-label="Dismiss chapter recap"
+        >
+          <X className="size-5" aria-hidden />
+        </button>
+      </div>
     </div>
   )
 }

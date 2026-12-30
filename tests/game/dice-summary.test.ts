@@ -58,10 +58,44 @@ describe("formatPlainDiceSummary", () => {
   })
 })
 
+describe("d20 banner model", () => {
+  it("shows a failed stealth check as Natural 4 + 2 = 6 vs DC 12", async () => {
+    const { d20BannerModel } = await import("@/lib/game/dice-summary")
+    const model = d20BannerModel({
+      dice: "d20",
+      results: [4],
+      modifier: 2,
+      total: 6,
+      purpose: "Stealth",
+      success: false,
+      dc: 12,
+    })
+    expect(model).toMatchObject({
+      natural: 4,
+      modifier: 2,
+      total: 6,
+      dc: 12,
+      skill: "Stealth",
+      outcome: "fail",
+    })
+  })
+})
+
+describe("d20 banner pin restore", () => {
+  it("restores the saved roll after load and does not hide it just because a roll is sending", async () => {
+    const fs = await import("node:fs")
+    const board = fs.readFileSync("components/game-board.tsx", "utf8")
+    expect(board).toMatch(/pinEligibleD20Roll\(events\)/)
+    expect(board).toMatch(/if \(optimisticAction\)/)
+    expect(board).not.toMatch(/if \(isSending \|\| optimisticAction\)/)
+    expect(board).not.toMatch(/if \(seenSfxIds\.current === null\) return\n    if \(optimisticAction\)/)
+  })
+})
+
 describe("shouldClearD20BannerForLogEvent", () => {
-  it("clears on narration and player actions", async () => {
+  it("clears on the next player action, not the roll result narration", async () => {
     const { shouldClearD20BannerForLogEvent } = await import("@/lib/game/dice-summary")
-    expect(shouldClearD20BannerForLogEvent("narration")).toBe(true)
+    expect(shouldClearD20BannerForLogEvent("narration")).toBe(false)
     expect(shouldClearD20BannerForLogEvent("player_action")).toBe(true)
     expect(shouldClearD20BannerForLogEvent("dice_roll")).toBe(false)
   })

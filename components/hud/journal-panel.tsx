@@ -53,6 +53,7 @@ export function JournalPanel({
   onOpenStorybook,
   onOpenMap,
   journalTabRequest,
+  journalTabNonce = 0,
 }: {
   memory: StoryMemory | null
   recap: ChapterRecap
@@ -73,6 +74,7 @@ export function JournalPanel({
   /** Places empty-state CTA — opens the world map */
   onOpenMap?: () => void
   journalTabRequest?: JournalTabId | null
+  journalTabNonce?: number
 }) {
   const rootRef = useRef<HTMLDivElement>(null)
   const journal = buildReaderJournal(memory, useCourtProgress())
@@ -306,6 +308,7 @@ export function JournalPanel({
       {/* Journal section tabs: grid-cols-4 at 390px */}
       <JournalTabs
         requestTab={journalTabRequest}
+        requestNonce={journalTabNonce}
         quests={
           <div id="journal-quests" className="space-y-2">
             {journal.voyage && <VoyageLog voyage={journal.voyage} />}

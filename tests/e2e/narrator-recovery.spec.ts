@@ -23,7 +23,7 @@ for (const cutOff of [true, false]) {
     await input.press("Enter")
     const retry = page.getByRole("button", { name: "Retry action" })
     await expect(page.getByRole("button", { name: "Edit draft" })).toBeVisible()
-    await expect(input).toHaveValue(draft)
+    await expect(input).toHaveValue("")
     await expect(page.getByText("An unfinished reply")).toHaveCount(0)
     expect(sent).toEqual([draft])
     if (cutOff) {
@@ -31,11 +31,11 @@ for (const cutOff of [true, false]) {
       await expect(page.getByText(/Turn unconfirmed/)).toBeVisible()
       await page.getByRole("button", { name: "Refresh story" }).press("Enter")
       await expect(page.getByText(/Story refreshed/)).toBeVisible()
-      await expect(input).toHaveValue(draft)
+      await expect(input).toHaveValue("")
       expect(sent).toEqual([draft])
     } else {
       await retry.press("Enter")
-      await expect(input).toHaveValue(draft)
+      await expect(input).toHaveValue("")
       expect(sent).toEqual([draft, draft])
     }
     await page.getByRole("button", { name: "Edit draft" }).press("Enter")

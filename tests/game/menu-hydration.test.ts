@@ -21,17 +21,17 @@ it("offers one play dock when the saved court can handle the first tap", async (
   let root: Root | undefined
   try {
     container.innerHTML = renderToString(dock)
-    const hero =
-      [...container.querySelectorAll("button")].find((b) => b.textContent?.includes("Hero")) ??
+    const satchel =
+      [...container.querySelectorAll("button")].find((b) => b.textContent?.includes("Satchel")) ??
       container.querySelector("button")
-    expect(hero).toBeTruthy()
-    hero!.click()
+    expect(satchel).toBeTruthy()
+    satchel!.click()
     expect(onAction).not.toHaveBeenCalled()
     await React.act(async () => {
       root = hydrateRoot(container, dock)
     })
-    hero!.click()
-    expect(onAction).toHaveBeenCalledWith({ kind: "drawer", tab: "character" })
+    satchel!.click()
+    expect(onAction).toHaveBeenCalledWith({ kind: "drawer", tab: "inventory" })
   } finally {
     await React.act(async () => root?.unmount())
     container.remove()

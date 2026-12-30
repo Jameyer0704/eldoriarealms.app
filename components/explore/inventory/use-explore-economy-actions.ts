@@ -37,11 +37,12 @@ export function useExploreEconomyActions(args: {
   clientTurn: number
   initialTakenLoot?: string[]
   initialShops?: Record<string, unknown>
+  initialGold?: number
   onClientTurnBump: () => void
   onActionResult?: (result: ActionResult) => void
 }) {
   const [economy, setEconomy] = useState<EconomyState>({
-    inventory: emptyExploreInventory(),
+    inventory: emptyExploreInventory(args.initialGold),
     takenLoot: args.initialTakenLoot ?? [],
     shops: args.initialShops ?? {},
   })

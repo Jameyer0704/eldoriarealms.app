@@ -1,5 +1,7 @@
 import { quoteShareState } from "@/lib/game/quote-share"
+import { parseRollRequest } from "@/lib/game/roll-request"
 import { PLAYABLE_FALLBACK_PHRASES, expandQuickAction } from "@/lib/game/quick-actions"
+import { stripStrayPronounTokens } from "@/lib/game/story-text/parse-beat"
 
 const CHOICE_BLOCK = /\[CHOICES\]\s*([\s\S]*)$/i
 const STAKE_PREFIX = /^\s*(risk|heart|wit)\s*:\s*(.*)$/i
@@ -64,12 +66,65 @@ export function stakeDisplayLabel(stake: ChoiceStake): string {
   return stake === "risk" ? "Risk" : stake === "heart" ? "Heart" : "Wit"
 }
 const CHOICE_SUFFIX = /\n?__choices__:(\[[\s\S]*\])$/
+const INLINE_YOU_COULD =
+  /^([\s\S]*?)\bYou could(?:\s*…|\s*\.\.\.)?\s*[—–\-:,]\s*([\s\S]+)$/i
+
+function cleanInlineChoicePart(part: string): string {
+  return part
+    .replace(/\*\*|__/g, "")
+    .replace(/^["'“”]+|["'“”]+$/g, "")
+    .replace(/[.!?…]+$/g, "")
+    .trim()
+}
+
+/** Trailing "You could …" sentences the model left as prose instead of choices. */
+export function parseYouCouldSentences(text: string): { narration: string; choices: string[] } | null {
+  const trimmed = text.trim().replace(/\*+/g, "")
+  const sentences = trimmed.split(/(?<=[.!?])\s+/).map((part) => part.trim()).filter(Boolean)
+  const choices: string[] = []
+  while (sentences.length > 0 && /^you could\b/i.test(sentences[sentences.length - 1] ?? "")) {
+    const sentence = sentences.pop() ?? ""
+    const choice = sentence.replace(/^you could\s+/i, "").replace(/[.!?]+$/g, "").trim()
+    if (!choice || choice.length > 240) return null
+    choices.unshift(choice)
+  }
+  if (choices.length < 2 || choices.length > 4 || sentences.length === 0) return null
+  return { narration: sentences.join(" "), choices: ensureDistinctChoices(choices) }
+}
+
+/** Romantasy-style inline hints: "You could — a — b — c" */
+export function parseInlineYouCouldChoices(text: string): { narration: string; choices: string[] } | null {
+  const trimmed = text.trim()
+  const match = trimmed.match(INLINE_YOU_COULD)
+  if (!match || match.index === undefined) return null
+  const narration = match[1]!.trim()
+  const tail = match[2]!.trim()
+  const parts = tail
+    .split(/\s+[—–-]\s+/)
+    .map(cleanInlineChoicePart)
+    .filter((part) => part.length > 0)
+  if (parts.length < 2 || parts.length > 4) return null
+  if (parts.some((part) => part.length > 240 || /[<>\[\]]/.test(part))) return null
+  const choices = ensureDistinctChoices(parts)
+  return choices.length >= 2 ? { narration, choices } : null
+}
+
+/** Remove inline choice hints from narration when chips already exist. */
+export function stripInlineChoiceProse(narration: string, hasChoices: boolean): string {
+  if (!hasChoices) return narration
+  const inline = parseInlineYouCouldChoices(narration) ?? parseYouCouldSentences(narration)
+  if (inline) return inline.narration
+  return narration.replace(/\bYou could(?:\s*…|\s*\.\.\.)?\s*[—–\-:,][\s\S]*$/i, "").trim()
+}
 
 /** Parse [CHOICES] block from raw DM text (before persistence). */
 export function splitChoicesFromDmText(text: string): { narration: string; choices: string[] } {
   const match = text.match(CHOICE_BLOCK)
   if (!match || match.index === undefined) {
-    return trailingChoices(text)
+    const trailing = trailingChoices(text)
+    if (trailing.choices.length > 0) return trailing
+    const inline = parseInlineYouCouldChoices(text) ?? parseYouCouldSentences(text)
+    return inline ?? trailing
   }
   const narration = text.slice(0, match.index).trim()
   const parsed = parseChoiceLines(match[1]
@@ -77,7 +132,9 @@ export function splitChoicesFromDmText(text: string): { narration: string; choic
     .replace(/\s+(?=[123][.)]\s+)/g, "\n")
     .replace(/([^\s.)•-])[ \t]+(?=(?:risk|heart|wit):\s+)/gi, "$1\n"))
   const choices = parsed.length > 0 ? ensureDistinctChoices(parsed) : parsed
-  return { narration, choices }
+  if (choices.length > 0) return { narration, choices }
+  const inline = parseInlineYouCouldChoices(narration) ?? parseYouCouldSentences(narration)
+  return inline ?? { narration, choices }
 }
 
 // Accept a closing action list, never an inventory or a list in the
@@ -103,6 +160,17 @@ function trailingChoices(text: string) {
   return narration ? { narration, choices: ensureDistinctChoices(options) } : original
 }
 
+function looksLikeClosedItemList(narration: string): boolean {
+  const lines = narration
+    .trim()
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+  if (lines.length < 3) return false
+  const items = lines.filter((line) => /^(?:\d+[.)]|[-•*])\s+\S/.test(line))
+  return items.length >= 2 && items.length >= lines.length - 1
+}
+
 function expandPlayableChoice(choice: string): string {
   const parsed = parseStakedChoice(choice, 0)
   const expanded = expandQuickAction(parsed.text)
@@ -112,10 +180,18 @@ function expandPlayableChoice(choice: string): string {
 export function playableNarration(message: string) {
   const saved = decodeNarrationMessage(message)
   const cleaned = splitChoicesFromDmText(saved.narration)
-  const choices = cleaned.choices.length ? cleaned.choices : ensureDistinctChoices(saved.choices)
+  const stored = withoutPronounTalk(ensureDistinctChoices(saved.choices))
+  const parsed = withoutPronounTalk(cleaned.choices.length ? cleaned.choices : stored)
+  const narration = stripStrayPronounTokens(stripInlineChoiceProse(cleaned.narration, parsed.length > 0))
+  if (parseRollRequest(narration) || parseRollRequest(saved.narration)) {
+    return { narration, choices: [] as string[] }
+  }
+  if (parsed.length > 0 || looksLikeClosedItemList(narration)) {
+    return { narration, choices: parsed.map(expandPlayableChoice) }
+  }
   return {
-    narration: cleaned.narration,
-    choices: choices.map(expandPlayableChoice),
+    narration,
+    choices: ensurePlayableChoices([], { narration }),
   }
 }
 
@@ -153,11 +229,38 @@ export function ensureDistinctChoices(choices: string[]): string[] {
 
 const PLAYABLE_FALLBACKS = PLAYABLE_FALLBACK_PHRASES
 
+const PRONOUN_NAMES = new Set([
+  "she",
+  "he",
+  "they",
+  "it",
+  "her",
+  "him",
+  "them",
+  "you",
+  "i",
+  "we",
+  "someone",
+  "anyone",
+])
+
+function isPronounName(name: string): boolean {
+  return PRONOUN_NAMES.has(name.trim().toLowerCase())
+}
+
 function sceneNpcHint(narration: string): string | null {
-  const m = narration.match(
-    /\b([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\s+(?:says|asks|whispers|calls|warns|nods|watches|stands|waits)/,
+  const matches = narration.matchAll(
+    /\b([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\s+(?:says|asks|whispers|calls|warns|nods|watches|stands|waits|closes)/g,
   )
-  return m?.[1]?.trim() ?? null
+  for (const match of matches) {
+    const name = match[1]?.trim()
+    if (name && !isPronounName(name)) return name
+  }
+  return null
+}
+
+function withoutPronounTalk(choices: string[]): string[] {
+  return choices.filter((choice) => !/^talk to (she|he|they|her|him|them|it)\b/i.test(choice.trim()))
 }
 
 /** Ensure 2–4 actionable chips for non-roll beats (UI + persistence). */
@@ -166,7 +269,7 @@ export function ensurePlayableChoices(
   opts?: { narration?: string; rollPending?: boolean },
 ): string[] {
   if (opts?.rollPending) return []
-  const out = ensureDistinctChoices(choices).map((choice) => expandPlayableChoice(choice))
+  const out = withoutPronounTalk(ensureDistinctChoices(choices)).map((choice) => expandPlayableChoice(choice))
   if (out.length >= 2) return out.slice(0, 4)
 
   const seen = new Set(out.map((c) => c.toLowerCase()))

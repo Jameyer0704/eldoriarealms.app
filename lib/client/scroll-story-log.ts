@@ -34,3 +34,19 @@ export function showLatestScene(root: HTMLDivElement | null) {
   viewport.scrollTop += latest.getBoundingClientRect().top - viewport.getBoundingClientRect().top
   return true
 }
+
+/** Keep the newest narration fully on screen when it fits in the log. */
+export function revealLatestNarration(root: HTMLDivElement | null) {
+  if (!showLatestScene(root)) return false
+  const viewport = getViewport(root)
+  const scenes = viewport?.querySelectorAll<HTMLElement>('[data-story-event="narration"]')
+  const latest = scenes?.[scenes.length - 1]
+  if (!viewport || !latest) return false
+  const latestBox = latest.getBoundingClientRect()
+  const viewBox = viewport.getBoundingClientRect()
+  const overflow = latestBox.bottom - viewBox.bottom
+  if (overflow > 0 && latestBox.height <= viewport.clientHeight) {
+    viewport.scrollTop += overflow
+  }
+  return true
+}

@@ -30,6 +30,11 @@ describe("audience parity narrator framing", () => {
     expect(full).toContain("Mira")
     expect(full).toContain(HERO_AND_ROMANCE_FRAMING_BLOCK)
   })
+
+  it("defaults missing hero pronouns to they/them", () => {
+    expect(buildHeroNarratorFraming({ pronouns: "   " })).toContain("Hero pronouns: they/them.")
+    expect(buildHeroNarratorFraming({ pronouns: "" })).not.toContain("she/her")
+  })
 })
 
 describe("Brenna and Sable cast exports", () => {

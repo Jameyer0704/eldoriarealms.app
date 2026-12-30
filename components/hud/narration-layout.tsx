@@ -16,6 +16,7 @@ export interface NarrationLayoutProps {
   readerLineComfort?: ReaderLineComfort
   /** When true, keep E2 choice cards below the beat instead of StoryChoiceDeck. */
   useLegacyChoiceCards?: boolean
+  isLatest?: boolean
 }
 
 export function NarrationLayout({
@@ -27,6 +28,7 @@ export function NarrationLayout({
   readerFontSize = "base",
   readerLineComfort = "normal",
   useLegacyChoiceCards = true,
+  isLatest = true,
 }: NarrationLayoutProps) {
   return (
     <DialogueGlassFrame>
@@ -44,6 +46,7 @@ export function NarrationLayout({
           <StoryBeatView
             narration={narration}
             streaming={false}
+            isLatest={isLatest}
             choices={
               !useLegacyChoiceCards && choices.length > 0 && onChoiceSelect
                 ? choices
