@@ -1,5 +1,6 @@
 import { ART_TILE_PX } from "@/lib/world2d/constants"
 import { layerDepthForBand, type World2dLayerBand } from "@/lib/world2d/render/depth"
+import { ensureExtrudedTilesetTexture, type ExtrudeTilesetLike } from "@/lib/world2d/render/extrusion"
 
 export type World2dPaintLayer = {
   name: string
@@ -20,12 +21,18 @@ export function tilesetSliceSize(tileset: TilesetSliceSource): {
   tileMargin: number
   tileSpacing: number
 } {
-  return {
+  const base = {
     tileWidth: tileset.tileWidth && tileset.tileWidth > 0 ? tileset.tileWidth : ART_TILE_PX,
     tileHeight: tileset.tileHeight && tileset.tileHeight > 0 ? tileset.tileHeight : ART_TILE_PX,
     tileMargin: tileset.tileMargin ?? 0,
     tileSpacing: tileset.tileSpacing ?? 0,
   }
+  // The Phaser host slices each tileset right before addTilesetImage. Extrude the
+  // sheet now so linear filtering at render scales below 1.0 cannot bleed
+  // neighbouring tiles across tile edges (water/dock seams).
+  const extruded = ensureExtrudedTilesetTexture({ ...(tileset as ExtrudeTilesetLike), tileWidth: base.tileWidth, tileHeight: base.tileHeight, tileMargin: base.tileMargin, tileSpacing: base.tileSpacing })
+  if (!extruded) return base
+  return { ...base, tileMargin: extruded.tileMargin, tileSpacing: extruded.tileSpacing }
 }
 
 export function paintBandForLayer(band: World2dPaintLayer["band"]): World2dLayerBand {
