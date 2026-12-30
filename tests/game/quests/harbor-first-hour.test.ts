@@ -106,7 +106,7 @@ function bridgeMap(m: Mem, from: string, to: string): string {
 
 type Branch = "ysra" | "orren"
 
-function drive(branch: Branch, opts?: { reloadMid?: boolean }) {
+function drive(branch: Branch, opts?: { reloadMid?: boolean; tagged?: boolean }) {
   const log: string[] = []
   let m = newHarbor()
   log.push("new:" + (progress(m)?.status ?? "journal"))
@@ -159,12 +159,13 @@ function drive(branch: Branch, opts?: { reloadMid?: boolean }) {
 
   m = walkPath(m, ["loc_tide_observatory", "loc_harbor_docks", "loc_salt_market", "loc_maren_manor"])
 
-  // Talk steps complete only when the turn carries the narrator's quest tag.
+  // Untagged: the player's own action addresses Cael. Tagged: the narrator quest tag.
   m = turn(m, {
     locationId: "loc_maren_manor",
     presentNpcIds: ["cael_maren"],
-    interactedNpcId: "cael_maren",
-    questTags: [{ questId: "q-harbor-names-that-fade", stepId: "trace-buyer" }],
+    ...(opts?.tagged
+      ? { questTags: [{ questId: "q-harbor-names-that-fade", stepId: "trace-buyer" }] }
+      : { lastChoiceText: "Confront Lord Cael Maren about the forged seal" }),
   })
   expect(done(m)).toContain("trace_buyer")
   expect(current(m)).toEqual(["vane_ambush"])
@@ -221,17 +222,27 @@ function drive(branch: Branch, opts?: { reloadMid?: boolean }) {
 }
 
 describe("Harbor first hour through the quest engine", () => {
-  it("Ysra branch completes the chain, opens Lantern Bridge, and survives reload", () => {
+  it("Ysra branch completes the chain with no narrator tags, opens Lantern Bridge, and survives reload", () => {
     const { log } = drive("ysra", { reloadMid: true })
     expect(log.at(-1)).toContain("chapter_2_complete")
   })
 
-  it("Orren branch completes the chain, opens Lantern Bridge, and survives reload", () => {
+  it("Orren branch completes the chain with no narrator tags, opens Lantern Bridge, and survives reload", () => {
     const { log } = drive("orren", { reloadMid: true })
     expect(log.at(-1)).toContain("chapter_2_complete")
   })
 
-  it("trace-buyer does not complete from presence alone without a quest tag", () => {
+  it("Ysra branch completes the chain with the narrator tag on trace-buyer", () => {
+    const { log } = drive("ysra", { reloadMid: true, tagged: true })
+    expect(log.at(-1)).toContain("chapter_2_complete")
+  })
+
+  it("Orren branch completes the chain with the narrator tag on trace-buyer", () => {
+    const { log } = drive("orren", { reloadMid: true, tagged: true })
+    expect(log.at(-1)).toContain("chapter_2_complete")
+  })
+
+  it("trace-buyer does not complete from presence alone without a talk action or quest tag", () => {
     let m = newHarbor()
     m = completeOpeningScene(m) as Mem
     m = turn(m, {
@@ -248,7 +259,7 @@ describe("Harbor first hour through the quest engine", () => {
     m = turn(m, {
       locationId: "loc_maren_manor",
       presentNpcIds: ["cael_maren"],
-      interactedNpcId: "cael_maren",
+      lastChoiceText: "Look around the rain-soaked hall",
     })
     expect(current(m)).toEqual(["trace_buyer"])
   })
