@@ -1,3 +1,4 @@
+import { parseExploreState } from "@/lib/game/explore/parse-state"
 import fs from "node:fs"
 import path from "node:path"
 import { describe, expect, it, vi } from "vitest"
@@ -124,7 +125,7 @@ describe("world2d interaction controller", () => {
     ] }
     const submit = vi.fn(async () => {})
     const ctx = buildNpcTalkContext({ npcId: "kael-thornmantle", mapId: "rivervale", locationId: "loc-lantern-bridge" })
-    const h = createWorld2dDmHandlers({ dmCtx: { scene }, submit, mapId: "rivervale" } as never)
+    const h = createWorld2dDmHandlers({ dmCtx: { scene, sessionId: "audit", clientTurn: 1, exploreState: parseExploreState(undefined) }, submit, mapId: "rivervale" } as never)
     await h.onTalk(ctx)
     expect(submit).toHaveBeenCalledTimes(1)
     const failed = vi.fn(async () => { throw new Error("offline") })

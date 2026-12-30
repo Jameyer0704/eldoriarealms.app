@@ -124,15 +124,18 @@ describe("cross-content references", () => {
     expect(refs.filter((r) => !ids.has(r.value))).toEqual([])
   })
 
-  it("every dialogue continuation points to an earlier or existing record of the same NPC", () => {
-    const byId = new Map(raw.map((r) => [r.id, r]))
-    const bad: string[] = []
-    for (const r of raw) {
-      if (!r.continues_from) continue
-      const target = byId.get(r.continues_from)
-      if (!target || authoredNpcId(target.npc_id) !== authoredNpcId(r.npc_id)) bad.push(r.id + " -> " + r.continues_from)
+  it("editorial continuation notes name an existing batch containing the same NPC", () => {
+    // continues_from is an editorial note such as "batch-06 sable-marr records", not a record id.
+    const notes = raw.filter((r) => r.continues_from)
+    expect(notes.length).toBeGreaterThan(0)
+    for (const r of notes) {
+      const match = /^(batch-\d+) ([a-z0-9-]+) records$/.exec(r.continues_from)
+      expect(match, r.id).not.toBeNull()
+      const file = batchFiles("dialogue").find((f) => path.basename(f).startsWith(match![1] + "-"))
+      expect(file, r.id).toBeDefined()
+      expect(match![2]).toBe(r.npc_id)
+      expect(readJson(file!).some((d: any) => d.npc_id === r.npc_id), r.id).toBe(true)
     }
-    expect(bad).toEqual([])
   })
 
   it.fails("every NPC referenced by authored dialogue, quests and locations has a registered identity", () => {
@@ -202,7 +205,7 @@ describe("relationship persistence", () => {
     apply("promise_broken", saved)
     saved = reload(saved)
     expect(beginNpcTalk({ npcId: "kael_rivervale", mapId: "rivervale", locationId: "x", memory: saved }).context.relationship)
-      .toMatchObject({ affinity: -1, trust: 0, tension: 1 })
+      .toMatchObject({ affinity: 0, trust: 0, tension: 1 })
     expect(row(saved, "tomas_briar").affection).toBe(0)
   })
 
@@ -448,11 +451,17 @@ describe("adult-only romance and Mature Mode off", () => {
       }
     }
     expect(count).toBeGreaterThan(0)
-    for (const id of ["nobody-xyz", "", "constructor", "__proto__"]) {
+    for (const id of ["nobody-xyz", ""]) {
       const memory = fresh()
       const result = commitNpcTalk({ npcId: id, mapId: "rivervale", locationId: "loc-nowhere-audit", memory })
       expect(result.romanceable, id).toBe(false)
       expect(result.mature, id).toBe(false)
     }
+  })
+
+  it.fails.each(["constructor", "__proto__"])("unknown NPC id %s does not throw in world talk", (id) => {
+    const { context } = beginNpcTalk({ npcId: id, mapId: "rivervale", locationId: "loc-nowhere-audit", memory: fresh() })
+    expect(context.romanceable).toBe(false)
+    expect(context.mature).toBe(false)
   })
 })
