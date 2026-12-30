@@ -28,6 +28,7 @@ export interface BossEncounterCardProps {
   hpCurrent?: number
   telegraph?: BossTelegraph | null
   reducedMotion?: boolean
+  disabled?: boolean
   stanceChance?: (stance: PlayerStance) => number | undefined
   onStance?: (stance: PlayerStance) => void
 }

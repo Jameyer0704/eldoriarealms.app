@@ -1675,13 +1675,7 @@ export function GameBoard({
         toLocationId: to,
         mode,
         clientTurn: 0,
-        exploreState,
         fromScene: exploreScene,
-        conditionContext: {
-          time: clock.time,
-          allowMature: initialSession.content_mode === "mature" && nsfwMode,
-          questFlags,
-        },
       })
       setRightPanelContent(null)
       setMobileDrawerOpen(false)

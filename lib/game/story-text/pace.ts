@@ -1,4 +1,5 @@
-const STEP_MS = 240 + 30
+export const STORY_STEP_MS = 240 + 30
+const STEP_MS = STORY_STEP_MS
 const MAX_ANIMATED = 6
 
 /** The remaining blocks enter together with the sixth block. */

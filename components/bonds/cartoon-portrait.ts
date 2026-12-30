@@ -1,7 +1,6 @@
 import { portraitSlugForNpc } from "@/lib/art/eldoria-plates"
 import { hasOnlyPaintedPortrait, portraitSlugForSpeaker } from "@/components/game/board-cartoon-portraits"
 import { affinityWord, tensionWord, trustWord } from "@/lib/game/bonds"
-import { portraitSlugForNpc } from "@/lib/art/eldoria-plates"
 import { portraitSlugForCastId } from "@/lib/world/cast/portraits"
 
 export type CartoonPortraitMood = "neutral" | "warm" | "guarded" | "hurt"

@@ -8,7 +8,6 @@ import { GameRoom } from "@/components/game-room"
 import { GameSettingsProvider } from "@/contexts/game-settings"
 import { serializeExploreScenesPack } from "@/lib/game/explore/explore-scenes-pack"
 import { devThreadFixturePlayer, devThreadFixtureSession } from "@/lib/game/dev-thread-fixture"
-import { serializeExploreScenesPack } from "@/lib/game/explore/explore-scenes-pack"
 
 /** Local preview of the playing screen. Production builds 404. */
 export default async function DevThreadPreviewPage({
@@ -45,6 +44,7 @@ export default async function DevThreadPreviewPage({
           initialCampaigns={[adventure]}
           recap={null}
           chronicle={chronicleForInstant(new Date("2026-12-01"))}
+          pricingTeaserPlans={[]}
         />
       </GameSettingsProvider>
     )

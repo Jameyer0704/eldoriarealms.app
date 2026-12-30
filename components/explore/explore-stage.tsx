@@ -153,6 +153,7 @@ export function ExploreStage({
   const [walking, setWalking] = useState(false)
   const [viewMode, setViewMode] = useState<ExploreViewMode>("explore")
   const [dpadVisible, setDpadVisible] = useState(false)
+  const [satchelOpen, setSatchelOpen] = useState(false)
   const [cameraNorm, setCameraNorm] = useState(0)
   const [pointer, setPointer] = useState<NormPoint | null>(null)
   const bandRef = useRef<HTMLDivElement>(null)
@@ -187,7 +188,7 @@ export function ExploreStage({
     scene,
     sessionId,
     condition: ctx,
-    avatar,
+    getAvatar: () => avatar,
     clientTurn,
     initialTakenLoot,
     initialShops,
@@ -284,7 +285,7 @@ export function ExploreStage({
       const trip = verb === "go_through" ? { door: hotspot.id } : null
       if (trip) travelPending.current = trip
       try {
-        const result = await economy.onRadialVerb(hotspot, verb)
+        const result = await economy.onRadialVerb(hotspot, verb, "radial")
         if (!result || (trip && travelPending.current !== trip)) return
         if (result.refused) {
           setBanner({ text: result.refused.reason, tone: "refused" })
@@ -449,7 +450,7 @@ export function ExploreStage({
       </p>
 
       {banner ? <ExploreActionBanner message={banner.text} tone={banner.tone} /> : null}
-      <ExploreInventoryBar goldGp={economy.inventory.goldGp} stacks={economy.inventory.stacks} />
+      <ExploreInventoryBar open={satchelOpen} onToggle={() => setSatchelOpen((v) => !v)} goldGp={economy.inventory.goldGp} stacks={economy.inventory.stacks} />
 
       <div
         ref={bandRef}
@@ -551,18 +552,20 @@ export function ExploreStage({
           <ExploreCombatOverlay
             combat={combat}
             banner={combatBanner}
-            hitChanceLine={combatHitChanceLine}
             rollResult={
               combatRollResult
                 ? {
                     d20: combatRollResult.d20,
+                    modifier: combatRollResult.total - combatRollResult.d20,
                     total: combatRollResult.total,
                     success: combatRollResult.success,
+                    label: combatRollResult.label ?? "",
                   }
                 : undefined
             }
+            walkable={scene.walkable}
+            disabled={Boolean(economy.busy)}
             sessionId={sessionId ?? "explore-session"}
-            clientTurn={clientTurn}
             onPlayerAction={onCombatPlayerAction}
           />
         ) : null}

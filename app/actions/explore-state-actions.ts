@@ -6,7 +6,6 @@ import { revalidatePath } from "next/cache"
 import { recordBossVictoryFlags } from "@/lib/game/explore/combat-memory"
 import { assertSessionAccess } from "@/lib/auth/assert-session-access"
 import { z } from "zod"
-import { requirePlayUser } from "@/lib/auth"
 import { db } from "@/lib/db/index"
 import { gameEvents, gameSessions, inventory, players } from "@/lib/db/schema"
 import { parseDifficultyMode } from "@/lib/game/difficulty"
@@ -54,9 +53,9 @@ export async function patchExploreState(
   sessionId: string,
   patch: Partial<ExplorePersistedState>,
 ): Promise<ExplorePersistedState> {
-  const user = await requirePlayUser()
+  const { userId } = await assertSessionAccess(sessionId)
   const state = await db.transaction(async (tx) => {
-    const { memory } = await lockSeat(tx, sessionId, user.id)
+    const { memory } = await lockSeat(tx, sessionId, userId)
     const merged = mergeExploreIntoStoryMemory(memory, patch)
     await tx
       .update(gameSessions)
@@ -133,10 +132,10 @@ export async function takeExploreCombatTurn(
   sessionId: string,
   input: z.infer<typeof commandSchema>,
 ): Promise<CombatActionResult> {
-  const user = await requirePlayUser()
+  const { userId } = await assertSessionAccess(sessionId)
   const command = commandSchema.parse(input)
   return db.transaction(async (tx) => {
-    const { session, player, memory } = await lockSeat(tx, sessionId, user.id)
+    const { session, player, memory } = await lockSeat(tx, sessionId, userId)
     if (
       session.status !== "playing" ||
       memory.archivedAt ||

@@ -73,7 +73,8 @@ import { roll as rollDiceRoll } from "@/lib/game/dice"
 import { parseRollRequest } from "@/lib/game/roll-request"
 import { saveProgression } from "@/lib/game/save-progression"
 import { maxCastableSpellLevel } from "@/lib/game/spell-slots"
-import { rollHitPointIncrease, xpForAward, proficiencyBonus as calcProficiencyBonus } from "@/lib/game/progression"
+import { rollHitPointIncrease, xpForAward, proficiencyBonus as calcProficiencyBonus , shouldLevelUp } from "@/lib/game/progression"
+import { slotsForLevel } from "@/lib/game/spell-slots"
 import {
   getTextModelId,
   hasDmNarrationConfigured,

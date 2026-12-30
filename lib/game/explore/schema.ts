@@ -53,7 +53,6 @@ export const pointSchema = z.object({
 export const timeOfDaySchema = z.enum(["dawn", "morning", "afternoon", "dusk", "night"])
 
 export interface ExploreCondition {
-  any?: ExploreCondition[]
   flag?: string
   flagValue?: boolean | string | number
   time?: Array<z.infer<typeof timeOfDaySchema>>
@@ -67,7 +66,6 @@ export interface ExploreCondition {
 
 export const exploreConditionSchema: z.ZodType<ExploreCondition> = z.lazy(() =>
   z.object({
-    any: z.array(exploreConditionSchema).optional(),
     flag: z.string().optional(),
     flagValue: z.union([z.boolean(), z.string(), z.number()]).optional(),
     time: z.array(timeOfDaySchema).optional(),
