@@ -6,10 +6,12 @@ import { cn } from "@/lib/utils"
 
 export function CreatorSaveErrorCard({
   onRetry,
+  retryName,
   disabled,
   className,
 }: {
   onRetry?: () => void
+  retryName?: string
   disabled?: boolean
   className?: string
 }) {
@@ -26,8 +28,9 @@ export function CreatorSaveErrorCard({
         <AlertCircle className="size-5 shrink-0 text-[color:var(--el-danger,#F08A80)]" aria-hidden />
         <div className="min-w-0 flex-1 space-y-3">
           <p className="text-base leading-relaxed text-[color:var(--el-text,#F6ECDC)]">
-            We couldn&apos;t save your hero just yet. Your choices are still here — retry to try again without starting
-            over.
+            {retryName
+              ? "Couldn’t confirm your hero was saved. Retry without starting a new adventure."
+              : "We couldn't save your hero just yet. Your choices are still here — retry to try again without starting over."}
           </p>
           {onRetry ? (
             <Button
@@ -37,7 +40,7 @@ export function CreatorSaveErrorCard({
               disabled={disabled}
               onClick={onRetry}
             >
-              Retry save
+              Retry save{retryName && <span className="truncate"> for {retryName}</span>}
             </Button>
           ) : null}
         </div>

@@ -6,6 +6,8 @@ import { beginGuestSoloPlay } from "@/app/actions/guest-actions"
 import { GUEST_LEGAL_CHECKBOX_TEXT } from "@/lib/legal/guest-consent-copy"
 import { guestAgeGateLimitCopy } from "@/lib/game/guest-limit-copy"
 
+const UNCONFIRMED_START = "Couldn’t confirm your adventure started. Return to the lobby to check your saved adventures."
+
 type Props = {
   difficulty?: string
   onContinue: (sessionId: string, playTicket: string) => void | Promise<void>
@@ -15,9 +17,10 @@ export function GuestAgeGate({ difficulty, onContinue }: Props) {
   const [accepted, setAccepted] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
+  const [lobbyMessage, setLobbyMessage] = useState("")
 
   const handleContinue = async () => {
-    if (!accepted || busy) return
+    if (!accepted || busy || lobbyMessage) return
     setBusy(true)
     setError("")
     try {
@@ -27,19 +30,35 @@ export function GuestAgeGate({ difficulty, onContinue }: Props) {
         difficulty,
       })
       if (!result.ok) {
-        if (result.code === "AUTH_REQUIRED") {
-          setError("Something went wrong starting your tale. Reload and try again.")
+        if (result.code === "SIGNED_IN") {
+          setLobbyMessage("You’re already signed in. Return to the lobby to play with your account.")
+        } else if (result.code === "ADVENTURE_LIMIT") {
+          setLobbyMessage("You’ve reached your adventure limit. Open a saved adventure from the lobby to continue.")
+        } else if (result.code === "CHECKBOX_REQUIRED") {
+          setAccepted(false)
+          setError("Review the agreement and check the box to confirm you’re 13 or older.")
         } else {
-          setError("Confirm you are 13 or older to play.")
+          setLobbyMessage(UNCONFIRMED_START)
         }
         return
       }
       await onContinue(result.sessionId, result.playTicket)
     } catch {
-      setError("Something went wrong. Try again.")
+      setLobbyMessage(UNCONFIRMED_START)
     } finally {
       setBusy(false)
     }
+  }
+
+  if (lobbyMessage) {
+    return (
+      <div className="mx-auto w-full max-w-md space-y-4 rounded-xl border border-border bg-card p-4">
+        <p role="alert">{lobbyMessage}</p>
+        <a href="/" className="flex min-h-11 items-center justify-center rounded-md bg-primary px-4 text-primary-foreground">
+          Return to lobby
+        </a>
+      </div>
+    )
   }
 
   const parts = GUEST_LEGAL_CHECKBOX_TEXT.split("Terms of Service")
@@ -60,6 +79,7 @@ export function GuestAgeGate({ difficulty, onContinue }: Props) {
             type="checkbox"
             className="mt-1 size-5 shrink-0"
             checked={accepted}
+            disabled={busy}
             onChange={(e) => setAccepted(e.target.checked)}
           />
           <span>
