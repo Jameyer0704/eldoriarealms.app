@@ -74,16 +74,14 @@ describe("world3d level defs", () => {
   const content = collectContent()
 
   it("parses every authored LevelDef against the shared schema", () => {
-    expect(LEVEL_IDS.length).toBeGreaterThanOrEqual(7)
+    expect(LEVEL_IDS).toHaveLength(17)
     expect(LEVEL_IDS).toEqual(
       expect.arrayContaining([
-        "loc-harbor-docks",
-        "loc-salt-market",
-        "loc-lantern-lark",
-        "loc-salt-archive",
-        "loc-maren-manor",
-        "loc-tide-observatory",
-        "loc-lantern-bridge",
+        "loc-rivervale-quays",
+        "loc-rivervale-priory",
+        "loc-ysras-cove",
+        "loc-nerissa-reef-shrine",
+        "loc-harbor-vaults",
         "loc-tarnished-flagon",
         "loc-cider-cellar",
         "loc-hesk-orchard",

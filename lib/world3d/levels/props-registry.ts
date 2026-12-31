@@ -189,6 +189,10 @@ export const PROP_REGISTRY: Record<string, PropDef> = {
   "fx-chandelier": prop("fx-chandelier", "fx", null, [1.4, 1.1, 1.4], 1, { lantern: true }),
   "fx-tankard": prop("fx-tankard", "fx", null, [0.22, 0.28, 0.28], 1),
   "fx-bread": prop("fx-bread", "fx", null, [0.42, 0.16, 0.22], 1),
+  "fx-treaty-stone": prop("fx-treaty-stone", "fx", null, [0.72, 1.85, 0.38], 1, { obstacle: true }),
+  "fx-coral-shrine": prop("fx-coral-shrine", "fx", null, [2.4, 2.6, 2.4], 1, { obstacle: true, lantern: true }),
+  "fx-winch": prop("fx-winch", "fx", null, [1.6, 1.7, 1.1], 1, { obstacle: true }),
+  "fx-mooring": prop("fx-mooring", "fx", null, [0.42, 0.72, 0.42], 1),
   "fx-pool": prop("fx-pool", "fx", null, [3.4, 0.28, 3.4], 1, { obstacle: true }),
   "fx-press": prop("fx-press", "fx", null, [1.6, 1.8, 1.4], 1, { obstacle: true }),
 }

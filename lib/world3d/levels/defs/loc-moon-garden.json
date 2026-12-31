@@ -10,275 +10,308 @@
   },
   "props": [
     {
-      "modelId": "town-tree",
+      "modelId": "hex-tree",
       "position": [
-        -11.6,
+        -10.8,
+        0,
+        -5.6
+      ],
+      "scale": 0.82
+    },
+    {
+      "modelId": "hex-tree",
+      "position": [
+        -7.4,
         0,
         -6.4
       ],
-      "rotationY": -0.208,
-      "scale": 1.08
+      "rotationY": 0.31,
+      "scale": 0.88
     },
     {
-      "modelId": "town-tree-b",
+      "modelId": "hex-tree",
       "position": [
-        -8.4,
-        0,
-        -7
-      ],
-      "rotationY": -0.056,
-      "scale": 1.14
-    },
-    {
-      "modelId": "town-tree",
-      "position": [
-        -4.8,
-        0,
-        -7.2
-      ],
-      "rotationY": 0.096,
-      "scale": 1.1
-    },
-    {
-      "modelId": "town-tree-b",
-      "position": [
-        5,
-        0,
-        -7
-      ],
-      "rotationY": 0.48,
-      "scale": 1.12
-    },
-    {
-      "modelId": "town-tree",
-      "position": [
-        8.6,
+        -4.2,
         0,
         -6.6
       ],
-      "rotationY": 0.608,
-      "scale": 1.06
+      "rotationY": 0.62,
+      "scale": 0.84
     },
     {
-      "modelId": "town-tree-b",
+      "modelId": "hex-tree",
+      "position": [
+        4.4,
+        0,
+        -6.4
+      ],
+      "rotationY": 0.93,
+      "scale": 0.86
+    },
+    {
+      "modelId": "hex-tree",
+      "position": [
+        7.8,
+        0,
+        -5.8
+      ],
+      "rotationY": 1.24,
+      "scale": 0.82
+    },
+    {
+      "modelId": "hex-tree",
+      "position": [
+        11.2,
+        0,
+        -4.6
+      ],
+      "rotationY": 1.55,
+      "scale": 0.8
+    },
+    {
+      "modelId": "hex-tree",
+      "position": [
+        -11.2,
+        0,
+        5.2
+      ],
+      "rotationY": 1.86,
+      "scale": 0.8
+    },
+    {
+      "modelId": "hex-tree",
+      "position": [
+        -7.8,
+        0,
+        6
+      ],
+      "rotationY": 2.17,
+      "scale": 0.86
+    },
+    {
+      "modelId": "hex-tree",
+      "position": [
+        8,
+        0,
+        5.8
+      ],
+      "rotationY": 2.48,
+      "scale": 0.82
+    },
+    {
+      "modelId": "hex-tree",
+      "position": [
+        11.4,
+        0,
+        4.6
+      ],
+      "rotationY": 2.79,
+      "scale": 0.8
+    },
+    {
+      "modelId": "hex-tree",
+      "position": [
+        -11.6,
+        0,
+        -1.6
+      ],
+      "rotationY": 3.1,
+      "scale": 0.78
+    },
+    {
+      "modelId": "hex-tree",
       "position": [
         11.8,
         0,
-        -5.2
+        -1.4
       ],
-      "rotationY": 0.68,
-      "scale": 1.08
+      "rotationY": 3.41,
+      "scale": 0.78
     },
     {
-      "modelId": "town-tree",
+      "modelId": "hex-tree",
       "position": [
-        -11.8,
-        0,
-        5.6
-      ],
-      "rotationY": -0.696,
-      "scale": 1.02
-    },
-    {
-      "modelId": "town-tree-b",
-      "position": [
-        -8.6,
-        0,
-        6.4
-      ],
-      "rotationY": -0.6,
-      "scale": 1.1
-    },
-    {
-      "modelId": "town-tree",
-      "position": [
-        8.8,
-        0,
-        6.2
-      ],
-      "rotationY": 0.104,
-      "scale": 1.04
-    },
-    {
-      "modelId": "town-tree-b",
-      "position": [
-        12,
-        0,
-        5
-      ],
-      "rotationY": 0.28,
-      "scale": 1.06
-    },
-    {
-      "modelId": "town-tree",
-      "position": [
-        -12.4,
-        0,
-        -2.2
-      ],
-      "rotationY": -0.408,
-      "scale": 0.98
-    },
-    {
-      "modelId": "town-tree-b",
-      "position": [
-        12.6,
-        0,
-        -2
-      ],
-      "rotationY": 0.584,
-      "scale": 1
-    },
-    {
-      "modelId": "town-tree",
-      "position": [
-        -6.4,
-        0,
-        3.4
-      ],
-      "rotationY": -0.392,
-      "scale": 1.16
-    },
-    {
-      "modelId": "town-tree-b",
-      "position": [
-        6.6,
+        -6.6,
         0,
         3.6
       ],
-      "rotationY": 0.12,
-      "scale": 1.18
+      "rotationY": 3.72,
+      "scale": 0.9
     },
     {
-      "modelId": "town-tree",
+      "modelId": "hex-tree",
       "position": [
-        -3.2,
+        6.8,
         0,
-        -5.4
+        3.8
       ],
-      "rotationY": 0.088,
-      "scale": 1.04
+      "rotationY": 4.03,
+      "scale": 0.88
     },
     {
-      "modelId": "town-tree-b",
+      "modelId": "hex-tree",
       "position": [
-        3.4,
+        -3.8,
         0,
-        -5.2
+        -3.6
       ],
-      "rotationY": 0.344,
-      "scale": 1.06
+      "rotationY": 4.34,
+      "scale": 0.84
     },
     {
-      "modelId": "town-tree-b",
+      "modelId": "hex-tree",
       "position": [
-        0.15,
+        4,
         0,
         -3.4
       ],
-      "rotationY": 0.15,
-      "scale": 1.34
+      "rotationY": 4.65,
+      "scale": 0.86
     },
     {
-      "modelId": "hex-tower-a",
+      "modelId": "hex-tree",
       "position": [
-        0.15,
+        -3.2,
         0,
-        -8
+        -2.2
       ],
-      "rotationY": 0,
-      "scale": 0.82
+      "rotationY": 4.96,
+      "scale": 1.08
+    },
+    {
+      "modelId": "hex-tower-b",
+      "position": [
+        0.2,
+        0,
+        -8.2
+      ],
+      "scale": 0.58
     },
     {
       "modelId": "town-stairs",
       "position": [
-        0.15,
+        0.2,
         0,
-        -5.5
+        -5.6
       ],
-      "rotationY": 0,
-      "scale": 0.88
+      "scale": 0.9
     },
     {
       "modelId": "town-wall",
       "position": [
-        -11.2,
+        -11,
         0,
-        -9.15
+        -9.2
       ]
     },
     {
       "modelId": "town-wall",
       "position": [
-        -7.6,
+        -7.4,
         0,
-        -9.15
+        -9.2
       ]
     },
     {
       "modelId": "town-wall",
       "position": [
-        -4,
+        -3.8,
         0,
-        -9.15
+        -9.2
       ]
     },
     {
       "modelId": "town-wall-door",
       "position": [
-        1.6,
+        1.8,
         0,
-        -9.15
+        -9.2
       ]
     },
     {
       "modelId": "town-wall",
       "position": [
-        5.2,
+        5.4,
         0,
-        -9.15
+        -9.2
       ]
     },
     {
       "modelId": "town-wall",
       "position": [
-        8.8,
+        9,
         0,
-        -9.15
+        -9.2
       ]
     },
     {
       "modelId": "town-wall",
       "position": [
-        12.4,
+        12.6,
         0,
-        -9.15
+        -9.2
       ]
+    },
+    {
+      "modelId": "town-wall",
+      "position": [
+        -14.2,
+        0,
+        -6.6
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "town-wall",
+      "position": [
+        14.2,
+        0,
+        -6.4
+      ],
+      "rotationY": 1.571
     },
     {
       "modelId": "town-hedge",
       "position": [
-        1.5,
+        0.6,
         0,
-        -8.35
+        -8.2
       ],
-      "rotationY": 0,
-      "scale": 1.2
+      "scale": 1.15
     },
     {
       "modelId": "town-hedge",
       "position": [
-        2.5,
+        2.8,
         0,
-        -8.15
+        -8.1
       ],
-      "rotationY": 0.15,
+      "rotationY": 0.1,
       "scale": 1.1
     },
     {
       "modelId": "town-hedge",
       "position": [
-        -13.8,
+        1.8,
+        0,
+        -7.4
+      ],
+      "rotationY": 1.571,
+      "scale": 0.9
+    },
+    {
+      "modelId": "town-hedge",
+      "position": [
+        -13.6,
+        0,
+        3.6
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "town-hedge",
+      "position": [
+        13.6,
         0,
         3.8
       ],
@@ -287,16 +320,7 @@
     {
       "modelId": "town-hedge",
       "position": [
-        13.8,
-        0,
-        4
-      ],
-      "rotationY": 1.571
-    },
-    {
-      "modelId": "town-hedge",
-      "position": [
-        -9.2,
+        -9,
         0,
         7.4
       ]
@@ -304,17 +328,57 @@
     {
       "modelId": "town-hedge",
       "position": [
-        9.4,
+        9.2,
         0,
         7.2
       ]
     },
     {
+      "modelId": "town-hedge",
+      "position": [
+        -4.8,
+        0,
+        1.8
+      ],
+      "rotationY": 1.571,
+      "scale": 0.85
+    },
+    {
+      "modelId": "town-hedge",
+      "position": [
+        4.8,
+        0,
+        1.8
+      ],
+      "rotationY": 1.571,
+      "scale": 0.85
+    },
+    {
+      "modelId": "town-hedge",
+      "position": [
+        -4.8,
+        0,
+        -1.6
+      ],
+      "rotationY": 1.571,
+      "scale": 0.85
+    },
+    {
+      "modelId": "town-hedge",
+      "position": [
+        4.8,
+        0,
+        -1.6
+      ],
+      "rotationY": 1.571,
+      "scale": 0.85
+    },
+    {
       "modelId": "town-lantern",
       "position": [
-        -4.4,
+        -4.2,
         0,
-        -8.3
+        -8.2
       ]
     },
     {
@@ -322,7 +386,7 @@
       "position": [
         4.6,
         0,
-        -8.3
+        -8.2
       ]
     },
     {
@@ -330,7 +394,7 @@
       "position": [
         -2.2,
         0,
-        1.7
+        1.6
       ]
     },
     {
@@ -338,23 +402,23 @@
       "position": [
         2.2,
         0,
-        1.7
+        1.6
       ]
     },
     {
       "modelId": "town-lantern",
       "position": [
-        -12.6,
+        -12.4,
         0,
-        0.15
+        0.2
       ]
     },
     {
       "modelId": "town-lantern",
       "position": [
-        12.6,
+        12.4,
         0,
-        0.15
+        0.2
       ]
     },
     {
@@ -366,11 +430,19 @@
       ]
     },
     {
+      "modelId": "dun-candle",
+      "position": [
+        0.3,
+        0.95,
+        -5.4
+      ]
+    },
+    {
       "modelId": "pir-grass",
       "position": [
-        -5.4,
+        -5.6,
         0,
-        5.2
+        5.4
       ],
       "rotationY": 0.4
     },
@@ -379,35 +451,44 @@
       "position": [
         5.8,
         0,
-        5
+        5.2
       ],
       "rotationY": -0.3
     },
     {
       "modelId": "pir-grass",
       "position": [
-        -9.6,
+        -9.4,
         0,
-        2
+        2.2
       ],
-      "rotationY": 0.7
+      "rotationY": 0.6
+    },
+    {
+      "modelId": "pir-grass",
+      "position": [
+        7.2,
+        0,
+        -2.6
+      ],
+      "rotationY": 0.2
     },
     {
       "modelId": "hex-rock",
       "position": [
-        -3.6,
+        -6.8,
         0,
-        4.4
+        4.2
       ],
-      "rotationY": 0.25,
-      "scale": 1.15
+      "rotationY": 0.2,
+      "scale": 1.1
     },
     {
       "modelId": "town-fence",
       "position": [
         -14.4,
         0,
-        -1.2
+        1.6
       ],
       "rotationY": 1.571
     },
@@ -416,33 +497,7 @@
       "position": [
         14.4,
         0,
-        -1
-      ],
-      "rotationY": 1.571
-    },
-    {
-      "modelId": "dun-candle",
-      "position": [
-        0.35,
-        0.95,
-        -5.3
-      ]
-    },
-    {
-      "modelId": "hex-fence",
-      "position": [
-        -13.8,
-        0,
-        -6.4
-      ],
-      "rotationY": 1.571
-    },
-    {
-      "modelId": "hex-fence",
-      "position": [
-        13.8,
-        0,
-        -6.2
+        1.8
       ],
       "rotationY": 1.571
     }
@@ -530,9 +585,9 @@
       "refId": "hs-oldest-pear",
       "label": "Oldest pear tree",
       "position": [
-        0.15,
+        -2.6,
         0,
-        -2.2
+        -2.4
       ],
       "radius": 1.3
     },
@@ -542,9 +597,9 @@
       "refId": "i-pear-blossom-comb",
       "label": "Pear-blossom comb",
       "position": [
-        -6.6,
+        -6.8,
         0,
-        4
+        4.2
       ],
       "radius": 1.3
     },

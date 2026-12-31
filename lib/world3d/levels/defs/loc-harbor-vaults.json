@@ -1,0 +1,576 @@
+{
+  "locationId": "loc-harbor-vaults",
+  "name": "Harbor Vaults",
+  "ground": {
+    "size": [
+      18,
+      14
+    ],
+    "material": "tile"
+  },
+  "props": [
+    {
+      "modelId": "dun-floor-tile",
+      "position": [
+        -6,
+        0,
+        -4
+      ]
+    },
+    {
+      "modelId": "dun-floor-tile",
+      "position": [
+        -6,
+        0,
+        0
+      ]
+    },
+    {
+      "modelId": "dun-floor-tile",
+      "position": [
+        -6,
+        0,
+        4
+      ]
+    },
+    {
+      "modelId": "dun-floor-tile",
+      "position": [
+        -2,
+        0,
+        -4
+      ]
+    },
+    {
+      "modelId": "dun-floor-tile",
+      "position": [
+        -2,
+        0,
+        0
+      ]
+    },
+    {
+      "modelId": "dun-floor-tile",
+      "position": [
+        -2,
+        0,
+        4
+      ]
+    },
+    {
+      "modelId": "dun-floor-tile",
+      "position": [
+        2,
+        0,
+        -4
+      ]
+    },
+    {
+      "modelId": "dun-floor-tile",
+      "position": [
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "modelId": "dun-floor-tile",
+      "position": [
+        2,
+        0,
+        4
+      ]
+    },
+    {
+      "modelId": "dun-floor-wood-dark",
+      "position": [
+        2,
+        0,
+        4
+      ]
+    },
+    {
+      "modelId": "dun-floor-wood",
+      "position": [
+        -6,
+        0,
+        4
+      ]
+    },
+    {
+      "modelId": "dun-wall-window",
+      "position": [
+        -6,
+        0,
+        -6
+      ]
+    },
+    {
+      "modelId": "dun-wall-arch",
+      "position": [
+        -2,
+        0,
+        -6
+      ]
+    },
+    {
+      "modelId": "dun-wall-arch",
+      "position": [
+        2,
+        0,
+        -6
+      ]
+    },
+    {
+      "modelId": "dun-wall",
+      "position": [
+        6,
+        0,
+        -6
+      ]
+    },
+    {
+      "modelId": "dun-wall-window",
+      "position": [
+        -8,
+        0,
+        -4
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "dun-wall",
+      "position": [
+        -8,
+        0,
+        0
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "dun-wall-door",
+      "position": [
+        -8,
+        0,
+        4
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "dun-wall",
+      "position": [
+        7.7,
+        0,
+        -4
+      ],
+      "rotationY": -1.571
+    },
+    {
+      "modelId": "dun-wall-window",
+      "position": [
+        7.7,
+        0,
+        0
+      ],
+      "rotationY": -1.571
+    },
+    {
+      "modelId": "dun-wall",
+      "position": [
+        7.7,
+        0,
+        4
+      ],
+      "rotationY": -1.571
+    },
+    {
+      "modelId": "dun-wall-corner",
+      "position": [
+        -8,
+        0,
+        -6
+      ]
+    },
+    {
+      "modelId": "dun-wall-corner",
+      "position": [
+        7.7,
+        0,
+        -6
+      ],
+      "rotationY": -1.571
+    },
+    {
+      "modelId": "dun-wall",
+      "position": [
+        -6,
+        0,
+        6
+      ],
+      "rotationY": 3.142
+    },
+    {
+      "modelId": "dun-wall-door",
+      "position": [
+        -2,
+        0,
+        6
+      ],
+      "rotationY": 3.142
+    },
+    {
+      "modelId": "dun-wall",
+      "position": [
+        2,
+        0,
+        6
+      ],
+      "rotationY": 3.142
+    },
+    {
+      "modelId": "dun-stairs",
+      "position": [
+        -1.6,
+        0,
+        -4.4
+      ],
+      "rotationY": 3.142,
+      "scale": 0.55
+    },
+    {
+      "modelId": "fx-winch",
+      "position": [
+        0.2,
+        0,
+        -4.6
+      ],
+      "rotationY": 0
+    },
+    {
+      "modelId": "dun-pillar",
+      "position": [
+        -4.4,
+        0,
+        -2.2
+      ]
+    },
+    {
+      "modelId": "dun-pillar",
+      "position": [
+        3.4,
+        0,
+        -2.2
+      ]
+    },
+    {
+      "modelId": "dun-pillar",
+      "position": [
+        -4.4,
+        0,
+        2.4
+      ]
+    },
+    {
+      "modelId": "dun-pillar",
+      "position": [
+        3.4,
+        0,
+        2.4
+      ]
+    },
+    {
+      "modelId": "dun-crates",
+      "position": [
+        -6.2,
+        0,
+        3.4
+      ],
+      "rotationY": 0.2
+    },
+    {
+      "modelId": "dun-crates",
+      "position": [
+        -6.4,
+        0,
+        1.6
+      ],
+      "rotationY": -0.15
+    },
+    {
+      "modelId": "pir-crate",
+      "position": [
+        -5.2,
+        0,
+        4.2
+      ],
+      "rotationY": 0.3
+    },
+    {
+      "modelId": "dun-box",
+      "position": [
+        -4.6,
+        0,
+        3.6
+      ],
+      "rotationY": 0.1
+    },
+    {
+      "modelId": "dun-barrel",
+      "position": [
+        2.6,
+        0,
+        4.4
+      ]
+    },
+    {
+      "modelId": "dun-barrel-small",
+      "position": [
+        3.4,
+        0,
+        3.6
+      ]
+    },
+    {
+      "modelId": "dun-barrel-stack",
+      "position": [
+        -6.4,
+        0,
+        -3.2
+      ],
+      "rotationY": 0.2
+    },
+    {
+      "modelId": "dun-keg",
+      "position": [
+        2.8,
+        0,
+        -3.6
+      ]
+    },
+    {
+      "modelId": "pir-chest",
+      "position": [
+        1.6,
+        0,
+        3.2
+      ],
+      "rotationY": 0.2
+    },
+    {
+      "modelId": "dun-chest",
+      "position": [
+        -2.4,
+        0,
+        4.6
+      ],
+      "rotationY": -0.1
+    },
+    {
+      "modelId": "fx-net",
+      "position": [
+        3.8,
+        0.2,
+        0.4
+      ],
+      "rotationY": 1.571,
+      "scale": 0.9
+    },
+    {
+      "modelId": "pir-ropes",
+      "position": [
+        3.6,
+        0.4,
+        -1.6
+      ],
+      "rotationY": 1.2,
+      "scale": 0.5
+    },
+    {
+      "modelId": "dun-banner-red",
+      "position": [
+        -1.2,
+        0,
+        -5.4
+      ]
+    },
+    {
+      "modelId": "dun-banner",
+      "position": [
+        1.4,
+        0,
+        -5.4
+      ]
+    },
+    {
+      "modelId": "dun-torch-mounted",
+      "position": [
+        -7.2,
+        1.7,
+        -3.4
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "dun-torch-mounted",
+      "position": [
+        -7.2,
+        1.7,
+        1.2
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "dun-torch-mounted",
+      "position": [
+        3.6,
+        1.7,
+        -3.2
+      ],
+      "rotationY": -1.571
+    },
+    {
+      "modelId": "dun-torch-mounted",
+      "position": [
+        3.6,
+        1.7,
+        1.4
+      ],
+      "rotationY": -1.571
+    },
+    {
+      "modelId": "dun-torch-mounted",
+      "position": [
+        0.2,
+        1.8,
+        -5.4
+      ],
+      "rotationY": 0
+    },
+    {
+      "modelId": "dun-torch",
+      "position": [
+        -3.2,
+        0,
+        0.2
+      ]
+    },
+    {
+      "modelId": "dun-torch",
+      "position": [
+        2.2,
+        0,
+        0.4
+      ]
+    },
+    {
+      "modelId": "dun-candle-triple",
+      "position": [
+        -5.8,
+        0,
+        2.6
+      ]
+    },
+    {
+      "modelId": "town-lantern",
+      "position": [
+        -7.2,
+        0,
+        4.6
+      ]
+    },
+    {
+      "modelId": "dun-shelf-candles",
+      "position": [
+        -7.3,
+        1.4,
+        -0.6
+      ],
+      "rotationY": 1.571
+    }
+  ],
+  "spawn": [
+    -1.2,
+    0,
+    3.8
+  ],
+  "exits": [
+    {
+      "id": "hs-exit-harbor-docks",
+      "toLocationId": "loc-harbor-docks",
+      "label": "Harbor Docks",
+      "position": [
+        -6.8,
+        0,
+        4.2
+      ],
+      "radius": 1.8
+    }
+  ],
+  "hotspots": [
+    {
+      "id": "hs-floodgate-winch",
+      "kind": "examine",
+      "refId": "hs-floodgate-winch",
+      "label": "Floodgate winch",
+      "position": [
+        0.2,
+        0,
+        -4.2
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-canal",
+      "kind": "examine",
+      "refId": "hs-canal",
+      "label": "Black canal",
+      "position": [
+        3.6,
+        0,
+        0.4
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-vault-crates",
+      "kind": "item",
+      "refId": "i-hollow-crown-signet",
+      "label": "Vault crates",
+      "position": [
+        -6,
+        0,
+        3.2
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-exit-harbor-docks",
+      "kind": "door",
+      "refId": "loc-harbor-vaults->loc-harbor-docks",
+      "label": "Harbor Docks",
+      "position": [
+        -6.8,
+        0,
+        4.2
+      ],
+      "radius": 1.3
+    }
+  ],
+  "ambient": {
+    "defaultTime": "night",
+    "defaultWeather": "fog",
+    "palette": "vault-cold"
+  },
+  "bounds": {
+    "min": [
+      -9,
+      -1,
+      -7
+    ],
+    "max": [
+      9,
+      6,
+      7
+    ]
+  }
+}
