@@ -2,12 +2,14 @@
 
 import dynamic from "next/dynamic"
 import { useEffect, useState } from "react"
+import { createPortal } from "react-dom"
+import { HotspotLayer } from "@/components/stage/hotspot-layer"
 import { SceneStage } from "@/components/stage/scene-stage"
 import type { SceneStageCombat, SceneStageSpeaker } from "@/components/stage/types"
-import type { StageHotspotInput } from "@/lib/art/stage-hotspots"
+import { clampStageHotspots, type StageHotspotInput } from "@/lib/art/stage-hotspots"
 import { interactTargetFromStageId } from "@/lib/game/play/world-interact"
 import type { ExploreScene } from "@/lib/game/explore/schema"
-import type { StageTalkTarget } from "@/lib/game/play/stage-model"
+import { liftHotspotsAbovePlayHud, type StageTalkTarget } from "@/lib/game/play/stage-model"
 import type {
   ActorSpec,
   Exit,
@@ -60,6 +62,8 @@ export function StageSlot({
   onHotspot: (id: string) => void
 }) {
   const [canvasReady, setCanvasReady] = useState(false)
+  const [shell, setShell] = useState<HTMLElement | null>(null)
+  const [compactHotspots, setCompactHotspots] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -69,6 +73,15 @@ export function StageSlot({
     return () => {
       cancelled = true
     }
+  }, [])
+
+  useEffect(() => {
+    setShell(document.querySelector<HTMLElement>('[data-testid="game-shell"]'))
+    const media = window.matchMedia("(max-width: 639px)")
+    const update = () => setCompactHotspots(media.matches)
+    update()
+    media.addEventListener("change", update)
+    return () => media.removeEventListener("change", update)
   }, [])
 
   const canvasProps: WorldCanvasProps = {
@@ -82,6 +95,25 @@ export function StageSlot({
     className: styles.worldCanvas,
   }
 
+  const handleHotspot = (id: string) => {
+    const target = interactTargetFromStageId({
+      hotspotId: id,
+      scene,
+      talk,
+      levelHotspots: level.hotspots,
+      exits: level.exits,
+    })
+    if (!target) {
+      onHotspot(id)
+      return
+    }
+    if (target.type === "exit") {
+      onExit(target.exit)
+      return
+    }
+    onInteract(target)
+  }
+
   if (canvasReady) {
     return (
       <div className={styles.stageSlot} data-testid="world-stage-slot">
@@ -89,6 +121,9 @@ export function StageSlot({
       </div>
     )
   }
+
+  const speakerSide = speaker && !combat ? (speaker.side ?? "left") : null
+  const hudHotspots = clampStageHotspots(liftHotspotsAbovePlayHud(hotspots))
 
   return (
     <div className={styles.stageSlot} data-testid="world-stage-slot" data-stage-fallback="scene-stage">
@@ -98,27 +133,23 @@ export function StageSlot({
         timeOfDay={timeOfDay}
         weather={weather}
         speaker={speaker}
-        hotspots={hotspots}
+        hotspots={[]}
         combat={combat}
-        onHotspot={(id) => {
-          const target = interactTargetFromStageId({
-            hotspotId: id,
-            scene,
-            talk,
-            levelHotspots: level.hotspots,
-            exits: level.exits,
-          })
-          if (!target) {
-            onHotspot(id)
-            return
-          }
-          if (target.type === "exit") {
-            onExit(target.exit)
-            return
-          }
-          onInteract(target)
-        }}
+        onHotspot={handleHotspot}
       />
+      {shell
+        ? createPortal(
+            <div className={compactHotspots ? styles.hudHotspotsCompact : styles.hudHotspots}>
+              <HotspotLayer
+                hotspots={hudHotspots}
+                compact={compactHotspots}
+                speakerSide={compactHotspots ? null : speakerSide}
+                onHotspot={handleHotspot}
+              />
+            </div>,
+            shell,
+          )
+        : null}
     </div>
   )
 }

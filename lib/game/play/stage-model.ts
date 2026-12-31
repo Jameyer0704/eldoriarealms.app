@@ -50,6 +50,18 @@ export function playPlaceLabel(locationId: string | undefined, fallback: string)
   }
 }
 
+/** Look A floats the story over the lower stage. Keep chips in the open scene. */
+export const PLAY_HUD_HOTSPOT_MAX_Y = 0.46
+
+export function liftHotspotsAbovePlayHud(hotspots: StageHotspotInput[]): StageHotspotInput[] {
+  return hotspots.map((hotspot) => {
+    if (hotspot.y == null) return hotspot
+    const unit = hotspot.y > 1 ? hotspot.y / 100 : hotspot.y
+    if (unit <= PLAY_HUD_HOTSPOT_MAX_Y) return hotspot
+    return { ...hotspot, y: PLAY_HUD_HOTSPOT_MAX_Y }
+  })
+}
+
 export function stageHotspotsFromScene(input: {
   scene: ExploreScene | undefined
   memory: Record<string, unknown> | null | undefined

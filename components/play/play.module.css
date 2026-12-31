@@ -4,6 +4,31 @@
   height: 100%;
 }
 
+.hudHotspots {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+}
+
+.hudHotspotsCompact {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 38%;
+  z-index: 7;
+  pointer-events: none;
+}
+
+.hudHotspotsCompact > div {
+  position: relative;
+  inset: auto;
+  top: auto;
+  right: auto;
+  bottom: auto;
+  left: auto;
+}
+
 .story {
   display: flex;
   flex-direction: column;
