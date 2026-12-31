@@ -25,6 +25,8 @@ export interface LevelScenery {
   patches?: LandRect[]
   canal?: LandRect
   horizon: "land" | "sea" | "none"
+  /** Decorative river channel; surrounding banks do not expand the playable area. */
+  river?: { minZ: number; maxZ: number }
 }
 
 const TEXTURE_URLS = {
@@ -136,6 +138,7 @@ const SCENERY: Record<string, LevelScenery> = {
       { minX: -8.4, maxX: -3.2, minZ: -13.4, maxZ: -10.8, y: 0.02 },
     ],
     horizon: "sea",
+    river: { minZ: -5.2, maxZ: 5.2 },
   },
   "loc-rivervale-quays": {
     interior: false,
@@ -152,6 +155,7 @@ const SCENERY: Record<string, LevelScenery> = {
       { minX: -4.2, maxX: 3.6, minZ: -11.4, maxZ: -8.2, y: 0.02 },
     ],
     horizon: "sea",
+    river: { minZ: 3.4, maxZ: 16 },
   },
   "loc-rivervale-priory": {
     interior: false,
@@ -172,6 +176,7 @@ const SCENERY: Record<string, LevelScenery> = {
       { minX: 2.2, maxX: 6.4, minZ: -4.6, maxZ: -1.8, y: 0.02 },
     ],
     horizon: "sea",
+    river: { minZ: 6.6, maxZ: 12.6 },
   },
   "loc-ysras-cove": {
     interior: false,
@@ -251,6 +256,7 @@ const SCENERY: Record<string, LevelScenery> = {
       { minX: 10.6, maxX: 15.2, minZ: -9.6, maxZ: -6.2, y: 0.02 },
     ],
     horizon: "sea",
+    river: { minZ: 4.6, maxZ: 8.8 },
   },
   "loc-moonpetal-grove": {
     interior: false,
@@ -266,6 +272,7 @@ const SCENERY: Record<string, LevelScenery> = {
       { minX: 6.8, maxX: 12.4, minZ: -8.6, maxZ: -4.8, y: 0.02 },
     ],
     horizon: "sea",
+    river: { minZ: 6.4, maxZ: 10.6 },
   },
   "loc-moon-garden": {
     interior: false,
@@ -689,6 +696,200 @@ function addMergedRects(
   group.add(mesh)
 }
 
+function smoothStep(min: number, max: number, value: number): number {
+  const t = Math.max(0, Math.min(1, (value - min) / (max - min)))
+  return t * t * (3 - 2 * t)
+}
+
+function samples(min: number, max: number, step: number, extra: number[] = []): number[] {
+  const count = Math.max(1, Math.ceil((max - min) / step))
+  const values = new Set(Array.from({ length: count + 1 }, (_, i) => min + ((max - min) * i) / count))
+  for (const value of extra) if (value >= min && value <= max) values.add(value)
+  return [...values].sort((a, b) => a - b)
+}
+
+function addRiverSurroundings(
+  level: LevelDef,
+  scenery: LevelScenery,
+  group: THREE.Group,
+  grass: THREE.Texture,
+) {
+  const river = scenery.river
+  if (!river) return
+  const banks = banksFor(level)
+  const north = banks[0]
+  const south = banks[1]
+  const extent = 155
+  const positions: number[] = []
+  const uvs: number[] = []
+  const colors: number[] = []
+  const indices: number[] = []
+  const green = new THREE.Color("#dce5cf")
+  const dark = new THREE.Color("#b5c5a8")
+  const soil = new THREE.Color("#a99b78")
+
+  // Keep the original waterfront intact and bend only the distant southern bank.
+  const farBank = (x: number) => {
+    const outside = Math.max(north.minX - x, x - north.maxX, 0)
+    return river.maxZ + smoothStep(0, 14, outside) * (1.6 + 1.4 * Math.sin(x * 0.085))
+  }
+  const distanceToPlay = (x: number, z: number) => Math.min(...banks.map((bank) =>
+    Math.hypot(Math.max(bank.minX - x, 0, x - bank.maxX), Math.max(bank.minZ - z, 0, z - bank.maxZ)),
+  ))
+  const landHeight = (x: number, z: number) => {
+    const distance = distanceToPlay(x, z)
+    const noise = 0.5 + 0.3 * Math.sin(x * 0.065 + z * 0.04) + 0.2 * Math.cos(z * 0.09 - x * 0.035)
+    const riverDistance = z <= river.minZ ? river.minZ - z : Math.max(0, z - farBank(x))
+    const height = z > river.minZ ? 0.45 : 3.2
+    return -0.025 + smoothStep(1, 24, distance) * smoothStep(1, 12, riverDistance) * height * (0.35 + noise)
+  }
+
+  // Split at the authored banks so no new surface covers the existing playable ground.
+  const xs = [...new Set([
+    ...samples(-extent, -65, 5),
+    ...samples(-65, 65, 1.5),
+    ...samples(65, extent, 5),
+    ...banks.flatMap((bank) => [bank.minX, bank.maxX]),
+  ])].sort((a, b) => a - b)
+
+  type Strip = {
+    z: (x: number, t: number) => number
+    rows: number[]
+  }
+
+  const fixed = (min: number, max: number, step: number): Strip => ({
+    z: (_x, t) => min + (max - min) * t,
+    rows: samples(0, 1, step / (max - min)),
+  })
+
+  const strips: Strip[] = [fixed(-extent, north.minZ, 2)]
+  strips.push({
+    z: (_x, t) => north.minZ + (river.minZ - north.minZ) * t,
+    rows: samples(0, 1, 0.1),
+  })
+  // Northern bank slopes down into the river.
+  strips.push({
+    z: (_x, t) => river.minZ + 1.3 * t,
+    rows: [0, 0.5, 1],
+  })
+  // Southern slope rises from beneath the water to the opposite bank.
+  strips.push({
+    z: (x, t) => farBank(x) - 1.3 + 1.3 * t,
+    rows: [0, 0.5, 1],
+  })
+  if (south) {
+    strips.push({ z: (x, t) => farBank(x) + (south.maxZ - farBank(x)) * t, rows: samples(0, 1, 0.1) })
+    strips.push(fixed(south.maxZ, extent, 2.5))
+  } else {
+    strips.push({ z: (x, t) => farBank(x) + 20 * t, rows: samples(0, 1, 0.05) })
+    strips.push({ z: (x, t) => farBank(x) + 20 + (extent - farBank(x) - 20) * t, rows: samples(0, 1, 0.025) })
+  }
+
+  for (const [stripIndex, strip] of strips.entries()) {
+    const base = positions.length / 3
+    for (const t of strip.rows) {
+      for (const x of xs) {
+        const z = strip.z(x, t)
+        let y = landHeight(x, z)
+        let shore = 1
+        if (stripIndex === 2) shore = 1 - t
+        if (stripIndex === 3) shore = t
+        y = scenery.waterY - 0.65 + (y - (scenery.waterY - 0.65)) * shore
+        positions.push(x, y, z)
+        uvs.push(x / 4, z / 4)
+        const variation = 0.5 + 0.5 * Math.sin(x * 0.17 + z * 0.11)
+        const color = green.clone().lerp(dark, variation * 0.5).lerp(soil, (1 - shore) * 0.8)
+        colors.push(color.r, color.g, color.b)
+      }
+    }
+    for (let row = 0; row < strip.rows.length - 1; row++) {
+      for (let col = 0; col < xs.length - 1; col++) {
+        const a = base + row * xs.length + col
+        const b = a + 1
+        const c = a + xs.length
+        const d = c + 1
+        const cx = (xs[col] + xs[col + 1]) / 2
+        const cz = (positions[a * 3 + 2] + positions[b * 3 + 2] + positions[c * 3 + 2] + positions[d * 3 + 2]) / 4
+        if (banks.some((bank) => cx > bank.minX && cx < bank.maxX && cz > bank.minZ && cz < bank.maxZ)) continue
+        // Preserve the original waterfront, including its docks, boats and rocks.
+        if (stripIndex === 2 && cx > north.minX && cx < north.maxX) continue
+        if (stripIndex === 3 && south && cx > south.minX && cx < south.maxX) continue
+        indices.push(a, c, b, b, c, d)
+      }
+    }
+  }
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3))
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2))
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3))
+  geometry.setIndex(indices)
+  geometry.computeVertexNormals()
+  const terrain = new THREE.Mesh(geometry, terrainMaterial(grass, "#c5d0b8", true))
+  terrain.name = "horizon-land"
+  terrain.userData.riverSurroundings = true
+  terrain.receiveShadow = true
+  terrain.raycast = () => {}
+  group.add(terrain)
+
+  // Low-poly distant trees, combined into one decorative mesh.
+  const treePositions: number[] = []
+  const treeNormals: number[] = []
+  const treeColors: number[] = []
+  let seed = 17
+  for (const char of level.locationId) seed = (seed * 31 + char.charCodeAt(0)) >>> 0
+  const random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    return seed / 4294967296
+  }
+  const addTreePart = (part: THREE.BufferGeometry, color: string, x: number, y: number, z: number) => {
+    const flat = part.index ? part.toNonIndexed() : part
+    const pos = flat.getAttribute("position")
+    const normal = flat.getAttribute("normal")
+    const tint = new THREE.Color(color)
+    for (let i = 0; i < pos.count; i++) {
+      treePositions.push(pos.getX(i) + x, pos.getY(i) + y, pos.getZ(i) + z)
+      treeNormals.push(normal.getX(i), normal.getY(i), normal.getZ(i))
+      treeColors.push(tint.r, tint.g, tint.b)
+    }
+    if (flat !== part) flat.dispose()
+    part.dispose()
+  }
+
+  for (let i = 0; i < 76; i++) {
+    const x = -70 + random() * 140
+    let z: number
+    if (i < 48) z = north.minZ - 3 - random() * 42
+    else if (i < 64) z = north.minZ + random() * (river.minZ - north.minZ)
+    else z = farBank(x) + 3 + random() * 3
+    let px = x
+    if (i >= 48 && i < 64) px = i % 2 === 0 ? north.minX - 5 - random() * 30 : north.maxX + 5 + random() * 30
+    // Leave the foreground open for the default camera.
+    if (i >= 64) {
+      if (south) z = south.maxZ + 8 + random() * 8
+      else z = farBank(px) + 9 + random() * 10
+      // Only put opposite-bank trees to the sides.
+      px = i % 2 === 0 ? north.minX - 8 - random() * 30 : north.maxX + 8 + random() * 30
+    }
+    const size = 0.8 + random() * 0.8
+    const y = landHeight(px, z)
+    addTreePart(new THREE.CylinderGeometry(0.18 * size, 0.28 * size, 1.8 * size, 5), "#6d543d", px, y + 0.8 * size, z)
+    const foliage = ["#355f43", "#426b45", "#2e5543", "#52734a"][i % 4]
+    addTreePart(new THREE.ConeGeometry(1.45 * size, 3.3 * size, 7), foliage, px, y + 2.65 * size, z)
+    addTreePart(new THREE.ConeGeometry(1.05 * size, 2.6 * size, 7), foliage, px, y + 3.8 * size, z)
+  }
+  const treesGeometry = new THREE.BufferGeometry()
+  treesGeometry.setAttribute("position", new THREE.Float32BufferAttribute(treePositions, 3))
+  treesGeometry.setAttribute("normal", new THREE.Float32BufferAttribute(treeNormals, 3))
+  treesGeometry.setAttribute("color", new THREE.Float32BufferAttribute(treeColors, 3))
+  treesGeometry.computeBoundingSphere()
+  const trees = new THREE.Mesh(treesGeometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true }))
+  trees.name = "horizon-land"
+  trees.userData.riverSurroundings = true
+  trees.receiveShadow = true
+  trees.raycast = () => {}
+  group.add(trees)
+}
+
 export function addEnvironment(
   level: LevelDef,
   group: THREE.Group,
@@ -697,6 +898,7 @@ export function addEnvironment(
   const scenery = sceneryFor(level)
   const banks = banksFor(level)
   group.add(makeSky(scenery.interior))
+  if (scenery.river) addRiverSurroundings(level, scenery, group, textures.grass)
 
   if (scenery.horizon === "land") {
     const horizonGeo = tiledPlane(210, 210, 18)
@@ -774,6 +976,7 @@ export function environmentDrawCalls(level: LevelDef): number {
   const scenery = sceneryFor(level)
   const banks = banksFor(level).length
   let calls = 1 + banks // sky + ground banks
+  if (scenery.river) calls += 2 // decorative riverbanks and distant trees
   if (scenery.horizon === "land") calls += 1
   if (!scenery.interior) calls += banks // stone edges
   if (scenery.path || (scenery.paths && scenery.paths.length > 0)) calls += 1
