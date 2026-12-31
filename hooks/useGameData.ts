@@ -13,6 +13,16 @@ import {
 } from "@/app/actions/game-engine-actions"
 import { latestEventCursor, mergeEventsById } from "@/lib/game/events"
 
+function eventCreatedAtIso(value: unknown): string {
+  if (value instanceof Date && !Number.isNaN(value.getTime())) return value.toISOString()
+  if (typeof value === "string" || typeof value === "number") {
+    const parsed = new Date(value)
+    if (!Number.isNaN(parsed.getTime())) return parsed.toISOString()
+    if (typeof value === "string" && value.trim()) return value
+  }
+  return new Date().toISOString()
+}
+
 /**
  * Custom hook that owns the core server-synced game data (player, party,
  * events, inventory) plus the cursor-based incremental fetch logic used by
@@ -62,7 +72,7 @@ export function useGameData(
         const mapped = (updatedEvents as any[]).map((e) => ({
           ...e,
           event_type: e.event_type,
-          created_at: e.created_at.toISOString(),
+          created_at: eventCreatedAtIso(e.created_at),
         })) as unknown as GameEvent[]
 
         const mergedEvents = eventCursorRef.current

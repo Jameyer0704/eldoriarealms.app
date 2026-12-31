@@ -181,8 +181,16 @@ export function portraitSlugForNpc(npcSlugOrId: string): string {
   if (PORTRAIT_SLUG_BY_NPC_ID[npcSlugOrId]) return PORTRAIT_SLUG_BY_NPC_ID[npcSlugOrId]
   const underscored = npcSlugOrId.replaceAll("-", "_")
   if (PORTRAIT_SLUG_BY_NPC_ID[underscored]) return PORTRAIT_SLUG_BY_NPC_ID[underscored]
-  if (npcSlugOrId.includes("-")) return npcSlugOrId
-  return npcSlugOrId.replaceAll("_", "-")
+  const slugified = npcSlugOrId
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+  if (PORTRAIT_SLUG_BY_NPC_ID[slugified]) return PORTRAIT_SLUG_BY_NPC_ID[slugified]
+  const slugUnderscored = slugified.replaceAll("-", "_")
+  if (PORTRAIT_SLUG_BY_NPC_ID[slugUnderscored]) return PORTRAIT_SLUG_BY_NPC_ID[slugUnderscored]
+  if (npcSlugOrId.includes("-") && !/\s/.test(npcSlugOrId)) return npcSlugOrId
+  return slugified || npcSlugOrId.replaceAll("_", "-")
 }
 
 export function eldoriaPortraitPath(

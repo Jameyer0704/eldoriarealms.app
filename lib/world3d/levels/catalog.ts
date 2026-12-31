@@ -63,7 +63,8 @@ const RAW_LEVELS: unknown[] = [
 export const LEVELS: LevelDef[] = RAW_LEVELS.map((raw) => parseLevelDef(raw))
 
 export function getLevelDef(locationId: string): LevelDef | undefined {
-  return LEVELS.find((level) => level.locationId === locationId)
+  const canonical = locationId.replaceAll("_", "-")
+  return LEVELS.find((level) => level.locationId === canonical || level.locationId === locationId)
 }
 
 export function requireLevelDef(locationId: string): LevelDef {

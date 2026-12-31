@@ -50,10 +50,10 @@ export function PlaceholderActor({
           <meshBasicMaterial color="#f2be72" transparent opacity={0.85} />
         </mesh>
       ) : null}
-      <Nameplate label={actor.displayName} />
-      <mesh visible={false} position={[0, 0.9, 0]} userData={{ pick: "actor", actor }}>
-        <capsuleGeometry args={[0.62, 1.05, 4, 8]} />
-        <meshBasicMaterial />
+      {actor.kind === "player" ? null : <Nameplate label={actor.displayName} />}
+      <mesh position={[0, 0.95, 0]} userData={{ pick: "actor", actor }}>
+        <capsuleGeometry args={[0.7, 1.2, 4, 8]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
     </group>
   )

@@ -88,30 +88,60 @@
 
 .partyDock {
   position: absolute;
-  left: 18px;
-  bottom: 20px;
+  left: 14px;
+  bottom: 108px;
   z-index: 6;
   pointer-events: auto;
 }
 
 .story {
   position: absolute;
-  left: 136px;
+  left: 148px;
   right: 24px;
-  bottom: 88px;
+  bottom: 84px;
   z-index: 5;
-  max-height: 28vh;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  height: min(52vh, 32rem);
+  max-height: min(52vh, 32rem);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   pointer-events: auto;
+}
+
+.shell[data-combat="true"] .story {
+  height: auto;
+  max-height: min(46vh, 28rem);
+  bottom: 16px;
+  left: 168px;
+}
+
+.shell[data-dialogue="true"] .story,
+.shell[data-dialogue="true"] .composer,
+.shell[data-drawer]:not([data-drawer=""]) .story,
+.shell[data-drawer]:not([data-drawer=""]) .composer {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.shell[data-combat="true"] .composer {
+  display: none;
+}
+
+.shell[data-combat="true"] :global(.world3d-joystick),
+.shell[data-dialogue="true"] :global(.world3d-joystick),
+.shell[data-drawer]:not([data-drawer=""]) :global(.world3d-joystick) {
+  display: none;
+}
+
+.shell[data-combat="true"] .partyDock {
+  bottom: 20px;
 }
 
 .composer {
   position: absolute;
-  left: 136px;
+  left: 148px;
   right: 24px;
-  bottom: 20px;
+  bottom: 16px;
   z-index: 6;
   pointer-events: auto;
 }
@@ -293,7 +323,9 @@
   flex-direction: column;
   width: 100%;
   max-width: 100%;
-  background: linear-gradient(180deg, rgba(20, 15, 11, 0.96), rgba(11, 8, 6, 0.98));
+  background: #120e0b;
+  opacity: 1;
+  isolation: isolate;
   border-left: 2px solid var(--eldoria-gold, #c99a4b);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.92);
   animation: shell-drawer-in 240ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -345,9 +377,9 @@
   inset: 0;
   z-index: var(--shell-z-dialogue);
   display: grid;
-  place-items: end center;
-  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px))
-    max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  place-items: center;
+  padding: max(72px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px))
+    max(46vh, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
   background: transparent;
   pointer-events: none;
 }
@@ -388,7 +420,7 @@
 @keyframes shell-drawer-in {
   from {
     transform: translateX(16px);
-    opacity: 0.72;
+    opacity: 1;
   }
   to {
     transform: translateX(0);
@@ -397,6 +429,10 @@
 }
 
 @media (max-width: 640px) {
+  .headerSettings {
+    display: none;
+  }
+
   .header {
     top: 10px;
     left: 10px;
@@ -406,21 +442,48 @@
   .partyDock {
     left: 10px;
     right: 10px;
-    top: 78px;
+    top: 64px;
     bottom: auto;
   }
 
   .story {
     left: 10px;
     right: 10px;
-    bottom: 168px;
-    max-height: 22vh;
+    top: auto;
+    bottom: 132px;
+    height: min(46%, 23.25rem);
+    max-height: min(46%, 23.25rem);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .shell[data-combat="true"] .story {
+    left: 10px;
+    right: 10px;
+    top: auto;
+    bottom: 64px;
+    height: auto;
+    max-height: min(46%, 22rem);
+  }
+
+  .shell[data-dialogue="true"] .story,
+  .shell[data-dialogue="true"] .composer,
+  .shell[data-drawer]:not([data-drawer=""]) .story,
+  .shell[data-drawer]:not([data-drawer=""]) .composer {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .shell[data-dialogue="true"] .dialogue {
+    place-items: end stretch;
+    padding: 118px 10px 72px;
   }
 
   .composer {
     left: 10px;
     right: 10px;
-    bottom: 72px;
+    bottom: 70px;
   }
 
   .nav {
@@ -441,8 +504,8 @@
   }
 
   .dialogue {
-    place-items: end stretch;
-    padding: 10px;
+    place-items: start stretch;
+    padding: 112px 10px calc(48% + 132px) 10px;
   }
 
   .dialoguePanel {
@@ -482,6 +545,7 @@
     left: 42%;
     right: 80px;
     bottom: 84px;
+    height: 34vh;
     max-height: 34vh;
   }
 

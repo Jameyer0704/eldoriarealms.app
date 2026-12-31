@@ -35,7 +35,7 @@ export function CreatorHelpLabels() {
             {CREATOR_RACE_HELP.map((row) => (
               <p key={row.id} className={styles.pick}>
                 <strong>{row.name}</strong>
-                {row.beginnerRecommended ? <span className={styles.recommend}>Recommended</span> : null}
+                {row.beginnerRecommended ? <span className={styles.recommend}> Recommended</span> : null}
                 <span className={styles.muted}> {row.blurb}</span>
               </p>
             ))}
@@ -45,7 +45,7 @@ export function CreatorHelpLabels() {
             {CREATOR_CLASS_HELP.map((row) => (
               <p key={row.id} className={styles.pick}>
                 <strong>{row.name}</strong>
-                {row.beginnerRecommended ? <span className={styles.recommend}>Recommended</span> : null}
+                {row.beginnerRecommended ? <span className={styles.recommend}> Recommended</span> : null}
                 <span className={styles.muted}> {row.blurb}</span>
               </p>
             ))}

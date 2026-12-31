@@ -42,16 +42,16 @@ export function desiredCombatCamera(input: {
         shot: "establish",
         lookAt: midpoint(points),
         followIds: living.map((fighter) => fighter.id),
-        distance: 17,
-        height: 12.5,
+        distance: 10.4,
+        height: 8.2,
       }
     case "active-unit":
       return {
         shot: "active-unit",
         lookAt: actorPos ?? midpoint(points),
         followIds: input.actorId ? [input.actorId] : living.map((fighter) => fighter.id),
-        distance: 15.2,
-        height: 11.2,
+        distance: 10.6,
+        height: 8.4,
       }
     case "move":
       return {

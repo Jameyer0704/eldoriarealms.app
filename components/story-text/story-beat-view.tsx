@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react"
 import { useReducedMotion } from "@/hooks/useReducedMotion"
 import { parseStoryBeat, visiblePaceCount } from "@/lib/game/story-text"
 import { blockToPlain } from "@/lib/game/story-text/parse-beat"
-import { STORY_STEP_MS } from "@/lib/game/story-text/pace"
+import { storyBlockDelayMs } from "@/lib/game/story-text/pace"
 import styles from "./story-text.module.css"
 import { StoryChoiceDeck } from "./story-choice-deck"
 import { StoryDialogue } from "./story-dialogue"
@@ -45,10 +45,16 @@ export function StoryBeatView({
   })
 
   useEffect(() => {
-    if (visibleCount >= blocks.length) return
-    const timer = window.setTimeout(() => setElapsedMs((ms) => ms + STORY_STEP_MS), STORY_STEP_MS)
-    return () => window.clearTimeout(timer)
-  }, [blocks.length, narration, visibleCount])
+    if (streaming || reducedMotion || blocks.length <= 1) return
+    const timers: number[] = []
+    for (let index = 1; index < blocks.length; index += 1) {
+      const delay = storyBlockDelayMs(index)
+      timers.push(window.setTimeout(() => setElapsedMs(delay), delay))
+    }
+    return () => {
+      for (const timer of timers) window.clearTimeout(timer)
+    }
+  }, [blocks.length, narration, reducedMotion, streaming])
 
   return (
     <div className={styles.beat}>

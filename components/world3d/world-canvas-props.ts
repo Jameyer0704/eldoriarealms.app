@@ -7,4 +7,6 @@ export interface WorldCanvasEngineProps extends WorldCanvasProps {
   actorRenderer?: ActorRenderer
   pathfinder?: Pathfinder
   showPerfHud?: boolean
+  /** Shift the play camera so actors sit above the Look A story plate. */
+  hudSafeFrame?: boolean
 }

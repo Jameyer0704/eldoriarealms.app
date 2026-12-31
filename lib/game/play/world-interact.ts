@@ -95,17 +95,13 @@ export function routeWorldInteract(input: {
   if (target.type === "actor") {
     if (target.actor.kind === "enemy") return { kind: "combat" }
     if (target.actor.kind === "npc") {
+      const actorKey = target.actor.id.replaceAll("-", "_").toLowerCase()
       const match =
-        talk.find((row) => row.npcId === target.actor.id) ??
+        talk.find((row) => row.npcId.replaceAll("-", "_").toLowerCase() === actorKey) ??
+        talk.find((row) => row.name.trim().toLowerCase() === target.actor.displayName.trim().toLowerCase()) ??
         talk.find((row) => row.hotspotId === target.actor.id)
-      return {
-        kind: "talk",
-        talk: match ?? {
-          hotspotId: `talk-${target.actor.id}`,
-          npcId: target.actor.id,
-          name: target.actor.displayName,
-        },
-      }
+      if (!match) return { kind: "ignore" }
+      return { kind: "talk", talk: match }
     }
     return { kind: "ignore" }
   }

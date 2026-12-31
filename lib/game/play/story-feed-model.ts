@@ -50,7 +50,8 @@ export function latestPlayableChoices(events: GameEvent[]): string[] {
     if (row.event_type === "narration") {
       return playableNarration(row.message).choices
     }
-    if (row.event_type === "player_action" || row.event_type === "dice_roll" || row.event_type === "combat") {
+    if (row.event_type === "combat") continue
+    if (row.event_type === "player_action" || row.event_type === "dice_roll") {
       return []
     }
   }

@@ -61,7 +61,7 @@ export function PlayStoryColumn({
       <div className={styles.storyMeta}>
         <TurnCounter turns={{ used: turnCount, limit: null }} />
         {guestMeter ? (
-          <p className={styles.guestMeter} data-testid="guest-turn-meter">
+          <p className={styles.guestMeter} data-testid="guest-meter" data-guest-turn-meter="guest-turn-meter">
             {guestMeter}
           </p>
         ) : null}
@@ -92,9 +92,11 @@ export function PlayStoryColumn({
           onAction={onCombatAction}
         />
       )}
-      <div className={styles.feed}>
-        <StoryFeed entries={entries} streamingText={streamingText} />
-      </div>
+      {inCombat || combatEncounter ? null : (
+        <div className={styles.feed}>
+          <StoryFeed entries={entries} streamingText={streamingText} stickToLatest={turnCount > 0 || Boolean(streamingText)} />
+        </div>
+      )}
       {showChoices ? <ChoiceCards choices={choices} disabled={busy} onSelect={onChoice} /> : null}
     </div>
   )

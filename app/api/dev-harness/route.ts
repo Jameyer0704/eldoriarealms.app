@@ -39,6 +39,8 @@ export async function GET(req: Request) {
 
   if (as === "signed-in") {
     const { cookieValue } = await createHarnessSignedInSession()
+    res.cookies.set(GUEST_USER_COOKIE, "", { path: "/", maxAge: 0 })
+    res.cookies.set(GUEST_ACCEPT_COOKIE, "", { path: "/", maxAge: 0 })
     res.headers.append(
       "set-cookie",
       HARNESS_SESSION_COOKIE + "=" + cookieValue + "; Path=/; HttpOnly; SameSite=Lax",

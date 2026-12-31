@@ -13,7 +13,10 @@ import {
 } from "@/lib/world3d/core/arrival"
 import {
   createCameraRigState,
+  framePlayCameraTarget,
   orbitCamera,
+  PLAY_CAMERA_ELEVATION,
+  playCameraDistance,
   zoomCamera,
   type CameraRigState,
 } from "@/lib/world3d/core/camera"
@@ -48,7 +51,7 @@ import {
   approachPoint,
   interactTargetFromHit,
   isAtmosphereObject,
-  nearestInteractable,
+  nearestActorByScreen,
   pickFromUserData,
 } from "@/lib/world3d/core/picking"
 import type { Pathfinder } from "@/lib/world3d/core/pathfinder"
@@ -108,9 +111,16 @@ export function WorldScene({
 
   const mover = useRef<MoverState>(createMover(spawn, playerActor?.facing ?? 0))
   const playerPos = useRef<Vec3>([spawn[0], spawn[1], spawn[2]])
+  const cameraTarget = useRef<Vec3>([spawn[0], spawn[1], spawn[2]])
   const playerGroup = useRef<THREE.Group>(null)
-  const rig = useRef<CameraRigState>(createCameraRigState(spawn))
-  const desiredDistance = useRef(createCameraRigState(spawn).distance)
+  const playDistance = props.hudSafeFrame
+    ? playCameraDistance(typeof window !== "undefined" ? window.innerWidth : 1280)
+    : createCameraRigState(spawn).distance
+  const startRig = createCameraRigState(spawn)
+  startRig.distance = playDistance
+  if (props.hudSafeFrame) startRig.elevation = PLAY_CAMERA_ELEVATION
+  const rig = useRef<CameraRigState>(startRig)
+  const desiredDistance = useRef(playDistance)
   const arrival = useRef<ArrivalState>(clearApproach())
   const pathfinder = useRef<Pathfinder>(props.pathfinder ?? straightLinePathfinder())
   const nav = useRef<NavmeshHandle | null>(null)
@@ -122,6 +132,7 @@ export function WorldScene({
   })
   const qualityLock = useRef(0)
   const readySent = useRef(false)
+  const readyFrames = useRef(0)
   const hudClock = useRef(0)
   const walkToRef = useRef<(point: Vec3, interact: InteractTarget | null) => void>(() => {})
   const pickAtRef = useRef<(x: number, y: number) => ReturnType<typeof pickFromUserData> | null>(
@@ -132,6 +143,7 @@ export function WorldScene({
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [playerMoving, setPlayerMoving] = useState(false)
   const [navReady, setNavReady] = useState(false)
+  const [levelReady, setLevelReady] = useState(false)
 
   const lighting = useMemo(
     () => lightingPreset(props.timeOfDay, props.weather),
@@ -143,6 +155,7 @@ export function WorldScene({
     () => (greybox ? lanternPositions(props.level) : authoredLanterns),
     [authoredLanterns, greybox, props.level],
   )
+  const markLevelReady = useCallback(() => setLevelReady(true), [])
   const renderer = props.actorRenderer ?? getRegisteredActorRenderer() ?? renderWorldActor
   const npcs = props.actors.filter((a) => a.kind !== "player")
   const livePlayer: ActorSpec = {
@@ -160,11 +173,24 @@ export function WorldScene({
 
   useEffect(() => {
     const nextPlayer = props.actors.find((a) => a.kind === "player")
-    if (nextPlayer) {
-      mover.current = createMover(nextPlayer.position, nextPlayer.facing ?? 0)
-      playerPos.current = [...nextPlayer.position]
+    const spawnAt = nextPlayer?.position ?? props.level.spawn
+    mover.current = createMover(spawnAt, nextPlayer?.facing ?? 0)
+    playerPos.current = [...spawnAt]
+    cameraTarget.current = [...spawnAt]
+    const nextRig = createCameraRigState(spawnAt)
+    if (props.hudSafeFrame) {
+      nextRig.distance = playCameraDistance(typeof window !== "undefined" ? window.innerWidth : 1280)
+      nextRig.elevation = PLAY_CAMERA_ELEVATION
     }
-  }, [props.actors])
+    rig.current = nextRig
+    desiredDistance.current = nextRig.distance
+    setDestView(null)
+    arrival.current = clearApproach()
+    readySent.current = false
+    readyFrames.current = 0
+    setNavReady(false)
+    setLevelReady(greybox)
+  }, [greybox, props.hudSafeFrame, props.level.locationId, props.level.spawn])
 
   useEffect(() => {
     let cancelled = false
@@ -189,7 +215,7 @@ export function WorldScene({
       nav.current?.dispose()
       nav.current = null
     }
-  }, [props.level, props.pathfinder])
+  }, [props.level.locationId, props.pathfinder])
 
   useEffect(() => {
     gl.toneMapping = THREE.NoToneMapping
@@ -208,6 +234,7 @@ export function WorldScene({
       pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1
       raycaster.setFromCamera(pointerNdc, camera)
       const hits = raycaster.intersectObjects(scene.children, true)
+      let ground: ReturnType<typeof pickFromUserData> | null = null
       for (const hit of hits) {
         if (isAtmosphereHit(hit.object)) continue
         let obj: THREE.Object3D | null = hit.object
@@ -217,12 +244,12 @@ export function WorldScene({
           if (data.pick) picked = pickFromUserData(data, [hit.point.x, hit.point.y, hit.point.z])
           obj = obj.parent
         }
-        if (picked) return picked
-        if (hit.face) {
-          return pickFromUserData({ pick: "ground" }, [hit.point.x, 0, hit.point.z])
+        if (picked && picked.kind !== "ground") return picked
+        if (!ground && hit.face) {
+          ground = pickFromUserData({ pick: "ground" }, [hit.point.x, 0, hit.point.z])
         }
       }
-      return null
+      return ground
     },
     [camera, gl, pointerNdc, raycaster, scene],
   )
@@ -270,6 +297,9 @@ export function WorldScene({
     }
 
     playerPos.current = mover.current.position
+    cameraTarget.current = props.hudSafeFrame
+      ? framePlayCameraTarget(mover.current.position, props.actors)
+      : mover.current.position
     if (playerGroup.current) {
       playerGroup.current.position.set(
         mover.current.position[0],
@@ -280,7 +310,8 @@ export function WorldScene({
     }
     if (mover.current.moving !== playerMoving) setPlayerMoving(mover.current.moving)
 
-    const arrived = resolveArrival(arrival.current, mover.current.position)
+    const pathDone = !mover.current.moving && mover.current.path.length === 0
+    const arrived = resolveArrival(arrival.current, mover.current.position, pathDone)
     arrival.current = arrived.state
     if (arrived.interact) props.onInteract?.(arrived.interact)
     if (arrived.exit && arrived.exit.type === "exit") props.onExit?.(arrived.exit.exit as Exit)
@@ -316,12 +347,35 @@ export function WorldScene({
           window as unknown as {
             __WORLD3D_DEBUG__?: {
               player: Vec3
+              camera: { x: number; y: number; z: number; distance: number }
+              actors: { id: string; name: string; kind: string; point: { x: number; y: number } }[]
               skyTop: string | null
               project: (point: Vec3) => { x: number; y: number }
             }
           }
         ).__WORLD3D_DEBUG__ = {
           player: playerPos.current,
+          camera: {
+            x: camera.position.x,
+            y: camera.position.y,
+            z: camera.position.z,
+            distance: rig.current.distance,
+          },
+          actors: props.actors
+            .filter((actor) => actor.kind !== "player")
+            .map((actor) => ({
+              id: actor.id,
+              name: actor.displayName,
+              kind: actor.kind,
+              point: (() => {
+                projected.set(actor.position[0], actor.position[1] + 1.1, actor.position[2]).project(camera)
+                const rect = gl.domElement.getBoundingClientRect()
+                return {
+                  x: rect.left + ((projected.x + 1) / 2) * rect.width,
+                  y: rect.top + ((1 - projected.y) / 2) * rect.height,
+                }
+              })(),
+            })),
           skyTop: readSkyTop(scene),
           project: (point) => {
             projected.set(point[0], point[1], point[2]).project(camera)
@@ -339,9 +393,12 @@ export function WorldScene({
       onPerf(sample)
     }
 
-    if (navReady && !readySent.current) {
-      readySent.current = true
-      props.onReady?.()
+    if (navReady && levelReady && !readySent.current) {
+      readyFrames.current += 1
+      if (readyFrames.current >= 3) {
+        readySent.current = true
+        props.onReady?.()
+      }
     }
   })
 
@@ -377,11 +434,34 @@ export function WorldScene({
       session.dragging = false
       if (wasDrag) return
       if (session.button !== 0 && e.pointerType !== "touch") return
+      const rect = el.getBoundingClientRect()
+      const projected = props.actors
+        .filter((actor) => actor.kind !== "player")
+        .map((actor) => {
+          const point = new THREE.Vector3(actor.position[0], actor.position[1] + 1.05, actor.position[2]).project(
+            camera,
+          )
+          return {
+            actor,
+            point: {
+              x: rect.left + ((point.x + 1) / 2) * rect.width,
+              y: rect.top + ((1 - point.y) / 2) * rect.height,
+            },
+          }
+        })
       const hit = pickAtRef.current(e.clientX, e.clientY)
+      const hitInteract = hit ? interactTargetFromHit(hit) : null
+      if (hit && hitInteract) {
+        walkToRef.current(hit.point, hitInteract)
+        return
+      }
+      const screenActor = nearestActorByScreen({ x: e.clientX, y: e.clientY }, projected, 28)
+      if (screenActor) {
+        walkToRef.current(screenActor.position, { type: "actor", actor: screenActor })
+        return
+      }
       if (!hit) return
-      const interact =
-        interactTargetFromHit(hit) ?? nearestInteractable(hit.point, props.level, props.actors)
-      walkToRef.current(hit.point, interact)
+      walkToRef.current(hit.point, null)
     }
     const onWheel = (e: WheelEvent) => {
       e.preventDefault()
@@ -404,7 +484,7 @@ export function WorldScene({
       el.removeEventListener("wheel", onWheel)
       el.removeEventListener("contextmenu", onContext)
     }
-  }, [gl, handle.pointer, props.level, props.actors])
+  }, [camera, gl, handle.pointer, props.level, props.actors])
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -426,7 +506,12 @@ export function WorldScene({
   return (
     <>
       <LightingRig lighting={lighting} profile={profile} lanterns={lanterns} player={playerPos} />
-      <CameraRig rig={rig} player={playerPos} desiredDistance={desiredDistance} />
+      <CameraRig
+        rig={rig}
+        player={cameraTarget}
+        desiredDistance={desiredDistance}
+        hudSafeFrame={props.hudSafeFrame === true}
+      />
       {greybox ? (
         <GreyboxLevel
           level={props.level}
@@ -443,6 +528,7 @@ export function WorldScene({
           wetness={lighting.wetness}
           profile={profile}
           onLanterns={setAuthoredLanterns}
+          onBuilt={markLevelReady}
         />
       )}
       {npcs.map((actor) => {
@@ -511,8 +597,24 @@ export function createWorldSceneHandle(): WorldSceneHandle {
   }
 }
 
+function softwareRenderer(): boolean {
+  if (typeof document === "undefined") return false
+  try {
+    const canvas = document.createElement("canvas")
+    const gl = canvas.getContext("webgl") ?? canvas.getContext("experimental-webgl")
+    if (!gl || !(gl instanceof WebGLRenderingContext)) return false
+    const info = gl.getExtension("WEBGL_debug_renderer_info")
+    const renderer = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL) ?? "") : ""
+    return /swiftshader|llvmpipe|softpipe|software/i.test(renderer)
+  } catch {
+    return false
+  }
+}
+
 export function initialQuality(setting: QualitySetting | undefined, width: number): QualityTier {
-  return resolveQualitySetting(setting ?? "auto", width)
+  const tier = resolveQualitySetting(setting ?? "auto", width)
+  if ((!setting || setting === "auto") && softwareRenderer()) return "low"
+  return tier
 }
 
 export function profileFromTier(tier: QualityTier): QualityProfile {

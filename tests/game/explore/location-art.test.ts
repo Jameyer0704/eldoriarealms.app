@@ -63,7 +63,7 @@ describe("Explore location artwork", () => {
       )
     vi.stubGlobal("matchMedia", () => ({ matches: false }))
     try {
-      const actor = "npc-ysra-venn-sheet.webp"
+      const actor = "npc-ysra-venn-v2.3-sheet.webp"
       const button = "Ysra Venn, npc"
       const stranger = at("stranger", "night")
       expect(stranger).not.toContain(actor)

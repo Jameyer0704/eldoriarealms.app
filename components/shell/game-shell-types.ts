@@ -21,6 +21,16 @@ export type GameShellSlots = {
   drawers?: Partial<Record<GameShellDrawerId, ReactNode>>
 }
 
+export type GameShellPartyMember = {
+  id: string
+  name: string
+  portraitSrc?: string
+  hp: number
+  maxHp: number
+  leader?: boolean
+  present?: boolean
+}
+
 export type GameShellHeaderModel = {
   heroName: string
   heroSrc?: string

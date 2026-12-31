@@ -41,7 +41,7 @@ export type MapDrawerLayout = {
 const LABEL_H = 28
 const LABEL_H_WRAP = 34
 const LABEL_GAP = 4
-const EDGE = 6
+const EDGE = 16
 const NARROW_LABEL_W = 108
 
 /**

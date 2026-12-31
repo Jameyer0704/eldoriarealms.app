@@ -110,7 +110,7 @@ describe("CombatPanel", () => {
         }),
       ),
     )
-    const labels = [...host.querySelectorAll("[data-testid='combat-action-card']")].map((node) => node.textContent)
+    const labels = [...host.querySelectorAll("[data-combat-action='combat-action-card']")].map((node) => node.textContent)
     expect(labels.join(" ")).toMatch(/Attack/)
     expect(labels.join(" ")).toMatch(/Spell/)
     expect(labels.join(" ")).toMatch(/Defend/)
@@ -163,7 +163,7 @@ describe("CombatPanel", () => {
         }),
       ),
     )
-    const spellCard = [...host.querySelectorAll("[data-testid='combat-action-card']")].find((node) =>
+    const spellCard = [...host.querySelectorAll("[data-combat-action='combat-action-card']")].find((node) =>
       node.textContent?.includes("Spell"),
     ) as HTMLButtonElement
     await act(async () => spellCard.click())

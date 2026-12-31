@@ -8,6 +8,7 @@ export type PartyRailMember = {
   maxHp: number
   level?: number
   leader?: boolean
+  present?: boolean
 }
 
 export function PartyRail({ members }: { members: PartyRailMember[] }) {
@@ -30,12 +31,18 @@ export function PartyRail({ members }: { members: PartyRailMember[] }) {
             </div>
             <div>
               <p className={styles.partyName}>{member.name}</p>
-              <div className={styles.hpBar} data-testid="party-hp-bar">
-                <div className={styles.hpFill} style={{ width: `${pct}%` }} />
-              </div>
-              <p className={styles.hpNum}>
-                {member.hp} / {member.maxHp} HP
-              </p>
+              {member.present ? (
+                <p className={styles.hpNum}>Present</p>
+              ) : (
+                <>
+                  <div className={styles.hpBar} data-testid="party-hp-bar">
+                    <div className={styles.hpFill} style={{ width: `${pct}%` }} />
+                  </div>
+                  <p className={styles.hpNum}>
+                    {member.hp} / {member.maxHp} HP
+                  </p>
+                </>
+              )}
             </div>
           </div>
         )

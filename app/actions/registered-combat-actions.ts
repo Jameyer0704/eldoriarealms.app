@@ -9,9 +9,11 @@ import { gameEvents, gameSessions, inventory, players } from "@/lib/db/schema"
 import { armorClassFromGear } from "@/lib/game/combat/armor"
 import { readRegisteredCombat } from "@/lib/game/combat/persist"
 import type { CombatActionRequest, CombatEncounter } from "@/lib/game/combat/types"
-import { encounterFlag, encounterLocation } from "@/lib/game/explore/combat-rewards"
+import { encounterFlag } from "@/lib/game/explore/combat-rewards"
 import { questFlagsFromMemory } from "@/lib/game/explore/conditions"
 import { getExploreSceneByLocationId } from "@/lib/game/explore/load-scenes"
+import { combatLocationCandidates } from "@/lib/game/play/combat-location"
+import type { ExploreScene } from "@/lib/game/explore/schema"
 import {
   combatGearFromInventory,
   combatPlayerFromRow,
@@ -48,6 +50,14 @@ function asPlayer(row: typeof players.$inferSelect): Player {
   return row as unknown as Player
 }
 
+function sceneForCombat(memory: Record<string, unknown>, playerLocation: string | null): ExploreScene | undefined {
+  for (const id of combatLocationCandidates(memory, playerLocation)) {
+    const scene = getExploreSceneByLocationId(id)
+    if (scene) return scene
+  }
+  return undefined
+}
+
 function asInventory(rows: Array<typeof inventory.$inferSelect>): InventoryItem[] {
   return rows.map((row) => ({
     id: row.id,
@@ -81,8 +91,7 @@ async function persistCombatWrites(
 ) {
   const nextMemory = { ...input.result.memory }
   if (input.result.encounter.status === "victory") {
-    const locationId = encounterLocation(input.player.location)
-    const scene = locationId ? getExploreSceneByLocationId(locationId) : undefined
+    const scene = sceneForCombat(input.memory, input.player.location)
     const flag = scene ? encounterFlag(scene) : undefined
     if (flag) {
       const flags = questFlagsFromMemory(nextMemory)
@@ -160,8 +169,7 @@ async function runRegisteredCombat(
     let resolved
     if (command.type === "start") {
       if (readRegisteredCombat(memory)) throw new Error("COMBAT_ACTIVE")
-      const locationId = encounterLocation(player.location)
-      const scene = locationId ? getExploreSceneByLocationId(locationId) : undefined
+      const scene = sceneForCombat(memory, player.location)
       const enemy = enemyTemplateFromScene(scene ?? undefined, memory, player.level)
       if (!enemy) throw new Error("NO_ENCOUNTER")
       resolved = resolveAuthoritativeCombatTurn({

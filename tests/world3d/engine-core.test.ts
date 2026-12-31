@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { resolveArrival, beginApproach, hasArrived } from "@/lib/world3d/core/arrival"
-import { cameraWorldPosition, createCameraRigState, stepCameraFollow } from "@/lib/world3d/core/camera"
+import { cameraWorldPosition, createCameraRigState, framePlayCameraTarget, playCameraDistance, PLAY_CAMERA_ELEVATION, stepCameraFollow } from "@/lib/world3d/core/camera"
 import { axesFromJoystick, axesFromKeys, cameraRelativeMove, joystickVisible } from "@/lib/world3d/core/input"
 import { groundSheen, lightingPreset } from "@/lib/world3d/core/lighting"
 import { createMover, setPath, stepAlongPath } from "@/lib/world3d/core/movement"
@@ -8,6 +8,7 @@ import {
   approachPoint,
   interactTargetFromHit,
   isAtmosphereObject,
+  nearestActorByScreen,
   nearestInteractable,
 } from "@/lib/world3d/core/picking"
 import { resolveQualitySetting, stepAutoQuality } from "@/lib/world3d/core/quality"
@@ -102,6 +103,8 @@ describe("world3d picking and arrival", () => {
     const stand = approachPoint(hit!, [0, 0, 3.2])
     const late = resolveArrival(pending, stand)
     expect(late.interact?.type).toBe("actor")
+    const offMesh = resolveArrival(pending, [ysra.position[0], 0, ysra.position[2] - 3.4], true)
+    expect(offMesh.interact?.type).toBe("actor")
   })
 
   it("finds the tide register near its authored position", () => {
@@ -113,6 +116,39 @@ describe("world3d picking and arrival", () => {
     expect(isAtmosphereObject("sky")).toBe(true)
     expect(isAtmosphereObject("water")).toBe(true)
     expect(isAtmosphereObject("quay")).toBe(false)
+  })
+
+  it("treats a click near a projected NPC as that actor", () => {
+    const ysra = HARBOR_GREYBOX_ACTORS.find((a) => a.id === "ysra-venn")!
+    const hit = nearestActorByScreen(
+      { x: 220, y: 190 },
+      [{ actor: ysra, point: { x: 218, y: 183 } }],
+    )
+    expect(hit?.id).toBe(ysra.id)
+    expect(nearestActorByScreen({ x: 40, y: 40 }, [{ actor: ysra, point: { x: 218, y: 183 } }])).toBeNull()
+  })
+})
+
+describe("world3d play camera", () => {
+  it("frames the hero with nearby cast", () => {
+    const framed = framePlayCameraTarget(
+      [0, 0, 6.2],
+      [
+        { kind: "player", position: [0, 0, 6.2] },
+        { kind: "npc", position: [-4, 0, 4.2] },
+      ],
+    )
+    expect(framed[0]).toBeLessThan(0)
+    expect(framed[0]).toBeGreaterThan(-3)
+    expect(framed[2]).toBeGreaterThan(3.5)
+    expect(framed[2]).toBeLessThan(6.2)
+  })
+
+  it("keeps the Harbor play camera close on phone and desktop", () => {
+    expect(playCameraDistance(390)).toBe(8.1)
+    expect(playCameraDistance(1440)).toBe(7.6)
+    expect(playCameraDistance(390)).toBeGreaterThan(playCameraDistance(1440))
+    expect(PLAY_CAMERA_ELEVATION).toBeLessThan(0.56)
   })
 })
 

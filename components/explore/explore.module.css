@@ -228,6 +228,11 @@
   outline-offset: -2px;
 }
 
+[data-explore-track] .avatar {
+  left: 0 !important;
+  top: 0 !important;
+}
+
 .avatar {
   position: absolute;
   transform: translate(-50%, -90%);

@@ -83,13 +83,14 @@
 .rail {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   pointer-events: auto;
 }
 
 .card {
   position: relative;
-  width: 96px;
+  box-sizing: border-box;
+  width: 104px;
   background: linear-gradient(180deg, #211811, #0e0a08);
   border: 2px solid var(--eldoria-gold-mid, #9a6e2f);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(245, 216, 150, 0.16);
@@ -104,13 +105,13 @@
 .portraitWrap {
   position: relative;
   width: 100%;
-  height: 96px;
+  height: 72px;
   overflow: hidden;
   background: #14100d;
 }
 
 .cardAlly .portraitWrap {
-  height: 74px;
+  height: 48px;
 }
 
 .portraitWrap img,
@@ -142,6 +143,10 @@
 
 .partyName {
   margin: 4px 0 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-family: var(--eldoria-font-display, Cinzel, serif);
   font-size: 10px;
   font-weight: 700;
@@ -426,6 +431,14 @@
   }
 
   .cardAlly {
+    display: flex;
+    padding: 3px;
+    min-width: 44px;
+  }
+
+  .cardAlly .partyName,
+  .cardAlly .hpBar,
+  .cardAlly .hpNum {
     display: none;
   }
 

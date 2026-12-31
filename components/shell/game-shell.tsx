@@ -29,9 +29,11 @@ import {
   GAME_SHELL_DRAWERS,
   type GameShellDrawerId,
   type GameShellHeaderModel,
+  type GameShellPartyMember,
   type GameShellSlots,
 } from "./game-shell-types"
 import { useGameShellViewport } from "./use-game-shell-viewport"
+import { getAudioDirector } from "@/lib/audio/director"
 
 const DRAWER_LABEL: Record<GameShellDrawerId, string> = {
   map: "Map",
@@ -68,10 +70,12 @@ export function useGameShell(): GameShellContextValue {
 
 export type GameShellProps = GameShellSlots & {
   headerModel?: GameShellHeaderModel
+  partyMembers?: GameShellPartyMember[]
   defaultStageCollapsed?: boolean
   dialogueOpen?: boolean
   defaultDialogueOpen?: boolean
   onDialogueOpenChange?: (open: boolean) => void
+  inCombat?: boolean
   className?: string
 }
 
@@ -154,10 +158,12 @@ export function GameShell({
   dialogue,
   drawers,
   headerModel,
+  partyMembers,
   defaultStageCollapsed = false,
   dialogueOpen: dialogueOpenProp,
   defaultDialogueOpen = false,
   onDialogueOpenChange,
+  inCombat = false,
   className,
 }: GameShellProps) {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -182,10 +188,12 @@ export function GameShell({
   const closeDrawer = useCallback(() => setActiveDrawer(null), [])
   const openDrawer = useCallback((id: GameShellDrawerId) => {
     setHelpOpen(false)
+    getAudioDirector().emit("ui:click")
     setActiveDrawer(id)
   }, [])
   const toggleDrawer = useCallback((id: GameShellDrawerId) => {
     setHelpOpen(false)
+    getAudioDirector().emit("ui:click")
     setActiveDrawer((current) => (current === id ? null : id))
   }, [])
   const toggleStage = useCallback(() => setStageCollapsed((value) => !value), [])
@@ -268,6 +276,9 @@ export function GameShell({
         data-stage={stageCollapsed ? "collapsed" : "expanded"}
         data-keyboard="closed"
         data-layout="stack"
+        data-combat={inCombat ? "true" : "false"}
+        data-dialogue={dialogueOpen ? "true" : "false"}
+        data-drawer={activeDrawer ?? ""}
         data-eldoria-theme=""
       >
         <header className={styles.header} data-shell-region="header">
@@ -287,6 +298,15 @@ export function GameShell({
           ) : null}
           <button
             type="button"
+            className={`${styles.iconBtn} ${styles.headerSettings}`}
+            aria-label="Settings"
+            aria-expanded={activeDrawer === "settings"}
+            onClick={() => toggleDrawer("settings")}
+          >
+            <Settings size={20} aria-hidden />
+          </button>
+          <button
+            type="button"
             className={styles.iconBtn}
             aria-label="Open drawers"
             aria-expanded={activeDrawer !== null}
@@ -300,16 +320,20 @@ export function GameShell({
           <div className={styles.stageBody}>{stage}</div>
           <div className={styles.partyDock}>
             <PartyRail
-              members={[
-                {
-                  id: "hero",
-                  name: defaultHeader.heroName,
-                  portraitSrc: defaultHeader.heroSrc,
-                  hp: Number.isFinite(partyHp) ? partyHp : 0,
-                  maxHp: Number.isFinite(partyMax) && partyMax > 0 ? partyMax : Math.max(partyHp || 1, 1),
-                  leader: true,
-                },
-              ]}
+              members={
+                partyMembers && partyMembers.length > 0
+                  ? partyMembers
+                  : [
+                      {
+                        id: "hero",
+                        name: defaultHeader.heroName,
+                        portraitSrc: defaultHeader.heroSrc,
+                        hp: Number.isFinite(partyHp) ? partyHp : 0,
+                        maxHp: Number.isFinite(partyMax) && partyMax > 0 ? partyMax : Math.max(partyHp || 1, 1),
+                        leader: true,
+                      },
+                    ]
+              }
             />
           </div>
           <button
@@ -357,6 +381,7 @@ export function GameShell({
               className={styles.drawer}
               data-shell-overlay="drawer"
               data-drawer={activeDrawer}
+              data-testid={activeDrawer === "settings" ? "settings-drawer" : `${activeDrawer}-drawer`}
               role="dialog"
               aria-modal="true"
               aria-labelledby={drawerTitleId}
@@ -411,4 +436,4 @@ export function GameShell({
 }
 
 export { GAME_SHELL_DRAWERS }
-export type { GameShellDrawerId, GameShellHeaderModel, GameShellSlots }
+export type { GameShellDrawerId, GameShellHeaderModel, GameShellPartyMember, GameShellSlots }

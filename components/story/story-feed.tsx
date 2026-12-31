@@ -14,11 +14,13 @@ export function StoryFeed({
   streamingText = null,
   mode = "play",
   className,
+  stickToLatest = true,
 }: {
   entries: StoryFeedEntry[]
   streamingText?: string | null
   mode?: StoryMode
   className?: string
+  stickToLatest?: boolean
 }) {
   const streaming = sanitizeStoryText(streamingText ?? "")
   const feedRef = useRef<HTMLDivElement>(null)
@@ -30,9 +32,19 @@ export function StoryFeed({
   useEffect(() => {
     const node = feedRef.current
     if (!node) return
-    const scroller = node.parentElement ?? node
+    const parent = node.parentElement
+    const scroller =
+      node.scrollHeight > node.clientHeight + 4
+        ? node
+        : parent && parent.scrollHeight > parent.clientHeight + 4
+          ? parent
+          : node
+    if (!stickToLatest) {
+      scroller.scrollTop = 0
+      return
+    }
     scroller.scrollTop = scroller.scrollHeight
-  }, [visible.length, streaming])
+  }, [visible.length, streaming, stickToLatest])
 
   return (
     <div
@@ -56,7 +68,7 @@ export function StoryFeed({
         ),
       )}
       {streaming ? (
-        <article className={styles.narration} data-story-kind="narration" data-streaming="true">
+        <article className={styles.narration} data-story-kind="narration" data-streaming="true" data-testid="story-entry">
           <p className={styles.prose}>{streaming}</p>
           <span className={styles.caret} aria-hidden="true" />
         </article>
@@ -67,7 +79,7 @@ export function StoryFeed({
 
 function PlayerAction({ text }: { text: string }) {
   return (
-    <article className={styles.playerAction} data-story-kind="player">
+    <article className={styles.playerAction} data-story-kind="player" data-testid="story-entry">
       <p className={styles.playerLabel}>You</p>
       <p className={styles.playerText}>{text}</p>
     </article>
@@ -86,7 +98,7 @@ function NarrationBeat({ entry }: { entry: StoryNarrationEntry }) {
   const leadSpeaker = entry.speaker ?? (spoken ? { name: spoken } : null)
 
   return (
-    <article className={styles.narration} data-story-kind="narration">
+    <article className={styles.narration} data-story-kind="narration" data-testid="story-entry">
       {leadSpeaker ? <NpcPortraitBadge speaker={leadSpeaker} /> : null}
       {paragraphs.map((paragraph, index) => {
         const quoted = /^[“"][\s\S]+[”"]$/.test(paragraph)
