@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { ExploreBoardMount } from "@/components/explore/explore-board-mount"
 import { requireExploreSceneByLocationId } from "@/lib/game/explore/load-scenes"
+import { finishOtherQuestOffers } from "@/tests/helpers/finished-quest-offers"
 import { createEmptyStoryMemory } from "@/lib/game/story-memory"
 
 vi.mock("@/app/actions/explore-state-actions", () => ({
@@ -27,7 +28,7 @@ vi.mock("@/app/actions/world2d-dialogue-actions", async (importOriginal) => {
 function memory(time: string) {
   const m = structuredClone(createEmptyStoryMemory({ pronouns: "they/them", loveInterest: "anyone" })) as unknown as Record<string, unknown>
   m.clock = { day: 1, time }
-  return m
+  return finishOtherQuestOffers(m)
 }
 
 describe("explore board NPC talk uses authored dialogue", () => {

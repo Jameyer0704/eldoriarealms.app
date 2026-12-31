@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { cpSync, readFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { act, createElement } from "react"
@@ -7,6 +7,7 @@ import { createRoot, type Root } from "react-dom/client"
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { DialoguePanel } from "@/components/world2d/dialogue-panel"
 import { getWorld2dNpcDialogue } from "@/app/actions/world2d-dialogue-actions"
+import { finishOtherQuestOffers } from "@/tests/helpers/finished-quest-offers"
 import { createEmptyStoryMemory } from "@/lib/game/story-memory"
 import { buildNpcTalkContext } from "@/lib/world2d/npc/context"
 import { selectNpcTalkDialogue } from "@/lib/world2d/npc/select-talk-dialogue"
@@ -48,6 +49,14 @@ function contentRoot(dialogue: unknown[]) {
 }
 
 type Save = Record<string, any>
+function moveQuestOffer(root: string) {
+  const file = join(root, "quests/batch-01-harbor.json")
+  const quests = JSON.parse(readFileSync(file, "utf8")) as Save[]
+  const quest = quests.find((q) => q.id === "q-harbor-bell-keepers-lantern")!
+  quest.start_when = { type: "flag", flag: "fixture_offer_not_ready" }
+  writeFileSync(file, JSON.stringify(quests))
+}
+
 function save(status?: "active" | "complete"): Save {
   const memory = structuredClone(createEmptyStoryMemory({ pronouns: "they/them", loveInterest: "anyone" })) as unknown as Save
   memory.clock = { day: 1, time: "dusk" }
@@ -105,14 +114,17 @@ describe("authored dialogue through the 2D NPC talk path", () => {
         record("qa-ambient", context),
       ])
       for (const status of [undefined, "active"] as const) {
-        const ctx = talk(save(status))
+        const memory = finishOtherQuestOffers(save(status), ["q_harbor_bell_keepers_lantern"])
+        // Keep this dialogue-filter fixture unstarted by making its quest unavailable.
+        if (!status) moveQuestOffer(root)
+        const ctx = talk(memory)
         expect(selectNpcTalkDialogue(ctx.dialogueRequest!, { contentRoot: root })).toEqual({
           id: "qa-hook",
           context,
           text: "Text for qa-hook",
         })
       }
-      const memory = save("complete")
+      const memory = finishOtherQuestOffers(save("complete"))
       const ctx = beginNpcTalk({
         npcId: "mara",
         mapId: "harbor_estuary",
@@ -133,7 +145,7 @@ describe("authored dialogue through the 2D NPC talk path", () => {
       record("qa-elsewhere", "greeting", { location_id: "loc-harbor-docks" }),
       record("qa-ambient", "idle"),
     ])
-    for (const memory of [save(), save("complete")]) {
+    for (const memory of [finishOtherQuestOffers(save()), finishOtherQuestOffers(save("complete"))]) {
       expect(selectNpcTalkDialogue(talk(memory).dialogueRequest!, { contentRoot: root })?.id).toBe(
         "qa-ambient",
       )
@@ -151,6 +163,15 @@ describe("authored dialogue through the 2D NPC talk path", () => {
     const memory = save()
     memory.npcs = (memory.npcs ?? []).filter((n: Save) => n.id !== "mara")
     memory.companions = (memory.companions ?? []).filter((n: Save) => n.id !== "mara")
+    memory.questProgress = [{
+      questId: "q_harbor_bell_keepers_lantern",
+      status: "active",
+      currentStepIds: [],
+      doneStepIds: [],
+      branchChoices: {},
+      updatedTurn: 1,
+    }]
+    finishOtherQuestOffers(memory)
     const before = beginNpcTalk({
       npcId: "mara",
       mapId: "harbor_estuary",
@@ -163,6 +184,7 @@ describe("authored dialogue through the 2D NPC talk path", () => {
     expect(memory.npcs.some((n: Save) => n.id === "mara")).toBe(false)
     const journalOnly = save()
     journalOnly.quests = [{ id: "q-harbor-bell-keepers-lantern", status: "complete" }]
+    finishOtherQuestOffers(journalOnly)
     expect(
       selectNpcTalkDialogue(talk(journalOnly).dialogueRequest!, { contentRoot: root }),
     ).toBeNull()
@@ -203,7 +225,7 @@ describe("2D dialogue panel", () => {
   })
 
   it("renders the shipped greeting returned for a committed conversation", async () => {
-    const ctx = talk(save())
+    const ctx = talk(finishOtherQuestOffers(save()))
     const selected = await getWorld2dNpcDialogue(ctx.dialogueRequest!)
     expect(selected).not.toBeNull()
     await act(async () => {
@@ -223,11 +245,11 @@ describe("2D dialogue panel", () => {
     ])
     try {
       await act(async () => {
-        root.render(createElement(DialoguePanel, { open: true, context: talk(save("active")) }))
+        root.render(createElement(DialoguePanel, { open: true, context: talk(finishOtherQuestOffers(save("active"))) }))
       })
       expect(container.textContent).toContain("Text for qa-panel-hook")
 
-      const completed = talk(save("complete"))
+      const completed = talk(finishOtherQuestOffers(save("complete")))
       await act(async () => {
         root.render(createElement(DialoguePanel, { open: true, context: completed }))
       })
@@ -239,7 +261,7 @@ describe("2D dialogue panel", () => {
   })
 
   it("retains the original panel text when unauthorized or explicitly overridden", async () => {
-    const ctx = talk(save())
+    const ctx = talk(finishOtherQuestOffers(save()))
     auth.requirePlayUser.mockRejectedValue(new Error("AUTH_REQUIRED"))
     await act(async () => {
       root.render(createElement(DialoguePanel, { open: true, context: ctx }))
