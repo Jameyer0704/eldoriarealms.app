@@ -133,6 +133,30 @@ export function StoryDemo() {
         busy={busy}
         lock={lock}
         placeLabel="Harbor Docks"
+        locationSubtitle="Dusk · Low Tide · Chapter I"
+        speakerRole="Harbor Cartographer · Lantern Pier"
+        goldLabel="75 GP"
+        playerName="Aria · You"
+        playerPortraitSrc="/images/eldoria/portraits/portrait-lyra-moonwhisper-neutral.webp"
+        party={[
+          {
+            id: "aria",
+            name: "Aria · Rogue",
+            portraitSrc: "/images/eldoria/portraits/portrait-lyra-moonwhisper-neutral.webp",
+            hp: 24,
+            maxHp: 24,
+            level: 3,
+            leader: true,
+          },
+          {
+            id: "ysra",
+            name: "Ysra Venn",
+            portraitSrc: "/images/eldoria/portraits/portrait-ysra-venn-neutral.webp",
+            hp: 22,
+            maxHp: 24,
+            level: 3,
+          },
+        ]}
         onSend={(text) => commitTurn(text)}
         onChoice={(choice) => commitTurn(choice.text, choice.path)}
       />

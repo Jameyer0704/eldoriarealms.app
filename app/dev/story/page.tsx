@@ -1,7 +1,8 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { storyDisplay } from "@/components/story/story-fonts"
+import { eldoriaFontVariables } from "@/components/story/story-fonts"
 import { StoryDemo } from "./story-demo"
+import "@/styles/eldoria-theme.css"
 
 export const metadata: Metadata = {
   title: "Story UI preview",
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 export default function DevStoryPage() {
   if (process.env.NODE_ENV === "production") notFound()
   return (
-    <div className={storyDisplay.variable}>
+    <div className={eldoriaFontVariables}>
       <StoryDemo />
     </div>
   )

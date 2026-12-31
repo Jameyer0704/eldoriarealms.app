@@ -20,6 +20,7 @@ export default defineConfig({
       "server-only": fileURLToPath(new URL("./tests/stubs/empty.ts", import.meta.url)),
       // next/font/google is a Next compiler transform; unit tests import lobby modules directly.
       "next/font/google": fileURLToPath(new URL("./tests/stubs/next-font-google.ts", import.meta.url)),
+      "next/font/local": fileURLToPath(new URL("./tests/stubs/next-font-local.ts", import.meta.url)),
     },
   },
   test: {

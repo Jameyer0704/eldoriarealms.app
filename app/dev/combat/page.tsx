@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { CombatDemo } from "@/components/combat/combat-demo"
+import { eldoriaFontVariables } from "@/components/story/story-fonts"
+import "@/styles/eldoria-theme.css"
 
 export const metadata: Metadata = {
   title: "Combat demo",
@@ -10,5 +12,9 @@ export const metadata: Metadata = {
 /** Local combat strip gallery. Production builds 404. */
 export default function DevCombatPage() {
   if (process.env.NODE_ENV === "production") notFound()
-  return <CombatDemo />
+  return (
+    <div className={eldoriaFontVariables}>
+      <CombatDemo />
+    </div>
+  )
 }

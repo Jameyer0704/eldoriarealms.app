@@ -68,6 +68,13 @@ export function GameShellPreview({
   return (
     <GameShell
       defaultDialogueOpen={initialDialogueOpen}
+      headerModel={{
+        heroName: "Miri",
+        heroSrc: HERO,
+        place: "Harbor Docks",
+        hp: "18/22 HP",
+        gold: "47 gold",
+      }}
       header={
         <GameShellHeader
           heroName="Miri"

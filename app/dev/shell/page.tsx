@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
+import { eldoriaFontVariables } from "@/components/story/story-fonts"
 import { GameShellPreview } from "@/components/shell/game-shell-preview"
+import "@/styles/eldoria-theme.css"
 
 export const metadata: Metadata = {
   title: "Game shell preview",
@@ -15,5 +17,9 @@ export default async function DevShellPage({
 }) {
   if (process.env.NODE_ENV === "production") notFound()
   const { dialogue } = await searchParams
-  return <GameShellPreview initialDialogueOpen={dialogue === "1"} />
+  return (
+    <div className={eldoriaFontVariables}>
+      <GameShellPreview initialDialogueOpen={dialogue === "1"} />
+    </div>
+  )
 }

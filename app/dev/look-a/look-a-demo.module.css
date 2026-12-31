@@ -1,0 +1,463 @@
+.viewport {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background: #090706;
+  color: #efe3c8;
+  pointer-events: none;
+}
+
+.scene {
+  position: absolute;
+  inset: -3%;
+  background: url("/images/eldoria/locations/location-harbor-docks-dusk.webp") center 42% / cover no-repeat;
+  filter: brightness(0.68) contrast(1.08) saturate(1.12);
+  transform: scale(1.03);
+  animation: cameraBreathe 18s ease-in-out infinite alternate;
+}
+
+.viewport[data-mode="combat"] .scene {
+  filter: brightness(0.52) contrast(1.18) saturate(1.05) blur(1.2px);
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 44%, transparent 25%, rgba(8, 6, 5, 0.72) 100%),
+    linear-gradient(180deg, rgba(9, 7, 6, 0.62) 0%, transparent 22%, transparent 56%, rgba(8, 6, 5, 0.94) 100%);
+}
+
+.topHud {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  right: 18px;
+  z-index: 30;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  pointer-events: none;
+}
+
+.topHud > *,
+.topRight,
+.party,
+.combatDock,
+.dialoguePlate {
+  pointer-events: auto;
+}
+
+.dialogueStage {
+  pointer-events: none;
+}
+
+.topRight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.initiative {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.turnRibbon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: linear-gradient(180deg, rgba(28, 20, 14, 0.94), rgba(12, 9, 7, 0.96));
+  border: 1.5px solid #c99a4b;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(245, 216, 150, 0.3);
+}
+
+.initCard {
+  position: relative;
+  width: 46px;
+  height: 54px;
+  overflow: hidden;
+  border: 1.5px solid #9a6e2f;
+  background: #14100d;
+}
+
+.initCard img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.initActive {
+  border: 2px solid #f5d896;
+  transform: translateY(-4px) scale(1.08);
+  box-shadow: 0 0 16px rgba(245, 216, 150, 0.55);
+}
+
+.initEnemy {
+  border-color: #e03c3c;
+}
+
+.initBadge {
+  position: absolute;
+  bottom: 0;
+  inset-inline: 0;
+  font-family: Cinzel, serif;
+  font-size: 9px;
+  font-weight: 700;
+  text-align: center;
+  padding: 1px 0;
+  background: rgba(10, 7, 5, 0.88);
+  color: #f5d896;
+}
+
+.enemyPlate {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 18px;
+  background: linear-gradient(90deg, transparent, rgba(58, 10, 13, 0.9) 15%, rgba(58, 10, 13, 0.9) 85%, transparent);
+  border-top: 1px solid rgba(224, 60, 60, 0.55);
+  border-bottom: 1px solid rgba(224, 60, 60, 0.55);
+}
+
+.enemyName {
+  font-family: Cinzel, serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: #ffd5c8;
+  text-transform: uppercase;
+}
+
+.enemyTrack {
+  width: 170px;
+  height: 9px;
+  background: #1e0809;
+  border: 1px solid #9a6e2f;
+  overflow: hidden;
+}
+
+.enemyFill {
+  width: 82%;
+  height: 100%;
+  background: linear-gradient(90deg, #7c1116, #e03c3c, #ff6c5c);
+}
+
+.enemyHp {
+  font-size: 11px;
+  font-weight: 600;
+  color: #f6c2b4;
+}
+
+.combatLog {
+  position: absolute;
+  right: 20px;
+  top: 82px;
+  width: 290px;
+  z-index: 26;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  background: linear-gradient(180deg, rgba(20, 14, 10, 0.9), rgba(10, 7, 5, 0.94));
+  border: 1.5px solid #9a6e2f;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8);
+  pointer-events: auto;
+}
+
+.combatLogTitle {
+  font-family: Cinzel, serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #f5d896;
+  text-transform: uppercase;
+  border-bottom: 1px solid rgba(201, 154, 75, 0.3);
+  padding-bottom: 4px;
+}
+
+.combatLogLine {
+  font-family: Fraunces, Georgia, serif;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #efe3c8;
+}
+
+.combatLogLine strong {
+  color: #ff8e7a;
+}
+
+.combatLogLine em {
+  color: #66d9cf;
+  font-style: normal;
+}
+
+.party {
+  position: absolute;
+  left: 18px;
+  bottom: 20px;
+  z-index: 30;
+}
+
+.dialogueStage {
+  position: absolute;
+  left: 136px;
+  right: 24px;
+  bottom: 18px;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.dialoguePlate {
+  position: relative;
+  width: 100%;
+  max-width: 980px;
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 0%, rgba(201, 154, 75, 0.12), transparent 65%),
+    linear-gradient(180deg, rgba(20, 15, 11, 0.95), rgba(11, 8, 6, 0.97));
+  border: 2px solid #c99a4b;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.92),
+    inset 0 0 0 1px rgba(245, 216, 150, 0.22),
+    inset 0 0 40px rgba(0, 0, 0, 0.65);
+  padding: 20px 28px 16px;
+}
+
+.speakerHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(201, 154, 75, 0.3);
+  padding-bottom: 6px;
+}
+
+.speakerTitle {
+  font-family: Cinzel, serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #f5d896;
+  text-transform: uppercase;
+}
+
+.speakerRole {
+  font-family: Fraunces, serif;
+  font-style: italic;
+  font-size: 13px;
+  color: #c6b696;
+}
+
+.dialogueText {
+  font-family: Fraunces, Georgia, serif;
+  font-size: 17px;
+  line-height: 1.56;
+  color: #f6ecd5;
+  min-height: 54px;
+  margin: 0 0 14px;
+}
+
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background: #f5d896;
+  vertical-align: -2px;
+  margin-left: 3px;
+  animation: blink 0.9s steps(2) infinite;
+}
+
+.isoWrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  perspective: 900px;
+  overflow: hidden;
+}
+
+.isoGrid {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 1120px;
+  height: 680px;
+  transform: translate(-50%, -42%) rotateX(62deg) rotateZ(-36deg);
+  background-image:
+    linear-gradient(rgba(214, 169, 92, 0.28) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(214, 169, 92, 0.28) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 56% 52% at 50% 50%, black 35%, transparent 78%);
+}
+
+.isoToken {
+  position: absolute;
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.isoToken::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  border: 2px solid var(--ring-color);
+  box-shadow: 0 0 22px var(--ring-color), inset 0 0 14px var(--ring-color);
+}
+
+.isoToken img {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top;
+  border: 2.5px solid #f5d896;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.85);
+  transform: rotateZ(36deg) rotateX(-46deg) scaleY(1.35);
+}
+
+.isoPlayer {
+  left: 42%;
+  top: 56%;
+  --ring-color: #66d9cf;
+}
+
+.isoAlly {
+  left: 32%;
+  top: 64%;
+  --ring-color: #c99a4b;
+}
+
+.isoEnemy {
+  left: 59%;
+  top: 43%;
+  --ring-color: #e03c3c;
+}
+
+.isoArc {
+  position: absolute;
+  left: 42%;
+  top: 56%;
+  width: 220px;
+  height: 220px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px dashed rgba(102, 217, 207, 0.55);
+  background: radial-gradient(circle, rgba(102, 217, 207, 0.1), transparent 72%);
+}
+
+.combatDock {
+  position: absolute;
+  left: 132px;
+  right: 20px;
+  bottom: 16px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.combatDock :global([data-testid="combat-panel"] > :not(:last-child)) {
+  display: none;
+}
+
+@keyframes cameraBreathe {
+  0% {
+    transform: scale(1.03) translate(0, 0);
+  }
+  100% {
+    transform: scale(1.065) translate(-0.8%, -0.5%);
+  }
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .topHud {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    gap: 8px;
+  }
+
+  .party {
+    left: 10px;
+    right: 10px;
+    top: 68px;
+    bottom: auto;
+  }
+
+  .dialogueStage {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+  }
+
+  .dialoguePlate {
+    padding: 14px 14px 12px;
+  }
+
+  .speakerTitle {
+    font-size: 13px;
+  }
+
+  .dialogueText {
+    font-size: 14px;
+    line-height: 1.48;
+    min-height: 62px;
+    margin-bottom: 10px;
+  }
+
+  .combatDock {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+  }
+
+  .isoGrid {
+    width: 720px;
+    height: 460px;
+    top: 42%;
+  }
+
+  .initiative {
+    display: none;
+  }
+
+  .combatLog {
+    display: none;
+  }
+
+  .party {
+    top: 78px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene,
+  .caret {
+    animation: none;
+  }
+}

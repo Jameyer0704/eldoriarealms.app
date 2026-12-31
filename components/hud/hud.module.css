@@ -1,0 +1,489 @@
+.plaque {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px 8px 10px;
+  background: linear-gradient(135deg, rgba(24, 18, 13, 0.92), rgba(11, 8, 6, 0.94));
+  border: 1.5px solid var(--eldoria-gold-mid, #9a6e2f);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(245, 216, 150, 0.25);
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%);
+  pointer-events: auto;
+  min-height: 44px;
+}
+
+.minimap {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(102, 217, 207, 0.16), rgba(12, 16, 20, 0.92)),
+    url("/images/eldoria/locations/location-harbor-docks-dusk.webp") center / cover;
+  border: 2px solid var(--eldoria-gold, #c99a4b);
+  box-shadow: 0 0 0 2px #1a120b, 0 0 14px rgba(201, 154, 75, 0.35);
+}
+
+.minimap::after {
+  content: "N";
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--eldoria-font-display, Cinzel, serif);
+  font-size: 9px;
+  font-weight: 800;
+  color: var(--eldoria-gold-hi, #f5d896);
+  background: #1a120b;
+  padding: 0 4px;
+  border-radius: 2px;
+  border: 1px solid var(--eldoria-gold-mid, #9a6e2f);
+}
+
+.minimapDot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--eldoria-teal-glow, #66d9cf);
+  box-shadow: 0 0 10px var(--eldoria-teal-glow, #66d9cf);
+}
+
+.locMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: 10px;
+  min-width: 0;
+}
+
+.locName {
+  margin: 0;
+  font-family: var(--eldoria-font-display, Cinzel, serif);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--eldoria-gold-hi, #f5d896);
+  text-transform: uppercase;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
+}
+
+.locSub {
+  margin: 0;
+  font-family: var(--eldoria-font-body, "Cormorant Garamond", serif);
+  font-size: 13px;
+  color: var(--eldoria-parchment-dim, #c6b696);
+  letter-spacing: 0.04em;
+}
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  pointer-events: auto;
+}
+
+.card {
+  position: relative;
+  width: 96px;
+  background: linear-gradient(180deg, #211811, #0e0a08);
+  border: 2px solid var(--eldoria-gold-mid, #9a6e2f);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(245, 216, 150, 0.16);
+  padding: 4px;
+}
+
+.cardLeader {
+  border-color: var(--eldoria-gold-hi, #f5d896);
+  box-shadow: 0 0 22px rgba(201, 154, 75, 0.35), 0 12px 30px rgba(0, 0, 0, 0.9);
+}
+
+.portraitWrap {
+  position: relative;
+  width: 100%;
+  height: 96px;
+  overflow: hidden;
+  background: #14100d;
+}
+
+.cardAlly .portraitWrap {
+  height: 74px;
+}
+
+.portraitWrap img,
+.bustInner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  animation: portraitBreathe 5.2s ease-in-out infinite alternate;
+}
+
+.lvl {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #332214, #140c06);
+  border: 1.5px solid var(--eldoria-gold-hi, #f5d896);
+  font-family: var(--eldoria-font-display, Cinzel, serif);
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--eldoria-gold-hi, #f5d896);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.partyName {
+  margin: 4px 0 0;
+  font-family: var(--eldoria-font-display, Cinzel, serif);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  color: var(--eldoria-gold-hi, #f5d896);
+  text-transform: uppercase;
+}
+
+.hpBar {
+  height: 7px;
+  margin-top: 4px;
+  background: #260708;
+  border: 1px solid #6b4c24;
+  position: relative;
+  overflow: hidden;
+}
+
+.hpFill {
+  height: 100%;
+  background: linear-gradient(90deg, #8e151a, #d83636, #f05a4f);
+}
+
+.hpNum {
+  margin: 2px 0 0;
+  font-family: var(--eldoria-font-body, "Cormorant Garamond", serif);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--eldoria-parchment, #efe3c8);
+}
+
+.bustRow {
+  width: 100%;
+  max-width: 980px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: -18px;
+  padding: 0 24px;
+  pointer-events: none;
+}
+
+.bustFrame {
+  position: relative;
+  width: 210px;
+  height: 246px;
+  padding: 6px;
+  background: linear-gradient(155deg, #f5d896, #9a6e2f 42%, #3a2410 75%, #c99a4b);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.88), 0 0 36px rgba(255, 174, 72, 0.22);
+  clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%, 0 16px);
+}
+
+.playerBust {
+  width: 176px;
+  height: 206px;
+  opacity: 0.92;
+  filter: brightness(0.86) saturate(0.95);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
+}
+
+.bustInner {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #140f0c;
+  clip-path: polygon(13px 0, calc(100% - 13px) 0, 100% 13px, 100% 100%, 0 100%, 0 13px);
+  position: relative;
+}
+
+.playerBust .bustInner img {
+  animation-delay: 1.5s;
+}
+
+.bustFallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-family: var(--eldoria-font-display, Cinzel, serif);
+  color: var(--eldoria-gold-hi, #f5d896);
+  font-size: 42px;
+}
+
+.nameplate {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 3px 14px;
+  background: linear-gradient(90deg, rgba(16, 11, 8, 0.95), rgba(34, 24, 15, 0.96), rgba(16, 11, 8, 0.95));
+  border: 1px solid var(--eldoria-gold, #c99a4b);
+  font-family: var(--eldoria-font-display, Cinzel, serif);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--eldoria-gold-hi, #f5d896);
+  text-transform: uppercase;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.85);
+}
+
+.orbHousing {
+  position: relative;
+  width: 102px;
+  height: 102px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  padding: 6px;
+  background: conic-gradient(from 0deg, #f5d896, #7b511b, #f5d896, #5a3c16, #f5d896);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.9), 0 0 24px rgba(224, 60, 60, 0.35);
+  pointer-events: auto;
+}
+
+.orbInner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 38% 30%, #ff6b63, #b5181e 58%, #3c0508 100%);
+  border: 2px solid #2b180a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 8px 18px rgba(255, 200, 180, 0.25), inset 0 -10px 18px rgba(0, 0, 0, 0.7);
+}
+
+.orbVal {
+  font-family: var(--eldoria-font-display, Cinzel, serif);
+  font-size: 22px;
+  font-weight: 800;
+  color: #fff6ea;
+  line-height: 1;
+}
+
+.orbLbl {
+  font-family: var(--eldoria-font-display, Cinzel, serif);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: #ffd4cc;
+  margin-top: 2px;
+}
+
+.hotbar {
+  flex: 1;
+  max-width: 720px;
+  background: linear-gradient(180deg, rgba(28, 20, 14, 0.96), rgba(12, 9, 7, 0.98));
+  border: 2px solid var(--eldoria-gold, #c99a4b);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(245, 216, 150, 0.3);
+  padding: 10px 14px 12px;
+  pointer-events: auto;
+}
+
+.slots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.slot {
+  min-height: 44px;
+  padding: 9px 8px;
+  cursor: pointer;
+  text-align: center;
+  background: linear-gradient(180deg, #2a1e15, #140e0a);
+  border: 1.5px solid var(--eldoria-gold-mid, #9a6e2f);
+  color: var(--eldoria-parchment, #efe3c8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.slot:hover:not(:disabled),
+.slotPrimary {
+  border-color: var(--eldoria-gold-hi, #f5d896);
+  background: linear-gradient(180deg, #4b331c, #1d140c);
+  box-shadow: 0 0 16px rgba(245, 216, 150, 0.35);
+}
+
+.slot:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.slotName {
+  font-family: var(--eldoria-font-display, Cinzel, serif);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--eldoria-gold-hi, #f5d896);
+}
+
+.slotMeta {
+  font-family: var(--eldoria-font-body, "Cormorant Garamond", serif);
+  font-size: 12px;
+  color: var(--eldoria-parchment-dim, #c6b696);
+}
+
+.goldPill,
+.combatBtn {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 7px 13px;
+  background: linear-gradient(180deg, rgba(30, 22, 15, 0.92), rgba(14, 10, 7, 0.94));
+  border: 1.5px solid var(--eldoria-gold-mid, #9a6e2f);
+  color: var(--eldoria-gold-hi, #f5d896);
+  font-family: var(--eldoria-font-display, Cinzel, serif);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(245, 216, 150, 0.2);
+  pointer-events: auto;
+}
+
+.coin {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff0b8, #d49b35 65%, #7c5210);
+  border: 1px solid #f5d896;
+  display: inline-block;
+}
+
+@keyframes portraitBreathe {
+  0% {
+    transform: scale(1) translateY(0);
+  }
+  100% {
+    transform: scale(1.032) translateY(-3px);
+  }
+}
+
+@media (max-width: 640px) {
+  .plaque {
+    padding: 5px 12px 5px 6px;
+    gap: 8px;
+  }
+
+  .minimap {
+    width: 38px;
+    height: 38px;
+  }
+
+  .locName {
+    font-size: 11px;
+  }
+
+  .locSub {
+    font-size: 10px;
+    line-height: 1.2;
+    max-width: 118px;
+  }
+
+  .goldPill,
+  .combatBtn {
+    padding: 5px 9px;
+    font-size: 10px;
+    min-height: 44px;
+  }
+
+  .rail {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card {
+    width: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px 4px 4px;
+    min-height: 44px;
+  }
+
+  .cardAlly {
+    display: none;
+  }
+
+  .portraitWrap,
+  .cardAlly .portraitWrap {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+  }
+
+  .lvl {
+    width: 16px;
+    height: 16px;
+    font-size: 9px;
+    top: 1px;
+    left: 1px;
+  }
+
+  .partyName,
+  .hpNum {
+    text-align: left;
+  }
+
+  .bustRow {
+    padding: 0 8px;
+    margin-bottom: -12px;
+  }
+
+  .bustFrame {
+    width: 122px;
+    height: 146px;
+    padding: 4px;
+  }
+
+  .playerBust {
+    width: 104px;
+    height: 124px;
+  }
+
+  .nameplate {
+    font-size: 9px;
+    padding: 2px 8px;
+    bottom: 12px;
+  }
+
+  .slots {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .orbHousing {
+    width: 84px;
+    height: 84px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portraitWrap img,
+  .bustInner img {
+    animation: none;
+  }
+}
