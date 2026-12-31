@@ -1,0 +1,609 @@
+{
+  "locationId": "loc-moonpetal-grove",
+  "name": "Moonpetal Grove",
+  "ground": {
+    "size": [
+      28,
+      20
+    ],
+    "material": "grass"
+  },
+  "props": [
+    {
+      "modelId": "hex-trees",
+      "position": [
+        -11.2,
+        0,
+        -7.4
+      ],
+      "scale": 0.52
+    },
+    {
+      "modelId": "hex-tree",
+      "position": [
+        -7.6,
+        0,
+        -8.2
+      ],
+      "rotationY": 0.35,
+      "scale": 0.78
+    },
+    {
+      "modelId": "hex-tree",
+      "position": [
+        -3.8,
+        0,
+        -8.4
+      ],
+      "rotationY": 0.7,
+      "scale": 0.78
+    },
+    {
+      "modelId": "hex-tree",
+      "position": [
+        0.2,
+        0,
+        -8.5
+      ],
+      "rotationY": 1.05,
+      "scale": 0.78
+    },
+    {
+      "modelId": "hex-trees",
+      "position": [
+        4.2,
+        0,
+        -8.2
+      ],
+      "rotationY": 1.4,
+      "scale": 0.52
+    },
+    {
+      "modelId": "hex-tree",
+      "position": [
+        8,
+        0,
+        -7.6
+      ],
+      "rotationY": 1.75,
+      "scale": 0.78
+    },
+    {
+      "modelId": "hex-tree",
+      "position": [
+        11.2,
+        0,
+        -5.6
+      ],
+      "rotationY": 2.1,
+      "scale": 0.78
+    },
+    {
+      "modelId": "hex-tree",
+      "position": [
+        11.6,
+        0,
+        -1.6
+      ],
+      "rotationY": 2.45,
+      "scale": 0.78
+    },
+    {
+      "modelId": "hex-trees",
+      "position": [
+        11.4,
+        0,
+        2.4
+      ],
+      "rotationY": 2.8,
+      "scale": 0.52
+    },
+    {
+      "modelId": "hex-tree",
+      "position": [
+        9.6,
+        0,
+        5.4
+      ],
+      "rotationY": 3.15,
+      "scale": 0.78
+    },
+    {
+      "modelId": "hex-tree",
+      "position": [
+        -11.4,
+        0,
+        -3.2
+      ],
+      "rotationY": 3.5,
+      "scale": 0.78
+    },
+    {
+      "modelId": "hex-tree",
+      "position": [
+        -11.6,
+        0,
+        1.2
+      ],
+      "rotationY": 3.85,
+      "scale": 0.78
+    },
+    {
+      "modelId": "hex-trees",
+      "position": [
+        -10.4,
+        0,
+        5.2
+      ],
+      "rotationY": 4.2,
+      "scale": 0.52
+    },
+    {
+      "modelId": "hex-tree",
+      "position": [
+        -6.6,
+        0,
+        6
+      ],
+      "rotationY": 4.55,
+      "scale": 0.78
+    },
+    {
+      "modelId": "hex-tree",
+      "position": [
+        -6.8,
+        0,
+        -5.6
+      ],
+      "rotationY": 4.9,
+      "scale": 0.78
+    },
+    {
+      "modelId": "hex-tree",
+      "position": [
+        6.6,
+        0,
+        -5.4
+      ],
+      "rotationY": 5.25,
+      "scale": 0.78
+    },
+    {
+      "modelId": "hex-trees",
+      "position": [
+        -7.2,
+        0,
+        3.6
+      ],
+      "rotationY": 5.6,
+      "scale": 0.52
+    },
+    {
+      "modelId": "hex-tree",
+      "position": [
+        7.4,
+        0,
+        4.2
+      ],
+      "rotationY": 5.95,
+      "scale": 0.78
+    },
+    {
+      "modelId": "fx-pool",
+      "position": [
+        3.2,
+        0,
+        2.4
+      ],
+      "scale": 1.35
+    },
+    {
+      "modelId": "town-rock",
+      "position": [
+        5.2,
+        0,
+        3.6
+      ],
+      "rotationY": 0.3,
+      "scale": 0.7
+    },
+    {
+      "modelId": "town-rock",
+      "position": [
+        1.4,
+        0,
+        3.8
+      ],
+      "rotationY": -0.2,
+      "scale": 0.55
+    },
+    {
+      "modelId": "hex-rock",
+      "position": [
+        4.8,
+        0,
+        1.2
+      ],
+      "rotationY": 0.2,
+      "scale": 1.2
+    },
+    {
+      "modelId": "hex-rock",
+      "position": [
+        -2.4,
+        0,
+        -3.8
+      ],
+      "rotationY": 0.4,
+      "scale": 1.15
+    },
+    {
+      "modelId": "town-hedge",
+      "position": [
+        -12.2,
+        0,
+        -2.2
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "town-hedge",
+      "position": [
+        -12.2,
+        0,
+        2.4
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "town-hedge",
+      "position": [
+        12.2,
+        0,
+        -2
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "town-hedge",
+      "position": [
+        12.2,
+        0,
+        2.6
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "town-hedge",
+      "position": [
+        -4.2,
+        0,
+        -8.8
+      ]
+    },
+    {
+      "modelId": "town-hedge",
+      "position": [
+        4.4,
+        0,
+        -8.8
+      ]
+    },
+    {
+      "modelId": "town-hedge",
+      "position": [
+        -8.4,
+        0,
+        6.2
+      ],
+      "rotationY": 0.15
+    },
+    {
+      "modelId": "town-hedge",
+      "position": [
+        6.8,
+        0,
+        6
+      ],
+      "rotationY": -0.1
+    },
+    {
+      "modelId": "hex-wall",
+      "position": [
+        -12.6,
+        0,
+        -0.2
+      ],
+      "rotationY": 1.571,
+      "scale": 0.34
+    },
+    {
+      "modelId": "town-wall-door",
+      "position": [
+        12.5,
+        0,
+        0.4
+      ],
+      "rotationY": -1.571,
+      "scale": 0.7
+    },
+    {
+      "modelId": "pir-grass",
+      "position": [
+        -5.2,
+        0,
+        1.8
+      ],
+      "rotationY": 0.4
+    },
+    {
+      "modelId": "pir-grass",
+      "position": [
+        0.6,
+        0,
+        -3.2
+      ],
+      "rotationY": -0.3
+    },
+    {
+      "modelId": "pir-grass",
+      "position": [
+        -1.6,
+        0,
+        3.8
+      ],
+      "rotationY": 0.8
+    },
+    {
+      "modelId": "pir-grass",
+      "position": [
+        6.4,
+        0,
+        -2.4
+      ],
+      "rotationY": 0.2
+    },
+    {
+      "modelId": "pir-grass",
+      "position": [
+        -8,
+        0,
+        -1.2
+      ],
+      "rotationY": 0.5
+    },
+    {
+      "modelId": "pir-grass",
+      "position": [
+        1.8,
+        0,
+        4.6
+      ],
+      "rotationY": -0.6
+    },
+    {
+      "modelId": "town-lantern",
+      "position": [
+        -2.2,
+        0,
+        1.2
+      ]
+    },
+    {
+      "modelId": "town-lantern",
+      "position": [
+        1.4,
+        0,
+        -1.4
+      ]
+    },
+    {
+      "modelId": "town-lantern",
+      "position": [
+        5,
+        0,
+        0.8
+      ]
+    },
+    {
+      "modelId": "dun-candle",
+      "position": [
+        -3.4,
+        0,
+        -1.8
+      ]
+    },
+    {
+      "modelId": "dun-candle-triple",
+      "position": [
+        2.6,
+        0,
+        0.8
+      ]
+    },
+    {
+      "modelId": "dun-candle",
+      "position": [
+        4.4,
+        0,
+        3.4
+      ]
+    },
+    {
+      "modelId": "pir-rocks",
+      "position": [
+        -10,
+        -0.8,
+        7
+      ],
+      "rotationY": 0.4,
+      "scale": 0.42
+    },
+    {
+      "modelId": "pir-rocks-b",
+      "position": [
+        10.2,
+        -0.9,
+        6.8
+      ],
+      "rotationY": 1.1,
+      "scale": 0.4
+    }
+  ],
+  "spawn": [
+    0,
+    0,
+    4.2
+  ],
+  "exits": [
+    {
+      "id": "hs-exit-moon-garden",
+      "toLocationId": "loc-moon-garden",
+      "label": "Moon Garden",
+      "position": [
+        -12.4,
+        0,
+        0.1
+      ],
+      "radius": 1.8
+    },
+    {
+      "id": "hs-exit-maren-manor",
+      "toLocationId": "loc-maren-manor",
+      "label": "Maren Manor",
+      "position": [
+        12.4,
+        0,
+        0.3
+      ],
+      "radius": 1.8
+    }
+  ],
+  "hotspots": [
+    {
+      "id": "hs-npc-ysra-venn",
+      "kind": "npc",
+      "refId": "ysra-venn",
+      "label": "Ysra Venn",
+      "position": [
+        -2.4,
+        0,
+        0.4
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-npc-orren-vale",
+      "kind": "npc",
+      "refId": "orren-vale",
+      "label": "Orren Vale",
+      "position": [
+        1.6,
+        0,
+        -0.6
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-npc-nyx-arden",
+      "kind": "npc",
+      "refId": "nyx-arden",
+      "label": "Nyx Arden",
+      "position": [
+        2.8,
+        0,
+        1.8
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-npc-nerissa-tide",
+      "kind": "npc",
+      "refId": "nerissa-tide",
+      "label": "Nerissa Solis",
+      "position": [
+        4.8,
+        0,
+        1
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-night-bloom",
+      "kind": "item",
+      "refId": "i-moonpetal-night-bloom",
+      "label": "Moonpetal Night-Bloom",
+      "position": [
+        0.1,
+        0,
+        -1.6
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-moth-ribbon",
+      "kind": "item",
+      "refId": "i-moth-marked-ribbon",
+      "label": "Moth-marked ribbon",
+      "position": [
+        -4,
+        0,
+        -2.4
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-grove-pool",
+      "kind": "examine",
+      "refId": "hs-grove-pool",
+      "label": "Grove pool",
+      "position": [
+        3.2,
+        0,
+        2.4
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-exit-moon-garden",
+      "kind": "door",
+      "refId": "loc-moonpetal-grove->loc-moon-garden",
+      "label": "Moon Garden",
+      "position": [
+        -12.4,
+        0,
+        0.1
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-exit-maren-manor",
+      "kind": "door",
+      "refId": "loc-moonpetal-grove->loc-maren-manor",
+      "label": "Maren Manor",
+      "position": [
+        12.4,
+        0,
+        0.3
+      ],
+      "radius": 1.3
+    }
+  ],
+  "ambient": {
+    "defaultTime": "dusk",
+    "defaultWeather": "fog",
+    "palette": "grove-moon"
+  },
+  "bounds": {
+    "min": [
+      -14,
+      -1.2,
+      -10
+    ],
+    "max": [
+      14,
+      8,
+      8.5
+    ]
+  }
+}

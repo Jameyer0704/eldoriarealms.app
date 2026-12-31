@@ -23,6 +23,7 @@ export interface LevelScenery {
   path?: LandRect
   paths?: LandRect[]
   patches?: LandRect[]
+  canal?: LandRect
   horizon: "land" | "sea" | "none"
 }
 
@@ -135,6 +136,154 @@ const SCENERY: Record<string, LevelScenery> = {
       { minX: -8.4, maxX: -3.2, minZ: -13.4, maxZ: -10.8, y: 0.02 },
     ],
     horizon: "sea",
+  },
+  "loc-rivervale-quays": {
+    interior: false,
+    water: true,
+    waterY: -0.78,
+    land: { minX: -16, maxX: 16, minZ: -12.4, maxZ: 3.4, y: 0 },
+    backdrop: "river",
+    groundTexture: "cobble",
+    pathTexture: "planks",
+    path: { minX: -13.8, maxX: 13.8, minZ: -2.6, maxZ: 1.5, y: 0.03 },
+    patches: [
+      { minX: -15.4, maxX: -10.6, minZ: -11.8, maxZ: -7.2, y: 0.02 },
+      { minX: 10.8, maxX: 15.4, minZ: -11.6, maxZ: -6.8, y: 0.02 },
+      { minX: -4.2, maxX: 3.6, minZ: -11.4, maxZ: -8.2, y: 0.02 },
+    ],
+    horizon: "sea",
+  },
+  "loc-rivervale-priory": {
+    interior: false,
+    water: true,
+    waterY: -1.05,
+    land: { minX: -14.5, maxX: 14.5, minZ: -12.2, maxZ: 6.6, y: 0 },
+    backdrop: "river",
+    groundTexture: "grass",
+    pathTexture: "cobble",
+    paths: [
+      { minX: -1.7, maxX: 1.7, minZ: -8.4, maxZ: 6.2, y: 0.03 },
+      { minX: -10.4, maxX: 10.4, minZ: -1.5, maxZ: 1.6, y: 0.03 },
+    ],
+    patches: [
+      { minX: -13.8, maxX: -8.2, minZ: 2.4, maxZ: 6.2, y: 0.02 },
+      { minX: 8.4, maxX: 13.8, minZ: 2.2, maxZ: 6.2, y: 0.02 },
+      { minX: -6.4, maxX: -2.2, minZ: -4.6, maxZ: -1.8, y: 0.02 },
+      { minX: 2.2, maxX: 6.4, minZ: -4.6, maxZ: -1.8, y: 0.02 },
+    ],
+    horizon: "sea",
+  },
+  "loc-ysras-cove": {
+    interior: false,
+    water: true,
+    waterY: -0.62,
+    land: { minX: -11.2, maxX: 11.2, minZ: -8.4, maxZ: 4.6, y: 0 },
+    backdrop: "sea",
+    groundTexture: "dirt",
+    pathTexture: "dirt",
+    path: { minX: -8.6, maxX: 7.4, minZ: -1.4, maxZ: 2.2, y: 0.03 },
+    patches: [
+      { minX: -10.6, maxX: -5.8, minZ: 1.6, maxZ: 4.2, y: 0.02 },
+      { minX: 5.6, maxX: 10.6, minZ: 1.4, maxZ: 4.2, y: 0.02 },
+      { minX: -3.4, maxX: 3.2, minZ: -7.8, maxZ: -4.6, y: 0.02 },
+    ],
+    horizon: "sea",
+  },
+  "loc-nerissa-reef-shrine": {
+    interior: false,
+    water: true,
+    waterY: -0.58,
+    land: { minX: -12, maxX: 12, minZ: -8.8, maxZ: 5.2, y: 0 },
+    backdrop: "sea",
+    groundTexture: "dirt",
+    pathTexture: "stone",
+    path: { minX: -1.8, maxX: 1.8, minZ: -5.6, maxZ: 4.6, y: 0.03 },
+    patches: [
+      { minX: -11.4, maxX: -6.2, minZ: 1.8, maxZ: 4.8, y: 0.02 },
+      { minX: 6.4, maxX: 11.4, minZ: -2.2, maxZ: 2.4, y: 0.02 },
+      { minX: -4.6, maxX: -2.2, minZ: -8.2, maxZ: -5.4, y: 0.02 },
+    ],
+    horizon: "sea",
+  },
+  "loc-harbor-vaults": {
+    interior: true,
+    water: true,
+    waterY: -0.48,
+    land: { minX: -8.4, maxX: 4.35, minZ: -6.4, maxZ: 6.4, y: 0 },
+    backdrop: "interior",
+    groundTexture: "stone",
+    pathTexture: "stone",
+    path: { minX: -6.6, maxX: 3.6, minZ: -1.4, maxZ: 1.5, y: 0.03 },
+    canal: { minX: 4.35, maxX: 7.55, minZ: -6.2, maxZ: 6.2, y: -0.48 },
+    horizon: "none",
+  },
+  "loc-tarnished-flagon": {
+    interior: true,
+    water: false,
+    waterY: 0,
+    land: { minX: -9, maxX: 9, minZ: -7, maxZ: 7, y: 0 },
+    backdrop: "town",
+    groundTexture: "planks",
+    pathTexture: "planks",
+    horizon: "land",
+  },
+  "loc-cider-cellar": {
+    interior: true,
+    water: false,
+    waterY: 0,
+    land: { minX: -9, maxX: 9, minZ: -7, maxZ: 7, y: 0 },
+    backdrop: "interior",
+    groundTexture: "stone",
+    pathTexture: "stone",
+    horizon: "land",
+  },
+  "loc-hesk-orchard": {
+    interior: false,
+    water: true,
+    waterY: -0.95,
+    land: { minX: -16, maxX: 16, minZ: -10.4, maxZ: 4.6, y: 0 },
+    backdrop: "river",
+    groundTexture: "grass",
+    pathTexture: "dirt",
+    path: { minX: -2.1, maxX: 2.1, minZ: -8.6, maxZ: 4.2, y: 0.03 },
+    patches: [
+      { minX: -15.2, maxX: -10.4, minZ: 2.6, maxZ: 4.4, y: 0.02 },
+      { minX: 10.6, maxX: 15.2, minZ: -9.6, maxZ: -6.2, y: 0.02 },
+    ],
+    horizon: "sea",
+  },
+  "loc-moonpetal-grove": {
+    interior: false,
+    water: true,
+    waterY: -1.05,
+    land: { minX: -13.2, maxX: 13.2, minZ: -9.4, maxZ: 6.4, y: 0 },
+    backdrop: "town",
+    groundTexture: "grass",
+    pathTexture: "dirt",
+    path: { minX: -11.4, maxX: 11.4, minZ: -1.3, maxZ: 1.4, y: 0.03 },
+    patches: [
+      { minX: -12.4, maxX: -7.2, minZ: 3.6, maxZ: 6.2, y: 0.02 },
+      { minX: 6.8, maxX: 12.4, minZ: -8.6, maxZ: -4.8, y: 0.02 },
+    ],
+    horizon: "sea",
+  },
+  "loc-moon-garden": {
+    interior: false,
+    water: false,
+    waterY: -0.8,
+    land: { minX: -15, maxX: 15, minZ: -10, maxZ: 9.2, y: 0 },
+    backdrop: "town",
+    groundTexture: "grass",
+    pathTexture: "cobble",
+    paths: [
+      { minX: -13.6, maxX: 13.6, minZ: -1.5, maxZ: 1.6, y: 0.03 },
+      { minX: -1.4, maxX: 1.4, minZ: -8.4, maxZ: 7.6, y: 0.03 },
+    ],
+    patches: [
+      { minX: -14.2, maxX: -9.4, minZ: 5.4, maxZ: 8.6, y: 0.02 },
+      { minX: 9.2, maxX: 14.2, minZ: -9.2, maxZ: -5.6, y: 0.02 },
+    ],
+    horizon: "land",
   },
 }
 
@@ -280,7 +429,14 @@ void main() {
 }
 `
 
-function makeWater(scenery: LevelScenery, banks: LandRect[], width: number, depth: number): THREE.Mesh {
+function makeWater(
+  scenery: LevelScenery,
+  banks: LandRect[],
+  width: number,
+  depth: number,
+  centerX = 0,
+  centerZ = 0,
+): THREE.Mesh {
   const geometry = new THREE.PlaneGeometry(width, depth, 96, 96)
   const second = banks[1] ?? banks[0]
   const material = new THREE.ShaderMaterial({
@@ -307,7 +463,7 @@ function makeWater(scenery: LevelScenery, banks: LandRect[], width: number, dept
   })
   const mesh = new THREE.Mesh(geometry, material)
   mesh.rotation.x = -Math.PI / 2
-  mesh.position.y = scenery.waterY
+  mesh.position.set(centerX, scenery.waterY, centerZ)
   mesh.name = "water"
   mesh.onBeforeRender = (_renderer, scene) => {
     material.uniforms.uTime.value = performance.now() * 0.001
@@ -583,7 +739,19 @@ export function addEnvironment(
     addMergedRects(group, scenery.patches, textures.grass, "grass-patches", "#c9d6b8")
   }
 
-  if (scenery.water) {
+  if (scenery.canal) {
+    const canal = scenery.canal
+    group.add(
+      makeWater(
+        scenery,
+        banks,
+        canal.maxX - canal.minX,
+        canal.maxZ - canal.minZ,
+        (canal.minX + canal.maxX) / 2,
+        (canal.minZ + canal.maxZ) / 2,
+      ),
+    )
+  } else if (scenery.water) {
     group.add(makeWater(scenery, banks, 280, 280))
   }
 
@@ -610,7 +778,7 @@ export function environmentDrawCalls(level: LevelDef): number {
   if (!scenery.interior) calls += banks // stone edges
   if (scenery.path || (scenery.paths && scenery.paths.length > 0)) calls += 1
   if (scenery.patches && scenery.patches.length > 0) calls += 1
-  if (scenery.water) calls += 1
+  if (scenery.water || scenery.canal) calls += 1
   if (scenery.interior) calls += 1
   if (!scenery.interior && scenery.backdrop !== "interior") calls += 1
   return calls

@@ -1,0 +1,573 @@
+{
+  "locationId": "loc-nerissa-reef-shrine",
+  "name": "The Reef Shrine Cove",
+  "ground": {
+    "size": [
+      26,
+      18
+    ],
+    "material": "sand"
+  },
+  "props": [
+    {
+      "modelId": "pir-rocks",
+      "position": [
+        -10.6,
+        -0.55,
+        4
+      ],
+      "rotationY": 0.25,
+      "scale": 1.58
+    },
+    {
+      "modelId": "pir-rocks-b",
+      "position": [
+        -7.4,
+        -0.58,
+        5
+      ],
+      "rotationY": 0.7,
+      "scale": 1.45
+    },
+    {
+      "modelId": "pir-rocks",
+      "position": [
+        -3.8,
+        -0.52,
+        5.4
+      ],
+      "rotationY": 1.15,
+      "scale": 1.28
+    },
+    {
+      "modelId": "pir-rocks-b",
+      "position": [
+        4.4,
+        -0.54,
+        5.2
+      ],
+      "rotationY": -0.35,
+      "scale": 1.3
+    },
+    {
+      "modelId": "pir-rocks",
+      "position": [
+        7.8,
+        -0.55,
+        4.4
+      ],
+      "rotationY": 0.55,
+      "scale": 1.52
+    },
+    {
+      "modelId": "pir-rocks-b",
+      "position": [
+        10.8,
+        -0.58,
+        2.8
+      ],
+      "rotationY": 1.05,
+      "scale": 1.62
+    },
+    {
+      "modelId": "pir-rocks",
+      "position": [
+        -11.2,
+        -0.4,
+        -1.2
+      ],
+      "rotationY": 0.15,
+      "scale": 1.38
+    },
+    {
+      "modelId": "pir-rocks-b",
+      "position": [
+        11.4,
+        -0.42,
+        -0.4
+      ],
+      "rotationY": 0.85,
+      "scale": 1.42
+    },
+    {
+      "modelId": "pir-rocks",
+      "position": [
+        -10.4,
+        -0.28,
+        -6
+      ],
+      "rotationY": 0.45,
+      "scale": 1.4
+    },
+    {
+      "modelId": "pir-rocks-b",
+      "position": [
+        10.6,
+        -0.3,
+        -5.8
+      ],
+      "rotationY": -0.25,
+      "scale": 1.36
+    },
+    {
+      "modelId": "pir-rocks",
+      "position": [
+        -5.6,
+        -0.22,
+        -8.2
+      ],
+      "rotationY": 0.2,
+      "scale": 1.22
+    },
+    {
+      "modelId": "pir-rocks-b",
+      "position": [
+        5.8,
+        -0.24,
+        -8
+      ],
+      "rotationY": 0.65,
+      "scale": 1.25
+    },
+    {
+      "modelId": "pir-rocks",
+      "position": [
+        0.4,
+        -0.2,
+        -8.6
+      ],
+      "rotationY": 0.35,
+      "scale": 1.18
+    },
+    {
+      "modelId": "pir-rocks-b",
+      "position": [
+        -1.6,
+        -0.48,
+        4.8
+      ],
+      "rotationY": 0.55,
+      "scale": 1.08
+    },
+    {
+      "modelId": "pir-rocks",
+      "position": [
+        2,
+        -0.5,
+        5
+      ],
+      "rotationY": -0.45,
+      "scale": 1.05
+    },
+    {
+      "modelId": "fx-coral-shrine",
+      "position": [
+        0.1,
+        0,
+        -1.4
+      ],
+      "rotationY": 0,
+      "scale": 1.85
+    },
+    {
+      "modelId": "town-pillar",
+      "position": [
+        -2.8,
+        0,
+        -1.6
+      ],
+      "rotationY": 0,
+      "scale": 1.05
+    },
+    {
+      "modelId": "town-pillar",
+      "position": [
+        2.9,
+        0,
+        -1.5
+      ],
+      "rotationY": 0,
+      "scale": 1.05
+    },
+    {
+      "modelId": "hex-well",
+      "position": [
+        0.1,
+        -0.05,
+        -1.4
+      ],
+      "rotationY": 0,
+      "scale": 0.72
+    },
+    {
+      "modelId": "pir-sand",
+      "position": [
+        -2.6,
+        -0.08,
+        2.8
+      ],
+      "rotationY": 0.15,
+      "scale": 0.88
+    },
+    {
+      "modelId": "pir-sand",
+      "position": [
+        3.4,
+        -0.08,
+        2.6
+      ],
+      "rotationY": -0.2,
+      "scale": 0.82
+    },
+    {
+      "modelId": "pir-sand",
+      "position": [
+        0.4,
+        -0.06,
+        3.6
+      ],
+      "rotationY": 0.1,
+      "scale": 0.74
+    },
+    {
+      "modelId": "pir-grass",
+      "position": [
+        -6.8,
+        0,
+        2
+      ],
+      "rotationY": 0.25,
+      "scale": 1.2
+    },
+    {
+      "modelId": "pir-grass",
+      "position": [
+        6.6,
+        0,
+        1.8
+      ],
+      "rotationY": -0.2,
+      "scale": 1.15
+    },
+    {
+      "modelId": "pir-grass",
+      "position": [
+        0.2,
+        0,
+        3.4
+      ],
+      "rotationY": 0.1,
+      "scale": 1.25
+    },
+    {
+      "modelId": "hex-rock",
+      "position": [
+        -1.8,
+        0,
+        2.6
+      ],
+      "rotationY": 0.3,
+      "scale": 1.2
+    },
+    {
+      "modelId": "hex-rock",
+      "position": [
+        2.4,
+        0,
+        2.8
+      ],
+      "rotationY": 1,
+      "scale": 1.1
+    },
+    {
+      "modelId": "town-rock",
+      "position": [
+        8.2,
+        0,
+        0.2
+      ],
+      "rotationY": 0.4,
+      "scale": 1.55
+    },
+    {
+      "modelId": "pir-rocks-b",
+      "position": [
+        9.8,
+        -0.12,
+        1.2
+      ],
+      "rotationY": 0.6,
+      "scale": 1.55
+    },
+    {
+      "modelId": "pir-rocks",
+      "position": [
+        9.4,
+        -0.08,
+        -0.8
+      ],
+      "rotationY": -0.4,
+      "scale": 1.42
+    },
+    {
+      "modelId": "pir-rocks-b",
+      "position": [
+        10.4,
+        -0.18,
+        0.2
+      ],
+      "rotationY": 1.1,
+      "scale": 1.28
+    },
+    {
+      "modelId": "dun-candle",
+      "position": [
+        8.5,
+        0.2,
+        0.2
+      ]
+    },
+    {
+      "modelId": "dun-candle-triple",
+      "position": [
+        8.9,
+        0.15,
+        1.1
+      ]
+    },
+    {
+      "modelId": "dun-candle",
+      "position": [
+        9.3,
+        0.1,
+        0.6
+      ]
+    },
+    {
+      "modelId": "dun-candle-triple",
+      "position": [
+        8.7,
+        0.12,
+        -0.4
+      ]
+    },
+    {
+      "modelId": "town-lantern",
+      "position": [
+        -3.2,
+        0,
+        1.4
+      ]
+    },
+    {
+      "modelId": "town-lantern",
+      "position": [
+        3.4,
+        0,
+        1.2
+      ]
+    },
+    {
+      "modelId": "town-lantern",
+      "position": [
+        0.2,
+        0,
+        -4.6
+      ]
+    },
+    {
+      "modelId": "dun-torch",
+      "position": [
+        8.2,
+        0,
+        -1.2
+      ]
+    },
+    {
+      "modelId": "fx-treaty-stone",
+      "position": [
+        -3.6,
+        0,
+        1.6
+      ],
+      "rotationY": 0.4,
+      "scale": 0.72
+    },
+    {
+      "modelId": "pir-row-small",
+      "position": [
+        -8.4,
+        -0.4,
+        2.6
+      ],
+      "rotationY": 0.4
+    },
+    {
+      "modelId": "fx-mooring",
+      "position": [
+        -7.6,
+        0,
+        2.2
+      ]
+    },
+    {
+      "modelId": "pir-grass",
+      "position": [
+        -9.4,
+        0,
+        -3.2
+      ],
+      "rotationY": 0.2,
+      "scale": 1.2
+    },
+    {
+      "modelId": "pir-grass",
+      "position": [
+        8.8,
+        0,
+        -3.6
+      ],
+      "rotationY": -0.3,
+      "scale": 1.15
+    },
+    {
+      "modelId": "pir-platform",
+      "position": [
+        -9.2,
+        -0.16,
+        1.2
+      ],
+      "rotationY": 0.15,
+      "scale": 0.8
+    },
+    {
+      "modelId": "town-road",
+      "position": [
+        0.1,
+        0.02,
+        -4.2
+      ]
+    },
+    {
+      "modelId": "town-road",
+      "position": [
+        0.1,
+        0.02,
+        -2
+      ]
+    },
+    {
+      "modelId": "town-road",
+      "position": [
+        0.1,
+        0.02,
+        0.2
+      ]
+    },
+    {
+      "modelId": "town-road",
+      "position": [
+        0.1,
+        0.02,
+        2.4
+      ]
+    }
+  ],
+  "spawn": [
+    0,
+    0,
+    2.4
+  ],
+  "exits": [
+    {
+      "id": "hs-exit-harbor-docks",
+      "toLocationId": "loc-harbor-docks",
+      "label": "Harbor Docks",
+      "position": [
+        -10.2,
+        0,
+        0.8
+      ],
+      "radius": 1.8
+    }
+  ],
+  "hotspots": [
+    {
+      "id": "hs-npc-nerissa-tide",
+      "kind": "npc",
+      "refId": "nerissa-tide",
+      "label": "Nerissa Solis",
+      "position": [
+        1.8,
+        0,
+        -0.4
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-coral-shrine",
+      "kind": "examine",
+      "refId": "hs-coral-shrine",
+      "label": "Coral shrine",
+      "position": [
+        0.1,
+        0,
+        -1.2
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-sea-cave",
+      "kind": "examine",
+      "refId": "hs-sea-cave",
+      "label": "Sea-cave",
+      "position": [
+        9,
+        0,
+        0.6
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-treaty-stone",
+      "kind": "item",
+      "refId": "i-nerissa-treaty-stone",
+      "label": "Merfolk treaty stone",
+      "position": [
+        -3.6,
+        0,
+        1.8
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-exit-harbor-docks",
+      "kind": "door",
+      "refId": "loc-nerissa-reef-shrine->loc-harbor-docks",
+      "label": "Harbor Docks",
+      "position": [
+        -10.2,
+        0,
+        0.8
+      ],
+      "radius": 1.3
+    }
+  ],
+  "ambient": {
+    "defaultTime": "dusk",
+    "defaultWeather": "clear",
+    "palette": "reef-moon"
+  },
+  "bounds": {
+    "min": [
+      -13,
+      -2,
+      -10
+    ],
+    "max": [
+      13,
+      8,
+      8
+    ]
+  }
+}
