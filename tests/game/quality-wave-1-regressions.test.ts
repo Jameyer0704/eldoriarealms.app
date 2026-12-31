@@ -27,7 +27,7 @@ describe("quality-wave-1 regressions", () => {
   })
 
   it("names Rivervale when the Chapter 2 road lock triggers on loc_lantern_bridge", () => {
-    expect(lockedTravelMessage("loc_lantern_bridge", "Requires Chapter 2")).toBe(
+    expect(lockedTravelMessage("loc_lantern_bridge", "chapter_2_complete")).toBe(
       "The road to Rivervale opens after you finish Chapter 2.",
     )
   })
