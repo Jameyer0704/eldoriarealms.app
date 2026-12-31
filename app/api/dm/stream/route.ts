@@ -129,6 +129,9 @@ export async function POST(req: Request) {
               ? {
                   action: body.exploreAction.action as ExploreActionRequest["action"],
                   locationId: body.exploreAction.locationId,
+                  ...(body.exploreAction.authoredGreetingId
+                    ? { authoredGreetingId: body.exploreAction.authoredGreetingId }
+                    : {}),
                   exploreState: body.exploreAction.exploreState as ExploreActionRequest["exploreState"],
                 }
               : undefined,

@@ -17,6 +17,8 @@ export type NpcActiveQuest = {
 }
 
 export type NpcTalkContext = {
+  /** PG-13 line shown first when this conversation starts a quest. */
+  authoredGreeting?: import("@/lib/world2d/npc/dialogue-request").NpcAuthoredDialogue
   /** Snapshot captured when the player starts talking; resolved by the server. */
   dialogueRequest?: import("@/lib/world2d/npc/dialogue-request").NpcDialogueRequest
   npc_id: string

@@ -8,6 +8,7 @@ import { requireExploreSceneByLocationId } from "@/lib/game/explore/load-scenes"
 import { parseExploreState } from "@/lib/game/explore/parse-state"
 import { readQuestProgress } from "@/lib/game/quests/progress"
 import { settleAuthoredTurnOnSave } from "@/lib/game/quests/settle-turn"
+import { finishOtherQuestOffers } from "@/tests/helpers/finished-quest-offers"
 import { createEmptyStoryMemory, type StoryMemory } from "@/lib/game/story-memory"
 import { finishWorld2dNpcTalk } from "@/lib/world2d/interact/authored-talk"
 import { createWorld2dDmHandlers } from "@/lib/world2d/interact/handoff"
@@ -185,11 +186,11 @@ describe("NPC talk preserves narrator turns for active quest steps", () => {
     ["another current step", "vane_ambush", "active"],
     ["completed quest", "trace_buyer", "complete"],
   ])("uses authored Cael dialogue with %s on both paths", async (_, step, status) => {
-    const explored = await explore(save(step, status))
+    const explored = await explore(finishOtherQuestOffers(save(step, status)))
     expect(explored.submit).not.toHaveBeenCalled()
     expect(explored.panel?.textContent?.trim()).toBeTruthy()
 
-    const world = await world2d(save(step, status))
+    const world = await world2d(finishOtherQuestOffers(save(step, status)))
     expect(world.submit).not.toHaveBeenCalled()
     expect(world.displayed?.text).toBeTruthy()
     expect(explored.panel?.textContent).toContain(world.displayed!.text)

@@ -233,6 +233,9 @@ export function createWorld2dDmHandlers(opts: {
         miss(INTERACT_MISS.talk)
         return
       }
+      if (npcCtx.authoredGreeting) {
+        turn.request = { ...turn.request, authoredGreetingId: npcCtx.authoredGreeting.id }
+      }
       await submitWorld2dDmTurn(submit, turn)
     },
     async onDoor(door) {

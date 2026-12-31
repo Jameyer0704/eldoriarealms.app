@@ -46,6 +46,12 @@ export type ActionResult = {
 export type ExploreActionRequest = {
   action: PlayerAction
   locationId: string
+  /**
+   * Id of the PG-13 greeting already shown to the player before a quest-start talk.
+   * The server resolves this id against authored dialogue and adds the line to the
+   * existing volatile EXPLORE narrator context. Client-supplied dialogue text is never used.
+   */
+  authoredGreetingId?: string
   exploreState?: {
     takenLoot?: string[]
     pos?: Record<string, { x: number; y: number }>

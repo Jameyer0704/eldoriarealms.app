@@ -399,4 +399,39 @@ describe("live turns pass the selected NPC to the quest engine", () => {
     expect(doneCount()).toBe(1)
     expect(progress(mem())?.currentStepIds).toEqual(["vane_ambush"])
   }, 40000)
+
+  it("live turn: a previously shown PG-13 greeting reaches the narrator once with the selected NPC", async () => {
+    const { streamText } = await import("ai")
+    const { loadAuthoredDialogue } = await import("@/lib/content/authored")
+    const greeting = loadAuthoredDialogue().find(
+      (row) => row.npc_id === "cael-maren" && row.context === "greeting" && row.rating === "pg13",
+    )!
+    expect(greeting).toBeTruthy()
+    vi.mocked(streamText).mockClear()
+    st.narration = NARRATION
+    const { sendPlayerAction } = await import("@/app/actions/game-engine-actions")
+    control.pronounAction = true
+    await sendPlayerAction(SESSION_ID, "confront him", false, {
+      exploreTurn: { ...exploreTurn("cael"), authoredGreetingId: greeting.id } as never,
+    })
+    await vi.waitFor(() => expect(vi.mocked(streamText)).toHaveBeenCalledTimes(1), { timeout: 10000 })
+    const prompt = JSON.stringify(vi.mocked(streamText).mock.calls[0])
+    expect(prompt).toContain("NPC just said:")
+    const firstLine = greeting.lines[0].text!
+    expect(prompt).toContain(JSON.stringify(JSON.stringify(firstLine).slice(1, -1)).slice(1, -1))
+    await vi.waitFor(() =>
+      expect(control.inputs.at(-1)).toMatchObject({ interactedNpcId: "cael_maren" }),
+    )
+
+    vi.mocked(streamText).mockClear()
+    await sendPlayerAction(SESSION_ID, "I talk to Miri.", false, {
+      exploreTurn: {
+        ...exploreTurn("other"),
+        action: { ...exploreTurn("other")!.action, id: "talk-2" },
+        authoredGreetingId: greeting.id,
+      } as never,
+    })
+    await vi.waitFor(() => expect(vi.mocked(streamText)).toHaveBeenCalledTimes(1), { timeout: 10000 })
+    expect(JSON.stringify(vi.mocked(streamText).mock.calls[0])).not.toContain("NPC just said:")
+  }, 40000)
 })

@@ -9,6 +9,7 @@ import { validateExplorePlayerAction } from "@/lib/game/explore/action-validate"
 import { typedMapTravelDestination } from "@/lib/game/explore/map-travel-action"
 import { buildExploreCanonicalSentence } from "@/lib/game/explore/dm-sentence"
 import { buildExplorePromptBlock } from "@/lib/game/explore/explore-prompt-block"
+import { authoredGreetingPrompt } from "@/lib/world2d/npc/greeting-prompt"
 import { sceneForRenderer } from "@/lib/game/explore/hotspot-overlays"
 import { getExploreSceneByLocationId } from "@/lib/game/explore/load-scenes"
 import { activeEncounter } from "@/lib/game/explore/combat-memory"
@@ -1482,6 +1483,8 @@ async function processPlayerAction(
       hotspot: validation.hotspot,
       avatar: parsed.data.exploreState?.pos?.[parsed.data.locationId],
     })
+    const greeting = authoredGreetingPrompt(parsed.data, validation.hotspot)
+    if (greeting) exploreVolatile += "\n" + greeting
     if (parsed.data.exploreState) {
       const merged = mergeExploreIntoStoryMemory(
         (session.story_memory ?? {}) as Record<string, unknown>,

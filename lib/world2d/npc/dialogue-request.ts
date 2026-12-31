@@ -35,6 +35,32 @@ export interface NpcAuthoredDialogue {
   text: string
 }
 
+export interface NpcQuestNarration {
+  text: ""
+  narrator: "quest"
+}
+
+/** Show this PG-13 greeting, then send one narrator turn to start the quest. */
+export interface NpcQuestStartDialogue extends NpcAuthoredDialogue {
+  narrator: "quest-start"
+}
+
+export type NpcDialogueResponse =
+  | NpcAuthoredDialogue
+  | NpcQuestNarration
+  | NpcQuestStartDialogue
+  | null
+
+export function isQuestStartGreeting(
+  value: NpcDialogueResponse | null | undefined,
+): value is NpcQuestStartDialogue {
+  return Boolean(value && "narrator" in value && value.narrator === "quest-start")
+}
+
+export function isQuestNarration(value: NpcDialogueResponse | null | undefined): boolean {
+  return Boolean(value && "narrator" in value && value.narrator === "quest")
+}
+
 export function buildNpcDialogueRequest(input: {
   npcId: string
   mapId: string
@@ -64,6 +90,17 @@ export function buildNpcDialogueRequest(input: {
       status: row.status,
       currentStepIds: talkList(row.currentStepIds),
       doneStepIds: talkList(row.doneStepIds),
+      ...(typeof row.updatedTurn === "number" ? { updatedTurn: row.updatedTurn } : {}),
+      ...(typeof row.completionCount === "number" ? { completionCount: row.completionCount } : {}),
+      ...(typeof row.lastCompletedTurn === "number"
+        ? { lastCompletedTurn: row.lastCompletedTurn }
+        : {}),
+      ...(typeof row.lastCompletedUtcDay === "string"
+        ? { lastCompletedUtcDay: row.lastCompletedUtcDay }
+        : {}),
+      ...(typeof row.lastCompletedGameDay === "number"
+        ? { lastCompletedGameDay: row.lastCompletedGameDay }
+        : {}),
     }
   })
   const flags = Array.isArray(memory.questFlags)
@@ -90,10 +127,31 @@ export function buildNpcDialogueRequest(input: {
       deadNpcIds: talkList(world.deadNpcIds)
         .filter((id): id is string => typeof id === "string")
         .map(talkDialogueNpcId),
+      unlockedRegionIds: talkList(world.unlockedRegionIds).filter(
+        (id): id is string => typeof id === "string",
+      ),
       worldFlags: Object.fromEntries(
         Object.entries(talkRecord(world.worldFlags)).filter(([, v]) => v === true),
       ),
     },
+    heldItemIds: talkList(memory.heldItemIds).filter((id): id is string => typeof id === "string"),
+    clock: { day: clock.day },
+    rollingSummary: { chapterIndex: talkRecord(memory.rollingSummary).chapterIndex },
+    rumours: talkList(memory.rumours)
+      .map(talkRecord)
+      .filter((row) => typeof row.id === "string")
+      .slice(0, 12)
+      .map((row) => ({
+        id: row.id,
+        heardTurn: typeof row.heardTurn === "number" ? row.heardTurn : 0,
+        source: typeof row.source === "string" ? row.source : "",
+      })),
+    ...(typeof memory.starterScenarioId === "string"
+      ? { starterScenarioId: memory.starterScenarioId }
+      : {}),
+    ...(talkRecord(memory.provisionalTurn1Hook).answered === "heart"
+      ? { provisionalTurn1Hook: { answered: "heart" } }
+      : {}),
     dialogueChoices: Object.fromEntries(
       Object.entries(talkRecord(memory.dialogueChoices)).filter(([, v]) => typeof v === "string"),
     ),

@@ -2,7 +2,10 @@
 
 import { useEffect, useState } from "react"
 import { getWorld2dNpcDialogue } from "@/app/actions/world2d-dialogue-actions"
-import type { NpcAuthoredDialogue } from "@/lib/world2d/npc/dialogue-request"
+import {
+  isQuestNarration,
+  type NpcDialogueResponse,
+} from "@/lib/world2d/npc/dialogue-request"
 
 import { DialogueNameplate } from "@/components/world2d/dialogue-nameplate"
 import type { NpcTalkContext } from "@/lib/world2d/npc/context"
@@ -14,14 +17,19 @@ export type DialoguePanelProps = {
   portraitSrc?: string | null
   onClose?: () => void
   overlayBottomPx?: number
+  /** 2D host: leave quest conversations to the narrator without a generic panel. */
+  hideForQuestNarration?: boolean
 }
 
 /** In-world dialogue frame after an NPC talk handoff. Does not call any AI API. */
-export function DialoguePanel({ open, context, body, portraitSrc, onClose, overlayBottomPx }: DialoguePanelProps) {
-  const request = open && context && body === undefined ? context.dialogueRequest : undefined
+export function DialoguePanel({ open, context, body, portraitSrc, onClose, overlayBottomPx, hideForQuestNarration }: DialoguePanelProps) {
+  const request =
+    open && context && body === undefined && !context.authoredGreeting
+      ? context.dialogueRequest
+      : undefined
   const [selected, setSelected] = useState<{
     request: typeof request
-    dialogue: NpcAuthoredDialogue | null
+    dialogue: NpcDialogueResponse
   } | null>(null)
 
   useEffect(() => {
@@ -40,7 +48,14 @@ export function DialoguePanel({ open, context, body, portraitSrc, onClose, overl
   }, [request])
 
   if (!open || !context) return null
-  const authored = request && selected?.request === request ? selected.dialogue : null
+  const response = request && selected?.request === request ? selected.dialogue : null
+  if (
+    hideForQuestNarration &&
+    request &&
+    (selected?.request !== request || isQuestNarration(response))
+  )
+    return null
+  const authored = response && !isQuestNarration(response) ? response : null
   const lifted = typeof overlayBottomPx === "number"
   return (
     <section
@@ -64,6 +79,7 @@ export function DialoguePanel({ open, context, body, portraitSrc, onClose, overl
           <DialogueNameplate name={context.name} role={context.role} />
           <p className="mt-1 text-[15px] leading-snug">
             {body ??
+              context.authoredGreeting?.text ??
               authored?.text ??
               `${context.name} is here at ${context.locationName}.${
                 context.activeQuest ? ` ${context.activeQuest.title} is underway.` : ""

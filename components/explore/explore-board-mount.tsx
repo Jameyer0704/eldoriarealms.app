@@ -3,7 +3,12 @@
 import { getWorld2dNpcDialogue } from "@/app/actions/world2d-dialogue-actions"
 import { DialoguePanel } from "@/components/world2d/dialogue-panel"
 import { buildNpcTalkContext } from "@/lib/world2d/npc/context"
-import { buildNpcDialogueRequest } from "@/lib/world2d/npc/dialogue-request"
+import {
+  buildNpcDialogueRequest,
+  isQuestStartGreeting,
+  type NpcDialogueResponse,
+} from "@/lib/world2d/npc/dialogue-request"
+import { showGreetingBeforeNarrator } from "@/lib/world2d/npc/show-greeting"
 import type { NpcTalkContext } from "@/lib/world2d/npc/context"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
@@ -94,6 +99,7 @@ export function ExploreBoardMount({
     text: string
   } | null>(null)
   const talkSeq = useRef(0)
+  const questTalkPending = useRef(false)
   const [clientTurn, setClientTurn] = useState(0)
   const [combat, setCombat] = useState<ExploreCombatPhase | null>(() =>
     readCombatFromMemory(storyMemory ?? {}),
@@ -205,7 +211,7 @@ export function ExploreBoardMount({
 
   const talkToNpc = useCallback(
     async (hotspotId: string) => {
-      if (disabled) return
+      if (disabled || questTalkPending.current) return
       const seq = ++talkSeq.current
       const hotspot = activeScene.hotspots.find((h) => h.id === hotspotId)
       const npcId = hotspot?.refId || hotspotId
@@ -215,13 +221,33 @@ export function ExploreBoardMount({
         locationId: activeScene.locationId,
         memory: storyMemory,
       })
-      let authored: { text: string } | null = null
+      let authored: NpcDialogueResponse = null
       try {
         authored = await getWorld2dNpcDialogue(request)
       } catch {
         authored = null
       }
-      if (seq !== talkSeq.current) return
+      if (seq !== talkSeq.current || questTalkPending.current) return
+      if (isQuestStartGreeting(authored)) {
+        const context = buildNpcTalkContext({
+          npcId,
+          mapId: activeScene.locationId,
+          locationId: activeScene.locationId,
+          memory: storyMemory,
+          hotspotId,
+        })
+        questTalkPending.current = true
+        try {
+          showGreetingBeforeNarrator(() => setAuthoredTalk({ context, text: authored.text }))
+          if (disabled) return
+          const req = buildRequest("talk", hotspotId)
+          await onSubmitExploreTurn({ ...req, authoredGreetingId: authored.id }, "Explore talk")
+          setClientTurn((t) => t + 1)
+        } finally {
+          questTalkPending.current = false
+        }
+        return
+      }
       if (authored?.text?.trim()) {
         const context = buildNpcTalkContext({
           npcId,
@@ -236,7 +262,7 @@ export function ExploreBoardMount({
       setAuthoredTalk(null)
       await runRadialToDm("talk", hotspotId)
     },
-    [activeScene, disabled, runRadialToDm, storyMemory],
+    [activeScene, buildRequest, disabled, onSubmitExploreTurn, runRadialToDm, storyMemory],
   )
 
   const runEnemyTurns = useCallback(

@@ -2,9 +2,10 @@ import "server-only"
 import {
   loadAuthoredDialogue,
   loadAuthoredLocations,
+  loadAuthoredQuests,
 } from "@/lib/content/authored"
 import { loadQuestPack } from "@/lib/game/quests/pack"
-import { activeQuestStepInvolvesNpc } from "./active-quest-talk"
+import { activeQuestStepInvolvesNpc, questStartInvolvesNpc } from "./active-quest-talk"
 import type { StoryMemory } from "@/lib/game/story-memory"
 import { readWorldClock } from "@/lib/game/world-clock"
 import {
@@ -13,13 +14,22 @@ import {
   talkRecord,
   type TalkRecord,
   type NpcAuthoredDialogue,
+  type NpcDialogueResponse,
   type NpcDialogueRequest,
 } from "./dialogue-request"
 
 function load(contentRoot?: string) {
   const options = contentRoot ? { contentRoot } : undefined
+  const pack = loadQuestPack(options)
+  const givers = new Map<string, string>()
+  for (const quest of loadAuthoredQuests(options)) {
+    const def = pack.defById(quest.id)
+    if (def && quest.rating === "pg13" && quest.giver_npc_id)
+      givers.set(def.id, quest.giver_npc_id)
+  }
   return {
-    pack: loadQuestPack(options),
+    pack,
+    givers,
     records: new Map(loadAuthoredDialogue(options).map((row) => [row.id, row])),
     locations: loadAuthoredLocations(options),
   }
@@ -31,8 +41,16 @@ const normalize = (id: string) => id.replaceAll("_", "-")
 /** Select one safe greeting or idle line for the 2D talk panel. */
 export function selectNpcTalkDialogue(
   input: NpcDialogueRequest,
-  options?: { contentRoot?: string },
-): NpcAuthoredDialogue | null {
+  options?: { contentRoot?: string; includeQuestNarration?: false },
+): NpcAuthoredDialogue | null
+export function selectNpcTalkDialogue(
+  input: NpcDialogueRequest,
+  options: { contentRoot?: string; includeQuestNarration: true },
+): NpcDialogueResponse
+export function selectNpcTalkDialogue(
+  input: NpcDialogueRequest,
+  options?: { contentRoot?: string; includeQuestNarration?: boolean },
+): NpcDialogueResponse {
   if (!input || typeof input !== "object") return null
   if (
     typeof input.npcId !== "string" ||
@@ -53,8 +71,6 @@ export function selectNpcTalkDialogue(
   } else content = load(options?.contentRoot)
 
   const { pack, records, locations } = content
-  // Preserve the normal narrator turn and its selected-NPC data for active quest steps.
-  if (activeQuestStepInvolvesNpc(npcId, input.memory, pack)) return null
   const raw = talkRecord(input.memory)
   const world = talkRecord(raw.world)
   const normalizeActors = (value: unknown) =>
@@ -103,6 +119,18 @@ export function selectNpcTalkDialogue(
     },
   } as unknown as StoryMemory
 
+  // Active quest steps remain narrator-only.
+  if (activeQuestStepInvolvesNpc(npcId, input.memory, pack))
+    return options?.includeQuestNarration ? { text: "", narrator: "quest" as const } : null
+
+  const startsQuest = questStartInvolvesNpc(npcId, input.memory, pack, {
+    locationId,
+    regionId,
+    timeOfDay,
+    givers: content.givers,
+  })
+  if (startsQuest && !options?.includeQuestNarration) return null
+
   const base = {
     memory,
     npcId,
@@ -150,5 +178,11 @@ export function selectNpcTalkDialogue(
     })
     .filter((candidate) => candidate.dialogue.text.trim().length > 0)
   candidates.sort((a, b) => a.priority - b.priority || a.order - b.order)
-  return candidates[0]?.dialogue ?? null
+  const selected = candidates[0]?.dialogue ?? null
+  if (startsQuest) {
+    return selected
+      ? { ...selected, narrator: "quest-start" as const }
+      : { text: "", narrator: "quest" as const }
+  }
+  return selected
 }
