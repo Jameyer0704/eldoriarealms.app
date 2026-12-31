@@ -74,7 +74,16 @@ describe("world3d level defs", () => {
   const content = collectContent()
 
   it("parses every authored LevelDef against the shared schema", () => {
-    expect(LEVEL_IDS).toHaveLength(7)
+    expect(LEVEL_IDS).toHaveLength(12)
+    expect(LEVEL_IDS).toEqual(
+      expect.arrayContaining([
+        "loc-rivervale-quays",
+        "loc-rivervale-priory",
+        "loc-ysras-cove",
+        "loc-nerissa-reef-shrine",
+        "loc-harbor-vaults",
+      ]),
+    )
     for (const level of LEVELS) {
       expect(parseLevelDef(level).locationId).toBe(level.locationId)
     }

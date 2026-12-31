@@ -301,6 +301,119 @@ function buildBread(placement: PropPlacement): THREE.Mesh {
   return mesh
 }
 
+const treatyStoneMat = new THREE.MeshStandardMaterial({ color: "#8d8478", roughness: 0.94 })
+const treatyCarveMat = new THREE.MeshStandardMaterial({ color: "#cfc3b0", roughness: 0.78 })
+
+function buildTreatyStone(placement: PropPlacement): THREE.Group {
+  const group = new THREE.Group()
+  const scale = placement.scale ?? 1
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.62, 0.28), treatyStoneMat)
+  body.position.y = 0.86
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.16, 0.34), treatyStoneMat)
+  cap.position.y = 1.72
+  const face = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.92, 0.04), treatyCarveMat)
+  face.position.set(0, 0.92, 0.16)
+  group.add(body, cap, face)
+  group.scale.setScalar(scale)
+  group.position.set(...placement.position)
+  group.rotation.y = placement.rotationY ?? 0
+  group.name = "fx-treaty-stone"
+  return group
+}
+
+const coralPale = new THREE.MeshStandardMaterial({ color: "#e7d7c8", roughness: 0.62 })
+const coralGlow = new THREE.MeshStandardMaterial({
+  color: "#9fe8d8",
+  emissive: "#3ecfbf",
+  emissiveIntensity: 0.85,
+  roughness: 0.38,
+})
+const shrinePool = new THREE.MeshStandardMaterial({
+  color: "#3d8f96",
+  roughness: 0.18,
+  metalness: 0.12,
+  transparent: true,
+  opacity: 0.82,
+})
+
+function buildCoralShrine(placement: PropPlacement): THREE.Group {
+  const group = new THREE.Group()
+  const pool = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.28, 0.12, 20), shrinePool)
+  pool.position.y = 0.04
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.78, 0.28, 10), coralPale)
+  base.position.y = 0.2
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.4, 1.35, 8), coralPale)
+  stem.position.y = 0.96
+  const crown = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.11, 8, 16), coralPale)
+  crown.rotation.x = Math.PI / 2
+  crown.position.y = 1.68
+  const hollow = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), coralGlow)
+  hollow.position.y = 1.18
+  group.add(pool, base, stem, crown, hollow)
+  for (let i = 0; i < 4; i++) {
+    const angle = (i / 4) * Math.PI * 2 + 0.4
+    const branch = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, 0.72, 6), coralPale)
+    branch.position.set(Math.cos(angle) * 0.42, 1.22, Math.sin(angle) * 0.42)
+    branch.rotation.z = Math.cos(angle) * 0.55
+    branch.rotation.x = Math.sin(angle) * 0.55
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), coralGlow)
+    tip.position.set(Math.cos(angle) * 0.62, 1.52, Math.sin(angle) * 0.62)
+    group.add(branch, tip)
+  }
+  group.scale.setScalar(placement.scale ?? 1)
+  group.position.set(...placement.position)
+  group.rotation.y = placement.rotationY ?? 0
+  group.name = "fx-coral-shrine"
+  return group
+}
+
+const winchIron = new THREE.MeshStandardMaterial({ color: "#4a4e52", metalness: 0.62, roughness: 0.38 })
+const winchWood = new THREE.MeshStandardMaterial({ color: "#6a4a32", roughness: 0.82 })
+const winchChain = new THREE.MeshStandardMaterial({ color: "#2f3336", metalness: 0.7, roughness: 0.34 })
+
+function buildWinch(placement: PropPlacement): THREE.Group {
+  const group = new THREE.Group()
+  const postL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.35, 0.14), winchWood)
+  postL.position.set(-0.48, 0.68, 0)
+  const postR = postL.clone()
+  postR.position.x = 0.48
+  const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.86, 12), winchIron)
+  drum.rotation.z = Math.PI / 2
+  drum.position.y = 1.12
+  const crank = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.52), winchIron)
+  crank.position.set(0.62, 1.12, 0.18)
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.28, 8), winchWood)
+  handle.position.set(0.62, 1.12, 0.42)
+  const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.05, 8), winchChain)
+  chain.position.set(0, 0.52, 0.22)
+  group.add(postL, postR, drum, crank, handle, chain)
+  group.scale.setScalar(placement.scale ?? 1)
+  group.position.set(...placement.position)
+  group.rotation.y = placement.rotationY ?? 0
+  group.name = "fx-winch"
+  return group
+}
+
+const mooringIron = new THREE.MeshStandardMaterial({ color: "#5a534c", metalness: 0.55, roughness: 0.42 })
+const mooringRope = new THREE.MeshStandardMaterial({ color: "#c4b08a", roughness: 0.9 })
+
+function buildMooring(placement: PropPlacement): THREE.Group {
+  const group = new THREE.Group()
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.62, 8), mooringIron)
+  post.position.y = 0.31
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.028, 8, 14), mooringIron)
+  ring.position.set(0, 0.42, 0.12)
+  const coil = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.035, 8, 14), mooringRope)
+  coil.rotation.x = Math.PI / 2
+  coil.position.y = 0.05
+  group.add(post, ring, coil)
+  group.scale.setScalar(placement.scale ?? 1)
+  group.position.set(...placement.position)
+  group.rotation.y = placement.rotationY ?? 0
+  group.name = "fx-mooring"
+  return group
+}
+
 export function buildLevelObject(
   level: LevelDef,
   library: Map<string, THREE.Object3D>,
@@ -357,6 +470,22 @@ export function buildLevelObject(
     }
     if (modelId === "fx-bread") {
       for (const placement of placements) group.add(buildBread(placement))
+      continue
+    }
+    if (modelId === "fx-treaty-stone") {
+      for (const placement of placements) group.add(buildTreatyStone(placement))
+      continue
+    }
+    if (modelId === "fx-coral-shrine") {
+      for (const placement of placements) group.add(buildCoralShrine(placement))
+      continue
+    }
+    if (modelId === "fx-winch") {
+      for (const placement of placements) group.add(buildWinch(placement))
+      continue
+    }
+    if (modelId === "fx-mooring") {
+      for (const placement of placements) group.add(buildMooring(placement))
       continue
     }
 
@@ -444,7 +573,25 @@ export function estimateLevelDrawCalls(level: LevelDef): number {
     }
     if (def.kit === "fx") {
       const per =
-        modelId === "fx-lantern-string" ? 2 : modelId === "fx-orrery" ? 10 : modelId === "fx-hearth" ? 5 : modelId === "fx-chandelier" ? 14 : modelId === "fx-tankard" ? 2 : 1
+        modelId === "fx-lantern-string"
+          ? 2
+          : modelId === "fx-orrery"
+            ? 10
+            : modelId === "fx-hearth"
+              ? 5
+              : modelId === "fx-chandelier"
+                ? 14
+                : modelId === "fx-tankard"
+                  ? 2
+                  : modelId === "fx-treaty-stone"
+                    ? 3
+                    : modelId === "fx-coral-shrine"
+                      ? 13
+                      : modelId === "fx-winch"
+                        ? 6
+                        : modelId === "fx-mooring"
+                          ? 3
+                          : 1
       calls += count * per
       continue
     }
