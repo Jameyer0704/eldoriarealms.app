@@ -3,6 +3,7 @@ import { loadAuthoredDialogue } from "@/lib/content/authored"
 import type { ExploreActionRequest } from "@/lib/game/explore/action-types"
 import type { ExploreHotspot } from "@/lib/game/explore/schema"
 import { talkDialogueNpcId } from "./dialogue-request"
+import { playerDialogueText } from "./player-dialogue"
 
 /** Resolve only server-side PG-13 content for the NPC the player selected. */
 export function authoredGreetingPrompt(
@@ -31,7 +32,8 @@ export function authoredGreetingPrompt(
     const opening: string[] = []
     for (const line of row.lines) {
       if (line.speaker !== "npc") break
-      if (line.text) opening.push(line.text)
+      const text = playerDialogueText(line.text)
+      if (text) opening.push(text)
     }
     const text = opening.join(" ")
     if (!text.trim()) return ""

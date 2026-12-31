@@ -9,6 +9,7 @@ import {
 
 import { DialogueNameplate } from "@/components/world2d/dialogue-nameplate"
 import type { NpcTalkContext } from "@/lib/world2d/npc/context"
+import { playerDialogueText } from "@/lib/world2d/npc/player-dialogue"
 
 export type DialoguePanelProps = {
   open: boolean
@@ -56,6 +57,11 @@ export function DialoguePanel({ open, context, body, portraitSrc, onClose, overl
   )
     return null
   const authored = response && !isQuestNarration(response) ? response : null
+  const line =
+    body !== undefined
+      ? playerDialogueText(body, context)
+      : (playerDialogueText(context.authoredGreeting?.text, context) ??
+        playerDialogueText(authored?.text, context))
   const lifted = typeof overlayBottomPx === "number"
   return (
     <section
@@ -78,16 +84,11 @@ export function DialoguePanel({ open, context, body, portraitSrc, onClose, overl
         <div className="min-w-0 flex-1">
           <DialogueNameplate name={context.name} role={context.role} />
           <p className="mt-1 text-[15px] leading-snug">
-            {body ??
-              context.authoredGreeting?.text ??
-              authored?.text ??
+            {line ??
               `${context.name} is here at ${context.locationName}.${
                 context.activeQuest ? ` ${context.activeQuest.title} is underway.` : ""
               }`}
           </p>
-          {context.lore ? (
-            <p className={`mt-1 text-xs text-[#b9c4d2] ${lifted ? "line-clamp-2" : ""}`}>{context.lore}</p>
-          ) : null}
         </div>
         {onClose ? (
           <button

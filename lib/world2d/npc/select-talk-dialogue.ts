@@ -7,6 +7,7 @@ import {
 import { loadQuestPack } from "@/lib/game/quests/pack"
 import { activeQuestStepInvolvesNpc, questStartInvolvesNpc } from "./active-quest-talk"
 import type { StoryMemory } from "@/lib/game/story-memory"
+import { playerDialogueText } from "./player-dialogue"
 import { readWorldClock } from "@/lib/game/world-clock"
 import {
   talkDialogueNpcId,
@@ -119,17 +120,18 @@ export function selectNpcTalkDialogue(
     },
   } as unknown as StoryMemory
 
-  // Active quest steps remain narrator-only.
-  if (activeQuestStepInvolvesNpc(npcId, input.memory, pack))
-    return options?.includeQuestNarration ? { text: "", narrator: "quest" as const } : null
-
-  const startsQuest = questStartInvolvesNpc(npcId, input.memory, pack, {
-    locationId,
-    regionId,
-    timeOfDay,
-    givers: content.givers,
-  })
-  if (startsQuest && !options?.includeQuestNarration) return null
+  // Active and starting quests both show the greeting first, then use the narrator.
+  const activeQuest = activeQuestStepInvolvesNpc(npcId, input.memory, pack)
+  const startsQuest =
+    !activeQuest &&
+    questStartInvolvesNpc(npcId, input.memory, pack, {
+      locationId,
+      regionId,
+      timeOfDay,
+      givers: content.givers,
+    })
+  const needsNarrator = activeQuest || startsQuest
+  if (needsNarrator && !options?.includeQuestNarration) return null
 
   const base = {
     memory,
@@ -157,7 +159,8 @@ export function selectNpcTalkDialogue(
       const opening: string[] = []
       for (const line of candidate.lines) {
         if (line.speaker !== "npc") break
-        if (line.text) opening.push(line.text)
+        const text = playerDialogueText(line.text)
+        if (text) opening.push(text)
       }
       const hook = row.conditions?.hide_when_quest_complete
       const priority =
@@ -179,9 +182,9 @@ export function selectNpcTalkDialogue(
     .filter((candidate) => candidate.dialogue.text.trim().length > 0)
   candidates.sort((a, b) => a.priority - b.priority || a.order - b.order)
   const selected = candidates[0]?.dialogue ?? null
-  if (startsQuest) {
+  if (needsNarrator) {
     return selected
-      ? { ...selected, narrator: "quest-start" as const }
+      ? { ...selected, narrator: activeQuest ? ("quest-active" as const) : ("quest-start" as const) }
       : { text: "", narrator: "quest" as const }
   }
   return selected
