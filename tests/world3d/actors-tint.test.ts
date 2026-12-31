@@ -3,27 +3,31 @@ import { Group, Mesh, MeshStandardMaterial, BoxGeometry } from "three"
 import { applyLook } from "@/lib/world3d/actors/tint"
 
 describe("outfit and tint", () => {
-  it("hides outfit meshes and recolors cloned materials", () => {
+  it("hides outfit meshes and recolors clothing and hair without painting the face", () => {
     const root = new Group()
     const body = new Mesh(new BoxGeometry(), new MeshStandardMaterial({ color: "#ffffff" }))
-    body.name = "Mage_Body"
-    const hat = new Mesh(new BoxGeometry(), new MeshStandardMaterial({ color: "#ffffff" }))
-    hat.name = "Mage_Hat"
-    const head = new Mesh(new BoxGeometry(), new MeshStandardMaterial({ color: "#ffffff" }))
-    head.name = "Mage_Head"
-    root.add(body, hat, head)
+    body.name = "Female_Peasant_Body"
+    const hood = new Mesh(new BoxGeometry(), new MeshStandardMaterial({ color: "#ffffff" }))
+    hood.name = "Female_Ranger_Head_Hood"
+    const hair = new Mesh(new BoxGeometry(), new MeshStandardMaterial({ color: "#ffffff" }))
+    hair.name = "Hair_Long"
+    const eyes = new Mesh(new BoxGeometry(), new MeshStandardMaterial({ color: "#ffffff" }))
+    eyes.name = "Eyes"
+    root.add(body, hood, hair, eyes)
 
     applyLook(
       root,
-      { hide: ["Mage_Hat"], tint: { outfit: "#1f6f78", hair: "#c43b2c" } },
+      { hide: ["Female_Ranger_Head_Hood"], tint: { outfit: "#1f6f78", hair: "#c43b2c" } },
       undefined,
     )
 
-    expect(hat.visible).toBe(false)
+    expect(hood.visible).toBe(false)
     const bodyHex = (body.material as MeshStandardMaterial).color.getHexString()
-    const headHex = (head.material as MeshStandardMaterial).color.getHexString()
+    const hairHex = (hair.material as MeshStandardMaterial).color.getHexString()
+    const eyeHex = (eyes.material as MeshStandardMaterial).color.getHexString()
     expect(bodyHex).not.toBe("ffffff")
-    expect(headHex).not.toBe("ffffff")
-    expect(headHex).not.toBe(bodyHex)
+    expect(hairHex).not.toBe("ffffff")
+    expect(hairHex).not.toBe(bodyHex)
+    expect(eyeHex).toBe("ffffff")
   })
 })

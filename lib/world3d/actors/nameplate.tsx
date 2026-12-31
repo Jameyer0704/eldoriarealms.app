@@ -20,9 +20,9 @@ export function Nameplate({
 }) {
   if (!visible || !name) return null
   return (
-    <Billboard position={[0, 2.28, 0]} follow>
+    <Billboard position={[0, 2.18, 0]} follow>
       <Text
-        fontSize={0.16}
+        fontSize={0.13}
         color={KIND_COLOR[kind]}
         anchorX="center"
         anchorY="middle"

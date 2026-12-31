@@ -39,7 +39,7 @@ export function stripRootMotion(clip: AnimationClip): AnimationClip {
     const dot = track.name.lastIndexOf(".")
     const node = track.name.slice(0, dot)
     const prop = track.name.slice(dot + 1)
-    if ((node === "root" || node === "hips") && prop === "position") {
+    if ((node === "root" || node === "hips" || node === "pelvis") && prop === "position") {
       const values = track.values
       for (let i = 0; i < values.length; i += 3) {
         values[i] = values[0]

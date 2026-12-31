@@ -22,45 +22,49 @@ License texts: http://creativecommons.org/publicdomain/zero/1.0/
 
 ## E2 actors
 
-Every file under `public/models/characters/` is CC0 1.0 Universal. Attribution is optional.
+Every file under `public/models/characters/` is CC0 1.0 Universal. Attribution is optional. Runtime files are assembled adult-proportioned characters (about 7–8 heads tall), meshopt-compressed, with 384px WebP textures. KayKit chibi humanoids and skeletons are no longer shipped. Undead enemies reuse the same adult rig with a pale tint and zombie clips.
 
-### KayKit Character Pack: Adventurers 2.0 (FREE)
+### Quaternius Universal Base Characters (Standard)
 
-- Author: Kay Lousberg
-- Source: https://kaylousberg.itch.io/kaykit-adventurers
+- Author: Quaternius
+- Source: https://quaternius.com/packs/universalbasecharacters.html
+- Also published: https://quaternius.itch.io/universal-base-characters
+- License: CC0 1.0 Universal — http://creativecommons.org/publicdomain/zero/1.0/
+- Used: Superhero male and female adult bodies (heads only in the shipped assemblies), `Hair_Long`, `Hair_Buns`, `Hair_SimpleParted`, `Hair_Buzzed`, `Hair_BuzzedFemale`, `Hair_Beard`, eyes, and eyebrows.
+- Notes: Free Standard tier only. Teen proportions and the paid Source hairstyles are not used.
+
+### Quaternius Modular Character Outfits — Fantasy (Standard)
+
+- Author: Quaternius
+- Source: https://quaternius.com/packs/modularcharacteroutfitsfantasy.html
+- Also published: https://quaternius.itch.io/modular-character-outfits-fantasy
+- License: CC0 1.0 Universal — http://creativecommons.org/publicdomain/zero/1.0/
+- Used: Male and female Peasant and Ranger outfits, plus ranger pauldrons and bracers. Outfits are recolored per character. All shipped looks are PG-13.
+- Notes: Free Standard tier only. Paid Source outfits are not used.
+
+### Quaternius Universal Animation Library and Universal Animation Library 2 (Standard)
+
+- Author: Quaternius
+- Source: https://quaternius.com/packs/universalanimationlibrary.html
+- Also published: https://quaternius.itch.io/universal-animation-library and https://quaternius.itch.io/universal-animation-library-2
 - License: CC0 1.0 Universal — http://creativecommons.org/publicdomain/zero/1.0/
 - Files:
-  - `characters/knight.glb` (from Knight.glb)
-  - `characters/mage.glb` (from Mage.glb)
-  - `characters/rogue.glb` (from Rogue.glb)
-  - `characters/rogue-hooded.glb` (from Rogue_Hooded.glb)
-  - `characters/ranger.glb` (from Ranger.glb)
-  - `characters/barbarian.glb` (from Barbarian.glb)
-- Notes: Free tier only. Extra-tier Druid, Engineer, and Barbarian_Large are not used. Runtime files are meshopt-compressed GLBs with WebP textures.
+  - `characters/anim/universal.glb` (idle, walk, jog, talk, interact, sword attack, spell, block, hit, death, victory, and zombie clips)
+- Notes: Root-motion-disabled Standard clips, mannequin meshes removed, stripped to the clips the actor state machine needs, meshopt-compressed.
 
-### KayKit Character Pack: Skeletons 1.1 (FREE)
+### Assembled character files
 
-- Author: Kay Lousberg
-- Source: https://kaylousberg.itch.io/kaykit-skeletons
-- Also published: https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0
-- License: CC0 1.0 Universal — http://creativecommons.org/publicdomain/zero/1.0/
-- Files:
-  - `characters/skeleton-minion.glb`
-  - `characters/skeleton-warrior.glb`
-  - `characters/skeleton-rogue.glb`
-  - `characters/skeleton-mage.glb`
-- Notes: Free tier only. Extra-tier Necromancer and Skeleton Golem are not used.
-
-### KayKit Character Animations 1.1
-
-- Author: Kay Lousberg
-- Source: https://kaylousberg.itch.io/kaykit-character-animations
-- License: CC0 1.0 Universal — http://creativecommons.org/publicdomain/zero/1.0/
-- Files:
-  - `characters/anim/general.glb` (Idle, hit, death, interact)
-  - `characters/anim/movement.glb` (walk, run)
-  - `characters/anim/combat-melee.glb` (attack, block)
-  - `characters/anim/combat-ranged.glb` (bow, spellcast)
-  - `characters/anim/simulation.glb` (wave, cheer)
-  - `characters/anim/skeleton.glb` (skeleton idle, walk, death, taunt)
-- Notes: Rig_Medium libraries, stripped to the clips the actor state machine needs, mannequin meshes removed, meshopt-compressed.
+| File | Look |
+| --- | --- |
+| `characters/nerissa.glb` | Nerissa Solis: adult woman, long red hair, teal sea-touched outfit |
+| `characters/cael.glb` | Lord Cael Maren: adult man, dark noble coat, beard |
+| `characters/kael.glb` | Kael Thornmantle: adult man, brown ranger coat, cream shirt |
+| `characters/innkeep.glb` | Innkeeper |
+| `characters/merchant.glb` | Merchant |
+| `characters/fisher.glb` | Fisher |
+| `characters/guard.glb` | Harbor-watch guard |
+| `characters/thug.glb` | Dock thug |
+| `characters/fighter.glb` | Player fighter |
+| `characters/wizard.glb` | Player wizard |
+| `characters/rogue.glb` | Player rogue |
+| `characters/ranger.glb` | Player ranger |
