@@ -1,0 +1,313 @@
+.drawer {
+  --map-ink: #0e1420;
+  --map-ivory: #f6ecdc;
+  --map-muted: #c5d0dc;
+  --map-gold: #f2be72;
+  --map-gold-bright: #ffe4a8;
+  --map-teal: #7fd1c8;
+  --map-rose: #f0a3b5;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  color: var(--map-ivory);
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(242, 190, 114, 0.16), transparent 46%),
+    linear-gradient(180deg, #141c2c 0%, #0e1420 48%, #0a1018 100%);
+  border: 1px solid rgba(242, 190, 114, 0.22);
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+  font-family: var(--font-jakarta), "Plus Jakarta Sans", sans-serif;
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  height: 54px;
+  padding: 10px 16px 0;
+  box-sizing: border-box;
+}
+
+.kicker {
+  margin: 0;
+  color: var(--map-gold-bright);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.legend {
+  height: 40px;
+  margin: 0 12px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  background: rgba(8, 12, 20, 0.45);
+  box-sizing: border-box;
+}
+
+.legendList {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  width: 100%;
+  justify-content: space-between;
+  color: var(--map-muted);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.legendList li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  border: 1.5px solid var(--map-ivory);
+  background: rgba(22, 30, 44, 0.92);
+}
+
+.swatch[data-legend-swatch="current"] {
+  border-color: var(--map-gold-bright);
+  background: #c68a45;
+}
+
+.swatch[data-legend-swatch="locked"] {
+  border-color: rgba(185, 196, 210, 0.55);
+  background: rgba(80, 90, 108, 0.9);
+}
+
+.swatch[data-legend-swatch="quest"] {
+  border-radius: 2px;
+  border-color: var(--map-gold-bright);
+  background: var(--map-gold);
+  transform: rotate(45deg);
+}
+
+.chart {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 8px 12px 0;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid rgba(242, 190, 114, 0.18);
+  background:
+    linear-gradient(180deg, rgba(10, 14, 24, 0.08), rgba(8, 12, 20, 0.28)),
+    url("/images/eldoria-painted-atlas.webp") center / cover;
+}
+
+.roads {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.roads path {
+  fill: none;
+  stroke: rgba(255, 228, 168, 0.82);
+  stroke-width: 2;
+  stroke-dasharray: 5 6;
+  filter: drop-shadow(0 0 2px rgba(8, 12, 20, 0.85));
+}
+
+.place {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  pointer-events: none;
+}
+
+.place:focus-visible {
+  outline: 2px solid var(--map-gold-bright);
+  outline-offset: 3px;
+  border-radius: 14px;
+}
+
+.pin {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  overflow: visible;
+  pointer-events: auto;
+  border-radius: 999px;
+  border: 2px solid rgba(246, 236, 220, 0.88);
+  background: #1a2434;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+}
+
+.plate {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 999px;
+}
+
+.rivervaleMark {
+  font-family: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  font-size: 18px;
+  color: var(--map-gold-bright);
+}
+
+.placeCurrent .pin {
+  border-color: var(--map-gold-bright);
+  box-shadow: 0 0 0 3px rgba(255, 228, 168, 0.28);
+}
+
+.placeLocked .pin {
+  filter: grayscale(0.45) brightness(0.78);
+  border-color: rgba(185, 196, 210, 0.55);
+}
+
+.placeTraveling .pin {
+  box-shadow: 0 0 0 4px rgba(127, 209, 200, 0.35);
+}
+
+.lockBadge {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #0e1420;
+  border: 1px solid rgba(185, 196, 210, 0.45);
+  color: var(--map-muted);
+}
+
+.questPin {
+  position: absolute;
+  top: -5px;
+  right: -4px;
+  width: 11px;
+  height: 11px;
+  background: var(--map-gold-bright);
+  transform: rotate(45deg);
+  box-shadow: 0 0 0 2px #0e1420, 0 0 10px rgba(255, 228, 168, 0.7);
+}
+
+.label {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  padding: 0 6px;
+  border-radius: 12px;
+  background: rgba(14, 20, 32, 0.82);
+  border: 1px solid rgba(185, 196, 210, 0.2);
+  color: var(--map-ivory);
+  font-size: 12px;
+  line-height: 1.15;
+  text-align: center;
+  white-space: normal;
+  overflow: hidden;
+  box-sizing: border-box;
+  pointer-events: auto;
+}
+
+.placeCurrent .label {
+  border-color: rgba(242, 190, 114, 0.55);
+  color: var(--map-gold-bright);
+}
+
+.footer {
+  height: 132px;
+  padding: 8px 14px 10px;
+  box-sizing: border-box;
+  border-top: 1px solid rgba(185, 196, 210, 0.16);
+  background: rgba(10, 14, 22, 0.92);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.status {
+  margin: 0;
+  min-height: 32px;
+  color: var(--map-gold-bright);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.narration {
+  margin: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+  color: var(--map-muted);
+  font-family: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.retry {
+  align-self: flex-end;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(242, 190, 114, 0.5);
+  background: rgba(198, 138, 69, 0.28);
+  color: var(--map-gold-bright);
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: 420px) {
+  .drawer {
+    min-height: 100%;
+    border-radius: 0;
+  }
+
+  .title {
+    font-size: 22px;
+  }
+
+  .legendList {
+    gap: 6px;
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .placeCurrent .pin {
+    animation: mapPulse 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes mapPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px rgba(255, 228, 168, 0.22);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(255, 228, 168, 0);
+  }
+}
