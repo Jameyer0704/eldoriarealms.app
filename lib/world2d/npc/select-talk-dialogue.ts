@@ -4,6 +4,7 @@ import {
   loadAuthoredLocations,
 } from "@/lib/content/authored"
 import { loadQuestPack } from "@/lib/game/quests/pack"
+import { activeQuestStepInvolvesNpc } from "./active-quest-talk"
 import type { StoryMemory } from "@/lib/game/story-memory"
 import { readWorldClock } from "@/lib/game/world-clock"
 import {
@@ -52,6 +53,8 @@ export function selectNpcTalkDialogue(
   } else content = load(options?.contentRoot)
 
   const { pack, records, locations } = content
+  // Preserve the normal narrator turn and its selected-NPC data for active quest steps.
+  if (activeQuestStepInvolvesNpc(npcId, input.memory, pack)) return null
   const raw = talkRecord(input.memory)
   const world = talkRecord(raw.world)
   const normalizeActors = (value: unknown) =>

@@ -76,7 +76,14 @@ export function buildNpcDialogueRequest(input: {
     questProgress: progress,
     quests: talkList(memory.quests).map((value) => {
       const row = talkRecord(value)
-      return { id: row.id, status: row.status }
+      return {
+        id: row.id,
+        status: row.status,
+        objectives: talkList(row.objectives).map((value) => {
+          const objective = talkRecord(value)
+          return { id: objective.id, done: objective.done === true }
+        }),
+      }
     }),
     questFlags: flags,
     world: {
