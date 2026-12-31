@@ -75,6 +75,8 @@ export async function readBoundedJson(req: Request, maxBytes: number): Promise<J
 export interface DmStreamExploreAction {
   action: Record<string, unknown>
   locationId: string
+  /** Authored dialogue id; resolved on the server. */
+  authoredGreetingId?: string
   exploreState?: Record<string, unknown>
 }
 
@@ -148,6 +150,11 @@ export function parseDmStreamFields(
     }
     const exploreAction: DmStreamExploreAction = {
       locationId: ea.locationId.trim(),
+      ...(typeof ea.authoredGreetingId === "string" &&
+      ea.authoredGreetingId.length > 0 &&
+      ea.authoredGreetingId.length <= 200
+        ? { authoredGreetingId: ea.authoredGreetingId }
+        : {}),
       action: ea.action as Record<string, unknown>,
       ...(ea.exploreState && typeof ea.exploreState === "object" && !Array.isArray(ea.exploreState)
         ? { exploreState: ea.exploreState as Record<string, unknown> }

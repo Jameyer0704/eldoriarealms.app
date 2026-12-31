@@ -23,7 +23,10 @@ export type DialoguePanelProps = {
 
 /** In-world dialogue frame after an NPC talk handoff. Does not call any AI API. */
 export function DialoguePanel({ open, context, body, portraitSrc, onClose, overlayBottomPx, hideForQuestNarration }: DialoguePanelProps) {
-  const request = open && context && body === undefined ? context.dialogueRequest : undefined
+  const request =
+    open && context && body === undefined && !context.authoredGreeting
+      ? context.dialogueRequest
+      : undefined
   const [selected, setSelected] = useState<{
     request: typeof request
     dialogue: NpcDialogueResponse
@@ -76,6 +79,7 @@ export function DialoguePanel({ open, context, body, portraitSrc, onClose, overl
           <DialogueNameplate name={context.name} role={context.role} />
           <p className="mt-1 text-[15px] leading-snug">
             {body ??
+              context.authoredGreeting?.text ??
               authored?.text ??
               `${context.name} is here at ${context.locationName}.${
                 context.activeQuest ? ` ${context.activeQuest.title} is underway.` : ""

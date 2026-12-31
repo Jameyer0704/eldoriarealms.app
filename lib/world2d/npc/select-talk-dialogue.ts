@@ -119,18 +119,17 @@ export function selectNpcTalkDialogue(
     },
   } as unknown as StoryMemory
 
-  // Preserve the normal narrator turn and its selected-NPC data for active quest steps
-  // and for quests this NPC can start at the current location.
-  if (
-    activeQuestStepInvolvesNpc(npcId, input.memory, pack) ||
-    questStartInvolvesNpc(npcId, input.memory, pack, {
-      locationId,
-      regionId,
-      timeOfDay,
-      givers: content.givers,
-    })
-  )
+  // Active quest steps remain narrator-only.
+  if (activeQuestStepInvolvesNpc(npcId, input.memory, pack))
     return options?.includeQuestNarration ? { text: "", narrator: "quest" as const } : null
+
+  const startsQuest = questStartInvolvesNpc(npcId, input.memory, pack, {
+    locationId,
+    regionId,
+    timeOfDay,
+    givers: content.givers,
+  })
+  if (startsQuest && !options?.includeQuestNarration) return null
 
   const base = {
     memory,
@@ -179,5 +178,11 @@ export function selectNpcTalkDialogue(
     })
     .filter((candidate) => candidate.dialogue.text.trim().length > 0)
   candidates.sort((a, b) => a.priority - b.priority || a.order - b.order)
-  return candidates[0]?.dialogue ?? null
+  const selected = candidates[0]?.dialogue ?? null
+  if (startsQuest) {
+    return selected
+      ? { ...selected, narrator: "quest-start" as const }
+      : { text: "", narrator: "quest" as const }
+  }
+  return selected
 }

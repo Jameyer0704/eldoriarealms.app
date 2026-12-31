@@ -43,6 +43,8 @@ export const playerActionSchema = z.object({
 export const exploreActionRequestSchema = z.object({
   action: playerActionSchema,
   locationId: z.string().min(1),
+  // Optional context must not prevent the underlying quest turn if it is malformed.
+  authoredGreetingId: z.string().min(1).max(200).optional().catch(undefined),
   exploreState: z
     .object({
       takenLoot: z.array(z.string()).optional(),

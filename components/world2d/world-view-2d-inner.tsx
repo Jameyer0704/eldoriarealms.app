@@ -713,8 +713,11 @@ export default function WorldView2DInner(props: WorldView2DProps) {
         })
         setDialogue(talk)
         window.dispatchEvent(new Event("eldoria-world2d-talk"))
-        await finishWorld2dNpcTalk(talk, handlers.onTalk, () =>
-          setDialogue((current) => (current === talk ? null : current)),
+        await finishWorld2dNpcTalk(
+          talk,
+          handlers.onTalk,
+          () => setDialogue((current) => (current === talk ? null : current)),
+          (shown) => setDialogue((current) => (current === talk ? shown : current)),
         )
       } else if (resolved) {
         await handlers.onHotspot(resolved.hotspotId)
@@ -1563,8 +1566,12 @@ export default function WorldView2DInner(props: WorldView2DProps) {
                 setSignTextRef.current(null)
                 window.dispatchEvent(new Event("eldoria-world2d-talk"))
                 deps.setNearHotspot(ctx.hotspotId ?? ctx.npc_id)
-                await finishWorld2dNpcTalk(ctx, dmHandlers.onTalk, () =>
-                  setDialogueRef.current((current) => (current === ctx ? null : current)),
+                await finishWorld2dNpcTalk(
+                  ctx,
+                  dmHandlers.onTalk,
+                  () => setDialogueRef.current((current) => (current === ctx ? null : current)),
+                  (shown) =>
+                    setDialogueRef.current((current) => (current === ctx ? shown : current)),
                 )
               },
               onDoor: (door: {

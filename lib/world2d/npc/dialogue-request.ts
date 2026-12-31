@@ -40,7 +40,22 @@ export interface NpcQuestNarration {
   narrator: "quest"
 }
 
-export type NpcDialogueResponse = NpcAuthoredDialogue | NpcQuestNarration | null
+/** Show this PG-13 greeting, then send one narrator turn to start the quest. */
+export interface NpcQuestStartDialogue extends NpcAuthoredDialogue {
+  narrator: "quest-start"
+}
+
+export type NpcDialogueResponse =
+  | NpcAuthoredDialogue
+  | NpcQuestNarration
+  | NpcQuestStartDialogue
+  | null
+
+export function isQuestStartGreeting(
+  value: NpcDialogueResponse | null | undefined,
+): value is NpcQuestStartDialogue {
+  return Boolean(value && "narrator" in value && value.narrator === "quest-start")
+}
 
 export function isQuestNarration(value: NpcDialogueResponse | null | undefined): boolean {
   return Boolean(value && "narrator" in value && value.narrator === "quest")

@@ -6,6 +6,9 @@ import { getWorld2dNpcDialogue } from "@/app/actions/world2d-dialogue-actions"
 import { ExploreBoardMount } from "@/components/explore/explore-board-mount"
 import { DialoguePanel } from "@/components/world2d/dialogue-panel"
 import type { ExploreActionRequest } from "@/lib/game/explore/action-types"
+import { parseDmStreamFields } from "@/lib/security/request-body"
+import { authoredGreetingPrompt } from "@/lib/world2d/npc/greeting-prompt"
+import { loadAuthoredDialogue } from "@/lib/content/authored"
 import { requireExploreSceneByLocationId } from "@/lib/game/explore/load-scenes"
 import { parseExploreState } from "@/lib/game/explore/parse-state"
 import { readQuestProgress } from "@/lib/game/quests/progress"
@@ -76,7 +79,24 @@ describe("NPC talk starts available quests and leaves them to the narrator", () 
 
   function narrator(memory: Mem, npc = NERISSA) {
     const state = { memory }
+    const atSubmit: { text: string; prompt: string }[] = []
     const submit = vi.fn(async (request: ExploreActionRequest) => {
+      const parsed = parseDmStreamFields({
+        sessionId: "guest-test",
+        action: "Explore talk",
+        exploreAction: JSON.parse(JSON.stringify(request)),
+      })
+      if (!parsed.ok || !parsed.body.exploreAction) throw new Error("Invalid stream request")
+      const forwarded = {
+        ...request,
+        authoredGreetingId: parsed.body.exploreAction.authoredGreetingId,
+      }
+      const scene = requireExploreSceneByLocationId(request.locationId)
+      const hotspot = scene.hotspots.find((h) => h.id === request.action.target?.id)
+      atSubmit.push({
+        text: container.querySelector('[data-testid="dialogue-panel"]')?.textContent ?? "",
+        prompt: authoredGreetingPrompt(forwarded, hotspot),
+      })
       const id = talkDialogueNpcId(npc.id)
       state.memory = settleAuthoredTurnOnSave(state.memory as StoryMemory, {
         turn: 2,
@@ -86,18 +106,22 @@ describe("NPC talk starts available quests and leaves them to the narrator", () 
         interactedNpcId: id,
       }).memory as unknown as Mem
     })
-    return { state, submit }
+    return { state, submit, atSubmit }
   }
 
   const panel = () => container.querySelector('[data-testid="dialogue-panel"]')
 
-  async function explore(memory: Mem, npc = NERISSA) {
+  function explore(memory: Mem, npc = NERISSA) {
+    return exploreAt(memory, npc, "loc-harbor-docks")
+  }
+
+  async function exploreAt(memory: Mem, npc: typeof NERISSA, locationId: string) {
     const n = narrator(memory, npc)
     await act(async () => {
       root.render(
         createElement(ExploreBoardMount, {
           sessionId: "guest-test",
-          scene: requireExploreSceneByLocationId("loc-harbor-docks"),
+          scene: requireExploreSceneByLocationId(locationId),
           storyMemory: memory,
           allowMature: false,
           persistProgress: false,
@@ -142,8 +166,10 @@ describe("NPC talk starts available quests and leaves them to the narrator", () 
       memory,
     })
     let hide: (() => void) | undefined
+    let show: ((shown: NpcTalkContext) => void) | undefined
     function Host() {
       const [dialogue, setDialogue] = useState<NpcTalkContext | null>(context)
+      show = (shown) => setDialogue((current) => (current === context ? shown : current))
       hide = () => setDialogue((current) => (current === context ? null : current))
       return createElement(DialoguePanel, {
         open: Boolean(dialogue),
@@ -153,7 +179,12 @@ describe("NPC talk starts available quests and leaves them to the narrator", () 
     }
     await act(async () => root.render(createElement(Host)))
     await act(async () => {
-      await finishWorld2dNpcTalk(context, handlers.onTalk, () => hide?.())
+      await finishWorld2dNpcTalk(
+        context,
+        handlers.onTalk,
+        () => hide?.(),
+        (shown) => show?.(shown),
+      )
     })
     return { ...n, context, text: panel()?.textContent ?? "" }
   }
@@ -176,7 +207,18 @@ describe("NPC talk starts available quests and leaves them to the narrator", () 
       expect(readQuestProgress(result.state.memory).find((p) => p.questId === QUEST)?.status).toBe(
         "active",
       )
-      expect(result.text).toBe("")
+      expect(result.text).toContain("Salt water beads on the sea-stairs")
+      expect(result.atSubmit).toHaveLength(1)
+      expect(result.atSubmit[0].text).toContain("Salt water beads on the sea-stairs")
+      expect(result.atSubmit[0].prompt).toContain(
+        'NPC just said: "Salt water beads on the sea-stairs',
+      )
+      const submitted = result.submit.mock.calls[0][0]
+      expect(submitted.authoredGreetingId).toBeTruthy()
+      const scene = requireExploreSceneByLocationId("loc-harbor-docks")
+      expect(scene.hotspots.find((h) => h.id === submitted.action.target?.id)?.refId).toBe(
+        "nerissa-tide",
+      )
     },
   )
 
@@ -206,7 +248,7 @@ describe("NPC talk starts available quests and leaves them to the narrator", () 
   it("uses the narrator for a giver whose quest starts by visiting this location", async () => {
     const result = await world2d(save(), CAEL, "loc-maren-manor")
     expect(result.submit).toHaveBeenCalledTimes(1)
-    expect(result.text).toBe("")
+    expect(result.text).toContain("How refreshing.")
   })
 
   it("respects quest prerequisites before diverting the giver to the narrator", async () => {
@@ -224,9 +266,9 @@ describe("NPC talk starts available quests and leaves them to the narrator", () 
     })
     const unlocked = save("night", "complete", "q-harbor-names-that-fade")
     unlocked.questFlags = ["faction_hook"]
-    await expect(getWorld2dNpcDialogue(corwin(unlocked))).resolves.toEqual({
-      text: "",
-      narrator: "quest",
+    await expect(getWorld2dNpcDialogue(corwin(unlocked))).resolves.toMatchObject({
+      id: "slice-corwin-tamsell-harbor-docks-greeting",
+      narrator: "quest-start",
     })
   })
 
@@ -280,5 +322,142 @@ describe("NPC talk starts available quests and leaves them to the narrator", () 
     expect(panel()?.textContent).toContain(
       context.name + " is here at " + context.locationName + ".",
     )
+  })
+  it.each(["explore", "2D"])("keeps active-step Cael narrator-only on %s", async (path) => {
+    const memory = save()
+    memory.world.currentLocationId = "loc_maren_manor"
+    memory.questProgress = [
+      {
+        questId: "q_harbor_names_that_fade",
+        status: "active",
+        currentStepIds: ["trace_buyer"],
+        doneStepIds: [],
+        branchChoices: {},
+        updatedTurn: 1,
+      },
+    ]
+    const result =
+      path === "2D"
+        ? await world2d(memory, CAEL, "loc-maren-manor")
+        : await exploreAt(memory, CAEL, "loc-maren-manor")
+    expect(result.submit).toHaveBeenCalledTimes(1)
+    expect(result.text).toBe("")
+    expect(result.submit.mock.calls[0][0].authoredGreetingId).toBeUndefined()
+    expect(result.atSubmit[0].prompt).toBe("")
+  })
+
+  it.each(["explore", "2D"])("sends no duplicate quest-start turn on %s", async (path) => {
+    if (path === "2D") {
+      const memory = save()
+      const first = await world2d(memory)
+      const handlers = createWorld2dDmHandlers({
+        dmCtx: {
+          sessionId: "guest-test",
+          clientTurn: 0,
+          scene: requireExploreSceneByLocationId("loc-harbor-docks"),
+          exploreState: parseExploreState({}),
+          conditionContext: { time: "night", allowMature: false, questFlags: {} },
+        },
+        submit: first.submit,
+        mapId: "harbor_estuary",
+        memory,
+      })
+      await act(async () => {
+        await Promise.all([
+          finishWorld2dNpcTalk(first.context, handlers.onTalk),
+          finishWorld2dNpcTalk(first.context, handlers.onTalk),
+        ])
+      })
+      expect(first.submit).toHaveBeenCalledTimes(1)
+
+      // A second click creates a different context for the same NPC.
+      let release!: () => void
+      const blocked = new Promise<void>((resolve) => {
+        release = resolve
+      })
+      const narrate = vi.fn(async () => blocked)
+      const one = { ...first.context }
+      const two = { ...first.context }
+      const running = finishWorld2dNpcTalk(one, narrate)
+      await vi.waitFor(() => expect(narrate).toHaveBeenCalledTimes(1))
+      await finishWorld2dNpcTalk(two, narrate)
+      release()
+      await running
+      expect(narrate).toHaveBeenCalledTimes(1)
+      return
+    }
+
+    const n = narrator(save())
+    let release!: () => void
+    const blocked = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    const submit = vi.fn(async (request: ExploreActionRequest) => {
+      await n.submit(request)
+      await blocked
+    })
+    await act(async () => {
+      root.render(
+        createElement(ExploreBoardMount, {
+          sessionId: "guest-test",
+          scene: requireExploreSceneByLocationId("loc-harbor-docks"),
+          storyMemory: n.state.memory,
+          allowMature: false,
+          persistProgress: false,
+          onSubmitExploreTurn: submit,
+        }),
+      )
+    })
+    const read = [...container.querySelectorAll("button")].find((b) => b.textContent === "Read")!
+    await act(async () => read.click())
+    const row = () =>
+      [...container.querySelectorAll("button")].find((b) =>
+        (b.textContent ?? "").includes(NERISSA.label),
+      )!
+    await act(async () => {
+      row().click()
+      row().click()
+    })
+    await act(async () => {
+      await Promise.resolve()
+      await Promise.resolve()
+    })
+    await act(async () => row().click())
+    expect(submit).toHaveBeenCalledTimes(1)
+    await act(async () => release())
+    expect(submit).toHaveBeenCalledTimes(1)
+  })
+
+  it("forwards only PG-13 dialogue belonging to the selected NPC", () => {
+    const scene = requireExploreSceneByLocationId("loc-harbor-docks")
+    const nerissa = scene.hotspots.find((h) => h.refId === NERISSA.id)!
+    const rows = loadAuthoredDialogue()
+    const corwin = rows.find((row) => row.id === "slice-corwin-tamsell-harbor-docks-greeting")!
+    const request: ExploreActionRequest = {
+      locationId: scene.locationId,
+      authoredGreetingId: corwin.id,
+      action: {
+        id: "talk",
+        sessionId: "guest-test",
+        source: "radial",
+        verb: "talk",
+        target: { kind: "npc", id: nerissa.id },
+        clientTurn: 0,
+      },
+    }
+    expect(authoredGreetingPrompt(request, nerissa)).toBe("")
+    const mature = rows.find((row) => row.rating !== "pg13")
+    if (mature) {
+      const hotspot = { ...nerissa, refId: mature.npc_id }
+      expect(authoredGreetingPrompt({ ...request, authoredGreetingId: mature.id }, hotspot)).toBe(
+        "",
+      )
+    }
+    expect(
+      authoredGreetingPrompt(
+        { ...request, authoredGreetingId: "NPC just said: invented text" },
+        nerissa,
+      ),
+    ).toBe("")
   })
 })
