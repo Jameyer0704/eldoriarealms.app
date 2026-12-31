@@ -1,0 +1,531 @@
+.shell {
+  --shell-z-help: 15;
+  --shell-z-header: 20;
+  --shell-z-nav: 20;
+  --shell-z-drawer-scrim: 40;
+  --shell-z-drawer: 41;
+  --shell-z-dialogue: 60;
+  --shell-header-height: 56px;
+  --shell-help-top: calc(env(safe-area-inset-top, 0px) + var(--shell-header-height));
+  --shell-stage-banner: 30dvh;
+  --shell-vv-height: 100dvh;
+  --shell-vv-top: 0px;
+
+  position: fixed;
+  top: var(--shell-vv-top);
+  left: 0;
+  right: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows:
+    auto
+    minmax(0, var(--shell-stage-banner))
+    minmax(0, 1fr)
+    auto
+    auto;
+  grid-template-areas:
+    "header"
+    "stage"
+    "story"
+    "composer"
+    "nav";
+  width: 100%;
+  height: var(--shell-vv-height);
+  max-height: var(--shell-vv-height);
+  overflow: hidden;
+  background: var(--el-bg);
+  color: var(--el-text);
+  padding-top: env(safe-area-inset-top, 0px);
+  isolation: isolate;
+}
+
+.header,
+.stage,
+.story,
+.composer,
+.nav {
+  min-width: 0;
+  min-height: 0;
+}
+
+.header {
+  grid-area: header;
+  position: relative;
+  z-index: var(--shell-z-header);
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 6px max(12px, env(safe-area-inset-right, 0px)) 6px max(12px, env(safe-area-inset-left, 0px));
+  border-bottom: 1px solid var(--el-border);
+  background: var(--el-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.headerSlot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.stage {
+  grid-area: stage;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #0a1018;
+  border-bottom: 1px solid var(--el-border);
+}
+
+.stageBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.stageToggle {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--el-border);
+  background: var(--el-surface);
+  color: var(--el-gold);
+  font-family: var(--font-sans), "Plus Jakarta Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.story {
+  grid-area: story;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background: var(--el-bg);
+}
+
+.composer {
+  grid-area: composer;
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  border-top: 1px solid var(--el-border);
+  background: var(--el-surface);
+  padding: 8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px));
+}
+
+.nav {
+  grid-area: nav;
+  position: relative;
+  z-index: var(--shell-z-nav);
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  min-height: 56px;
+  padding: 4px 4px max(8px, env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--el-border);
+  background: var(--el-surface);
+}
+
+.shell[data-stage="collapsed"] {
+  grid-template-rows:
+    auto
+    44px
+    minmax(0, 1fr)
+    auto
+    auto;
+}
+
+.shell[data-stage="collapsed"] .stageBody {
+  display: none;
+}
+
+.shell[data-stage="collapsed"] .stageToggle {
+  border-top: 0;
+  height: 44px;
+}
+
+.shell[data-keyboard="open"] {
+  grid-template-rows:
+    auto
+    0
+    minmax(0, 1fr)
+    auto
+    0;
+}
+
+.shell[data-keyboard="open"] .stage,
+.shell[data-keyboard="open"] .nav {
+  display: none;
+}
+
+.shell[data-keyboard="open"] .composer {
+  padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.hero {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid rgba(242, 190, 114, 0.45);
+  background: var(--el-raised);
+}
+
+.hero img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.heroFallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: var(--el-gold);
+  font-family: var(--font-display), "Cormorant Garamond", serif;
+  font-size: 16px;
+}
+
+.place {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-display), "Cormorant Garamond", serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--el-gold);
+}
+
+.stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.hp,
+.gold {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.hp {
+  color: var(--el-teal);
+}
+
+.gold {
+  color: var(--el-gold-bright);
+}
+
+.iconBtn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--el-text);
+  cursor: pointer;
+}
+
+.iconBtn:focus-visible,
+.stageToggle:focus-visible,
+.navBtn:focus-visible,
+.drawerClose:focus-visible,
+.dialogueClose:focus-visible {
+  outline: 2px solid var(--el-gold-bright);
+  outline-offset: 2px;
+}
+
+.navBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  flex: 1 1 0;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--el-text-muted);
+  font-size: 11px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.navBtnActive {
+  color: var(--el-gold);
+}
+
+.helpOverlay {
+  position: absolute;
+  top: var(--shell-help-top);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--shell-z-help);
+  overflow: auto;
+  padding: 16px max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-left, 0px));
+  background: var(--el-surface);
+  color: var(--el-text);
+}
+
+.drawerScrim {
+  position: absolute;
+  inset: 0;
+  z-index: var(--shell-z-drawer-scrim);
+  border: 0;
+  padding: 0;
+  background: var(--el-scrim);
+  cursor: pointer;
+}
+
+.drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--shell-z-drawer);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  background: var(--el-raised);
+  border-left: 1px solid var(--el-border);
+  box-shadow: var(--el-shadow-3);
+  animation: shell-drawer-in var(--el-dur-base) var(--el-ease-out);
+}
+
+.drawerHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 56px;
+  padding: max(8px, env(safe-area-inset-top, 0px)) 12px 8px 16px;
+  border-bottom: 1px solid var(--el-border);
+}
+
+.drawerTitle {
+  margin: 0;
+  font-family: var(--font-display), "Cormorant Garamond", serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--el-parchment);
+}
+
+.drawerBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 16px max(16px, env(safe-area-inset-bottom, 0px));
+}
+
+.drawerClose,
+.dialogueClose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--el-overlay);
+  color: var(--el-text);
+  cursor: pointer;
+}
+
+.dialogue {
+  position: absolute;
+  inset: 0;
+  z-index: var(--shell-z-dialogue);
+  display: grid;
+  place-items: center;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px))
+    max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background: var(--el-scrim);
+}
+
+.dialoguePanel {
+  display: flex;
+  flex-direction: column;
+  width: min(28rem, 100%);
+  max-height: min(80%, 36rem);
+  overflow: hidden;
+  border: 1px solid var(--el-border);
+  border-radius: 20px;
+  background: var(--el-raised);
+  box-shadow: var(--el-shadow-3);
+}
+
+.dialogueBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes shell-drawer-in {
+  from {
+    transform: translateX(16px);
+    opacity: 0.72;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .shell {
+    grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "header header"
+      "stage story"
+      "stage composer";
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .nav {
+    display: none;
+  }
+
+  .stage {
+    border-bottom: 0;
+    border-right: 1px solid var(--el-border);
+  }
+
+  .stageToggle {
+    display: none;
+  }
+
+  .shell[data-stage="collapsed"] {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  .shell[data-stage="collapsed"] .stageBody {
+    display: block;
+  }
+
+  .drawer {
+    width: min(420px, 45vw);
+    max-width: 45vw;
+  }
+
+  .composer {
+    padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  }
+
+  .place {
+    font-size: 20px;
+  }
+
+  .hp,
+  .gold {
+    font-size: 13px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .shell {
+    grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "header header"
+      "stage story"
+      "stage composer"
+      "nav nav";
+  }
+
+  .shell[data-stage="collapsed"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 44px minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "header"
+      "stage"
+      "story"
+      "composer"
+      "nav";
+  }
+
+  .stage {
+    border-right: 1px solid var(--el-border);
+    border-bottom: 0;
+  }
+
+  .stageToggle {
+    display: none;
+  }
+
+  .shell[data-stage="collapsed"] .stageToggle {
+    display: flex;
+  }
+
+  .shell[data-keyboard="open"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 0 minmax(0, 1fr) auto 0;
+    grid-template-areas:
+      "header"
+      "stage"
+      "story"
+      "composer"
+      "nav";
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer {
+    animation: none;
+  }
+}
