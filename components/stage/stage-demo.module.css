@@ -1,0 +1,130 @@
+.page {
+  min-height: 100dvh;
+  padding: 24px 16px 64px;
+  background:
+    radial-gradient(80% 40% at 50% 0%, rgba(242, 190, 114, 0.08), transparent 60%),
+    #0e1420;
+  color: #f6ecdc;
+}
+
+.header {
+  max-width: 1120px;
+  margin: 0 auto 20px;
+}
+
+.kicker {
+  margin: 0 0 6px;
+  color: #f2be72;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+
+.header h1 {
+  margin: 0;
+  font-family: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(32px, 5vw, 48px);
+  font-weight: 500;
+}
+
+.header p {
+  max-width: 62ch;
+  color: #b9c4d2;
+}
+
+.controls {
+  max-width: 1120px;
+  margin: 0 auto 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.controls label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  color: #b9c4d2;
+}
+
+.controls select {
+  min-height: 40px;
+  border-radius: 10px;
+  border: 1px solid rgba(185, 196, 210, 0.24);
+  background: #161e2c;
+  color: #f6ecdc;
+  padding: 0 10px;
+}
+
+.check {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin-top: 16px;
+}
+
+.status {
+  max-width: 1120px;
+  margin: 0 auto 12px;
+  color: #f2be72;
+  font-size: 13px;
+}
+
+.desktopFrame,
+.phoneFrame {
+  max-width: 1120px;
+  margin: 0 auto 36px;
+}
+
+.phoneFrame {
+  max-width: 390px;
+  min-height: 844px;
+  padding: 12px 0 24px;
+  border: 1px solid rgba(242, 190, 114, 0.18);
+  border-radius: 28px;
+  background: #0a1018;
+}
+
+.matrix {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: grid;
+  gap: 28px;
+}
+
+.row h2 {
+  margin: 0 0 12px;
+  font-family: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  font-weight: 500;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.cell {
+  margin: 0;
+}
+
+.cell figcaption {
+  margin-top: 6px;
+  color: #b9c4d2;
+  font-size: 12px;
+  text-transform: capitalize;
+}
+
+@media (max-width: 639px) {
+  .page {
+    padding: 16px 10px 48px;
+  }
+
+  .phoneFrame {
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+    max-width: none;
+  }
+}
