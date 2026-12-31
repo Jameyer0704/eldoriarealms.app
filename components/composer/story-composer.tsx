@@ -3,19 +3,22 @@
 import { useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react"
 import type { StoryLock } from "@/components/story/types"
 import styles from "@/components/composer/composer.module.css"
+import "@/styles/eldoria-theme.css"
 
 export function StoryComposer({
   onSend,
   disabled = false,
   busy = false,
   lock = null,
-  placeholder = "What do you do?",
+  placeholder = "Speak your own words or declare an action...",
+  sendLabel = "Act",
 }: {
   onSend: (text: string) => void | Promise<void>
   disabled?: boolean
   busy?: boolean
   lock?: StoryLock | null
   placeholder?: string
+  sendLabel?: string
 }) {
   const inputId = useId()
   const lockId = useId()
@@ -99,7 +102,7 @@ export function StoryComposer({
           disabled={blocked || value.trim().length === 0}
           aria-label="Send"
         >
-          Send
+          {sendLabel}
         </button>
       </div>
     </form>

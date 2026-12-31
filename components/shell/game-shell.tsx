@@ -20,7 +20,11 @@ import {
   UserRound,
   X,
 } from "lucide-react"
+import { LocationPlaque } from "@/components/hud/location-plaque"
+import { GoldPill } from "@/components/hud/brass-pills"
+import { PartyRail } from "@/components/hud/party-rail"
 import styles from "./game-shell.module.css"
+import "@/styles/eldoria-theme.css"
 import {
   GAME_SHELL_DRAWERS,
   type GameShellDrawerId,
@@ -92,13 +96,14 @@ export function GameShellHeader({
         )}
         <span className={styles.srOnly}>{heroName}</span>
       </div>
+      <LocationPlaque place={place} />
       <p className={styles.place}>{place}</p>
       <div className={styles.stats}>
         <span className={styles.hp} data-shell-stat="hp">
           {hp}
         </span>
         <span className={styles.gold} data-shell-stat="gold">
-          {gold}
+          <GoldPill label={gold} />
         </span>
       </div>
     </div>
@@ -251,16 +256,19 @@ export function GameShell({
     hp: "HP",
     gold: "Gold",
   }
+  const partyHp = Number.parseInt(defaultHeader.hp, 10)
+  const partyMax = Number.parseInt(defaultHeader.hp.split("/")[1] ?? "", 10)
 
   return (
     <GameShellContext.Provider value={context}>
       <div
         ref={rootRef}
-        className={className ? `${styles.shell} ${className}` : styles.shell}
+        className={className ? `${styles.shell} eldoria-theme ${className}` : `${styles.shell} eldoria-theme`}
         data-testid="game-shell"
         data-stage={stageCollapsed ? "collapsed" : "expanded"}
         data-keyboard="closed"
         data-layout="stack"
+        data-eldoria-theme=""
       >
         <header className={styles.header} data-shell-region="header">
           <div className={styles.headerSlot}>
@@ -290,6 +298,20 @@ export function GameShell({
 
         <section className={styles.stage} data-shell-region="stage" aria-label="Scene stage">
           <div className={styles.stageBody}>{stage}</div>
+          <div className={styles.partyDock}>
+            <PartyRail
+              members={[
+                {
+                  id: "hero",
+                  name: defaultHeader.heroName,
+                  portraitSrc: defaultHeader.heroSrc,
+                  hp: Number.isFinite(partyHp) ? partyHp : 0,
+                  maxHp: Number.isFinite(partyMax) && partyMax > 0 ? partyMax : Math.max(partyHp || 1, 1),
+                  leader: true,
+                },
+              ]}
+            />
+          </div>
           <button
             type="button"
             className={styles.stageToggle}
