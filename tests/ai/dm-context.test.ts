@@ -305,7 +305,7 @@ describe("buildDmSystemPrompt", () => {
     expect(styleAt).toBeGreaterThan(-1)
     expect(lengthAt).toBeGreaterThan(styleAt)
     expect(choicesAt).toBeLessThan(lengthAt)
-    expect(plain).toContain("2–3 vivid paragraphs")
+    expect(plain).toContain("2–3 short paragraphs")
     const crisp = buildDmSystemPrompt({
       ...baseInput,
       memory: { ...memory, dmLength: "crisp" },
@@ -316,7 +316,7 @@ describe("buildDmSystemPrompt", () => {
       ...baseInput,
       memory: { ...memory, dmLength: "verbose" as "crisp" },
     })
-    expect(junk).toContain("2–3 vivid paragraphs")
+    expect(junk).toContain("2–3 short paragraphs")
     expect(junk).not.toContain("verbose")
   })
 

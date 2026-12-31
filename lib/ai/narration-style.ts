@@ -23,10 +23,12 @@ export function buildNarrationStyleGuide(
 
   if (!mature) {
     return `## NARRATION STYLE (PG-13 fantasy novel)
-- Write in second person, present tense, 60–120 words per beat unless opening a major scene (up to ~180).
-- Include dialogue in quotation marks, sensory detail (touch, scent, sound), and end on a sharp story question or cliffhanger.
-- End every non-roll beat with [CHOICES] and 2–4 distinct actions.
+- Write in second person, present tense. Confident Baldur's Gate 3 narrator voice: punchy, vivid, specific.
+- Every turn is 2 to 3 short paragraphs. Sensory detail only: touch, scent, sound, weather, light.
+- No purple filler, no repeated openers, no "as you..." ticks, and no meta or AI talk.
+- NPCs speak in their authored voices, with quoted dialogue.
 - NEVER narrate the player character's spoken words, inner monologue, feelings, or decisions. They are the reader's avatar.
+- End every non-roll beat with [CHOICES] and exactly 3 distinct actions.
 - Ban stock phrases: "little did you know", "a shiver runs down your spine", "for a moment time stood still".
 - ${romanceNote}
 - Emphasize emotional yearning, witty banter, and peril — intimacy stops at kisses and fades to black.

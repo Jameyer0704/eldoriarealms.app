@@ -1,27 +1,14 @@
 import type { AuthoritativeTurnFacts } from "@/lib/game/turn/types"
+import { buildAuthoritativeFactsBlock as buildFactsBlock } from "@/lib/game/narration/facts"
+import { finalizeNarrationTurn, runNarrationTurn } from "@/lib/game/narration/pipeline"
+import { findNarrationContradictions } from "@/lib/game/narration/postcheck"
+import { repairNarrationAgainstFacts } from "@/lib/game/narration/repair"
+import type { NarrationGenerator, NarrationNpcVoice, NarrationTurnOutput } from "@/lib/game/narration/types"
 import { narrationRefusesTravel } from "@/lib/game/world-view"
 
 /** Facts the narrator must describe. Invented travel, pickups, or quest progress are out of contract. */
 export function buildAuthoritativeFactsBlock(facts: AuthoritativeTurnFacts): string {
-  const gained = facts.inventory.gained.length ? facts.inventory.gained.join(", ") : "none"
-  const lost = facts.inventory.lost.length ? facts.inventory.lost.join(", ") : "none"
-  const quest = facts.questStep
-    ? `${facts.questStep}${facts.questObjective ? ` — ${facts.questObjective}` : ""}`
-    : "unchanged"
-  const npc = facts.interactedNpcId ? facts.interactedNpcId : "none"
-  return [
-    "## AUTHORITATIVE TURN FACTS",
-    "Describe only these committed facts. Do not invent travel, pickups, weather, lighting, or quest progress.",
-    `Location: ${facts.locationLabel} (${facts.locationId})`,
-    `Time: ${facts.timeOfDay}`,
-    `Weather: ${facts.weather}`,
-    `Lighting: ${facts.lighting}`,
-    `Inventory gained: ${gained}`,
-    `Inventory lost: ${lost}`,
-    `Quest step: ${quest}`,
-    `Interacted NPC: ${npc}`,
-    `Present: ${facts.presentNpcIds.join(", ") || "none"}`,
-  ].join("\n")
+  return buildFactsBlock(facts)
 }
 
 export function narratorClaimedUncommittedTravel(
@@ -41,5 +28,43 @@ export function narratorClaimedUncommittedTravel(
 
 export function stripUncommittedPickupClaims(narration: string, gained: readonly string[]): string {
   if (gained.length > 0) return narration
-  return narration
+  return repairNarrationAgainstFacts(narration, {
+    locationId: "unknown",
+    locationLabel: "here",
+    timeOfDay: "dusk",
+    weather: "fair",
+    lighting: "dusk",
+    inventory: { gained: [], lost: [] },
+    presentNpcIds: [],
+  }).narration
+}
+
+export function narrationContradictsFacts(
+  narration: string,
+  facts: AuthoritativeTurnFacts,
+  present?: readonly NarrationNpcVoice[],
+): boolean {
+  return findNarrationContradictions(narration, facts, present).length > 0
+}
+
+export function finalizeCommittedNarration(input: {
+  raw: string
+  facts: AuthoritativeTurnFacts
+  previousNarration?: string
+  presentNpcs?: NarrationNpcVoice[]
+  rollPending?: boolean
+}): NarrationTurnOutput {
+  return finalizeNarrationTurn(input)
+}
+
+export async function regenerateCommittedNarration(input: {
+  raw: string
+  facts: AuthoritativeTurnFacts
+  previousNarration?: string
+  presentNpcs?: NarrationNpcVoice[]
+  rollPending?: boolean
+  generate: NarrationGenerator
+  prompt?: string
+}): Promise<NarrationTurnOutput> {
+  return runNarrationTurn(input)
 }

@@ -16,6 +16,10 @@ import { formatPinnedFactsForDm, parsePinnedFacts } from "@/lib/game/pinned-fact
 import { dmLengthPromptBlock } from "@/lib/game/dm-length"
 import { formatLibraryForPrompt, selectLibraryRows } from "@/lib/game/library-retrieve"
 import { playableNarration } from "@/lib/game/dm-choices"
+import { BG3_CHOICE_CONTRACT, buildContinuityInstruction } from "@/lib/game/narration/prompt"
+import { compressChatHistory } from "@/lib/game/narration/memory"
+import { buildNpcVoiceBlock, npcVoicesFromMemory } from "@/lib/game/narration/voice"
+import { planNarrationPromptCache } from "@/lib/game/narration/cache"
 import { BOND_TAG_INSTRUCTION, buildBondPromptContext } from "@/lib/game/bonds/prompt-context"
 import {
   DM_QUEST_PROPOSAL_INSTRUCTION,
@@ -65,8 +69,7 @@ export interface ChatTurn {
   content: string
 }
 
-const CHOICE_CONTRACT = `### PLAYER CHOICE CHIPS — REQUIRED (omit only on rolls)
-After every non-roll beat, end with [CHOICES] and 2–4 distinct actions, one per line. Ground each in a person, object or opportunity already present. Never invent an exit, goal, relationship or player feeling. Omit generic prompts and filler. Never include [CHOICES] on a roll-only response.`
+const CHOICE_CONTRACT = BG3_CHOICE_CONTRACT
 
 const SPEAKER_CONTRACT = `SPEAKERS: Put every spoken line in its own paragraph that begins with the speaker's name: Orren Vale: "…". Name the speaker on their first line in each beat and whenever the speaker changes. Never attribute a line only to she, he or they.`
 
@@ -188,6 +191,7 @@ export function buildDmVolatileTail(input: DmContextInput): string {
       : ""
   const libraryBlock = libraryBlockForMemory(memory)
   const presentIds = presentNpcIdsFromMemory(memory)
+  const voiceBlock = buildNpcVoiceBlock(npcVoicesFromMemory(memory, presentIds.length ? presentIds : memory.scene.present))
   const bondBlock = buildBondPromptContext(
     { npcs: memory.npcs, companions: memory.companions, scene: memory.scene },
     presentIds,
@@ -220,7 +224,7 @@ export function buildDmVolatileTail(input: DmContextInput): string {
 ${formatWorldBibleForPrompt(location)}
 
 ${libraryBlock}${canonBlock ? `${canonBlock}\n` : ""}${exploreBlock}${questPrompt}${compactMemoryForPrompt(memory, memoryBudget)}
-${locationBlock ? `## LOCATION\n${locationBlock}\n` : ""}${bondBlock ? `${bondBlock}\n` : ""}${bondInstruction}${pinnedBlock ? `${pinnedBlock}\n` : ""}
+${locationBlock ? `## LOCATION\n${locationBlock}\n` : ""}${voiceBlock ? `${voiceBlock}\n` : ""}${bondBlock ? `${bondBlock}\n` : ""}${bondInstruction}${pinnedBlock ? `${pinnedBlock}\n` : ""}
 ## CAST DIRECTION
 Use the NPCs in STORY MEMORY as recurring voices. Each has a want that may conflict with the party. Never flatten them into yes-men.
 Romance-eligible names for this player: ${eligible}. ${
@@ -237,7 +241,8 @@ ${companionBlock}
 ## THE PARTY
 ${partyInfo}
 
-${storySummary ? `## CHAPTER SUMMARY (long arc)\n${storySummary}\n` : ""}
+${storySummary ? `## CHAPTER SUMMARY (long arc)\n${storySummary}\n` : ""}${buildContinuityInstruction()}
+
 
 ### SKILL MODIFIERS
 ${mechanics.skillBlock}
@@ -251,8 +256,8 @@ ${lastStakeBlock}### STORY RULES
 - Continue the latest scene at the active hero's saved location. Recent events override older hooks, summaries and cast lists. Keep speakers, relationships and unfinished business consistent. Never restart the opening or introduce an absent character as if present.
 - Answer the current action first. An offered option is not an event. Only move the party when travel actually succeeds, then record the new location.
 - Reference at least one established fact or NPC disposition when relevant.
-- Vary opening sentences and imagery every turn — never repeat the prior beat's first line or stock phrases listed in STORY MEMORY.
-- Give each NPC a distinct voice (word choice, rhythm); do not merge personalities.
+- Vary opening sentences and imagery every turn — never repeat the prior beat's first line or stock phrases listed in STORY MEMORY. Never open with "As you".
+- Give each NPC a distinct voice from their authored personality (word choice, rhythm); do not merge personalities. Quoted dialogue only.
 - Failed rolls fail forward — change the situation, never "nothing happens."
 - Update quest objectives in your prose when the player completes a step; the memory updater will persist quests.
 - Update scene tension via [LOCATION] and prose; end on a decision cliffhanger.
@@ -260,14 +265,18 @@ ${mechanics.playerDying ? "- Player is DYING: request death save with 🎲 ROLL 
 }
 
 export function buildDmSystemPrompt(input: DmContextInput): string {
-  return `${buildDmStablePrefix({
-    mature: input.mature,
-    romanceHeat: input.romanceHeat,
-    regionReq: input.regionReq,
-    beatCounts: input.beatCounts,
-    heroGender: input.heroGender,
-    heroPronouns: input.heroPronouns ?? input.memory.player.pronouns,
-  })}\n\n${buildDmVolatileTail(input)}`
+  const plan = planNarrationPromptCache(
+    buildDmStablePrefix({
+      mature: input.mature,
+      romanceHeat: input.romanceHeat,
+      regionReq: input.regionReq,
+      beatCounts: input.beatCounts,
+      heroGender: input.heroGender,
+      heroPronouns: input.heroPronouns ?? input.memory.player.pronouns,
+    }),
+    buildDmVolatileTail(input),
+  )
+  return `${plan.stablePrefix}\n\n${plan.volatileTail}`
 }
 
 const EVENT_TYPES_AS_ROLE: Record<string, "user" | "assistant"> = {
@@ -306,9 +315,9 @@ export function buildDmChatHistory(
     }
     // Preserve the end of long scenes, especially the unanswered question.
     turns.push({ role, content: text.length <= 1200 ? text : text.slice(0, 480) + " … " + text.slice(-716) })
-    if (turns.length >= limit) break
+    if (turns.length >= Math.max(limit, 12)) break
   }
-  return turns.reverse()
+  return compressChatHistory(turns.reverse(), Math.max(4, limit))
 }
 
 export function buildCurrentUserMessage(input: {

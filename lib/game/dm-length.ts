@@ -12,7 +12,7 @@ export const DM_LENGTH_OPTIONS: readonly { id: DmLength; label: string }[] = [
 
 const LINES: Record<DmLength, string> = {
   crisp: "Write 1–2 short paragraphs. Punchy sentences. Best for a fast turn on a phone.",
-  balanced: "Write 2–3 vivid paragraphs. This is the default.",
+  balanced: "Write 2–3 short paragraphs. This is the default.",
   novelistic: "Write 3–4 paragraphs with deeper sensory detail, still inside the word cap above.",
 }
 

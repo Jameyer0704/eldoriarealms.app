@@ -13,7 +13,7 @@ describe("narration style guide", () => {
 
   it("asks standard beats for [CHOICES] instead of an inline You could list", () => {
     const pg = buildNarrationStyleGuide(false, "anyone")
-    expect(pg).toContain("End every non-roll beat with [CHOICES] and 2–4 distinct actions.")
+    expect(pg).toContain("End every non-roll beat with [CHOICES] and exactly 3 distinct actions.")
     expect(pg).not.toMatch(/You could/)
     expect(pg).not.toMatch(/optional choice hints/)
   })
