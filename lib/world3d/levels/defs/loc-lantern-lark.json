@@ -10,102 +10,6 @@
   },
   "props": [
     {
-      "modelId": "dun-floor-wood",
-      "position": [
-        -6,
-        0,
-        -4
-      ]
-    },
-    {
-      "modelId": "dun-floor-wood",
-      "position": [
-        -6,
-        0,
-        0
-      ]
-    },
-    {
-      "modelId": "dun-floor-wood",
-      "position": [
-        -6,
-        0,
-        4
-      ]
-    },
-    {
-      "modelId": "dun-floor-wood",
-      "position": [
-        -2,
-        0,
-        -4
-      ]
-    },
-    {
-      "modelId": "dun-floor-wood",
-      "position": [
-        -2,
-        0,
-        0
-      ]
-    },
-    {
-      "modelId": "dun-floor-wood",
-      "position": [
-        -2,
-        0,
-        4
-      ]
-    },
-    {
-      "modelId": "dun-floor-wood",
-      "position": [
-        2,
-        0,
-        -4
-      ]
-    },
-    {
-      "modelId": "dun-floor-wood",
-      "position": [
-        2,
-        0,
-        0
-      ]
-    },
-    {
-      "modelId": "dun-floor-wood",
-      "position": [
-        2,
-        0,
-        4
-      ]
-    },
-    {
-      "modelId": "dun-floor-wood",
-      "position": [
-        6,
-        0,
-        -4
-      ]
-    },
-    {
-      "modelId": "dun-floor-wood",
-      "position": [
-        6,
-        0,
-        0
-      ]
-    },
-    {
-      "modelId": "dun-floor-wood",
-      "position": [
-        6,
-        0,
-        4
-      ]
-    },
-    {
       "modelId": "dun-wall-window",
       "position": [
         -6,
@@ -209,7 +113,7 @@
       "rotationY": -1.571
     },
     {
-      "modelId": "rest-counter",
+      "modelId": "dun-table-long",
       "position": [
         0,
         0,
@@ -217,23 +121,25 @@
       ]
     },
     {
-      "modelId": "rest-oven",
+      "modelId": "fx-hearth",
       "position": [
         -5.4,
         0,
         -4.2
-      ]
+      ],
+      "rotationY": 3.142
     },
     {
-      "modelId": "rest-cabinet",
+      "modelId": "dun-shelves",
       "position": [
         5.2,
         0,
         -4.6
-      ]
+      ],
+      "rotationY": 3.142
     },
     {
-      "modelId": "rest-pot",
+      "modelId": "rest-pot-stew",
       "position": [
         -4.6,
         0.9,
@@ -258,7 +164,7 @@
       ]
     },
     {
-      "modelId": "rest-table",
+      "modelId": "dun-table",
       "position": [
         3.6,
         0,
@@ -293,7 +199,7 @@
       "rotationY": 3
     },
     {
-      "modelId": "rest-chair",
+      "modelId": "dun-chair",
       "position": [
         4.4,
         0,
@@ -351,7 +257,7 @@
       "rotationY": 0.2
     },
     {
-      "modelId": "rest-crate",
+      "modelId": "rest-crate-potatoes",
       "position": [
         6,
         0,
@@ -375,15 +281,7 @@
       ]
     },
     {
-      "modelId": "furn-rug",
-      "position": [
-        0,
-        0.02,
-        0.6
-      ]
-    },
-    {
-      "modelId": "furn-lamp",
+      "modelId": "town-lantern",
       "position": [
         -6.4,
         0,
@@ -391,7 +289,7 @@
       ]
     },
     {
-      "modelId": "furn-lamp",
+      "modelId": "town-lantern",
       "position": [
         6.4,
         0,
@@ -399,7 +297,7 @@
       ]
     },
     {
-      "modelId": "furn-lamp-table",
+      "modelId": "dun-candle-triple",
       "position": [
         3.4,
         1,
@@ -481,7 +379,7 @@
       "rotationY": -1.571
     },
     {
-      "modelId": "rest-dinner",
+      "modelId": "dun-plate-food",
       "position": [
         3.4,
         1,
@@ -489,12 +387,128 @@
       ]
     },
     {
-      "modelId": "rest-jar",
+      "modelId": "fx-bread",
+      "position": [
+        3.75,
+        1,
+        0.55
+      ]
+    },
+    {
+      "modelId": "fx-tankard",
+      "position": [
+        3.12,
+        1,
+        0.6
+      ]
+    },
+    {
+      "modelId": "dun-bottle",
       "position": [
         5.4,
         1.1,
         -4.2
       ]
+    },
+    {
+      "modelId": "fx-chandelier",
+      "position": [
+        0,
+        0,
+        0.4
+      ]
+    },
+    {
+      "modelId": "dun-candle-triple",
+      "position": [
+        -3.2,
+        1,
+        0.3
+      ]
+    },
+    {
+      "modelId": "dun-candle-triple",
+      "position": [
+        3.4,
+        1,
+        0.2
+      ]
+    },
+    {
+      "modelId": "rest-stew",
+      "position": [
+        3.5,
+        1,
+        0.35
+      ]
+    },
+    {
+      "modelId": "fx-tankard",
+      "position": [
+        3.1,
+        1,
+        0.55
+      ]
+    },
+    {
+      "modelId": "fx-bread",
+      "position": [
+        -3,
+        1,
+        0.55
+      ]
+    },
+    {
+      "modelId": "dun-bottle",
+      "position": [
+        0.4,
+        1,
+        -4.2
+      ]
+    },
+    {
+      "modelId": "dun-plate",
+      "position": [
+        -0.3,
+        1,
+        -4.15
+      ]
+    },
+    {
+      "modelId": "dun-barrel-stack",
+      "position": [
+        6.3,
+        0,
+        2.4
+      ],
+      "rotationY": -0.2
+    },
+    {
+      "modelId": "dun-shelf-candles",
+      "position": [
+        -6.6,
+        1.5,
+        1.4
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "dun-torch-mounted",
+      "position": [
+        -7.3,
+        1.8,
+        -2.2
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "dun-torch-mounted",
+      "position": [
+        7.3,
+        1.8,
+        -2.2
+      ],
+      "rotationY": -1.571
     }
   ],
   "spawn": [

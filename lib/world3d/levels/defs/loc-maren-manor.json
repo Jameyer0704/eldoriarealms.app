@@ -335,7 +335,7 @@
       ]
     },
     {
-      "modelId": "furn-lamp",
+      "modelId": "town-lantern",
       "position": [
         -6.4,
         0,
@@ -343,7 +343,7 @@
       ]
     },
     {
-      "modelId": "furn-lamp",
+      "modelId": "town-lantern",
       "position": [
         6.2,
         0,
@@ -351,7 +351,7 @@
       ]
     },
     {
-      "modelId": "furn-lamp-table",
+      "modelId": "dun-candle-triple",
       "position": [
         -3.2,
         1,
@@ -452,6 +452,47 @@
         -2.4
       ],
       "scale": 1.15
+    },
+    {
+      "modelId": "fx-chandelier",
+      "position": [
+        0.2,
+        0,
+        0.6
+      ]
+    },
+    {
+      "modelId": "fx-hearth",
+      "position": [
+        0,
+        0,
+        -5.15
+      ]
+    },
+    {
+      "modelId": "dun-candle-triple",
+      "position": [
+        -3.3,
+        1,
+        -1.3
+      ]
+    },
+    {
+      "modelId": "dun-bottle",
+      "position": [
+        3.4,
+        1,
+        1.5
+      ]
+    },
+    {
+      "modelId": "dun-shelf-candles",
+      "position": [
+        6.3,
+        1.5,
+        -3.4
+      ],
+      "rotationY": -1.571
     }
   ],
   "spawn": [

@@ -164,7 +164,7 @@
       "rotationY": 0.2
     },
     {
-      "modelId": "furn-lamp",
+      "modelId": "town-lantern",
       "position": [
         -0.2,
         0.15,
@@ -325,6 +325,24 @@
       ]
     },
     {
+      "modelId": "pir-row",
+      "position": [
+        3.4,
+        -1.38,
+        8.8
+      ],
+      "rotationY": 0.55
+    },
+    {
+      "modelId": "pir-row-small",
+      "position": [
+        -3.6,
+        -1.38,
+        8.4
+      ],
+      "rotationY": -0.35
+    },
+    {
       "modelId": "dun-stairs",
       "position": [
         0,
@@ -340,6 +358,91 @@
         2.4,
         0,
         -4.2
+      ]
+    },
+    {
+      "modelId": "town-road",
+      "position": [
+        0,
+        0.16,
+        5.2
+      ]
+    },
+    {
+      "modelId": "town-road",
+      "position": [
+        0,
+        0.16,
+        3
+      ]
+    },
+    {
+      "modelId": "town-road",
+      "position": [
+        0,
+        0.16,
+        0.8
+      ]
+    },
+    {
+      "modelId": "pir-rocks",
+      "position": [
+        -9.6,
+        -0.9,
+        6.6
+      ],
+      "rotationY": 0.3,
+      "scale": 0.8
+    },
+    {
+      "modelId": "pir-rocks-b",
+      "position": [
+        9.8,
+        -0.95,
+        6.2
+      ],
+      "rotationY": 1.2,
+      "scale": 0.7
+    },
+    {
+      "modelId": "pir-grass",
+      "position": [
+        -7.4,
+        0,
+        5.2
+      ]
+    },
+    {
+      "modelId": "pir-grass",
+      "position": [
+        7.6,
+        0,
+        4.8
+      ],
+      "rotationY": 0.6
+    },
+    {
+      "modelId": "town-lantern",
+      "position": [
+        -2.2,
+        0.15,
+        3.4
+      ]
+    },
+    {
+      "modelId": "town-lantern",
+      "position": [
+        2.2,
+        0.15,
+        3.4
+      ]
+    },
+    {
+      "modelId": "dun-bottle",
+      "position": [
+        -2.2,
+        1.15,
+        1
       ]
     }
   ],

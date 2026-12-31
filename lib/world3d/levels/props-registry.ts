@@ -98,6 +98,13 @@ export const PROP_REGISTRY: Record<string, PropDef> = {
   "dun-chest": prop("dun-chest", "dungeon", DUN, [1.7, 1.3, 1.446], 1, { obstacle: true }),
   "dun-torch": prop("dun-torch", "dungeon", DUN, [0.55, 1.126, 0.55], 1, { lantern: true }),
   "dun-candle": prop("dun-candle", "dungeon", DUN, [0.334, 1.051, 0.329], 1, { lantern: true }),
+  "dun-candle-triple": prop("dun-candle-triple", "dungeon", DUN, [0.501, 0.873, 0.39], 1, { lantern: true }),
+  "dun-bottle": prop("dun-bottle", "dungeon", DUN, [0.368, 0.886, 0.368], 1),
+  "dun-plate": prop("dun-plate", "dungeon", DUN, [0.971, 0.129, 0.971], 1),
+  "dun-plate-food": prop("dun-plate-food", "dungeon", DUN, [1.025, 0.788, 0.971], 1),
+  "dun-torch-mounted": prop("dun-torch-mounted", "dungeon", DUN, [0.55, 1.062, 0.616], 1, { lantern: true }),
+  "dun-barrel-stack": prop("dun-barrel-stack", "dungeon", DUN, [1.85, 1.77, 1.0], 1, { obstacle: true }),
+  "dun-shelf-candles": prop("dun-shelf-candles", "dungeon", DUN, [1.0, 0.994, 0.5], 1, { lantern: true }),
   "dun-box": prop("dun-box", "dungeon", DUN, [1.5, 1.5, 1.5], 1, { obstacle: true }),
 
   "furn-lamp": prop("furn-lamp", "furniture", FURN, [1, 2.52, 1], 1, { lantern: true }),
@@ -126,6 +133,12 @@ export const PROP_REGISTRY: Record<string, PropDef> = {
   "rest-wall": prop("rest-wall", "restaurant", REST, [4.005, 4, 2.912], 1, { obstacle: true }),
   "rest-door": prop("rest-door", "restaurant", REST, [4, 4, 0.5], 1, { obstacle: true }),
   "rest-cabinet": prop("rest-cabinet", "restaurant", REST, [2, 2, 1.042], 1, { obstacle: true }),
+  "rest-bowl": prop("rest-bowl", "restaurant", REST, [0.95, 0.3, 0.95], 1),
+  "rest-stew": prop("rest-stew", "restaurant", REST, [0.785, 0.25, 0.785], 1),
+  "rest-plate": prop("rest-plate", "restaurant", REST, [0.95, 0.1, 0.95], 1),
+  "rest-pot-stew": prop("rest-pot-stew", "restaurant", REST, [0.737, 0.25, 0.737], 1),
+  "rest-crate-potatoes": prop("rest-crate-potatoes", "restaurant", REST, [2, 0.966, 2], 0.7, { obstacle: true }),
+  "rest-stool": prop("rest-stool", "restaurant", REST, [0.75, 0.5, 0.75], 1),
 
   "pir-dock": prop("pir-dock", "pirate", PIR, [2.5, 1.312, 2.513], 1, { walkable: true }),
   "pir-dock-small": prop("pir-dock-small", "pirate", PIR, [1.9, 1.312, 2.512], 1, { walkable: true }),
@@ -142,6 +155,10 @@ export const PROP_REGISTRY: Record<string, PropDef> = {
   "pir-barrel": prop("pir-barrel", "pirate", PIR, [1.336, 1.229, 1.336], 1, { obstacle: true }),
   "pir-fence": prop("pir-fence", "pirate", PIR, [2.5, 2.2, 2.5], 1, { obstacle: true }),
   "pir-chest": prop("pir-chest", "pirate", PIR, [1.275, 1.348, 1.314], 1, { obstacle: true }),
+  "pir-rocks": prop("pir-rocks", "pirate", PIR, [5.113, 2.898, 4.387], 0.38, { obstacle: true }),
+  "pir-rocks-b": prop("pir-rocks-b", "pirate", PIR, [4.437, 3.655, 4.705], 0.34, { obstacle: true }),
+  "pir-grass": prop("pir-grass", "pirate", PIR, [1.313, 0.471, 1.271], 1.4),
+  "pir-sand": prop("pir-sand", "pirate", PIR, [7.736, 0.25, 6.036], 0.42),
 
   "town-lantern": prop("town-lantern", "town", TOWN, [0.216, 1.556, 0.224], 1.25, { lantern: true }),
   "town-stall": prop("town-stall", "town", TOWN, [1, 1.237, 1], STALL_SCALE, { obstacle: true }),
@@ -159,10 +176,19 @@ export const PROP_REGISTRY: Record<string, PropDef> = {
   "town-tree": prop("town-tree", "town", TOWN, [1.019, 2.751, 1.019], 1.8, { obstacle: true }),
   "town-pillar": prop("town-pillar", "town", TOWN, [0.16, 1, 0.16], 2.4, { obstacle: true }),
   "town-stairs": prop("town-stairs", "town", TOWN, [1.02, 1.445, 0.5], 2, { walkable: true }),
+  "town-road": prop("town-road", "town", TOWN, [1, 0.025, 1], TOWN_SCALE, { walkable: true }),
+  "town-road-edge": prop("town-road-edge", "town", TOWN, [1, 0.05, 1], TOWN_SCALE),
+  "town-hedge": prop("town-hedge", "town", TOWN, [0.25, 0.25, 1], 2.4, { obstacle: true }),
+  "town-rock": prop("town-rock", "town", TOWN, [1.093, 1.02, 1.567], 1.3, { obstacle: true }),
+  "town-tree-b": prop("town-tree-b", "town", TOWN, [1.023, 2.973, 1.023], 1.7, { obstacle: true }),
 
   "fx-lantern-string": prop("fx-lantern-string", "fx", null, [1, 0.2, 0.2], 1, { lantern: true }),
   "fx-net": prop("fx-net", "fx", null, [2.4, 1.6, 0.08], 1),
   "fx-orrery": prop("fx-orrery", "fx", null, [1.8, 1.7, 1.8], 1, { obstacle: true, lantern: true }),
+  "fx-hearth": prop("fx-hearth", "fx", null, [1.8, 1.6, 0.9], 1, { obstacle: true, lantern: true }),
+  "fx-chandelier": prop("fx-chandelier", "fx", null, [1.4, 1.1, 1.4], 1, { lantern: true }),
+  "fx-tankard": prop("fx-tankard", "fx", null, [0.22, 0.28, 0.28], 1),
+  "fx-bread": prop("fx-bread", "fx", null, [0.42, 0.16, 0.22], 1),
 }
 
 export const PROP_PACK_URLS = [HEX, DUN, PIR, TOWN, FURN, REST] as const

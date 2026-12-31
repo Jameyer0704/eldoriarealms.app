@@ -3,6 +3,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js"
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js"
 import type { LevelDef, PropPlacement } from "@/lib/world3d/types"
+import { addEnvironment, environmentDrawCalls, loadTerrainTextures } from "./environment"
 import { getNavmeshGeometry } from "./navmesh"
 import { getProp, packsForModelIds, propScale, PROP_REGISTRY } from "./props-registry"
 
@@ -21,20 +22,6 @@ export interface BuiltLevel {
   lanternPositions: THREE.Vector3[]
 }
 
-const GROUND_COLORS: Record<string, string> = {
-  quay: "#8a6a4a",
-  cobble: "#7d6a58",
-  wood: "#6b4630",
-  tile: "#6e6258",
-  grass: "#5d6b45",
-  bridge: "#6a5344",
-  sand: "#c2a275",
-}
-
-function groundColor(material?: string): string {
-  return GROUND_COLORS[material ?? "quay"] ?? "#8a6a4a"
-}
-
 function makeLoader(): GLTFLoader {
   const loader = new GLTFLoader()
   loader.setMeshoptDecoder(MeshoptDecoder)
@@ -51,7 +38,10 @@ export async function loadPropLibrary(level: LevelDef): Promise<Map<string, THRE
   const urls = packsForModelIds(level.props.map((p) => p.modelId))
   const scenes = await Promise.all(urls.map(async (url) => [url, await loadPack(url)] as const))
   const byUrl = new Map(scenes)
-  for (const scene of byUrl.values()) scene.updateMatrixWorld(true)
+  for (const scene of byUrl.values()) {
+    scene.updateMatrixWorld(true)
+    tintKitMaterials(scene)
+  }
   const library = new Map<string, THREE.Object3D>()
   for (const placement of level.props) {
     if (library.has(placement.modelId)) continue
@@ -116,6 +106,23 @@ function prepareGeometry(mesh: THREE.Mesh): THREE.BufferGeometry {
     geometry.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array(count * 2), 2))
   }
   return geometry
+}
+
+const duskTint = new THREE.Color("#d4cbc2")
+
+function tintKitMaterials(root: THREE.Object3D) {
+  root.traverse((obj) => {
+    const mesh = obj as THREE.Mesh
+    if (!mesh.isMesh) return
+    const source = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
+    const tinted = source.map((material) => {
+      const clone = material.clone()
+      const colored = clone as THREE.MeshStandardMaterial
+      if (colored.color) colored.color.multiply(duskTint)
+      return clone
+    })
+    mesh.material = Array.isArray(mesh.material) ? tinted : tinted[0]
+  })
 }
 
 function materialKey(material: THREE.Material | THREE.Material[]): string {
@@ -211,41 +218,97 @@ function buildNet(placement: PropPlacement): THREE.Mesh {
   return mesh
 }
 
-function addGround(level: LevelDef, group: THREE.Group) {
-  const [width, depth] = level.ground.size
-  const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(width, depth),
-    new THREE.MeshStandardMaterial({ color: groundColor(level.ground.material), roughness: 0.92 }),
-  )
-  ground.rotation.x = -Math.PI / 2
-  ground.position.y = level.spawn[1]
-  ground.receiveShadow = true
-  ground.name = "ground"
-  group.add(ground)
+const hearthStone = new THREE.MeshStandardMaterial({ color: "#6d6258", roughness: 0.92 })
+const hearthFire = new THREE.MeshStandardMaterial({
+  color: "#ffb15a",
+  emissive: "#ff8a3a",
+  emissiveIntensity: 1.4,
+  roughness: 0.4,
+})
 
-  const outdoor = !["wood", "tile"].includes(level.ground.material ?? "")
-  if (outdoor) {
-    const water = new THREE.Mesh(
-      new THREE.PlaneGeometry(width + 28, depth + 28),
-      new THREE.MeshStandardMaterial({
-        color: "#1d4d62",
-        roughness: 0.18,
-        metalness: 0.15,
-        transparent: true,
-        opacity: 0.92,
-      }),
-    )
-    water.rotation.x = -Math.PI / 2
-    water.position.y = level.spawn[1] - 0.55
-    water.name = "water"
-    group.add(water)
-  }
+function buildHearth(placement: PropPlacement): THREE.Group {
+  const group = new THREE.Group()
+  const back = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.5, 0.28), hearthStone)
+  back.position.set(0, 0.75, -0.28)
+  const left = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.15, 0.7), hearthStone)
+  left.position.set(-0.72, 0.58, 0.05)
+  const right = left.clone()
+  right.position.x = 0.72
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, 0.8), hearthStone)
+  floor.position.set(0, 0.06, 0.08)
+  const fire = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.78, 7), hearthFire)
+  fire.position.set(0, 0.52, 0.05)
+  group.add(back, left, right, floor, fire)
+  group.position.set(...placement.position)
+  group.rotation.y = placement.rotationY ?? 0
+  group.scale.setScalar(placement.scale ?? 1)
+  group.name = "fx-hearth"
+  return group
 }
 
-export function buildLevelObject(level: LevelDef, library: Map<string, THREE.Object3D>): BuiltLevel {
+const chandelierMetal = new THREE.MeshStandardMaterial({ color: "#8a6840", metalness: 0.55, roughness: 0.4 })
+const chandelierFlame = new THREE.MeshStandardMaterial({
+  color: "#ffd089",
+  emissive: "#ffb15a",
+  emissiveIntensity: 1.5,
+})
+
+function buildChandelier(placement: PropPlacement): THREE.Group {
+  const group = new THREE.Group()
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.035, 8, 20), chandelierMetal)
+  ring.rotation.x = Math.PI / 2
+  const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.7, 6), chandelierMetal)
+  chain.position.y = 0.4
+  group.add(ring, chain)
+  for (let i = 0; i < 6; i++) {
+    const angle = (i / 6) * Math.PI * 2
+    const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 0.22, 6), chandelierMetal)
+    candle.position.set(Math.cos(angle) * 0.55, 0.12, Math.sin(angle) * 0.55)
+    const flame = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), chandelierFlame)
+    flame.position.set(candle.position.x, 0.28, candle.position.z)
+    group.add(candle, flame)
+  }
+  group.position.set(placement.position[0], placement.position[1] + 2.55, placement.position[2])
+  group.scale.setScalar(1.35)
+  group.rotation.y = placement.rotationY ?? 0
+  group.name = "fx-chandelier"
+  return group
+}
+
+const tankardMat = new THREE.MeshStandardMaterial({ color: "#8d6238", roughness: 0.55, metalness: 0.15 })
+
+function buildTankard(placement: PropPlacement): THREE.Group {
+  const group = new THREE.Group()
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.2, 10), tankardMat)
+  cup.position.y = 0.1
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.012, 6, 10), tankardMat)
+  handle.position.set(0.09, 0.11, 0)
+  group.add(cup, handle)
+  group.position.set(...placement.position)
+  group.rotation.y = placement.rotationY ?? 0
+  group.name = "fx-tankard"
+  return group
+}
+
+const breadMat = new THREE.MeshStandardMaterial({ color: "#c49258", roughness: 0.85 })
+
+function buildBread(placement: PropPlacement): THREE.Mesh {
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), breadMat)
+  mesh.scale.set(1.3, 0.55, 0.8)
+  mesh.position.set(placement.position[0], placement.position[1] + 0.08, placement.position[2])
+  mesh.rotation.y = placement.rotationY ?? 0
+  mesh.name = "fx-bread"
+  return mesh
+}
+
+export function buildLevelObject(
+  level: LevelDef,
+  library: Map<string, THREE.Object3D>,
+  textures: Awaited<ReturnType<typeof loadTerrainTextures>>,
+): BuiltLevel {
   const group = new THREE.Group()
   group.name = level.locationId
-  addGround(level, group)
+  addEnvironment(level, group, textures)
 
   const byModel = new Map<string, PropPlacement[]>()
   for (const placement of level.props) {
@@ -278,6 +341,22 @@ export function buildLevelObject(level: LevelDef, library: Map<string, THREE.Obj
     }
     if (modelId === "fx-orrery") {
       for (const placement of placements) group.add(buildOrrery(placement))
+      continue
+    }
+    if (modelId === "fx-hearth") {
+      for (const placement of placements) group.add(buildHearth(placement))
+      continue
+    }
+    if (modelId === "fx-chandelier") {
+      for (const placement of placements) group.add(buildChandelier(placement))
+      continue
+    }
+    if (modelId === "fx-tankard") {
+      for (const placement of placements) group.add(buildTankard(placement))
+      continue
+    }
+    if (modelId === "fx-bread") {
+      for (const placement of placements) group.add(buildBread(placement))
       continue
     }
 
@@ -345,14 +424,13 @@ export function buildLevelObject(level: LevelDef, library: Map<string, THREE.Obj
 }
 
 export async function buildLevel(level: LevelDef): Promise<BuiltLevel> {
-  const library = await loadPropLibrary(level)
-  return buildLevelObject(level, library)
+  const [library, textures] = await Promise.all([loadPropLibrary(level), loadTerrainTextures()])
+  return buildLevelObject(level, library, textures)
 }
 
 /** Conservative draw-call estimate used by tests and the budget gate. */
 export function estimateLevelDrawCalls(level: LevelDef): number {
-  let calls = 1 // ground
-  if (!["wood", "tile"].includes(level.ground.material ?? "")) calls += 1 // water
+  let calls = environmentDrawCalls(level)
   const counts = new Map<string, number>()
   for (const placement of level.props) {
     counts.set(placement.modelId, (counts.get(placement.modelId) ?? 0) + 1)
@@ -365,7 +443,8 @@ export function estimateLevelDrawCalls(level: LevelDef): number {
       continue
     }
     if (def.kit === "fx") {
-      const per = modelId === "fx-lantern-string" ? 2 : modelId === "fx-orrery" ? 10 : 1
+      const per =
+        modelId === "fx-lantern-string" ? 2 : modelId === "fx-orrery" ? 10 : modelId === "fx-hearth" ? 5 : modelId === "fx-chandelier" ? 14 : modelId === "fx-tankard" ? 2 : 1
       calls += count * per
       continue
     }

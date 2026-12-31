@@ -1,5 +1,6 @@
 import * as THREE from "three"
 import type { LevelDef } from "@/lib/world3d/types"
+import { sceneryFor } from "./environment"
 import { getProp, propWorldSize } from "./props-registry"
 
 function quad(
@@ -78,9 +79,14 @@ export function getNavmeshGeometry(level: LevelDef): THREE.BufferGeometry[] {
   const obstPos: number[] = []
   const obstIdx: number[] = []
 
-  const [width, depth] = level.ground.size
-  const groundY = level.spawn[1]
-  quad(walkPos, walkIdx, -width / 2, -depth / 2, width / 2, depth / 2, groundY)
+  const scenery = sceneryFor(level)
+  const groundY = scenery.land.y
+  if (level.locationId === "loc-lantern-bridge") {
+    quad(walkPos, walkIdx, -18, -14.2, 18, -5.2, groundY)
+    quad(walkPos, walkIdx, -18, 5.2, 18, 14.2, groundY)
+  } else {
+    quad(walkPos, walkIdx, scenery.land.minX, scenery.land.minZ, scenery.land.maxX, scenery.land.maxZ, groundY)
+  }
 
   for (const placement of level.props) {
     const def = getProp(placement.modelId)

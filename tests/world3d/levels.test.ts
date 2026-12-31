@@ -3,6 +3,7 @@ import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import { LEVELS, LEVEL_IDS } from "@/lib/world3d/levels/catalog"
 import { estimateLevelDrawCalls, getNavmeshGeometry, levelPackUrls } from "@/lib/world3d/levels/builder"
+import { TERRAIN_TEXTURE_URLS } from "@/lib/world3d/levels/environment"
 import { PROP_REGISTRY } from "@/lib/world3d/levels/props-registry"
 import { parseLevelDef } from "@/lib/world3d/levels/schema"
 
@@ -133,8 +134,9 @@ describe("world3d level defs", () => {
 
   it("keeps each level within the 3 MB and 150 draw-call budgets", () => {
     for (const level of LEVELS) {
-      const bytes = levelPackUrls(level).reduce((sum, url) => sum + statSync(join(ROOT, "public", url)).size, 0)
-      expect(bytes, level.locationId).toBeLessThanOrEqual(3 * 1024 * 1024)
+      const packBytes = levelPackUrls(level).reduce((sum, url) => sum + statSync(join(ROOT, "public", url)).size, 0)
+      const textureBytes = TERRAIN_TEXTURE_URLS.reduce((sum, url) => sum + statSync(join(ROOT, "public", url)).size, 0)
+      expect(packBytes + textureBytes, level.locationId).toBeLessThanOrEqual(3 * 1024 * 1024)
       expect(estimateLevelDrawCalls(level), level.locationId).toBeLessThan(150)
     }
   })
@@ -155,5 +157,20 @@ describe("dev levels route", () => {
     expect(page).toMatch(/NODE_ENV === "production"/)
     expect(page).toMatch(/notFound\(/)
     expect(page).toMatch(/index:\s*false/)
+    const viewer = readFileSync(join(ROOT, "app/dev/levels/levels-viewer.tsx"), "utf8")
+    expect(viewer).toMatch(/useState\(false\)/)
+    expect(viewer).toMatch(/Show markers/)
+  })
+})
+
+describe("period set dressing", () => {
+  const banned = ["rest-dinner", "rest-oven", "rest-cabinet", "furn-lamp", "furn-lamp-table", "rest-jar", "rest-counter"]
+
+  it("does not place modern kitchen or fabric-shade lamps", () => {
+    for (const level of LEVELS) {
+      for (const placement of level.props) {
+        expect(banned, `${level.locationId} ${placement.modelId}`).not.toContain(placement.modelId)
+      }
+    }
   })
 })
