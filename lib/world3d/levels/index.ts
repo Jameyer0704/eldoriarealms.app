@@ -1,0 +1,6 @@
+export type { LevelDef, PropPlacement, Hotspot, Exit } from "@/lib/world3d/types"
+export { PROP_REGISTRY, getProp, packsForModelIds, propScale, propWorldSize } from "./props-registry"
+export { parseLevelDef, levelDefSchema } from "./schema"
+export { LEVELS, LEVEL_IDS, getLevelDef, requireLevelDef } from "./catalog"
+export { buildLevel, buildLevelObject, estimateLevelDrawCalls, getNavmeshGeometry, levelPackUrls, loadPropLibrary } from "./builder"
+export type { BuiltLevel, LevelBuildStats } from "./builder"
