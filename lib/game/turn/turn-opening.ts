@@ -1,6 +1,7 @@
 import { and, eq } from "drizzle-orm"
 import { db } from "@/lib/db/index"
 import { gameEvents, gameSessions, players } from "@/lib/db/schema"
+import { polishNarrationProse } from "@/lib/game/narration/repair"
 
 /** One round trip for the opening path: narration presence, seats, and save memory. */
 export async function loadOpeningSnapshot(sessionId: string) {
@@ -29,10 +30,15 @@ export async function loadOpeningSnapshot(sessionId: string) {
   }
 }
 
+/** Stream the first sentence immediately, then the rest, so the opening has a fast first token. */
 export function emitOpeningProse(
   message: string,
   onDelta?: (text: string) => void,
 ): void {
-  const text = message.trim()
-  if (text) onDelta?.(text)
+  const text = polishNarrationProse(message)
+  if (!text || !onDelta) return
+  const first = text.match(/^[\s\S]*?[.!?…](?:["'”)\]]+)?(?:\s+|$)/)?.[0] ?? text
+  onDelta(first)
+  const rest = text.slice(first.length)
+  if (rest) onDelta(rest)
 }
