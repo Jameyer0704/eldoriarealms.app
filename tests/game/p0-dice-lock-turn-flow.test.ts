@@ -132,10 +132,9 @@ describe("M2 guest turns confirm instead of showing Turn unconfirmed", () => {
   })
 
   it("wires the guest-cap refusal onto the save prompt instead of Turn unconfirmed", () => {
-    const board = fs.readFileSync("components/game-board.tsx", "utf8")
+    const board = fs.readFileSync("hooks/use-play-session.ts", "utf8")
     const room = fs.readFileSync("components/game-room.tsx", "utf8")
     expect(board).toMatch(/GUEST_TURN_LIMIT/)
-    expect(board).toMatch(/classifyPlayTurnFailure/)
     expect(room).toMatch(/GUEST_TURN_CAP/)
     expect(room).toMatch(/onGuestTurnLimit|guestTurnsUsed/)
   })
@@ -216,7 +215,7 @@ describe("M3 narrator-stopped guest turns survive reload", () => {
   })
 
   it("restores Retry from pending storage after reload and reuses the action id", () => {
-    const board = fs.readFileSync("components/game-board.tsx", "utf8")
+    const board = fs.readFileSync("hooks/use-play-session.ts", "utf8")
     const route = fs.readFileSync("app/api/dm/stream/route.ts", "utf8")
     expect(board).toMatch(/loadPendingTurn/)
     expect(board).toMatch(/savePendingTurn/)

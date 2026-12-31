@@ -21,7 +21,7 @@ describe("Iris follow-up: guest meter", () => {
       `1 / ${GUEST_TURN_CAP} guest turns`,
     )
 
-    const board = read("components/game-board.tsx")
+    const board = read("hooks/use-play-session.ts")
     const room = read("components/game-room.tsx")
     expect(board).toMatch(/onGuestTurnSent/)
     expect(board).toMatch(/onGuestTurnSent\?\.\(\)/)

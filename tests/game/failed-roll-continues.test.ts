@@ -137,9 +137,9 @@ describe("failed roll continues into the next turn", () => {
   })
 
   it("clears the paused-check banner once the saved check is gone", () => {
-    const board = fs.readFileSync("components/game-board.tsx", "utf8")
-    expect(board).toMatch(/if \(rows && !rollTurn\(rows\)\)/)
-    expect(board).toMatch(/Narration paused/)
+    const board = fs.readFileSync("hooks/use-play-session.ts", "utf8")
+    expect(board).toMatch(/rollTurn\(events\)/)
+    expect(board).toMatch(/isWaitingForRoll/)
     const engine = fs.readFileSync("app/actions/game-engine-actions.ts", "utf8")
     const fallbackAt = engine.indexOf("const narration = fallbackDiceOutcome(rollData)")
     const releaseAt = engine.indexOf("releaseSavedCheck(rollData, claim)")

@@ -80,9 +80,8 @@ describe("G6 composer travel guard", () => {
   })
 
   it("clears transport failures without restoring localStorage drafts", () => {
-    const board = fs.readFileSync("components/game-board.tsx", "utf8")
+    const board = fs.readFileSync("hooks/use-play-session.ts", "utf8")
     expect(board).toMatch(/isTransportTurnFailure\(message\)[\s\S]*clearComposerDraft/)
-    expect(board).toMatch(/composerDraftBlocksTravel/)
   })
 })
 

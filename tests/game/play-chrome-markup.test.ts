@@ -48,8 +48,9 @@ describe("play chrome at phone width", () => {
   })
 
   it("labels the harbor map toolbar button Map", () => {
-    const board = read("components/game-board.tsx")
-    expect(board).toMatch(/<Map aria-hidden className="size-4" \/> Map<\/button>/)
-    expect(board).not.toMatch(/<Map aria-hidden className="size-4" \/> Quest<\/button>/)
+    const shell = read("components/shell/game-shell.tsx")
+    expect(shell).toMatch(/map: "Map"/)
+    expect(shell).toMatch(/aria-label=\{DRAWER_LABEL\[id\]\}/)
+    expect(shell).not.toMatch(/Quest<\/button>/)
   })
 })

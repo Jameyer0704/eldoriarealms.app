@@ -328,18 +328,18 @@ describe("save mid-combat and reload/resume", () => {
     expect(readCombatFromMemory(memory)).toBeNull()
   })
 
-  it("patchExploreCombat saves an active combat and it reloads", async () => {
+  it("patchExploreCombat rejects a client snapshot the server never registered", async () => {
     const { patchExploreCombat } = await import("@/app/actions/explore-state-actions")
     const combat = { ...adjacentPlayerTurn(start().combat), round: 2 }
-    await patchExploreCombat(SESSION_ID, combat)
-    const restored = readCombatFromMemory(fixture.state!.session.story_memory)
-    expect(restored?.round).toBe(2)
-    expect(restored?.encounterId).toBe(combat.encounterId)
+    await expect(patchExploreCombat(SESSION_ID, combat)).rejects.toThrow(/ENCOUNTER_NOT_REGISTERED/)
+    expect(readCombatFromMemory(fixture.state!.session.story_memory)).toBeNull()
   })
 
   it("patchExploreState (explore merge) keeps a saved mid-combat block", async () => {
-    const { patchExploreCombat, patchExploreState } = await import("@/app/actions/explore-state-actions")
-    await patchExploreCombat(SESSION_ID, adjacentPlayerTurn(start().combat))
+    const { patchExploreState } = await import("@/app/actions/explore-state-actions")
+    const memory = { ...(fixture.state!.session.story_memory as Record<string, unknown>) }
+    writeCombatToMemory(memory, adjacentPlayerTurn(start().combat))
+    fixture.state!.session.story_memory = memory
     expect(readCombatFromMemory(fixture.state!.session.story_memory)).not.toBeNull()
     await patchExploreState(SESSION_ID, { takenLoot: ["harbor-crate"] })
     // mergeExploreIntoStoryMemory rebuilds explore without the combat key.
@@ -355,16 +355,19 @@ describe("save mid-combat and reload/resume", () => {
 })
 
 describe("client-encounter path and missing session", () => {
-  it("DOCUMENTS BUG: a client-authored encounter is persisted by patchExploreCombat without server registration", async () => {
+  it("rejects a client-authored encounter that the server never registered", async () => {
     const { patchExploreCombat } = await import("@/app/actions/explore-state-actions")
-    await patchExploreCombat(SESSION_ID, start("client-only", 3).combat)
-    // Existing client-encounter-guard tests expect a rejection; record what happens.
-    expect(readCombatFromMemory(fixture.state!.session.story_memory)?.seed).toBe("client-only")
+    await expect(patchExploreCombat(SESSION_ID, start("client-only", 3).combat)).rejects.toThrow(
+      /ENCOUNTER_NOT_REGISTERED/,
+    )
+    expect(readCombatFromMemory(fixture.state!.session.story_memory)).toBeNull()
   })
 
   it("DOCUMENTS: missing session resolves without error in the in-memory DB double", async () => {
     const { patchExploreCombat } = await import("@/app/actions/explore-state-actions")
-    await expect(patchExploreCombat("cccccccc-cccc-4ccc-8ccc-cccccccccccc", start().combat)).resolves.toBeUndefined()
+    await expect(patchExploreCombat("cccccccc-cccc-4ccc-8ccc-cccccccccccc", start().combat)).rejects.toThrow(
+      /ENCOUNTER_NOT_REGISTERED|SESSION_NOT_FOUND/,
+    )
   })
   it.todo("missing session against a real/filtered DB returns SESSION_NOT_FOUND")
 })

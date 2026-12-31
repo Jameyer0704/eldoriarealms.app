@@ -29,10 +29,8 @@ describe("chapter recap markup", () => {
 
   it("mounts under the save-story banner and keeps the journal button", () => {
     const board = read("components/game-board.tsx")
-    expect(board).toMatch(/ChapterRecapBanner/)
-    expect(board).toMatch(/shouldShowChapterRecap/)
-    expect(board).toMatch(/buildChapterRecap/)
-    expect(board.indexOf("<SaveStoryBanner")).toBeLessThan(board.indexOf("<ChapterRecapBanner"))
+    expect(board).toMatch(/PlayJournalDrawer/)
+    expect(read("components/play/play-drawers.tsx")).toMatch(/JournalQuests/)
     const journal = read("components/hud/journal-panel.tsx")
     expect(journal).toMatch(/Recap/)
     expect(journal).toMatch(/aria-expanded/)

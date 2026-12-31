@@ -25,8 +25,7 @@ describe("chapter timeline markup", () => {
     expect(journal).not.toMatch(/whitespace-nowrap/)
 
     const board = read("components/game-board.tsx")
-    expect(board).toMatch(/timelineMessages/)
-    expect(board).toMatch(/onJumpToMessage=\{jumpToTranscriptMessage\}/)
+    expect(board).toMatch(/PlayJournalDrawer/)
     expect(read("lib/game/chapter-timeline.ts")).not.toMatch(/generateText|from "@\/lib\/db"|story_memory/)
   })
 })

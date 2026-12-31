@@ -27,7 +27,7 @@ export function HotspotLayer({
     ? hotspots
     : hotspots.map((hotspot) => avoidSpeaker(hotspot, speakerSide)).map((hotspot, index, rows) => {
         const clash = rows.slice(0, index).some((other) => Math.hypot(other.x - hotspot.x, other.y - hotspot.y) < 0.12)
-        return clash ? { ...hotspot, y: Math.min(0.86, hotspot.y + 0.16) } : hotspot
+        return clash ? { ...hotspot, y: Math.min(0.52, hotspot.y + 0.16) } : hotspot
       })
 
   return (

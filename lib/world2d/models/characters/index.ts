@@ -62,18 +62,6 @@ export {
 } from "@/lib/world2d/models/characters/spawn"
 export { planCharacterLoads, type CharacterLoadEntry } from "@/lib/world2d/models/characters/load-plan"
 export {
-  authoredWorldTextureKeys,
-  createAuthoredWorldCharacterAnimations,
-  playAuthoredWorldNpcAnim,
-  playCharacterCombatHook,
-  queueAuthoredWorldCharacterLoads,
-  queueCharacterModelLoads,
-  spawnAuthoredWorldNpc,
-  spawnCharacter,
-  type CharacterHandle,
-  type CharacterSceneLike,
-} from "@/lib/world2d/models/characters/phaser-adapter"
-export {
   authoredWorldCharacter,
   listAuthoredWorldCharacterIds,
 } from "@/lib/world2d/models/characters/world-visual"

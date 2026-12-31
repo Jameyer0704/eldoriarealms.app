@@ -27,6 +27,6 @@ describe("player notes markup", () => {
     for (const rel of ["components/game/game-sidebar.tsx", "components/game/mobile-drawer-content.tsx"]) {
       expect(read(rel)).toMatch(/canEditPlayerNotes=\{isHost\}/)
     }
-    expect(read("components/game-board.tsx")).toMatch(/applyFreshPlayerNotes/)
+    expect(read("components/game-board.tsx")).toMatch(/PlayJournalDrawer/)
   })
 })

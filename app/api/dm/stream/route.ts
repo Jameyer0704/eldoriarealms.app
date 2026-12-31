@@ -13,6 +13,10 @@ export const dynamic = "force-dynamic"
  * of this response, so the client can unlock as soon as `done` arrives.
  */
 export async function POST(req: Request) {
+  if (process.env.ELDORIA_DEV_HARNESS === "1" && process.env.NODE_ENV !== "production") {
+    const { installOfflineNarrator } = await import("@/lib/dev-harness/offline-narrator")
+    installOfflineNarrator()
+  }
   const crossOrigin = rejectCrossOrigin(req)
   if (crossOrigin) return crossOrigin
 

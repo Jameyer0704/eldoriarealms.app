@@ -31,7 +31,6 @@ import {
   worldRegionVisual,
   writeWorldRegionSave,
 } from "@/lib/world2d/regions"
-import { createPhaserFadeAdapter } from "@/lib/world2d/regions/phaser-fade-adapter"
 import type { TiledMapJson } from "@/lib/world2d/player/map-contract"
 import type { CollisionGrid } from "@/lib/world2d/types"
 
@@ -392,21 +391,6 @@ describe("world region engine boundary", () => {
     }
   })
 
-  it("fades through the thin camera adapter without importing Phaser", async () => {
-    const events: string[] = []
-    const adapter = createPhaserFadeAdapter({
-      cameras: {
-        main: {
-          fadeOut: () => events.push("out"),
-          fadeIn: () => events.push("in"),
-          once: (_event: string, fn: () => void) => fn(),
-        },
-      },
-    })
-    await adapter.fadeOut(10)
-    await adapter.fadeIn(10)
-    expect(events).toEqual(["out", "in"])
-  })
 })
 
 describe("living world weather, wildlife, and events", () => {

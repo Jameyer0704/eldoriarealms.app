@@ -112,9 +112,9 @@ describe("door UI travel request commits arrival", () => {
 
 describe("Harbor board opening path", () => {
   it("calls the opening persist from the unfinished Harbor board, including when narration is skipped", () => {
-    const board = readFileSync(path.join(process.cwd(), "components/game-board.tsx"), "utf8")
+    const board = readFileSync(path.join(process.cwd(), "hooks/use-play-session.ts"), "utf8")
     const initStart = board.indexOf("const initGame")
-    const init = board.slice(initStart, board.indexOf("}, [devThreadFixture, initialSession.id, initialSession.status", initStart))
+    const init = board.slice(initStart, board.indexOf("}, [", initStart))
     expect(init).toMatch(/if \(harbor\)/)
     expect(init).toMatch(/prepareGameStoryOpening/)
     const prepare = readFileSync(path.join(process.cwd(), "app/actions/game-engine-actions.ts"), "utf8")
@@ -128,11 +128,11 @@ describe("Harbor board opening path", () => {
   })
 
   it("refreshes location and story memory when a turn fails after travel", () => {
-    const board = readFileSync(path.join(process.cwd(), "components/game-board.tsx"), "utf8")
-    const stream = board.slice(board.indexOf("const streamTurn"), board.indexOf("const dismissPendingRollPanel"))
+    const board = readFileSync(path.join(process.cwd(), "hooks/use-play-session.ts"), "utf8")
+    const stream = board.slice(board.indexOf("const streamTurn"), board.indexOf("const sendAction"))
     const failure = stream.slice(stream.indexOf("} catch (err)"))
     expect(failure).toMatch(/await loadGameData\(\)/)
-    expect(failure).toMatch(/getSessionStoryMemory|refreshStoryMemory/)
+    expect(failure).toMatch(/getSessionStoryMemory|refreshMemory/)
   })
 })
 

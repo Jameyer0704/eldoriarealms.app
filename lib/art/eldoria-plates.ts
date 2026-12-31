@@ -179,6 +179,8 @@ export function eldoriaLocationPlatePath(
 
 export function portraitSlugForNpc(npcSlugOrId: string): string {
   if (PORTRAIT_SLUG_BY_NPC_ID[npcSlugOrId]) return PORTRAIT_SLUG_BY_NPC_ID[npcSlugOrId]
+  const underscored = npcSlugOrId.replaceAll("-", "_")
+  if (PORTRAIT_SLUG_BY_NPC_ID[underscored]) return PORTRAIT_SLUG_BY_NPC_ID[underscored]
   if (npcSlugOrId.includes("-")) return npcSlugOrId
   return npcSlugOrId.replaceAll("_", "-")
 }

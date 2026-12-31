@@ -101,10 +101,8 @@ describe("world2d audio catalog and assets", () => {
     audio.destroy()
   })
 
-  it("audio toggle source keeps a 44px tap target", () => {
-    const src = readFileSync(join(process.cwd(), "components/world2d/audio-toggle.tsx"), "utf8")
-    expect(src).toContain("MIN_UI_TAP_TARGET_CSS_PX")
-    expect(src).toContain("minHeight: MIN_UI_TAP_TARGET_CSS_PX")
+  it("retires the Phaser audio toggle with the world2d host", () => {
+    expect(() => readFileSync(join(process.cwd(), "components/world2d/audio-toggle.tsx"), "utf8")).toThrow()
   })
 })
 
@@ -121,22 +119,13 @@ describe("world2d audio unlock and mute button", () => {
     vi.restoreAllMocks()
   })
 
-  it("unlocks on the first mute-button tap without muting, then toggles on the next tap", async () => {
+  it("keeps mute preference without the retired Phaser toggle", () => {
     installFakeAudioContext()
     const audio = createAudio({})
-    const button = document.querySelector("[data-world2d-audio-toggle]") as HTMLButtonElement
-    expect(button).toBeTruthy()
-
-    button.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))
-    button.dispatchEvent(new MouseEvent("click", { bubbles: true }))
+    audio.mute(false)
     expect(window.localStorage.getItem(AUDIO_MUTE_STORAGE_KEY)).not.toBe("1")
-    expect(button.getAttribute("aria-pressed")).toBe("false")
-
-    await new Promise((resolve) => setTimeout(resolve, 0))
-    button.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))
-    button.dispatchEvent(new MouseEvent("click", { bubbles: true }))
+    audio.mute(true)
     expect(window.localStorage.getItem(AUDIO_MUTE_STORAGE_KEY)).toBe("1")
-    expect(button.getAttribute("aria-pressed")).toBe("true")
     audio.destroy()
   })
 

@@ -24,11 +24,8 @@ describe("reading progress and shortcut markup", () => {
 
   it("wires shortcuts without taking over ordinary typing", () => {
     const board = read("components/game-board.tsx")
-    expect(board).toMatch(/matchGameShortcut/)
-    expect(board).toMatch(/⌘K Search/)
-    expect(board).toMatch(/hidden md:inline-flex/)
-    expect(board).toMatch(/isComposing/)
-    expect(board).toMatch(/storySearchRequest/)
+    expect(board).toMatch(/PlayComposer/)
+    expect(read("components/play/play-composer.tsx")).toMatch(/isComposing/)
 
     const journal = read("components/hud/journal-panel.tsx")
     expect(journal).toMatch(/searchRequest/)

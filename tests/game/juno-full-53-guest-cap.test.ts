@@ -31,9 +31,10 @@ describe("Juno full-53 guest cap and failed-turn display", () => {
     expect(isTransportTurnFailure("GUEST_TURN_LIMIT")).toBe(false)
 
     const board = read("components/game-board.tsx")
-    expect(board).toMatch(/GUEST_TURN_LIMIT/)
+    const session = read("hooks/use-play-session.ts")
+    expect(session).toMatch(/GUEST_TURN_LIMIT/)
     expect(board).toMatch(/onGuestTurnLimit/)
-    expect(board).not.toMatch(/GUEST_TURN_LIMIT[\s\S]{0,220}Turn unconfirmed/)
+    expect(session).not.toMatch(/GUEST_TURN_LIMIT[\s\S]{0,220}Turn unconfirmed/)
 
     const room = read("components/game-room.tsx")
     expect(room).toMatch(/capRefused/)
@@ -44,20 +45,16 @@ describe("Juno full-53 guest cap and failed-turn display", () => {
 
   it("keeps the guest meter on the guest cap instead of the free daily 12", () => {
     expect(guestTurnMeterLabel({ isGuest: true, used: 1, limit: 12 })).toBe(`1 / ${GUEST_TURN_CAP} guest turns`)
-    const board = read("components/game-board.tsx")
-    const meter = board.slice(board.indexOf("turnsLabel="), board.indexOf("turnsExhausted="))
-    expect(meter).toMatch(/isGuest/)
-    expect(meter).toMatch(/GUEST_TURN_CAP/)
-    expect(meter).toMatch(/guestTurnsUsed/)
-    expect(meter.indexOf("GUEST_TURN_CAP")).toBeLessThan(meter.indexOf("quotaView.limit"))
+    const session = read("hooks/use-play-session.ts")
+    expect(session).toMatch(/isGuest \? `\$\{Math.min\(guestTurnsUsed, GUEST_TURN_CAP\)\} \/ \$\{GUEST_TURN_CAP\} guest turns`/)
+    expect(read("components/play/play-story-column.tsx")).toMatch(/guestMeter/)
   })
 
   it("does not restore a failed action into the composer, so travel stays available after reload", () => {
     expect(composerDraftBlocksTravel("", "Ask who moved the lamps")).toBe(false)
-    const board = read("components/game-board.tsx")
-    expect(board).toMatch(/loadFailedTurn/)
-    expect(board).toMatch(/releaseFailedDraft/)
-    expect(board).toMatch(/unsentDraftBlocksTravel = failedAction\s*\?\s*false/)
-    expect(board).not.toMatch(/setPlayerAction\(loadFailedTurn/)
+    const session = read("hooks/use-play-session.ts")
+    expect(session).toMatch(/loadFailedTurn/)
+    expect(session).toMatch(/setFailedAction/)
+    expect(session).not.toMatch(/setComposerSeed\(failed/)
   })
 })

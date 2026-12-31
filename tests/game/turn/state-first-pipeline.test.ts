@@ -154,6 +154,31 @@ describe("state-first turn pipeline", () => {
     expect(combatIsActive({})).toBe(false)
   })
 
+  it("treats a registered Scene Stage encounter as active combat", () => {
+    expect(
+      combatIsActive({
+        combat: {
+          id: "enc-1",
+          registered: true,
+          ownerPlayerId: "p1",
+          revision: 1,
+          seed: "s",
+          status: "active",
+          round: 1,
+          turnIndex: 0,
+          order: ["p1", "e1"],
+          fighters: [],
+          playerDefending: false,
+          lastRoll: null,
+          lastFeedback: null,
+          loot: [],
+          gold: 0,
+          xp: 0,
+        },
+      }),
+    ).toBe(true)
+  })
+
   it("keeps typed map sentences resolvable", () => {
     expect(resolveTypedTravelDestination("I set out for Tide Observatory.", "Harbor Docks")?.id).toBe(
       "loc_tide_observatory",

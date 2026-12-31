@@ -55,6 +55,9 @@ describe("eldoria static plates", () => {
     expect(eldoriaPortraitPath("kael_rivervale")).toBe(
       "/images/eldoria/portraits/portrait-kael-thornmantle-neutral.webp",
     )
+    expect(eldoriaPortraitPath("nerissa-tide")).toBe(
+      "/assets/cartoon/portraits/portrait-nerissa-solis-neutral.webp",
+    )
   })
 
   it("keeps the moon garden day plate under the 250 KB budget", () => {

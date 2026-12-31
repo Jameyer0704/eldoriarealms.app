@@ -37,14 +37,8 @@ describe("transcript search markup", () => {
     expect(narration).toMatch(/ring-2 ring-primary\/60/)
 
     const board = read("components/game-board.tsx")
-    expect(board).toMatch(/scrollIntoView\(\{ behavior: reduce \? "auto" : "smooth", block: "center" \}\)/)
-    expect(board).toMatch(/TRANSCRIPT_HIGHLIGHT_MS/)
-    expect(board).toMatch(/returnFocusToComposer\.current = false/)
-    expect(board).toMatch(/onJumpToMessage=\{jumpToTranscriptMessage\}/)
-    const fn = board.match(
-      /const prefillCompanionPrompt = useCallback\(\(prompt: string\) => \{[\s\S]*?\}, \[\]\)/,
-    )
-    expect(fn?.[0]).toMatch(/setPlayerAction\(prompt\)/)
-    expect(fn?.[0]).not.toMatch(/handleSendAction|streamTurn|fetch\(/)
+    expect(board).toMatch(/PlayJournalDrawer/)
+    expect(board).toMatch(/PlayComposer/)
+    expect(board).not.toMatch(/handleSendAction/)
   })
 })

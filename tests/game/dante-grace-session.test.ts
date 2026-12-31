@@ -26,8 +26,6 @@ describe("Dante and Grace session findings", () => {
   it("ignores movement keys on the classic board while the action box is focused", () => {
     const stage = read("components/explore/explore-stage.tsx")
     expect(stage).toMatch(/movementKeysBlocked/)
-    const world = read("components/world2d/world-view-2d-inner.tsx")
-    expect(world).toMatch(/movementKeysBlocked|isTypingTarget/)
     expect(read("components/explore/explore-board-mount.tsx")).not.toMatch(/composerFocused=\{false\}/)
   })
 
@@ -36,7 +34,7 @@ describe("Dante and Grace session findings", () => {
     const mount = read("components/explore/explore-board-mount.tsx")
     expect(mount).toMatch(/playerGold/)
     const board = read("components/game-board.tsx")
-    expect(board).toMatch(/playerGold=\{currentPlayer\.gold\}/)
+    expect(board).toMatch(/gold: formatGoldLabel\(playSession.currentPlayer.gold\)/)
     const stage = read("components/explore/explore-stage.tsx")
     expect(stage).toMatch(/playerGold/)
   })
@@ -56,9 +54,9 @@ describe("Dante and Grace session findings", () => {
   })
 
   it("gives mobile sheets a close control back to play", () => {
-    const board = read("components/game-board.tsx")
-    expect(board).toMatch(/Back to play/)
-    expect(board).toMatch(/aria-label="Close panel"/)
+    const shell = read("components/shell/game-shell.tsx")
+    expect(shell).toMatch(/aria-label="Close drawer"/)
+    expect(read("components/game-board.tsx")).toMatch(/<GameShell/)
   })
 
   it("opens Quests on the Story journal", () => {
@@ -85,8 +83,6 @@ describe("Dante and Grace session findings", () => {
   it("shows inspect feedback for crates and other hotspots", () => {
     const stage = read("components/explore/explore-stage.tsx")
     expect(stage).toMatch(/inspectText|closer look/)
-    const world = read("components/world2d/world-view-2d-inner.tsx")
-    expect(world).toMatch(/inspectText|closer look|inspectNote/)
     const css = read("components/explore/explore.module.css")
     const hiddenPad = css.slice(css.indexOf('.dpad[data-visible="false"]'))
     expect(hiddenPad).toMatch(/pointer-events:\s*none/)

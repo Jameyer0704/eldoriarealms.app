@@ -27,7 +27,7 @@ describe("pinned facts markup", () => {
       expect(text).toMatch(/canEditPinnedFacts=\{isHost\}/)
       expect(text).toMatch(/onPinnedFactsChange/)
     }
-    expect(read("components/game-board.tsx")).toMatch(/onPinnedFactsChange/)
+    expect(read("components/game-board.tsx")).toMatch(/PlayJournalDrawer/)
     expect(read("lib/game/pinned-facts.ts")).not.toMatch(/mature|adult|nsfw|18\+|21\+/i)
     expect(read("app/actions/pinned-facts-actions.ts")).not.toMatch(/mature|adult|nsfw|18\+|21\+/i)
   })

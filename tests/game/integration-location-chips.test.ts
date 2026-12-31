@@ -9,9 +9,9 @@ function read(rel: string): string {
 describe("integration location chips", () => {
   it("board mounts LocationScene and sends chips through handleSendAction", () => {
     const board = read("components/game-board.tsx")
-    expect(board).toMatch(/LocationScene/)
-    expect(board).toMatch(/onChoose=\{\(label\) => void handleSendAction\(label\)\}/)
-    expect(board).toMatch(/locationChipDisabled/)
+    expect(board).toMatch(/StageSlot/)
+    expect(board).toMatch(/onHotspot=/)
+    expect(read("components/play/stage-slot.tsx")).toMatch(/SceneStage/)
   })
 
   it("tool panel shows location time chip for inventory sheet", () => {

@@ -18,24 +18,24 @@ function read(rel: string): string {
 describe("Juno guest audit", () => {
   it("shows the guest save prompt for a turn-limit refusal and clears the draft", () => {
     const board = read("components/game-board.tsx")
-    expect(board).toMatch(/GUEST_TURN_LIMIT/)
+    const session = read("hooks/use-play-session.ts")
+    expect(session).toMatch(/GUEST_TURN_LIMIT/)
     expect(board).toMatch(/onGuestTurnLimit/)
-    expect(board).toMatch(/clearComposerDraft/)
+    expect(session).toMatch(/clearComposerDraft/)
     const room = read("components/game-room.tsx")
     expect(room).toMatch(/<GuestSavePrompt/)
   })
 
   it("does not let a failed or refused turn keep a travel-blocking draft", () => {
     expect(composerDraftBlocksTravel("", "Explore talk")).toBe(false)
-    const board = read("components/game-board.tsx")
-    expect(board).toMatch(/releaseFailedDraft/)
-    expect(board).toMatch(/EXPLORE_REFUSED/)
+    const session = read("hooks/use-play-session.ts")
+    expect(session).toMatch(/setFailedAction\(null\)/)
+    expect(session).toMatch(/EXPLORE_REFUSED/)
   })
 
   it("treats a saved reply as success even if the stream later reports an error", () => {
-    const board = read("components/game-board.tsx")
-    expect(board).toMatch(/narrationLandedAfterFailure/)
-    expect(board).toMatch(/savedReplyFollowsAction/)
+    const session = read("hooks/use-play-session.ts")
+    expect(session).toMatch(/countNarrationEvents\(rows\) > narrationBaseline.current/)
     const events = [
       {
         id: "a1",
@@ -61,16 +61,16 @@ describe("Juno guest audit", () => {
   it("labels the guest meter with the guest cap", () => {
     expect(guestTurnMeterLabel({ isGuest: true, used: 1, limit: 12 })).toBe(`1 / ${GUEST_TURN_CAP} guest turns`)
     expect(guestTurnMeterLabel({ isGuest: false, used: 1, limit: 12 })).toBe("1 / 12 turns")
-    const board = read("components/game-board.tsx")
-    expect(board).toMatch(/guestTurnMeterLabel/)
-    expect(board).toMatch(/GUEST_TURN_CAP/)
+    const session = read("hooks/use-play-session.ts")
+    expect(session).toMatch(/GUEST_TURN_CAP/)
+    expect(read("components/play/play-story-column.tsx")).toMatch(/guest-turn-meter/)
   })
 
   it("shows one compact save prompt only near the guest cap", () => {
     expect(shouldShowGuestSavePrompt({ isGuest: true, guestTurnsUsed: 2, dismissed: false })).toBe(false)
     expect(shouldShowGuestSavePrompt({ isGuest: true, guestTurnsUsed: 3, dismissed: false })).toBe(true)
-    const board = read("components/game-board.tsx")
-    expect(board).toMatch(/visible=\{false\}/)
+    const room = read("components/game-room.tsx")
+    expect(room).toMatch(/<GuestSavePrompt/)
     const prompt = read("components/game/guest-save-prompt.tsx")
     expect(prompt).toMatch(/guest-save-compact/)
   })

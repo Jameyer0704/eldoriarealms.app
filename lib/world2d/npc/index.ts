@@ -22,4 +22,3 @@ export {
   type NpcActor,
   type SpawnNpcsHandle,
 } from "@/lib/world2d/npc/runtime"
-export { createNpcAnimations, queueNpcSpriteLoads } from "@/lib/world2d/npc/phaser-adapter"

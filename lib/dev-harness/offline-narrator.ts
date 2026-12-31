@@ -44,6 +44,11 @@ export function offlineNarratorResponse(body: { stream?: boolean; messages?: { r
 }
 
 type FetchLike = typeof globalThis.fetch
+type HarnessFetch = FetchLike & { __eldoriaHarnessFetch?: boolean }
+
+function harnessFetchInstalled(fetchFn: FetchLike): boolean {
+  return Boolean((fetchFn as HarnessFetch).__eldoriaHarnessFetch)
+}
 
 export function installOfflineNarrator(): void {
   if (!isDevHarnessEnabled()) return
@@ -54,11 +59,11 @@ export function installOfflineNarrator(): void {
   for (const key of ["XAI_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY"]) {
     delete process.env[key]
   }
-  const g = globalThis as typeof globalThis & { __eldoriaHarnessFetch?: boolean }
-  if (g.__eldoriaHarnessFetch) return
-  g.__eldoriaHarnessFetch = true
+  // Next dev HMR calls resetFetch(), which restores the pre-harness fetch.
+  // Reinstall whenever the current fetch is no longer the harness wrapper.
+  if (harnessFetchInstalled(globalThis.fetch)) return
   const real: FetchLike = globalThis.fetch
-  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+  const wrapped: HarnessFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const href = typeof input === "string" ? input : input instanceof URL ? input.href : input.url
     let url: URL
     try {
@@ -80,5 +85,7 @@ export function installOfflineNarrator(): void {
       return offlineNarratorResponse(body)
     }
     return new Response(null, { status: 503, statusText: "dev harness blocks outbound requests" })
-  }) as FetchLike
+  }) as HarnessFetch
+  wrapped.__eldoriaHarnessFetch = true
+  globalThis.fetch = wrapped
 }

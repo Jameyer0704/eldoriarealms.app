@@ -17,6 +17,7 @@ import { bondDefaultsFromRaw } from "@/lib/game/bonds/defaults"
 import { nextRomanceStage } from "@/lib/game/bonds/stage-gates"
 import type { StoryMemoryCompanion, StoryMemoryNpc } from "@/lib/game/story-memory"
 import { revalidatePath } from "next/cache"
+import { recomputePlayerArmorClass } from "@/app/actions/registered-combat-actions"
 
 /** Resolve the player row for the current user in the given session.
  *  Throws if no match — every action calls this before touching inventory. */
@@ -136,6 +137,8 @@ export async function setItemEquipped(
     .where(eq(inventory.id, itemId))
     .returning()
 
+  await recomputePlayerArmorClass(session_id, player.id)
+  revalidatePath(`/game/${session_id}`)
   return toInventoryItem(updated)
 }
 
@@ -158,10 +161,10 @@ async function spendFromBag(sessionId: string, itemId: string, mode: "use" | "dr
       const effect = bagEffect(row)
       if (!effect?.formula) throw new Error("This item has no healing effect.")
       if (player.is_dying || player.hit_points <= 0) {
-        return { message: "Resolve the current encounter before using this item.", used: false }
+        return { message: "Resolve the current encounter before using this item.", used: false, playerId: player.id }
       }
       const missing = player.max_hit_points - player.hit_points
-      if (missing <= 0) return { message: "Already at full health. Item kept.", used: false }
+      if (missing <= 0) return { message: "Already at full health. Item kept.", used: false, playerId: player.id }
       const flat = /^\d+$/.test(effect.formula)
       const amount = flat ? Number(effect.formula) : roll({ expression: effect.formula, rollType: "generic" }).total
       const healed = Math.min(missing, amount)
@@ -193,7 +196,7 @@ async function spendFromBag(sessionId: string, itemId: string, mode: "use" | "dr
         }
       }
     }
-    return { message, used: mode === "use" }
+    return { message, used: mode === "use", playerId: player.id }
   })
 }
 
@@ -202,7 +205,8 @@ export async function useInventoryItem(session_id: string, itemId: string) {
 }
 
 export async function dropInventoryItem(session_id: string, itemId: string): Promise<void> {
-  await spendFromBag(session_id, itemId, "drop")
+  const result = await spendFromBag(session_id, itemId, "drop")
+  await recomputePlayerArmorClass(session_id, result.playerId)
 }
 
 function bondRowPatch<T extends StoryMemoryNpc | StoryMemoryCompanion>(

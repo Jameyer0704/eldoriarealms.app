@@ -59,7 +59,7 @@ describe("quality-wave-1 regressions", () => {
     const regionMap = readFileSync(join(ROOT, "components/explore/map/region-map-view.tsx"), "utf8")
     expect(regionMap.split("<MapLegend />").length - 1).toBe(1)
 
-    const board = readFileSync(join(ROOT, "components/game-board.tsx"), "utf8")
-    expect(board).toContain('if (message === "EXPLORE_REFUSED" || message.startsWith("EXPLORE_REFUSED:")) {\n        releaseFailedDraft()')
+    const session = readFileSync(join(ROOT, "hooks/use-play-session.ts"), "utf8")
+    expect(session).toContain('if (message === "EXPLORE_REFUSED" || message.startsWith("EXPLORE_REFUSED:"))')
   })
 })

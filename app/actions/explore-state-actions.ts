@@ -11,7 +11,9 @@ import { gameEvents, gameSessions, inventory, players } from "@/lib/db/schema"
 import { parseDifficultyMode } from "@/lib/game/difficulty"
 import { playerActionSchema } from "@/lib/game/explore/action-validate"
 import { activeFighter, playerFighter } from "@/lib/game/explore/combat-initiative"
-import { activeEncounter, writeCombatToMemory } from "@/lib/game/explore/combat-memory"
+import { activeEncounter, readCombatFromMemory, writeCombatToMemory } from "@/lib/game/explore/combat-memory"
+import { readRegisteredCombat, rejectClientCombatPatch } from "@/lib/game/combat/persist"
+import { combatIsActive } from "@/lib/game/turn/turn-combat"
 import {
   resolveExploreCombatAction,
   resolveExploreCombatEnemyTurn,
@@ -154,6 +156,7 @@ export async function takeExploreCombatTurn(
     ) {
       throw new Error("NOT_YOUR_TURN")
     }
+    if (command.kind === "start" && readRegisteredCombat(memory)) throw new Error("COMBAT_ACTIVE")
     const saved = activeEncounter(memory)
     if (
       command.kind === "act" &&
@@ -299,8 +302,25 @@ export async function patchExploreCombat(
   if (!session) throw new Error("SESSION_NOT_FOUND")
 
   const raw = { ...((session.story_memory ?? {}) as Record<string, unknown>) }
+  const registeredExplore = activeEncounter(raw) ?? readCombatFromMemory(raw)
+  if (combat) {
+    if (
+      !registeredExplore ||
+      registeredExplore.status !== "active" ||
+      !registeredExplore.ownerPlayerId ||
+      registeredExplore.encounterId !== combat.encounterId ||
+      registeredExplore.ownerPlayerId !== combat.ownerPlayerId
+    ) {
+      throw new Error("ENCOUNTER_NOT_REGISTERED")
+    }
+    // Client snapshots cannot rewrite HP, rewards, or turn order on a registered fight.
+    return
+  }
+  if (combatIsActive(raw) || rejectClientCombatPatch(raw, raw.combat).ok) {
+    throw new Error("ENCOUNTER_NOT_REGISTERED")
+  }
   recordBossVictoryFlags(raw, combat)
-  writeCombatToMemory(raw, combat?.status === "active" ? combat : null)
+  writeCombatToMemory(raw, null)
   await db
     .update(gameSessions)
     .set({ story_memory: raw, updated_at: new Date() })
