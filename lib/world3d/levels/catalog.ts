@@ -12,6 +12,11 @@ import rivervalePriory from "./defs/loc-rivervale-priory.json"
 import ysrasCove from "./defs/loc-ysras-cove.json"
 import nerissaReefShrine from "./defs/loc-nerissa-reef-shrine.json"
 import harborVaults from "./defs/loc-harbor-vaults.json"
+import tarnishedFlagon from "./defs/loc-tarnished-flagon.json"
+import ciderCellar from "./defs/loc-cider-cellar.json"
+import heskOrchard from "./defs/loc-hesk-orchard.json"
+import moonpetalGrove from "./defs/loc-moonpetal-grove.json"
+import moonGarden from "./defs/loc-moon-garden.json"
 
 export const LEVEL_IDS = [
   "loc-harbor-docks",
@@ -26,6 +31,11 @@ export const LEVEL_IDS = [
   "loc-ysras-cove",
   "loc-nerissa-reef-shrine",
   "loc-harbor-vaults",
+  "loc-tarnished-flagon",
+  "loc-cider-cellar",
+  "loc-hesk-orchard",
+  "loc-moonpetal-grove",
+  "loc-moon-garden",
 ] as const
 
 export type AuthoredLevelId = (typeof LEVEL_IDS)[number]
@@ -43,6 +53,11 @@ const RAW_LEVELS: unknown[] = [
   ysrasCove,
   nerissaReefShrine,
   harborVaults,
+  tarnishedFlagon,
+  ciderCellar,
+  heskOrchard,
+  moonpetalGrove,
+  moonGarden,
 ]
 
 export const LEVELS: LevelDef[] = RAW_LEVELS.map((raw) => parseLevelDef(raw))

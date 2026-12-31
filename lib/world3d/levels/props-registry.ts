@@ -193,6 +193,8 @@ export const PROP_REGISTRY: Record<string, PropDef> = {
   "fx-coral-shrine": prop("fx-coral-shrine", "fx", null, [2.4, 2.6, 2.4], 1, { obstacle: true, lantern: true }),
   "fx-winch": prop("fx-winch", "fx", null, [1.6, 1.7, 1.1], 1, { obstacle: true }),
   "fx-mooring": prop("fx-mooring", "fx", null, [0.42, 0.72, 0.42], 1),
+  "fx-pool": prop("fx-pool", "fx", null, [3.4, 0.28, 3.4], 1, { obstacle: true }),
+  "fx-press": prop("fx-press", "fx", null, [1.6, 1.8, 1.4], 1, { obstacle: true }),
 }
 
 export const PROP_PACK_URLS = [HEX, DUN, PIR, TOWN, FURN, REST] as const
