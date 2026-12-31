@@ -1,0 +1,629 @@
+{
+  "locationId": "loc-moon-garden",
+  "name": "Moon Garden",
+  "ground": {
+    "size": [
+      30,
+      20
+    ],
+    "material": "grass"
+  },
+  "props": [
+    {
+      "modelId": "town-tree",
+      "position": [
+        -11.6,
+        0,
+        -6.4
+      ],
+      "rotationY": -0.208,
+      "scale": 1.08
+    },
+    {
+      "modelId": "town-tree-b",
+      "position": [
+        -8.4,
+        0,
+        -7
+      ],
+      "rotationY": -0.056,
+      "scale": 1.14
+    },
+    {
+      "modelId": "town-tree",
+      "position": [
+        -4.8,
+        0,
+        -7.2
+      ],
+      "rotationY": 0.096,
+      "scale": 1.1
+    },
+    {
+      "modelId": "town-tree-b",
+      "position": [
+        5,
+        0,
+        -7
+      ],
+      "rotationY": 0.48,
+      "scale": 1.12
+    },
+    {
+      "modelId": "town-tree",
+      "position": [
+        8.6,
+        0,
+        -6.6
+      ],
+      "rotationY": 0.608,
+      "scale": 1.06
+    },
+    {
+      "modelId": "town-tree-b",
+      "position": [
+        11.8,
+        0,
+        -5.2
+      ],
+      "rotationY": 0.68,
+      "scale": 1.08
+    },
+    {
+      "modelId": "town-tree",
+      "position": [
+        -11.8,
+        0,
+        5.6
+      ],
+      "rotationY": -0.696,
+      "scale": 1.02
+    },
+    {
+      "modelId": "town-tree-b",
+      "position": [
+        -8.6,
+        0,
+        6.4
+      ],
+      "rotationY": -0.6,
+      "scale": 1.1
+    },
+    {
+      "modelId": "town-tree",
+      "position": [
+        8.8,
+        0,
+        6.2
+      ],
+      "rotationY": 0.104,
+      "scale": 1.04
+    },
+    {
+      "modelId": "town-tree-b",
+      "position": [
+        12,
+        0,
+        5
+      ],
+      "rotationY": 0.28,
+      "scale": 1.06
+    },
+    {
+      "modelId": "town-tree",
+      "position": [
+        -12.4,
+        0,
+        -2.2
+      ],
+      "rotationY": -0.408,
+      "scale": 0.98
+    },
+    {
+      "modelId": "town-tree-b",
+      "position": [
+        12.6,
+        0,
+        -2
+      ],
+      "rotationY": 0.584,
+      "scale": 1
+    },
+    {
+      "modelId": "town-tree",
+      "position": [
+        -6.4,
+        0,
+        3.4
+      ],
+      "rotationY": -0.392,
+      "scale": 1.16
+    },
+    {
+      "modelId": "town-tree-b",
+      "position": [
+        6.6,
+        0,
+        3.6
+      ],
+      "rotationY": 0.12,
+      "scale": 1.18
+    },
+    {
+      "modelId": "town-tree",
+      "position": [
+        -3.2,
+        0,
+        -5.4
+      ],
+      "rotationY": 0.088,
+      "scale": 1.04
+    },
+    {
+      "modelId": "town-tree-b",
+      "position": [
+        3.4,
+        0,
+        -5.2
+      ],
+      "rotationY": 0.344,
+      "scale": 1.06
+    },
+    {
+      "modelId": "town-tree-b",
+      "position": [
+        0.15,
+        0,
+        -3.4
+      ],
+      "rotationY": 0.15,
+      "scale": 1.34
+    },
+    {
+      "modelId": "hex-tower-a",
+      "position": [
+        0.15,
+        0,
+        -8
+      ],
+      "rotationY": 0,
+      "scale": 0.82
+    },
+    {
+      "modelId": "town-stairs",
+      "position": [
+        0.15,
+        0,
+        -5.5
+      ],
+      "rotationY": 0,
+      "scale": 0.88
+    },
+    {
+      "modelId": "town-wall",
+      "position": [
+        -11.2,
+        0,
+        -9.15
+      ]
+    },
+    {
+      "modelId": "town-wall",
+      "position": [
+        -7.6,
+        0,
+        -9.15
+      ]
+    },
+    {
+      "modelId": "town-wall",
+      "position": [
+        -4,
+        0,
+        -9.15
+      ]
+    },
+    {
+      "modelId": "town-wall-door",
+      "position": [
+        1.6,
+        0,
+        -9.15
+      ]
+    },
+    {
+      "modelId": "town-wall",
+      "position": [
+        5.2,
+        0,
+        -9.15
+      ]
+    },
+    {
+      "modelId": "town-wall",
+      "position": [
+        8.8,
+        0,
+        -9.15
+      ]
+    },
+    {
+      "modelId": "town-wall",
+      "position": [
+        12.4,
+        0,
+        -9.15
+      ]
+    },
+    {
+      "modelId": "town-hedge",
+      "position": [
+        1.5,
+        0,
+        -8.35
+      ],
+      "rotationY": 0,
+      "scale": 1.2
+    },
+    {
+      "modelId": "town-hedge",
+      "position": [
+        2.5,
+        0,
+        -8.15
+      ],
+      "rotationY": 0.15,
+      "scale": 1.1
+    },
+    {
+      "modelId": "town-hedge",
+      "position": [
+        -13.8,
+        0,
+        3.8
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "town-hedge",
+      "position": [
+        13.8,
+        0,
+        4
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "town-hedge",
+      "position": [
+        -9.2,
+        0,
+        7.4
+      ]
+    },
+    {
+      "modelId": "town-hedge",
+      "position": [
+        9.4,
+        0,
+        7.2
+      ]
+    },
+    {
+      "modelId": "town-lantern",
+      "position": [
+        -4.4,
+        0,
+        -8.3
+      ]
+    },
+    {
+      "modelId": "town-lantern",
+      "position": [
+        4.6,
+        0,
+        -8.3
+      ]
+    },
+    {
+      "modelId": "town-lantern",
+      "position": [
+        -2.2,
+        0,
+        1.7
+      ]
+    },
+    {
+      "modelId": "town-lantern",
+      "position": [
+        2.2,
+        0,
+        1.7
+      ]
+    },
+    {
+      "modelId": "town-lantern",
+      "position": [
+        -12.6,
+        0,
+        0.15
+      ]
+    },
+    {
+      "modelId": "town-lantern",
+      "position": [
+        12.6,
+        0,
+        0.15
+      ]
+    },
+    {
+      "modelId": "town-lantern",
+      "position": [
+        0.2,
+        0,
+        -6.4
+      ]
+    },
+    {
+      "modelId": "pir-grass",
+      "position": [
+        -5.4,
+        0,
+        5.2
+      ],
+      "rotationY": 0.4
+    },
+    {
+      "modelId": "pir-grass",
+      "position": [
+        5.8,
+        0,
+        5
+      ],
+      "rotationY": -0.3
+    },
+    {
+      "modelId": "pir-grass",
+      "position": [
+        -9.6,
+        0,
+        2
+      ],
+      "rotationY": 0.7
+    },
+    {
+      "modelId": "hex-rock",
+      "position": [
+        -3.6,
+        0,
+        4.4
+      ],
+      "rotationY": 0.25,
+      "scale": 1.15
+    },
+    {
+      "modelId": "town-fence",
+      "position": [
+        -14.4,
+        0,
+        -1.2
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "town-fence",
+      "position": [
+        14.4,
+        0,
+        -1
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "dun-candle",
+      "position": [
+        0.35,
+        0.95,
+        -5.3
+      ]
+    },
+    {
+      "modelId": "hex-fence",
+      "position": [
+        -13.8,
+        0,
+        -6.4
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "hex-fence",
+      "position": [
+        13.8,
+        0,
+        -6.2
+      ],
+      "rotationY": 1.571
+    }
+  ],
+  "spawn": [
+    0,
+    0,
+    4.6
+  ],
+  "exits": [
+    {
+      "id": "hs-exit-harbor-docks",
+      "toLocationId": "loc-harbor-docks",
+      "label": "Harbor Docks",
+      "position": [
+        -13.8,
+        0,
+        0.15
+      ],
+      "radius": 1.8
+    },
+    {
+      "id": "hs-exit-tide-observatory",
+      "toLocationId": "loc-tide-observatory",
+      "label": "Tide Observatory",
+      "position": [
+        13.8,
+        0,
+        0.15
+      ],
+      "radius": 1.8
+    },
+    {
+      "id": "hs-exit-moonpetal-grove",
+      "toLocationId": "loc-moonpetal-grove",
+      "label": "Moonpetal Grove",
+      "position": [
+        1.6,
+        0,
+        -8.5
+      ],
+      "radius": 1.8
+    }
+  ],
+  "hotspots": [
+    {
+      "id": "hs-npc-mara",
+      "kind": "npc",
+      "refId": "mara",
+      "label": "Mara",
+      "position": [
+        0.15,
+        0,
+        -4.5
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-npc-cael-maren",
+      "kind": "npc",
+      "refId": "cael-maren",
+      "label": "Lord Cael Maren",
+      "position": [
+        -4.6,
+        0,
+        0.5
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-npc-ysra-venn",
+      "kind": "npc",
+      "refId": "ysra-venn",
+      "label": "Ysra Venn",
+      "position": [
+        4.8,
+        0,
+        0.7
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-oldest-pear",
+      "kind": "examine",
+      "refId": "hs-oldest-pear",
+      "label": "Oldest pear tree",
+      "position": [
+        0.15,
+        0,
+        -2.2
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-pear-blossom-comb",
+      "kind": "item",
+      "refId": "i-pear-blossom-comb",
+      "label": "Pear-blossom comb",
+      "position": [
+        -6.6,
+        0,
+        4
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-ivy-gap",
+      "kind": "examine",
+      "refId": "hs-ivy-gap",
+      "label": "Ivy-covered gap",
+      "position": [
+        1.8,
+        0,
+        -8.15
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-bell-stair",
+      "kind": "examine",
+      "refId": "hs-bell-stair",
+      "label": "Bell stair",
+      "position": [
+        0.15,
+        0,
+        -5.5
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-exit-harbor-docks",
+      "kind": "door",
+      "refId": "loc-moon-garden->loc-harbor-docks",
+      "label": "Harbor Docks",
+      "position": [
+        -13.8,
+        0,
+        0.15
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-exit-tide-observatory",
+      "kind": "door",
+      "refId": "loc-moon-garden->loc-tide-observatory",
+      "label": "Tide Observatory",
+      "position": [
+        13.8,
+        0,
+        0.15
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-exit-moonpetal-grove",
+      "kind": "door",
+      "refId": "loc-moon-garden->loc-moonpetal-grove",
+      "label": "Moonpetal Grove",
+      "position": [
+        1.6,
+        0,
+        -8.5
+      ],
+      "radius": 1.3
+    }
+  ],
+  "ambient": {
+    "defaultTime": "dusk",
+    "defaultWeather": "clear",
+    "palette": "moon-garden"
+  },
+  "bounds": {
+    "min": [
+      -15,
+      -0.5,
+      -10
+    ],
+    "max": [
+      15,
+      10,
+      9.5
+    ]
+  }
+}

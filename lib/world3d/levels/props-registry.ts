@@ -189,6 +189,8 @@ export const PROP_REGISTRY: Record<string, PropDef> = {
   "fx-chandelier": prop("fx-chandelier", "fx", null, [1.4, 1.1, 1.4], 1, { lantern: true }),
   "fx-tankard": prop("fx-tankard", "fx", null, [0.22, 0.28, 0.28], 1),
   "fx-bread": prop("fx-bread", "fx", null, [0.42, 0.16, 0.22], 1),
+  "fx-pool": prop("fx-pool", "fx", null, [3.4, 0.28, 3.4], 1, { obstacle: true }),
+  "fx-press": prop("fx-press", "fx", null, [1.6, 1.8, 1.4], 1, { obstacle: true }),
 }
 
 export const PROP_PACK_URLS = [HEX, DUN, PIR, TOWN, FURN, REST] as const

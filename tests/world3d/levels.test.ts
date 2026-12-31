@@ -74,7 +74,23 @@ describe("world3d level defs", () => {
   const content = collectContent()
 
   it("parses every authored LevelDef against the shared schema", () => {
-    expect(LEVEL_IDS).toHaveLength(7)
+    expect(LEVEL_IDS.length).toBeGreaterThanOrEqual(7)
+    expect(LEVEL_IDS).toEqual(
+      expect.arrayContaining([
+        "loc-harbor-docks",
+        "loc-salt-market",
+        "loc-lantern-lark",
+        "loc-salt-archive",
+        "loc-maren-manor",
+        "loc-tide-observatory",
+        "loc-lantern-bridge",
+        "loc-tarnished-flagon",
+        "loc-cider-cellar",
+        "loc-hesk-orchard",
+        "loc-moonpetal-grove",
+        "loc-moon-garden",
+      ]),
+    )
     for (const level of LEVELS) {
       expect(parseLevelDef(level).locationId).toBe(level.locationId)
     }
@@ -160,6 +176,30 @@ describe("dev levels route", () => {
     const viewer = readFileSync(join(ROOT, "app/dev/levels/levels-viewer.tsx"), "utf8")
     expect(viewer).toMatch(/useState\(false\)/)
     expect(viewer).toMatch(/Show markers/)
+  })
+})
+
+describe("rivervale and moon authored levels", () => {
+  const authored = [
+    "loc-tarnished-flagon",
+    "loc-cider-cellar",
+    "loc-hesk-orchard",
+    "loc-moonpetal-grove",
+    "loc-moon-garden",
+  ] as const
+
+  it("registers spawn, exits, hotspots, and a walkable navmesh for each new level", () => {
+    for (const id of authored) {
+      const level = LEVELS.find((entry) => entry.locationId === id)
+      expect(level, id).toBeTruthy()
+      if (!level) continue
+      expect(level.spawn).toHaveLength(3)
+      expect(level.exits.length).toBeGreaterThan(0)
+      expect(level.hotspots.some((hotspot) => hotspot.kind === "npc")).toBe(true)
+      const [walkable, obstacles] = getNavmeshGeometry(level)
+      expect(walkable.getAttribute("position").count).toBeGreaterThan(0)
+      expect(obstacles.getAttribute("position").count).toBeGreaterThan(0)
+    }
   })
 })
 

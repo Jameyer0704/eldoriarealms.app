@@ -1,0 +1,884 @@
+{
+  "locationId": "loc-tarnished-flagon",
+  "name": "The Tarnished Flagon",
+  "ground": {
+    "size": [
+      18,
+      14
+    ],
+    "material": "wood"
+  },
+  "props": [
+    {
+      "modelId": "dun-floor-wood-dark",
+      "position": [
+        -6,
+        0,
+        -4
+      ]
+    },
+    {
+      "modelId": "dun-floor-wood-dark",
+      "position": [
+        -6,
+        0,
+        0
+      ]
+    },
+    {
+      "modelId": "dun-floor-wood-dark",
+      "position": [
+        -6,
+        0,
+        4
+      ]
+    },
+    {
+      "modelId": "dun-floor-wood-dark",
+      "position": [
+        -2,
+        0,
+        -4
+      ]
+    },
+    {
+      "modelId": "dun-floor-wood-dark",
+      "position": [
+        -2,
+        0,
+        0
+      ]
+    },
+    {
+      "modelId": "dun-floor-wood-dark",
+      "position": [
+        -2,
+        0,
+        4
+      ]
+    },
+    {
+      "modelId": "dun-floor-wood-dark",
+      "position": [
+        2,
+        0,
+        -4
+      ]
+    },
+    {
+      "modelId": "dun-floor-wood-dark",
+      "position": [
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "modelId": "dun-floor-wood-dark",
+      "position": [
+        2,
+        0,
+        4
+      ]
+    },
+    {
+      "modelId": "dun-floor-wood-dark",
+      "position": [
+        6,
+        0,
+        -4
+      ]
+    },
+    {
+      "modelId": "dun-floor-wood-dark",
+      "position": [
+        6,
+        0,
+        0
+      ]
+    },
+    {
+      "modelId": "dun-floor-wood-dark",
+      "position": [
+        6,
+        0,
+        4
+      ]
+    },
+    {
+      "modelId": "dun-wall-window",
+      "position": [
+        -6,
+        0,
+        -6
+      ]
+    },
+    {
+      "modelId": "dun-wall",
+      "position": [
+        -2,
+        0,
+        -6
+      ]
+    },
+    {
+      "modelId": "dun-wall-door",
+      "position": [
+        2,
+        0,
+        -6
+      ]
+    },
+    {
+      "modelId": "dun-wall",
+      "position": [
+        6,
+        0,
+        -6
+      ]
+    },
+    {
+      "modelId": "dun-wall-window",
+      "position": [
+        -8,
+        0,
+        -4
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "dun-wall",
+      "position": [
+        8,
+        0,
+        -4
+      ],
+      "rotationY": -1.571
+    },
+    {
+      "modelId": "dun-wall",
+      "position": [
+        -8,
+        0,
+        0
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "dun-wall-window",
+      "position": [
+        8,
+        0,
+        0
+      ],
+      "rotationY": -1.571
+    },
+    {
+      "modelId": "dun-wall-window",
+      "position": [
+        -8,
+        0,
+        4
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "dun-wall",
+      "position": [
+        8,
+        0,
+        4
+      ],
+      "rotationY": -1.571
+    },
+    {
+      "modelId": "dun-wall-corner",
+      "position": [
+        -8,
+        0,
+        -6
+      ]
+    },
+    {
+      "modelId": "dun-wall-corner",
+      "position": [
+        8,
+        0,
+        -6
+      ],
+      "rotationY": -1.571
+    },
+    {
+      "modelId": "dun-table-long",
+      "position": [
+        0.1,
+        0,
+        -4.35
+      ]
+    },
+    {
+      "modelId": "fx-hearth",
+      "position": [
+        -5.5,
+        0,
+        -4.15
+      ],
+      "rotationY": 3.142
+    },
+    {
+      "modelId": "dun-shelves",
+      "position": [
+        5.3,
+        0,
+        -4.55
+      ],
+      "rotationY": 3.142
+    },
+    {
+      "modelId": "dun-stool",
+      "position": [
+        -0.65,
+        0,
+        -3.1
+      ]
+    },
+    {
+      "modelId": "dun-stool",
+      "position": [
+        0.85,
+        0,
+        -3.1
+      ]
+    },
+    {
+      "modelId": "dun-table-long",
+      "position": [
+        -3.15,
+        0,
+        0.35
+      ],
+      "rotationY": 0.06
+    },
+    {
+      "modelId": "dun-table",
+      "position": [
+        3.25,
+        0,
+        0.15
+      ]
+    },
+    {
+      "modelId": "dun-table",
+      "position": [
+        3.45,
+        0,
+        3.05
+      ]
+    },
+    {
+      "modelId": "dun-chair",
+      "position": [
+        -4.2,
+        0,
+        1.4
+      ],
+      "rotationY": 0.18
+    },
+    {
+      "modelId": "dun-chair",
+      "position": [
+        -2.15,
+        0,
+        1.45
+      ],
+      "rotationY": -0.22
+    },
+    {
+      "modelId": "dun-chair",
+      "position": [
+        2.4,
+        0,
+        1.15
+      ],
+      "rotationY": 3.05
+    },
+    {
+      "modelId": "dun-chair",
+      "position": [
+        4.25,
+        0,
+        2.25
+      ],
+      "rotationY": -0.5
+    },
+    {
+      "modelId": "dun-chair",
+      "position": [
+        4.35,
+        0,
+        3.85
+      ],
+      "rotationY": 2.75
+    },
+    {
+      "modelId": "dun-barrel-stack",
+      "position": [
+        -6.35,
+        0,
+        2.35
+      ],
+      "rotationY": 0.12
+    },
+    {
+      "modelId": "dun-barrel",
+      "position": [
+        -6.45,
+        0,
+        4.05
+      ]
+    },
+    {
+      "modelId": "dun-keg",
+      "position": [
+        -5.15,
+        0,
+        3.35
+      ]
+    },
+    {
+      "modelId": "dun-barrel",
+      "position": [
+        -6.2,
+        0,
+        0.9
+      ]
+    },
+    {
+      "modelId": "dun-barrel",
+      "position": [
+        6.25,
+        0,
+        -2.15
+      ]
+    },
+    {
+      "modelId": "dun-keg",
+      "position": [
+        6.35,
+        0,
+        -0.55
+      ]
+    },
+    {
+      "modelId": "dun-barrel-small",
+      "position": [
+        6.4,
+        0,
+        0.75
+      ]
+    },
+    {
+      "modelId": "fx-press",
+      "position": [
+        5.85,
+        0,
+        3.55
+      ],
+      "rotationY": -0.35
+    },
+    {
+      "modelId": "hex-crate-open",
+      "position": [
+        4.85,
+        0,
+        4.55
+      ],
+      "rotationY": 0.25,
+      "scale": 0.58
+    },
+    {
+      "modelId": "hex-sack",
+      "position": [
+        4.25,
+        0,
+        4.75
+      ],
+      "rotationY": 0.15,
+      "scale": 0.72
+    },
+    {
+      "modelId": "hex-crate",
+      "position": [
+        -4.6,
+        0,
+        4.6
+      ],
+      "rotationY": -0.2,
+      "scale": 0.62
+    },
+    {
+      "modelId": "dun-stairs",
+      "position": [
+        6.55,
+        0,
+        1.85
+      ],
+      "rotationY": -1.571,
+      "scale": 0.38
+    },
+    {
+      "modelId": "furn-bed",
+      "position": [
+        -6.15,
+        0,
+        -1.85
+      ],
+      "rotationY": 1.571,
+      "scale": 0.62
+    },
+    {
+      "modelId": "dun-table-small",
+      "position": [
+        0.1,
+        0,
+        3.75
+      ]
+    },
+    {
+      "modelId": "furn-book",
+      "position": [
+        0,
+        1,
+        3.65
+      ]
+    },
+    {
+      "modelId": "town-lantern",
+      "position": [
+        -6.35,
+        0,
+        -0.9
+      ]
+    },
+    {
+      "modelId": "town-lantern",
+      "position": [
+        6.2,
+        0,
+        -2.85
+      ]
+    },
+    {
+      "modelId": "town-lantern",
+      "position": [
+        -1.8,
+        0,
+        5.15
+      ]
+    },
+    {
+      "modelId": "town-lantern",
+      "position": [
+        1.8,
+        0,
+        5.15
+      ]
+    },
+    {
+      "modelId": "dun-candle-triple",
+      "position": [
+        3.25,
+        1,
+        0.2
+      ]
+    },
+    {
+      "modelId": "dun-candle",
+      "position": [
+        -3.15,
+        1,
+        0.3
+      ]
+    },
+    {
+      "modelId": "dun-candle-triple",
+      "position": [
+        3.45,
+        1,
+        3.05
+      ]
+    },
+    {
+      "modelId": "dun-torch",
+      "position": [
+        -7.2,
+        1.6,
+        -5.4
+      ]
+    },
+    {
+      "modelId": "dun-torch",
+      "position": [
+        7.2,
+        1.6,
+        -5.4
+      ]
+    },
+    {
+      "modelId": "dun-torch-mounted",
+      "position": [
+        -7.3,
+        1.8,
+        -2.1
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "dun-torch-mounted",
+      "position": [
+        7.3,
+        1.8,
+        -2.1
+      ],
+      "rotationY": -1.571
+    },
+    {
+      "modelId": "dun-banner",
+      "position": [
+        -2.3,
+        0,
+        -5.6
+      ]
+    },
+    {
+      "modelId": "dun-banner-red",
+      "position": [
+        2.5,
+        0,
+        -5.6
+      ]
+    },
+    {
+      "modelId": "fx-lantern-string",
+      "position": [
+        0,
+        0,
+        -1.05
+      ],
+      "rotationY": 0,
+      "scale": 1.22
+    },
+    {
+      "modelId": "fx-chandelier",
+      "position": [
+        0.05,
+        0,
+        0.45
+      ]
+    },
+    {
+      "modelId": "dun-plate-food",
+      "position": [
+        3.25,
+        1,
+        0.35
+      ]
+    },
+    {
+      "modelId": "fx-bread",
+      "position": [
+        3.65,
+        1,
+        0.5
+      ]
+    },
+    {
+      "modelId": "fx-tankard",
+      "position": [
+        3,
+        1,
+        0.5
+      ]
+    },
+    {
+      "modelId": "rest-bowl",
+      "position": [
+        -3.05,
+        1,
+        0.45
+      ]
+    },
+    {
+      "modelId": "fx-tankard",
+      "position": [
+        -3.45,
+        1,
+        0.25
+      ]
+    },
+    {
+      "modelId": "fx-bread",
+      "position": [
+        -2.75,
+        1,
+        0.5
+      ]
+    },
+    {
+      "modelId": "dun-bottle",
+      "position": [
+        5.25,
+        1.1,
+        -4.15
+      ]
+    },
+    {
+      "modelId": "dun-bottle",
+      "position": [
+        0.4,
+        1,
+        -4.15
+      ]
+    },
+    {
+      "modelId": "dun-plate",
+      "position": [
+        -0.3,
+        1,
+        -4.1
+      ]
+    },
+    {
+      "modelId": "fx-bread",
+      "position": [
+        0.15,
+        1,
+        -4
+      ]
+    },
+    {
+      "modelId": "dun-shelf-candles",
+      "position": [
+        -6.55,
+        1.5,
+        1.15
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "furn-shelf",
+      "position": [
+        6.55,
+        1.4,
+        1.15
+      ],
+      "rotationY": -1.571
+    },
+    {
+      "modelId": "rest-pot-stew",
+      "position": [
+        -4.45,
+        0.9,
+        -3.25
+      ]
+    },
+    {
+      "modelId": "rest-bowl",
+      "position": [
+        5.15,
+        0.95,
+        -4
+      ]
+    }
+  ],
+  "spawn": [
+    0,
+    0,
+    4.6
+  ],
+  "exits": [
+    {
+      "id": "hs-exit-lantern-bridge",
+      "toLocationId": "loc-lantern-bridge",
+      "label": "Lantern Bridge",
+      "position": [
+        -7.4,
+        0,
+        0.2
+      ],
+      "radius": 1.8
+    },
+    {
+      "id": "hs-exit-cider-cellar",
+      "toLocationId": "loc-cider-cellar",
+      "label": "Cider Cellar",
+      "position": [
+        7.2,
+        0,
+        1.6
+      ],
+      "radius": 1.8
+    },
+    {
+      "id": "hs-exit-rivervale-quays",
+      "toLocationId": "loc-rivervale-quays",
+      "label": "Rivervale Quays",
+      "position": [
+        2,
+        0,
+        -5.4
+      ],
+      "radius": 1.8
+    },
+    {
+      "id": "hs-exit-hesk-orchard",
+      "toLocationId": "loc-hesk-orchard",
+      "label": "Hesk Orchard",
+      "position": [
+        0,
+        0,
+        5.6
+      ],
+      "radius": 1.8
+    }
+  ],
+  "hotspots": [
+    {
+      "id": "hs-npc-gran-hesk",
+      "kind": "npc",
+      "refId": "gran-hesk",
+      "label": "Gran Hesk",
+      "position": [
+        0.2,
+        0,
+        -3.15
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-npc-kael-thornmantle",
+      "kind": "npc",
+      "refId": "kael-thornmantle",
+      "label": "Kael Thornmantle",
+      "position": [
+        -3.15,
+        0,
+        1.4
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-npc-miri-lark",
+      "kind": "npc",
+      "refId": "miri-lark",
+      "label": "Miri",
+      "position": [
+        3.25,
+        0,
+        1.2
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-flagon-bar",
+      "kind": "examine",
+      "refId": "shop-tarnished-flagon",
+      "label": "Gran's bar",
+      "position": [
+        0.1,
+        1,
+        -4.25
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-barrel-bungs",
+      "kind": "item",
+      "refId": "i-rv-cider-note",
+      "label": "Cider barrels",
+      "position": [
+        -6.35,
+        0,
+        2.45
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-old-press",
+      "kind": "examine",
+      "refId": "hs-old-press",
+      "label": "Old cider press",
+      "position": [
+        5.85,
+        0,
+        3.55
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-exit-lantern-bridge",
+      "kind": "door",
+      "refId": "loc-tarnished-flagon->loc-lantern-bridge",
+      "label": "Lantern Bridge",
+      "position": [
+        -7.4,
+        0,
+        0.2
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-exit-cider-cellar",
+      "kind": "door",
+      "refId": "loc-tarnished-flagon->loc-cider-cellar",
+      "label": "Cider Cellar",
+      "position": [
+        7.2,
+        0,
+        1.6
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-exit-rivervale-quays",
+      "kind": "door",
+      "refId": "loc-tarnished-flagon->loc-rivervale-quays",
+      "label": "Rivervale Quays",
+      "position": [
+        2,
+        0,
+        -5.4
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-exit-hesk-orchard",
+      "kind": "door",
+      "refId": "loc-tarnished-flagon->loc-hesk-orchard",
+      "label": "Hesk Orchard",
+      "position": [
+        0,
+        0,
+        5.6
+      ],
+      "radius": 1.3
+    }
+  ],
+  "ambient": {
+    "defaultTime": "dusk",
+    "defaultWeather": "clear",
+    "palette": "tavern-cider"
+  },
+  "bounds": {
+    "min": [
+      -9,
+      -0.5,
+      -7
+    ],
+    "max": [
+      9,
+      6,
+      7
+    ]
+  }
+}

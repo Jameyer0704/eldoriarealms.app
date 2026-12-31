@@ -301,6 +301,66 @@ function buildBread(placement: PropPlacement): THREE.Mesh {
   return mesh
 }
 
+const poolStone = new THREE.MeshStandardMaterial({ color: "#6a7068", roughness: 0.9 })
+const poolWater = new THREE.MeshStandardMaterial({
+  color: "#2f5d62",
+  roughness: 0.18,
+  metalness: 0.22,
+  transparent: true,
+  opacity: 0.88,
+})
+const poolMoss = new THREE.MeshStandardMaterial({ color: "#4d6a48", roughness: 0.95 })
+
+function buildPool(placement: PropPlacement): THREE.Group {
+  const group = new THREE.Group()
+  const scale = placement.scale ?? 1
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.16, 8, 28), poolStone)
+  rim.rotation.x = Math.PI / 2
+  rim.position.y = 0.1
+  const water = new THREE.Mesh(new THREE.CircleGeometry(1.38, 28), poolWater)
+  water.rotation.x = -Math.PI / 2
+  water.position.y = 0.06
+  const moss = new THREE.Mesh(new THREE.TorusGeometry(1.62, 0.08, 6, 24), poolMoss)
+  moss.rotation.x = Math.PI / 2
+  moss.position.y = 0.04
+  group.add(rim, water, moss)
+  group.scale.setScalar(scale)
+  group.position.set(...placement.position)
+  group.rotation.y = placement.rotationY ?? 0
+  group.name = "fx-pool"
+  return group
+}
+
+const pressWood = new THREE.MeshStandardMaterial({ color: "#7a5432", roughness: 0.82 })
+const pressIron = new THREE.MeshStandardMaterial({ color: "#5a534c", metalness: 0.45, roughness: 0.4 })
+const pressFruit = new THREE.MeshStandardMaterial({ color: "#b5523a", roughness: 0.7 })
+
+function buildPress(placement: PropPlacement): THREE.Group {
+  const group = new THREE.Group()
+  const base = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.18, 1.15), pressWood)
+  base.position.y = 0.09
+  const tub = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.52, 0.42, 12), pressWood)
+  tub.position.y = 0.38
+  const screw = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.15, 8), pressIron)
+  screw.position.y = 1.05
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.08, 12), pressWood)
+  plate.position.y = 0.72
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.12, 0.16), pressWood)
+  beam.position.y = 1.62
+  const postL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.5, 0.12), pressWood)
+  postL.position.set(-0.52, 0.84, 0)
+  const postR = postL.clone()
+  postR.position.x = 0.52
+  const apple = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), pressFruit)
+  apple.position.set(0.22, 0.62, 0.12)
+  group.add(base, tub, screw, plate, beam, postL, postR, apple)
+  group.position.set(...placement.position)
+  group.rotation.y = placement.rotationY ?? 0
+  group.scale.setScalar(placement.scale ?? 1)
+  group.name = "fx-press"
+  return group
+}
+
 export function buildLevelObject(
   level: LevelDef,
   library: Map<string, THREE.Object3D>,
@@ -357,6 +417,14 @@ export function buildLevelObject(
     }
     if (modelId === "fx-bread") {
       for (const placement of placements) group.add(buildBread(placement))
+      continue
+    }
+    if (modelId === "fx-pool") {
+      for (const placement of placements) group.add(buildPool(placement))
+      continue
+    }
+    if (modelId === "fx-press") {
+      for (const placement of placements) group.add(buildPress(placement))
       continue
     }
 
@@ -444,7 +512,21 @@ export function estimateLevelDrawCalls(level: LevelDef): number {
     }
     if (def.kit === "fx") {
       const per =
-        modelId === "fx-lantern-string" ? 2 : modelId === "fx-orrery" ? 10 : modelId === "fx-hearth" ? 5 : modelId === "fx-chandelier" ? 14 : modelId === "fx-tankard" ? 2 : 1
+        modelId === "fx-lantern-string"
+          ? 2
+          : modelId === "fx-orrery"
+            ? 10
+            : modelId === "fx-hearth"
+              ? 5
+              : modelId === "fx-chandelier"
+                ? 14
+                : modelId === "fx-tankard"
+                  ? 2
+                  : modelId === "fx-pool"
+                    ? 3
+                    : modelId === "fx-press"
+                      ? 8
+                      : 1
       calls += count * per
       continue
     }
