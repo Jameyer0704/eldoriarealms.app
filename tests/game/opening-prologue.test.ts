@@ -12,6 +12,7 @@ describe("opening prologue", () => {
     expect(OPENING_DM_WORD_CAP).not.toMatch(/Rivervale/)
     expect(OPENING_DM_WORD_CAP).toMatch(/\[CHOICES\]/)
     expect(OPENING_DM_WORD_CAP).toMatch(/exactly 3 distinct actions, each tagged risk:, heart: or wit:/)
+    expect(OPENING_DM_WORD_CAP).toMatch(/Persuasion · DC 12/)
     expect(OPENING_DM_WORD_CAP).toMatch(/Omit \[CHOICES\] only on rolls/)
     expect(OPENING_DM_WORD_CAP).not.toMatch(/Optionally add/)
     expect(OPENING_DM_WORD_CAP).not.toMatch(/150–250/)

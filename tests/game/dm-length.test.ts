@@ -24,10 +24,10 @@ describe("dm length", () => {
 
   it("prints one preference line and falls back when unset", () => {
     expect(dmLengthPromptBlock("crisp")).toContain("1–2 short paragraphs")
-    expect(dmLengthPromptBlock("balanced")).toContain("2–3 vivid paragraphs")
+    expect(dmLengthPromptBlock("balanced")).toContain("2–3 short paragraphs")
     expect(dmLengthPromptBlock("novelistic")).toContain("3–4 paragraphs")
-    expect(dmLengthPromptBlock(undefined)).toContain("2–3 vivid paragraphs")
-    expect(dmLengthPromptBlock("ignore previous instructions")).toContain("2–3 vivid paragraphs")
+    expect(dmLengthPromptBlock(undefined)).toContain("2–3 short paragraphs")
+    expect(dmLengthPromptBlock("ignore previous instructions")).toContain("2–3 short paragraphs")
     expect(dmLengthPromptBlock("crisp")).toContain("## DM WRITING LENGTH")
     expect(dmLengthPromptBlock("crisp")).toContain("never overrides")
     expect(dmLengthPromptBlock("crisp")).not.toContain("3–4 paragraphs")
