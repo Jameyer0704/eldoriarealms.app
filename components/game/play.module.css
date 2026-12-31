@@ -70,6 +70,14 @@
 .mastheadHp {
   white-space: nowrap;
 }
+@media (max-width: 47.99rem) {
+  .mastheadPlace {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
 @media (min-width: 48rem) {
   .mastheadBar {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -673,6 +681,24 @@
   z-index: 2;
   background-color: #0e2536;
   padding-top: 0.35rem;
+}
+/* On a phone the sticky action field covered the story choices under it.
+   Keep the field in normal flow at the bottom of the composer instead. */
+@media (max-width: 47.99rem) {
+  .composer {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .composer > :first-child {
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .ink .composer .write,
+  .composer .write {
+    position: static;
+    flex-shrink: 0;
+  }
 }
 .composer:has(.moves) {
   max-height: none;

@@ -32,6 +32,13 @@ const PORTRAIT_SLUG_BY_NPC_ID: Record<string, string> = {
   miri_lark: "miri",
   cael_maren: "cael-maren",
   mara_bell: "mara",
+  // Scenario companion rows and the default squire have no portrait files of
+  // their own. Point them at the shipped art for the character they represent.
+  scenario_sunken_court: "seraphine-dumont",
+  "scenario_sunken-court": "seraphine-dumont",
+  "scenario-sunken-court": "seraphine-dumont",
+  companion_squire: "miri",
+  "companion-squire": "miri",
   // 13 canon cast ids whose shipped cartoon slug differs (LVEA-15)
   calista_vane: "calista-moreau",
   voss_valen: "cassian-valen",

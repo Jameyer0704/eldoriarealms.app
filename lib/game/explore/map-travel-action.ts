@@ -52,3 +52,10 @@ export function buildMapTravelExploreRequest(input: {
     : `I set out for ${locationById(input.toLocationId).name}.`
   return { request, hint }
 }
+
+/** The sentence the travel map writes into the composer. */
+export function typedMapTravelDestination(action: string): string | undefined {
+  const match = action.trim().match(/^(?:I|we) set out for (.+?)[.!?]*$/i)
+  const name = match?.[1]?.trim()
+  return name || undefined
+}

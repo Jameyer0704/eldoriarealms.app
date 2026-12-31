@@ -203,7 +203,17 @@ export async function createGameWithEmptyPlayer(
     scenario?.id === "sunken-court" &&
     playInput.isSinglePlayer &&
     !playInput.matureMode
-  const startPick = sliceStartEligible ? pickSliceStartRegion(sessionId) : null
+  // Guest quick start is pinned to Harbor Docks (CEO decision, 99c86bf).
+  // Signed-in solo slice games keep the seeded Harbor/Rivervale pick.
+  const startPick = sliceStartEligible
+    ? guest
+      ? {
+          regionId: "harbor_estuary" as const,
+          locationId: "loc_harbor_docks" as const,
+          label: "Harbor Docks" as const,
+        }
+      : pickSliceStartRegion(sessionId)
+    : null
   const harborStart = sliceStartEligible && startPick?.regionId === "harbor_estuary"
   const rivervaleStart = sliceStartEligible && startPick?.regionId === "rivervale"
   const seedMemory = createEmptyStoryMemory({

@@ -1276,9 +1276,12 @@ export function GameBoard({
         applyTurnError(err, restore)
         return
       }
-      if (message === "EXPLORE_REFUSED") {
+      if (message === "EXPLORE_REFUSED" || message.startsWith("EXPLORE_REFUSED:")) {
         releaseFailedDraft(restore, false)
-        setError("That move was refused. You can try something else or travel.")
+        const reason = message.startsWith("EXPLORE_REFUSED:")
+          ? message.slice("EXPLORE_REFUSED:".length).trim()
+          : ""
+        setError(reason || "That move was refused. You can try something else or travel.")
         return
       }
       if (restore && (!isTransportTurnFailure(message) || message === "DM_UNAVAILABLE")) markTurn(initialSession.id)
@@ -1810,6 +1813,15 @@ export function GameBoard({
     },
     [isInitializing, isSending, isWaitingForRoll, muted, streamTurn],
   )
+
+  const travelFromMap = (placeName: string) => {
+    const destinationId = resolveLocationId(placeName)
+    if (destinationId && exploreLocationId && exploreScene && destinationId !== exploreLocationId) {
+      void submitExploreMapTravel(destinationId, "walk")
+      return
+    }
+    prefillComposer(placeName)
+  }
 
   const submitExploreMapTravel = useCallback(
     async (to: LocationId, mode: "walk" | "fast") => {
@@ -2387,7 +2399,11 @@ export function GameBoard({
             handleSelectPanel("map")
           }}
           onOpenQuests={openQuestJournal}
-          placeName={placeLabel(readerMemory?.scene.where ?? currentLocation ?? "")}
+          placeName={placeLabel(
+            exploreLocationId
+              ? (locationById(exploreLocationId).stop ?? locationById(exploreLocationId).name)
+              : (currentLocation ?? readerMemory?.scene.where ?? ""),
+          )}
           gold={currentPlayer.gold}
           sceneView={canvas && exploreScene ? sceneView : null}
           onSceneView={(mode) => {
@@ -2542,7 +2558,7 @@ export function GameBoard({
                   />
                 )}
                 <BoardLivingScene
-                  travel={initialSession.max_players === 1 ? prefillComposer : undefined}
+                  travel={initialSession.max_players === 1 ? travelFromMap : undefined}
                   inventory={inventory.filter((item) => item.player_id === currentPlayer.id)}
                   blocked={mapBlocked}
                   blockedMessage={travelBlockedCopy}

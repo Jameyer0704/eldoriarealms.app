@@ -176,7 +176,7 @@ export function ToolPanelBody({
               inventory={playerItems}
               blocked={travelDisabled}
               blockedMessage={travelBlockedMessage}
-              travel={onTravel}
+              travel={travelHarborStop}
             />
           </div>
           <details className="mt-2 border-t border-amber-200/30">

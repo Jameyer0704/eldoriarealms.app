@@ -1,7 +1,8 @@
 "use server"
 
 import { db } from "@/lib/db/index"
-import { players, inventory, gameSessions } from "@/lib/db/schema"
+import { players, inventory, gameSessions, user } from "@/lib/db/schema"
+import { isGuestEmail } from "@/lib/auth/guest-session"
 import { arrivals, firstPort } from "@/lib/game/arrival"
 import { readTide } from "@/lib/game/tideglass"
 import { requireSignedInAccount, requireAccountUser } from "@/lib/auth"
@@ -84,8 +85,12 @@ async function createHeroInSeat(
   // ------------------------------------------------------------------
   const classKey = data.character_class.toLowerCase()
   const appearanceLineage = data.character_meta?.appearance?.lineage
-  const [campaign] = await tx.select({ memory: gameSessions.story_memory, seats: gameSessions.max_players })
+  const [campaign] = await tx.select({ memory: gameSessions.story_memory, seats: gameSessions.max_players, owner: gameSessions.owner_user_id })
     .from(gameSessions).where(eq(gameSessions.id, data.session_id))
+  const [ownerRow] = campaign?.owner
+    ? await tx.select({ email: user.email }).from(user).where(eq(user.id, campaign.owner))
+    : []
+  const guestOwner = isGuestEmail(ownerRow?.email)
   const campaignStartRegion =
     campaign?.memory && typeof campaign.memory === "object"
       ? (campaign.memory as Record<string, unknown>).startRegion
@@ -96,7 +101,9 @@ async function createHeroInSeat(
     campaignStartRegion !== "rivervale"
       ? readTide(campaign.memory.tideglass)
       : undefined
-  const origin = tide && !tide.moves.length && !tide.outing && !campaign.memory?.lastTurn
+  // Guests always begin at Harbor Docks. Class/lineage arrival ports (high-elf
+  // sorcerer -> Tide Observatory) must not relocate a new guest.
+  const origin = !guestOwner && tide && !tide.moves.length && !tide.outing && !campaign.memory?.lastTurn
     ? arrivals[firstPort(classKey, appearanceLineage ?? "")] : undefined
   const resolvedRace = data.character_race
   const raceKey = resolvedRace.toLowerCase().replace(/[\s-]/g, "_")

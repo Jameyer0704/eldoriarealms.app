@@ -6,6 +6,7 @@ import { exploreActionRequestSchema } from "@/lib/game/explore/action-validate"
 import { talkDialogueNpcId } from "@/lib/world2d/npc/dialogue-request"
 import type { ExploreActionRequest } from "@/lib/game/explore/action-types"
 import { validateExplorePlayerAction } from "@/lib/game/explore/action-validate"
+import { typedMapTravelDestination } from "@/lib/game/explore/map-travel-action"
 import { buildExploreCanonicalSentence } from "@/lib/game/explore/dm-sentence"
 import { buildExplorePromptBlock } from "@/lib/game/explore/explore-prompt-block"
 import { sceneForRenderer } from "@/lib/game/explore/hotspot-overlays"
@@ -1430,6 +1431,38 @@ async function processPlayerAction(
   const effectiveNsfw = narrationContent.contentMode === "mature"
 
   let pendingArrival: ResolvedExploreArrival | undefined
+  // Map travel prefills "I set out for <place>." and the player sends it as text.
+  // Treat that sentence as map travel so a locked road is refused before the turn.
+  if (!opts.exploreTurn && !isDiceResult && (session.max_players ?? 1) === 1) {
+    const typedDest = typedMapTravelDestination(dmAction)
+    const destId = typedDest ? resolveLocationId(typedDest) : undefined
+    if (destId) {
+      const memory = (session.story_memory ?? {}) as Record<string, unknown>
+      const world = memory.world && typeof memory.world === "object" ? memory.world as Record<string, unknown> : {}
+      const fromRaw =
+        (typeof world.currentLocationId === "string" && world.currentLocationId) ||
+        (typeof memory.location === "string" && memory.location) ||
+        player.location ||
+        ""
+      const fromId = resolveLocationId(fromRaw) ?? fromRaw
+      if (fromId) {
+        opts = {
+          ...opts,
+          exploreTurn: {
+            action: {
+              id: "typed-map-" + destId,
+              sessionId: session_id,
+              source: "map",
+              verb: "travel",
+              target: { kind: "location", id: destId },
+              clientTurn: 0,
+            },
+            locationId: fromId,
+          },
+        }
+      }
+    }
+  }
   if (opts.exploreTurn && !isDiceResult) {
     const parsed = exploreActionRequestSchema.safeParse(opts.exploreTurn)
     if (!parsed.success) throw new Error("EXPLORE_REFUSED")
@@ -1440,7 +1473,7 @@ async function processPlayerAction(
       memory: (session.story_memory ?? {}) as Record<string, unknown>,
       allowMature: effectiveNsfw,
     })
-    if (!validation.ok) throw new Error("EXPLORE_REFUSED")
+    if (!validation.ok) throw new Error("EXPLORE_REFUSED:" + validation.reason)
     pendingArrival = pendingArrivalFromExploreRequest(parsed.data, scene)
     dmAction = buildExploreCanonicalSentence(scene, parsed.data.action, validation.hotspot)
     exploreVolatile = buildExplorePromptBlock({

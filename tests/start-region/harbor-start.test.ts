@@ -104,6 +104,7 @@ import { createCharacter } from "@/app/actions/character-actions"
 import { resolveExploreBoardLocationId } from "@/lib/game/explore/board-location"
 import { regionIdForGameLocation } from "@/lib/world/regions/location-bridge"
 import { resolveLocationId, locationById } from "@/lib/game/locations"
+import { placeLabel } from "@/lib/game/place-label"
 import { regionMapUrl as mapUrl } from "@/lib/world2d/tile-manifest"
 import { resolvePlayableSpawn } from "@/lib/world2d/spawn"
 import { savedScene } from "@/lib/game/saved-scene"
@@ -261,3 +262,32 @@ describe("G1 Rivervale lock stays intact", () => {
     expect(tryTravel(done, "loc_lantern_bridge", "loc_harbor_docks").ok).toBe(true)
   })
 })
+
+  it("guest quick start stays at Harbor Docks for a high-elf sorcerer", async () => {
+    const previous = store.users[0]!.email
+    store.users[0]!.email = "guest@anonymous.eldoria"
+    try {
+      const sid = await create({ scenario: "sunken-court", tideglass: true, guest: true })
+      await createCharacter({
+        ...(hero(sid, "Sorcerer", "Half-Elf") as Record<string, unknown>),
+        character_meta: { appearance: {
+          lineage: "high-elf",
+          presentation: "feminine",
+          build: "statuesque",
+          height: "average",
+          eyeShape: "almond",
+          hairLength: "long",
+          hairStyle: "braided-crown",
+          features: ["pointed-ears"],
+          attire: "starlight-robes",
+          vibe: "guarded",
+        } },
+      } as never)
+      const player = store.players.find((row) => row.session_id === sid)!
+      expect(placeLabel(String(player.location))).toBe("Harbor Docks")
+      const r = boardRegion(sid)
+      expect(r.region).toBe("harbor_estuary")
+    } finally {
+      store.users[0]!.email = previous
+    }
+  })
