@@ -14,3 +14,48 @@ All environment and prop kits below are Creative Commons Zero (CC0 1.0). Files w
 | `public/models/env/kenney-town.glb` | Kenney Fantasy Town Kit 2.0 | Kenney | https://opengameart.org/content/fantasy-town-kit and https://kenney.nl/assets/fantasy-town-kit | CC0 1.0 |
 
 License texts: http://creativecommons.org/publicdomain/zero/1.0/
+
+## E2 actors
+
+Every file under `public/models/characters/` is CC0 1.0 Universal. Attribution is optional.
+
+### KayKit Character Pack: Adventurers 2.0 (FREE)
+
+- Author: Kay Lousberg
+- Source: https://kaylousberg.itch.io/kaykit-adventurers
+- License: CC0 1.0 Universal — http://creativecommons.org/publicdomain/zero/1.0/
+- Files:
+  - `characters/knight.glb` (from Knight.glb)
+  - `characters/mage.glb` (from Mage.glb)
+  - `characters/rogue.glb` (from Rogue.glb)
+  - `characters/rogue-hooded.glb` (from Rogue_Hooded.glb)
+  - `characters/ranger.glb` (from Ranger.glb)
+  - `characters/barbarian.glb` (from Barbarian.glb)
+- Notes: Free tier only. Extra-tier Druid, Engineer, and Barbarian_Large are not used. Runtime files are meshopt-compressed GLBs with WebP textures.
+
+### KayKit Character Pack: Skeletons 1.1 (FREE)
+
+- Author: Kay Lousberg
+- Source: https://kaylousberg.itch.io/kaykit-skeletons
+- Also published: https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0
+- License: CC0 1.0 Universal — http://creativecommons.org/publicdomain/zero/1.0/
+- Files:
+  - `characters/skeleton-minion.glb`
+  - `characters/skeleton-warrior.glb`
+  - `characters/skeleton-rogue.glb`
+  - `characters/skeleton-mage.glb`
+- Notes: Free tier only. Extra-tier Necromancer and Skeleton Golem are not used.
+
+### KayKit Character Animations 1.1
+
+- Author: Kay Lousberg
+- Source: https://kaylousberg.itch.io/kaykit-character-animations
+- License: CC0 1.0 Universal — http://creativecommons.org/publicdomain/zero/1.0/
+- Files:
+  - `characters/anim/general.glb` (Idle, hit, death, interact)
+  - `characters/anim/movement.glb` (walk, run)
+  - `characters/anim/combat-melee.glb` (attack, block)
+  - `characters/anim/combat-ranged.glb` (bow, spellcast)
+  - `characters/anim/simulation.glb` (wave, cheer)
+  - `characters/anim/skeleton.glb` (skeleton idle, walk, death, taunt)
+- Notes: Rig_Medium libraries, stripped to the clips the actor state machine needs, mannequin meshes removed, meshopt-compressed.
