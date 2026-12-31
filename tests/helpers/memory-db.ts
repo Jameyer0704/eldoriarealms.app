@@ -19,8 +19,55 @@ function tableRows(state: MemoryDbState, table: unknown): MemoryRow[] {
   return []
 }
 
+function isDrizzleSql(value: unknown): value is { queryChunks: unknown[] } {
+  return Boolean(value && typeof value === "object" && Array.isArray((value as { queryChunks?: unknown[] }).queryChunks))
+}
+
+function evalJsonbSetSql(current: unknown, expr: { queryChunks: unknown[] }): unknown {
+  const strings: string[] = []
+  const params: unknown[] = []
+  for (const chunk of expr.queryChunks) {
+    if (chunk && typeof chunk === "object" && Array.isArray((chunk as { value?: unknown }).value)) {
+      strings.push(((chunk as { value: string[] }).value).join(""))
+    } else if (typeof chunk === "string") {
+      params.push(chunk)
+    } else if (chunk && typeof chunk === "object" && "value" in chunk && !("name" in chunk)) {
+      params.push((chunk as { value: unknown }).value)
+    }
+  }
+  const sqlText = strings.join(" ")
+  const pathMatch = sqlText.match(/'\{([^}]+)\}'\s*,\s*$/) ?? sqlText.match(/'\{([^}]+)\}'(?=[^']*$)/)
+  const payload = params.find((p) => typeof p === "string")
+  if (!pathMatch || typeof payload !== "string") {
+    return current
+  }
+  const path = pathMatch[1].split(",").map((seg) => seg.trim()).filter(Boolean)
+  const parsed = JSON.parse(payload)
+  const root: Record<string, unknown> =
+    current && typeof current === "object" && !Array.isArray(current)
+      ? clone(current as Record<string, unknown>)
+      : {}
+  let cursor: Record<string, unknown> = root
+  for (let i = 0; i < path.length - 1; i++) {
+    const seg = path[i]
+    const next = cursor[seg]
+    if (!next || typeof next !== "object" || Array.isArray(next)) {
+      cursor[seg] = {}
+    }
+    cursor = cursor[seg] as Record<string, unknown>
+  }
+  cursor[path[path.length - 1]] = parsed
+  return root
+}
+
 function applySet(row: MemoryRow, data: MemoryRow) {
-  Object.assign(row, clone(data))
+  for (const [key, value] of Object.entries(data)) {
+    if (isDrizzleSql(value)) {
+      row[key] = evalJsonbSetSql(row[key], value)
+    } else {
+      row[key] = clone(value)
+    }
+  }
 }
 
 /**

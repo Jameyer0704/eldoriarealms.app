@@ -44,6 +44,8 @@ export function wrenExploreKeyToLayerStem(
   if (slot === "fg") {
     const fgTime = key.match(/^scene-(.+)-fg-(day|dusk|night)$/)
     if (fgTime) return `location-${fgTime[1]}-${fgTime[2]}-fg`
+    const fgLoc = key.match(/^(?:TODO:)?location-(lantern-and-lark)-(?:day|dusk|night)-fg$/)
+    if (fgLoc) return `location-${fgLoc[1]}-${time}-fg`
     const fg = key.match(/^scene-(.+)-fg$/)
     if (fg) return `location-${fg[1]}-${time}-fg`
   }

@@ -1,8 +1,8 @@
 import { portraitSlugForNpc } from "@/lib/art/eldoria-plates"
+import { isBlockedSpeakerName } from "@/lib/game/speaker-guard"
 import { hasOnlyPaintedPortrait, portraitSlugForSpeaker } from "@/components/game/board-cartoon-portraits"
 import { affinityWord, tensionWord, trustWord } from "@/lib/game/bonds"
 import { portraitSlugForCastId } from "@/lib/world/cast/portraits"
-import { isBlockedSpeakerName } from "@/lib/game/speaker-guard"
 
 export type CartoonPortraitMood = "neutral" | "warm" | "guarded" | "hurt"
 

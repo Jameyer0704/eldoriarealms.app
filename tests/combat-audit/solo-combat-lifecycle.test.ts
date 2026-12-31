@@ -171,14 +171,14 @@ describe("encounter start and initiative", () => {
     expect({ ac: p.ac, hp: p.hp, attackBonus: p.attackBonus }).toEqual({ ac: 14, hp: 24, attackBonus: 5 })
   })
 
-  it("an unknown enemy id starts combat with no enemies (documents current behaviour)", () => {
+  it("an unknown enemy id throws No opponents here.", () => {
     const scene = docksScene()
-    const { combat } = startExploreCombat(
-      combatStartFromAmbush({ sessionId: SESSION_ID, scene, enemyIds: ["no-such-enemy"], clientTurn: 1, seed: "s" }),
-      scene,
-    )
-    expect(combat.fighters.filter((f) => f.team === "enemy")).toHaveLength(0)
-    expect(combat.status).toBe("active")
+    expect(() =>
+      startExploreCombat(
+        combatStartFromAmbush({ sessionId: SESSION_ID, scene, enemyIds: ["no-such-enemy"], clientTurn: 1, seed: "s" }),
+        scene,
+      ),
+    ).toThrow("No opponents here.")
   })
 })
 
@@ -277,7 +277,7 @@ describe("victory, defeat and XP handoff", () => {
         ),
       }
       const res = resolveExploreCombatEnemyTurn(enemyTurn, docksScene().walkable)
-      if (res.combat?.status === "fled") {
+      if (res.combat?.status === "defeat" || res.combat?.status === "fled") {
         sawEnd = true
         expect(res.applied).toContainEqual({ type: "end_combat", victory: false })
         expect(playerOf(res.combat).hp).toBeGreaterThan(0)
@@ -337,7 +337,7 @@ describe("save mid-combat and reload/resume", () => {
     expect(restored?.encounterId).toBe(combat.encounterId)
   })
 
-  it.fails("KNOWN BUG: patchExploreState (explore merge) should keep a saved mid-combat block", async () => {
+  it("patchExploreState (explore merge) keeps a saved mid-combat block", async () => {
     const { patchExploreCombat, patchExploreState } = await import("@/app/actions/explore-state-actions")
     await patchExploreCombat(SESSION_ID, adjacentPlayerTurn(start().combat))
     expect(readCombatFromMemory(fixture.state!.session.story_memory)).not.toBeNull()
@@ -346,7 +346,7 @@ describe("save mid-combat and reload/resume", () => {
     expect(readCombatFromMemory(fixture.state!.session.story_memory)).not.toBeNull()
   })
 
-  it.fails("KNOWN BUG: merge helper should keep explore.combat (unit view of the same path)", () => {
+  it("merge helper keeps explore.combat (unit view of the same path)", () => {
     const memory: Record<string, unknown> = {}
     writeCombatToMemory(memory, start().combat)
     const merged = mergeExploreIntoStoryMemory(memory, { mode: "explore" })

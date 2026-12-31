@@ -1,4 +1,11 @@
-import { splitChoicesFromDmText, ensurePlayableChoices } from "@/lib/game/dm-choices"
+import { FICTION_SKIP_NARRATION } from "@/lib/ai/fiction-limits"
+import { decodeNarrationMessage, splitChoicesFromDmText, ensurePlayableChoices } from "@/lib/game/dm-choices"
+
+const NO_FALLBACK_CHOICE_NARRATIONS = new Set([
+  "The scene holds.",
+  FICTION_SKIP_NARRATION,
+  "The scene fades to black. What do you do next?",
+])
 import { parseDMResponse, type ParsedDMResponse } from "@/lib/game/response-parser"
 
 export interface RecoveredDmOutput {
@@ -26,12 +33,17 @@ function prepare(raw: unknown): string {
 
 export function recoverDmOutput(raw: unknown): RecoveredDmOutput {
   const prepared = prepare(raw)
-  const split = splitChoicesFromDmText(prepared || "The scene holds.")
+  const decoded = decodeNarrationMessage(prepared || "The scene holds.")
+  const splitRaw = splitChoicesFromDmText(decoded.narration || "The scene holds.")
+  const split = {
+    narration: splitRaw.narration,
+    choices: splitRaw.choices.length > 0 ? splitRaw.choices : decoded.choices,
+  }
   const parsed = parseDMResponse(split.narration)
   const narration = parsed.narration.trim() || "The scene holds."
   const roll = Boolean(parsed.diceRollRequested)
   const choices =
-    roll || (narration === "The scene holds." && split.choices.length === 0)
+    roll || (NO_FALLBACK_CHOICE_NARRATIONS.has(narration) && split.choices.length === 0)
       ? []
       : ensurePlayableChoices(split.choices, { narration })
   const distinct = new Set(choices.map((choice) => choice.toLowerCase())).size === choices.length

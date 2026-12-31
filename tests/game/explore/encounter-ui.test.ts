@@ -13,7 +13,7 @@ import { COMBAT_FLEE_CHOICE, type CombatActionResult } from "@/lib/game/explore/
 vi.mock("@/app/actions/explore-state-actions", () => ({ takeExploreCombatTurn: vi.fn() }))
 const turn = vi.mocked(takeExploreCombatTurn)
 const scenes = serializeExploreScenesPack()
-const scene = scenes["loc-harbor-docks"]
+const scene = scenes["loc_harbor_docks"] ?? scenes["loc-harbor-docks"]
 const refresh = vi.fn()
 let root: Root
 let mount: HTMLElement

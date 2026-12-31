@@ -67,14 +67,15 @@ describe("bonds portrait slug mapping", () => {
     }
   })
 
-  it("builds the fallback chain mood -> cartoon neutral -> painted neutral with the mapped slug", () => {
+  it("builds the fallback chain mood -> cartoon neutral -> painted neutral for cartoon-backed NPCs and skips missing cartoon files for painted-only leads", () => {
+    expect(portraitFallbackChain("ysra_venn", "warm")).toEqual([
+      cartoon("ysra-venn", "warm"),
+      cartoon("ysra-venn", "neutral"),
+      painted("ysra-venn"),
+    ])
     for (const c of SEVEN) {
-      expect(portraitFallbackChain(c.id, "warm")).toEqual([
-        cartoon(c.slug, "warm"),
-        cartoon(c.slug, "neutral"),
-        painted(c.slug),
-      ])
-      expect(portraitFallbackChain(c.id, "neutral")).toEqual([cartoon(c.slug, "neutral"), painted(c.slug)])
+      expect(portraitFallbackChain(c.id, "warm")).toEqual([painted(c.slug)])
+      expect(portraitFallbackChain(c.id, "neutral")).toEqual([painted(c.slug)])
     }
   })
 
@@ -82,15 +83,16 @@ describe("bonds portrait slug mapping", () => {
     const html = renderToStaticMarkup(
       createElement(CartoonPortraitFrame, { npcId: "theron_frosthold", name: "Theron Ashvein" }),
     )
-    expect(srcs(html)[0]).toBe(cartoon("theron-ashvein", "neutral"))
+    expect(srcs(html)[0]).toBe(painted("theron-ashvein"))
   })
 
   it("falls back from a missing mood file to cartoon neutral, then painted neutral, for a canon id", () => {
-    expect(portraitFallbackChain("isyra_veil", "hurt")).toEqual([
-      cartoon("isyra-vale", "hurt"),
-      cartoon("isyra-vale", "neutral"),
-      painted("isyra-vale"),
+    expect(portraitFallbackChain("ysra_venn", "hurt")).toEqual([
+      cartoon("ysra-venn", "hurt"),
+      cartoon("ysra-venn", "neutral"),
+      painted("ysra-venn"),
     ])
+    expect(portraitFallbackChain("isyra_veil", "hurt")).toEqual([painted("isyra-vale")])
   })
 
   it("renders bonds cards and the NPC detail sheet with the mapped slug for canon ids", () => {
@@ -108,14 +110,14 @@ describe("bonds portrait slug mapping", () => {
       const card = renderToStaticMarkup(
         createElement(BondCard, { subject, onOpen: () => {} } as never),
       )
-      expect(srcs(card)[0], "bond card " + c.id).toBe(cartoon(c.slug, "warm"))
+      expect(srcs(card)[0], "bond card " + c.id).toBe(painted(c.slug))
       const sheet = renderToStaticMarkup(
         createElement(NpcDetailSheet, {
           data: { ...subject, remembered: [], giftsReceived: [] },
           onClose: () => {},
         } as never),
       )
-      expect(srcs(sheet)[0], "detail sheet " + c.id).toBe(cartoon(c.slug, "warm"))
+      expect(srcs(sheet)[0], "detail sheet " + c.id).toBe(painted(c.slug))
     }
   })
 

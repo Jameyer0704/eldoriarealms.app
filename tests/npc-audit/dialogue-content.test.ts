@@ -9,7 +9,7 @@ const raw = loadRawDialogue()
 
 describe("dialogue record loading and schema", () => {
   it("ships the regional and slice dialogue batches", () => {
-    expect(batches).toHaveLength(11)
+    expect(batches).toHaveLength(12)
   })
 
   it.each(batches)("%s parses against dialogueBatchSchema", (file) => {

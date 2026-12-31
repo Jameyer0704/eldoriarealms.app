@@ -1,9 +1,9 @@
+import { isBlockedSpeakerName } from "@/lib/game/speaker-guard"
 import {
   eldoriaPortraitPath,
   portraitSlugForNpc,
   type PortraitMood,
 } from "@/lib/art/eldoria-plates"
-import { isBlockedSpeakerName } from "@/lib/game/speaker-guard"
 
 const CARTOON_PORTRAIT_ROOT = "/assets/cartoon/portraits"
 

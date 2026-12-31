@@ -197,6 +197,21 @@ export function getExploreSceneByLocationId(
   locationId: string,
   options?: { exploreDir?: string; locations?: LocationRecord[] },
 ): ExploreScene | undefined {
+  const canonical = toCanonical(locationId) ?? locationId
+  if (options?.locations || options?.exploreDir) {
+    const locations = options.locations ?? loadAuthoredLocations()
+    const match = locations.find(
+      (l) => l.kind !== "region" && (l.id === canonical || l.id === locationId || toLegacy(l.id) === locationId),
+    )
+    if (match?.explore) {
+      return parseExploreSceneValue(`location:${match.id}`, match.explore, { strict: false })
+    }
+    const { byLocationId } = loadAllExploreScenes({
+      exploreDir: options.exploreDir,
+      locations,
+    })
+    return byLocationId.get(canonical) ?? byLocationId.get(locationId)
+  }
   if (!cachedByLocation) {
     // Only the runtime index tolerates partial content. Standalone validators
     // still throw on invalid records so an author can fix them before release.
@@ -210,29 +225,16 @@ export function getExploreSceneByLocationId(
       }
       logger.error("explore_scene_skipped", { source, reason: String(error).split("\n", 1)[0] })
     }
-    const locations = options?.locations ?? loadAuthoredLocations({ onInvalidLocation: report })
+    const locations = loadAuthoredLocations({ onInvalidLocation: report })
     cachedByLocation = loadAllExploreScenes({
-      exploreDir: options?.exploreDir,
       locations,
       onInvalidScene: report,
     }).byLocationId
     if (incomplete) {
-      // Share one index across the synchronous room loop, then let the next
-      // request retry the catalog. Never evict a newer, repaired index.
-      const partial = cachedByLocation
-      queueMicrotask(() => {
-        if (cachedByLocation === partial) clearExploreSceneCache()
-      })
+      logger.warn("explore_scene_cache_incomplete", { loaded: cachedByLocation.size })
     }
   }
-  // The board and travel graph use loc_harbor_docks; authored scenes use loc-harbor-docks.
-  const canonical = toCanonical(locationId)
-  const legacy = toLegacy(locationId)
-  return (
-    cachedByLocation.get(locationId) ??
-    (canonical ? cachedByLocation.get(canonical) : undefined) ??
-    (legacy ? cachedByLocation.get(legacy) : undefined)
-  )
+  return cachedByLocation.get(canonical) ?? cachedByLocation.get(locationId)
 }
 
 export function requireExploreSceneByLocationId(

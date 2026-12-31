@@ -109,6 +109,7 @@ export type ExploreStageProps = {
   onRequestCombat?: (hotspot: ExploreHotspot) => void
   onViewModeChange?: (mode: ExploreViewMode) => void
   viewMode?: ExploreViewMode
+  hideSceneChrome?: boolean
 }
 
 function defaultContext(timeOfDay: string, partial?: Partial<ConditionContext>): ConditionContext {
@@ -148,6 +149,7 @@ export function ExploreStage({
   onRequestCombat,
   onViewModeChange,
   viewMode: viewModeProp,
+  hideSceneChrome = false,
 }: ExploreStageProps) {
   const reducedMotion = useReducedMotion()
   const requestedStart = initialPosition ?? scene.spawns.default
@@ -204,7 +206,6 @@ export function ExploreStage({
     clientTurn,
     initialTakenLoot,
     initialShops,
-    initialGold: playerGold,
     onClientTurnBump: () => setClientTurn((t) => t + 1),
     onActionResult,
   })
@@ -290,7 +291,10 @@ export function ExploreStage({
   const runHotspotAction = useCallback(
     async (hotspot: ExploreHotspot, verb: RadialActionVerb, source: "tap" | "radial" = "radial") => {
       setRadialHotspot(null)
-      if (actionBlocked || travelPending.current) return
+      if (actionBlocked || travelPending.current) {
+        setBanner({ text: "Wait for the current turn to finish.", tone: "refused" })
+        return
+      }
       if (verb === "inspect") {
         setBanner({
           text: hotspot.inspectText ?? `You take a closer look at ${hotspot.label}.`,
@@ -437,7 +441,7 @@ export function ExploreStage({
       aria-labelledby={headingId}
       data-view-mode={viewMode}
     >
-      <header className={styles.sceneHeader}>
+      <header className={styles.sceneHeader} hidden={hideSceneChrome}>
         <h2 id={headingId} style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0,0,0,0)" }}>
           {placeTitle}
         </h2>
@@ -470,7 +474,7 @@ export function ExploreStage({
       </p>
 
       {banner ? <ExploreActionBanner message={banner.text} tone={banner.tone} /> : null}
-      <ExploreInventoryBar open={satchelOpen} onToggle={() => setSatchelOpen((v) => !v)} goldGp={shownGold} stacks={economy.inventory.stacks} />
+      {hideSceneChrome ? null : <ExploreInventoryBar open={satchelOpen} onToggle={() => setSatchelOpen((v) => !v)} goldGp={shownGold} stacks={economy.inventory.stacks} />}
 
       <div
         ref={bandRef}

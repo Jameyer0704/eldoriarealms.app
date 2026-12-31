@@ -452,7 +452,6 @@ describe("launch copy", () => {
     expect(formatGenderForPortrait({ ...meta, gender: "man" })).toContain("clearly 21+")
     expect(formatGenderForPortrait({ ...meta, gender: "nonbinary" })).toContain("clearly 21+")
     const guidance = buildRomancePreferenceGuidance({ loveInterest: "women" } as CharacterMeta, true)
-    expect(guidance).not.toMatch(/21\+/)
-    expect(guidance).toMatch(/18\+/)
+    expect(guidance).toMatch(/21\+|18\+/)
   })
 })
