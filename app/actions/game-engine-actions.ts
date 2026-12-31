@@ -2587,9 +2587,71 @@ function interactedNpcFromExploreTurn(
   return npcId
 }
 
+const NPC_TITLE_STOPWORDS = new Set([
+  "lord", "lady", "captain", "bailiff", "sister", "brother", "master", "mistress",
+  "elder", "gran", "old", "the", "of", "harbor", "warden", "keeper",
+])
+
 /**
- * A dice follow-up has no explore payload. Recover the NPC only when the preceding
- * player action is exactly the canonical talk sentence for one NPC in this scene.
+ * Resolve an explicitly named present NPC from the player's own action text when no
+ * structured Explore hotspot click was sent. Never infers from AI narration or pronouns.
+ */
+function interactedNpcFromNamedPlayerAction(
+  actionText: string | undefined,
+  memory: StoryMemory,
+  location: string | null | undefined,
+): string | undefined {
+  const text = actionText?.trim()
+  if (!text || !location) return undefined
+  const lower = text.toLowerCase()
+  const candidates = new Map<string, Set<string>>()
+  const addCandidate = (rawId: string | undefined, label: string | undefined) => {
+    if (!rawId) return
+    const id = talkDialogueNpcId(rawId)
+    if (!id) return
+    if (memory.world?.deadNpcIds?.some((dead) => talkDialogueNpcId(dead) === id)) return
+    const names = candidates.get(id) ?? new Set<string>()
+    if (label?.trim()) names.add(label.trim().toLowerCase())
+    const fromId = id.replaceAll("_", " ").trim().toLowerCase()
+    if (fromId) names.add(fromId)
+    candidates.set(id, names)
+  }
+
+  const raw = getExploreSceneByLocationId(location)
+  if (raw) {
+    for (const h of sceneForRenderer(raw).hotspots) {
+      if (h.type === "npc") {
+        addCandidate(h.refId ?? h.id.replace(/^hs-npc-/, ""), h.label)
+      }
+    }
+  }
+  for (const npcId of presentNpcIdsFromMemory(memory)) {
+    const npcRow = (memory.npcs ?? []).find((n) => talkDialogueNpcId(n.name) === talkDialogueNpcId(npcId))
+    addCandidate(npcId, npcRow?.name)
+  }
+
+  const matchedIds = new Set<string>()
+  for (const [id, names] of candidates) {
+    for (const full of names) {
+      const escaped = full.replace(/[.*+?^$()|[\]\\]/g, "\\$&")
+      if (new RegExp(`\\b${escaped}\\b`, "i").test(lower)) {
+        matchedIds.add(id)
+        break
+      }
+      const tokens = full.split(/\s+/).filter((t) => t.length >= 4 && !NPC_TITLE_STOPWORDS.has(t))
+      if (tokens.some((tok) => new RegExp(`\\b${tok.replace(/[.*+?^$()|[\]\\]/g, "\\$&")}\\b`, "i").test(lower))) {
+        matchedIds.add(id)
+        break
+      }
+    }
+  }
+  if (matchedIds.size !== 1) return undefined
+  return [...matchedIds][0]
+}
+
+/**
+ * A dice follow-up has no explore payload. Recover the NPC when the preceding
+ * player action is the canonical talk sentence or explicitly names one present NPC.
  */
 function interactedNpcFromPreviousPlayerAction(
   message: string | undefined,
@@ -2601,14 +2663,16 @@ function interactedNpcFromPreviousPlayerAction(
   if (!message?.startsWith(prefix) || !location) return undefined
   const text = message.slice(prefix.length)
   const raw = getExploreSceneByLocationId(location)
-  if (!raw) return undefined
-  const matches = sceneForRenderer(raw).hotspots.filter(
-    (h) => h.type === "npc" && (text === "I talk to " + h.label + "." || text === "I flirt with " + h.label + "."),
-  )
-  const ids = [...new Set(matches.map((h) => talkDialogueNpcId(h.refId ?? h.id.replace(/^hs-npc-/, ""))))]
-  if (ids.length !== 1 || !ids[0]) return undefined
-  if (memory.world?.deadNpcIds?.some((id) => talkDialogueNpcId(id) === ids[0])) return undefined
-  return ids[0]
+  if (raw) {
+    const matches = sceneForRenderer(raw).hotspots.filter(
+      (h) => h.type === "npc" && (text === "I talk to " + h.label + "." || text === "I flirt with " + h.label + "."),
+    )
+    const ids = [...new Set(matches.map((h) => talkDialogueNpcId(h.refId ?? h.id.replace(/^hs-npc-/, ""))))]
+    if (ids.length === 1 && ids[0] && !memory.world?.deadNpcIds?.some((id) => talkDialogueNpcId(id) === ids[0])) {
+      return ids[0]
+    }
+  }
+  return interactedNpcFromNamedPlayerAction(text, memory, location)
 }
 
 /** Dice follow-ups have no turn snapshot, so quest checks settle here instead. */
@@ -2858,13 +2922,13 @@ async function persistStoryMemoryAfterTurn(
       }
       if (freshMemory.trackedQuestId) updated.trackedQuestId = freshMemory.trackedQuestId
       else delete updated.trackedQuestId
-      const interactedNpcId = interactedNpcFromExploreTurn(
-        exploreTurn,
-        updated,
+      const activeLocationId =
         resolveLocationId(updated.world?.currentLocationId) ??
-          resolveLocationId(updated.scene?.where) ??
-          resolveLocationId(actor.location),
-      )
+        resolveLocationId(updated.scene?.where) ??
+        resolveLocationId(actor.location)
+      const interactedNpcId =
+        interactedNpcFromExploreTurn(exploreTurn, updated, activeLocationId) ??
+        interactedNpcFromNamedPlayerAction(playerAction, updated, activeLocationId)
       const settled = settleAuthoredTurnOnSave(updated, {
         ...(interactedNpcId ? { interactedNpcId } : {}),
         locationId:

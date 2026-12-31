@@ -318,6 +318,20 @@ describe("live turns pass the selected NPC to the quest engine", () => {
     expect(progress(mem())?.currentStepIds).toEqual(["trace_buyer"])
   }, 40000)
 
+  it("normal turn: explicitly naming Lord Cael Maren with no explore click still completes trace-buyer", async () => {
+    st.narration = NARRATION
+    const { sendPlayerAction } = await import("@/app/actions/game-engine-actions")
+    const before = control.inputs.length
+    await sendPlayerAction(SESSION_ID, "I confront Lord Cael Maren about the forged wax seal.", false)
+    await vi.waitFor(() => {
+      expect(control.inputs.length).toBeGreaterThan(before)
+    }, { timeout: 10000 })
+    await new Promise((r) => setTimeout(r, 100))
+    expect(control.inputs.at(-1)).toMatchObject({ interactedNpcId: "cael_maren", questTags: [] })
+    expect(progress(mem())?.currentStepIds).toEqual(["vane_ambush"])
+    expect(doneCount()).toBe(1)
+  }, 40000)
+
   it("normal turn: confront him with a different NPC selected does not complete trace-buyer", async () => {
     control.pronounAction = true
     await normal("other")
