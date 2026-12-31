@@ -13,11 +13,11 @@ import { devThreadFixturePlayer, devThreadFixtureSession } from "@/lib/game/dev-
 export default async function DevThreadPreviewPage({
   searchParams,
 }: {
-  searchParams: Promise<{ panel?: string }>
+  searchParams: Promise<{ panel?: string; guest?: string }>
 }) {
   if (process.env.NODE_ENV === "production") notFound()
   const player = devThreadFixturePlayer()
-  const { panel } = await searchParams
+  const { panel, guest } = await searchParams
   if (panel === "lobby") {
     const session = devThreadFixtureSession()
     const adventure = toCampaignCard({
@@ -61,6 +61,7 @@ export default async function DevThreadPreviewPage({
     return (
       <GameSettingsProvider>
         <GameRoom session={session} currentPlayer={dock} allPlayers={[dock]}
+          isGuest={guest === "1"}
           exploreScenesByLocationId={serializeExploreScenesPack()} />
       </GameSettingsProvider>
     )
@@ -99,6 +100,7 @@ export default async function DevThreadPreviewPage({
         session={session}
         currentPlayer={player}
         allPlayers={[player]}
+        isGuest={guest === "1"}
         exploreScenesByLocationId={panel === "explore" ? serializeExploreScenesPack() : undefined}
       />
     </GameSettingsProvider>

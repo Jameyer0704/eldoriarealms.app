@@ -24,6 +24,7 @@ export function cartoonPortraitPath(
   mood: CartoonPortraitMood = "neutral",
 ): string {
   const slug = portraitSlugFromNpcId(npcId)
+  if (isBlockedSpeakerName(npcId) || isBlockedSpeakerName(slug)) return ""
   return `${CARTOON_ROOT}/portrait-${slug}-${mood}.webp`
 }
 
@@ -32,6 +33,7 @@ export function paintedPortraitPath(
   mood: CartoonPortraitMood = "neutral",
 ): string {
   const slug = portraitSlugFromNpcId(npcId)
+  if (isBlockedSpeakerName(npcId) || isBlockedSpeakerName(slug)) return ""
   return `${PAINTED_ROOT}/portrait-${slug}-${mood}.webp`
 }
 

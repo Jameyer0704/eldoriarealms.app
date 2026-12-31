@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { persistWorld2dPosition } from "@/app/actions/world2d-position-actions"
 import { conditionsForLocation, filterHotspotsForView } from "@/lib/game/explore/conditions"
 import { parseExploreState } from "@/lib/game/explore/parse-state"
+import { isTypingTarget } from "@/lib/game/typing-target"
 import { logger } from "@/lib/logger"
 import { cn } from "@/lib/utils"
 import { applyMoodWash, ensureMoodWashPipeline, syncMoodWash, WORLD2D_MOOD_WASH_PIPELINE } from "@/components/world2d/mood-wash"
@@ -408,6 +409,7 @@ export default function WorldView2DInner(props: WorldView2DProps) {
   const [loadProgress, setLoadProgress] = useState(0)
   const [warpRegionId, setWarpRegionId] = useState<LoadedWorldRegion["regionId"] | null>(null)
   const [nearHotspot, setNearHotspot] = useState<string | null>(null)
+  const [inspectNote, setInspectNote] = useState<string | null>(null)
   const [interactPrompt, setInteractPrompt] = useState<string | null>(null)
   const [clientTurn, setClientTurn] = useState(0)
   const [fps, setFps] = useState(0)
@@ -693,6 +695,8 @@ export default function WorldView2DInner(props: WorldView2DProps) {
       nearHotspotRef.current ??
       (typeof nearest?.payload === "string" ? nearest.payload : null)
     if (disabled || !hotspotId) return
+    const lookSpot = hubScene.hotspots.find((h) => h.id === hotspotId)
+    setInspectNote(lookSpot?.inspectText ?? `You take a closer look at ${lookSpot?.label ?? "that"}.`)
     if (!interactGateRef.current.tryBegin()) return
     const handlers = createWorld2dDmHandlers({
       dmCtx,
@@ -2139,7 +2143,12 @@ export default function WorldView2DInner(props: WorldView2DProps) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (shouldIgnoreWorld2dHotkeys(e.target) || shouldIgnoreWorld2dHotkeys(document.activeElement)) {
+      if (
+        isTypingTarget(e.target) ||
+        isTypingTarget(document.activeElement) ||
+        shouldIgnoreWorld2dHotkeys(e.target) ||
+        shouldIgnoreWorld2dHotkeys(document.activeElement)
+      ) {
         return
       }
       if (e.key === "e" || e.key === "E") inputRef.current.pressInteract()
@@ -2173,6 +2182,11 @@ export default function WorldView2DInner(props: WorldView2DProps) {
   return (
     <div className={cn("relative h-full min-h-[38dvh] w-full overflow-hidden", className)}>
       <div ref={containerRef} className="h-full w-full touch-none" aria-label="World map" />
+      {inspectNote ? (
+        <p className="absolute bottom-16 left-3 right-3 z-20 rounded-lg bg-background/90 px-3 py-2 text-sm" role="status">
+          {inspectNote}
+        </p>
+      ) : null}
       <canvas
         ref={coverRef}
         hidden

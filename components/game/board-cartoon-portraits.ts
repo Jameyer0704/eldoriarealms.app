@@ -71,5 +71,6 @@ export function boardPortraitSrc(
 ): string {
   if (isBlockedSpeakerName(npcIdOrSlug) || isBlockedSpeakerName(portraitSlugForNpc(npcIdOrSlug))) return ""
   const slug = portraitSlugForSpeaker(portraitSlugForNpc(npcIdOrSlug.toLowerCase()))
+  if (isBlockedSpeakerName(slug)) return ""
   return boardCartoonPortraitPath(slug, mood) ?? eldoriaPortraitPath(slug, "neutral")
 }
