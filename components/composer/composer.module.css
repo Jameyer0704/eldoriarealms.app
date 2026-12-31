@@ -1,0 +1,99 @@
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+}
+
+.input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 48px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--el-border);
+  background: var(--el-raised);
+  color: var(--el-text);
+  font-family: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.3;
+  caret-color: var(--el-gold-bright);
+}
+
+.input::placeholder {
+  color: color-mix(in srgb, var(--el-text-muted) 88%, var(--el-text));
+}
+
+.input:focus-visible,
+.send:focus-visible {
+  outline: 2px solid var(--el-gold-bright);
+  outline-offset: 2px;
+}
+
+.input:disabled,
+.send:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.composer[data-state="locked"] .input,
+.composer[data-state="busy"] .input,
+.composer[data-state="disabled"] .input {
+  background: color-mix(in srgb, var(--el-raised) 70%, var(--el-bg));
+}
+
+.send {
+  flex: 0 0 auto;
+  min-width: 72px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--el-gold);
+  color: var(--el-ink);
+  font-family: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.send:hover:not(:disabled) {
+  background: var(--el-gold-bright);
+}
+
+.lockMessage {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--el-gold) 12%, var(--el-surface));
+  color: var(--el-parchment);
+  font-family: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .send,
+  .input {
+    transition: none;
+  }
+}
