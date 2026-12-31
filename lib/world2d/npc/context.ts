@@ -139,7 +139,8 @@ export function buildNpcTalkContext(input: {
   const local = cast ? undefined : (localNpcIdentityById(npcId) ?? localNpcIdentityById(contentId))
   const loc = locationRow(input.locationId)
   const name = cast?.name ?? local?.name ?? library?.name ?? input.npcId.replaceAll("-", " ")
-  const role = cast?.role ?? local?.role ?? library?.voice ?? "local"
+  // Voice and persona describe how to write a character; they are not a player-facing role.
+  const role = cast?.role ?? local?.role ?? "local"
   const loreParts = [
     cast?.want ?? local?.want,
     cast?.voice ?? local?.voice,

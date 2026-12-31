@@ -17,6 +17,9 @@ import { createEmptyStoryMemory, type StoryMemory } from "@/lib/game/story-memor
 import { finishWorld2dNpcTalk } from "@/lib/world2d/interact/authored-talk"
 import { createWorld2dDmHandlers } from "@/lib/world2d/interact/handoff"
 import type { NpcTalkContext } from "@/lib/world2d/npc/context"
+import { completeOpeningScene } from "@/lib/game/quests/opening-complete"
+import { finishOtherQuestOffers } from "@/tests/helpers/finished-quest-offers"
+import { buildNpcTalkContext } from "@/lib/world2d/npc/context"
 import { talkDialogueNpcId } from "@/lib/world2d/npc/dialogue-request"
 import { commitNpcTalk } from "@/lib/world2d/npc/talk"
 
@@ -272,7 +275,7 @@ describe("NPC talk starts available quests and leaves them to the narrator", () 
     })
   })
 
-  it("hides the 2D panel for an active quest talk", async () => {
+  it("shows the 2D greeting for an active quest talk", async () => {
     const memory = save()
     memory.questProgress = [
       {
@@ -286,20 +289,20 @@ describe("NPC talk starts available quests and leaves them to the narrator", () 
     ]
     const result = await world2d(memory, CAEL, "loc-maren-manor")
     expect(result.submit).toHaveBeenCalledTimes(1)
-    expect(panel()).toBeNull()
+    expect(panel()?.textContent).toContain("How refreshing.")
 
-    // Remains hidden even when the host still has the conversation context.
+    // The selected greeting remains visible alongside the narrator turn.
     await act(async () => {
       root.render(
         createElement(DialoguePanel, {
           key: "still-open",
           open: true,
-          context: result.context,
+          context: { ...result.context },
           hideForQuestNarration: true,
         }),
       )
     })
-    expect(panel()).toBeNull()
+    expect(panel()?.textContent).toContain("How refreshing.")
   })
 
   it("keeps the generic 2D panel for a non-quest NPC with no authored line", async () => {
@@ -323,28 +326,32 @@ describe("NPC talk starts available quests and leaves them to the narrator", () 
       context.name + " is here at " + context.locationName + ".",
     )
   })
-  it.each(["explore", "2D"])("keeps active-step Cael narrator-only on %s", async (path) => {
-    const memory = save()
-    memory.world.currentLocationId = "loc_maren_manor"
-    memory.questProgress = [
-      {
-        questId: "q_harbor_names_that_fade",
-        status: "active",
-        currentStepIds: ["trace_buyer"],
-        doneStepIds: [],
-        branchChoices: {},
-        updatedTurn: 1,
-      },
-    ]
-    const result =
-      path === "2D"
-        ? await world2d(memory, CAEL, "loc-maren-manor")
-        : await exploreAt(memory, CAEL, "loc-maren-manor")
-    expect(result.submit).toHaveBeenCalledTimes(1)
-    expect(result.text).toBe("")
-    expect(result.submit.mock.calls[0][0].authoredGreetingId).toBeUndefined()
-    expect(result.atSubmit[0].prompt).toBe("")
-  })
+  it.each(["explore", "2D"])(
+    "shows Cael's greeting before his active-step narrator turn on %s",
+    async (path) => {
+      const memory = save()
+      memory.world.currentLocationId = "loc_maren_manor"
+      memory.questProgress = [
+        {
+          questId: "q_harbor_names_that_fade",
+          status: "active",
+          currentStepIds: ["trace_buyer"],
+          doneStepIds: [],
+          branchChoices: {},
+          updatedTurn: 1,
+        },
+      ]
+      const result =
+        path === "2D"
+          ? await world2d(memory, CAEL, "loc-maren-manor")
+          : await exploreAt(memory, CAEL, "loc-maren-manor")
+      expect(result.submit).toHaveBeenCalledTimes(1)
+      expect(result.text).toContain("How refreshing.")
+      expect(result.atSubmit[0].text).toContain("How refreshing.")
+      expect(result.submit.mock.calls[0][0].authoredGreetingId).toBeTruthy()
+      expect(result.atSubmit[0].prompt).toContain("How refreshing.")
+    },
+  )
 
   it.each(["explore", "2D"])("sends no duplicate quest-start turn on %s", async (path) => {
     if (path === "2D") {
@@ -459,5 +466,186 @@ describe("NPC talk starts available quests and leaves them to the narrator", () 
         nerissa,
       ),
     ).toBe("")
+  })
+
+  function observatorySave(): Mem {
+    let memory = createEmptyStoryMemory({
+      pronouns: "they/them",
+      loveInterest: "anyone",
+      start: "harbor",
+    })
+    memory = {
+      ...memory,
+      world: {
+        currentLocationId: "loc_harbor_docks",
+        discoveredLocationIds: ["loc_harbor_docks", "loc_tide_observatory"],
+        deadNpcIds: [],
+      },
+    } as unknown as StoryMemory
+    memory = settleAuthoredTurnOnSave(memory, {
+      turn: 1,
+      locationId: "loc_harbor_docks",
+      presentNpcIds: [],
+      storyItemIds: [],
+    }).memory as StoryMemory
+    memory = completeOpeningScene(memory)
+    const m = memory as unknown as Mem
+    m.clock = { day: 1, time: "dawn" }
+    m.world.currentLocationId = "loc_tide_observatory"
+    return m
+  }
+
+  it.each(["explore", "2D"])(
+    "shows Orren's authored greeting before one active-quest narrator turn at Tide Observatory on %s",
+    async (path) => {
+      const memory = observatorySave()
+      expect(
+        readQuestProgress(memory).find((q) => q.questId === "q_harbor_names_that_fade")
+          ?.currentStepIds,
+      ).toEqual(["trust_register"])
+      const orren = { ...ORREN, time: "dawn" }
+      const result =
+        path === "explore"
+          ? await exploreAt(memory, orren, "loc-tide-observatory")
+          : await world2d(memory, orren, "loc-tide-observatory")
+      expect(result.text).toContain("The dome is closed to visitors.")
+      expect(result.submit).toHaveBeenCalledTimes(1)
+      expect(result.atSubmit[0].text).toContain("The dome is closed to visitors.")
+      expect(result.submit.mock.calls[0][0]).toMatchObject({
+        locationId: "loc-tide-observatory",
+        authoredGreetingId: "orren-vale-greeting-stranger",
+        action: { verb: "talk", target: { kind: "npc", id: "hs-npc-orren-vale" } },
+      })
+      expect(result.atSubmit[0].prompt).toContain("NPC just said:")
+      expect(result.atSubmit[0].prompt).toContain("The dome is closed to visitors.")
+    },
+  )
+
+  it.each([
+    ["explore", "start"],
+    ["2D", "start"],
+    ["explore", "uninvolved"],
+    ["2D", "uninvolved"],
+  ])("shows Orren's greeting at Tide Observatory on %s when %s", async (path, kind) => {
+    const memory = save("dawn")
+    memory.world.currentLocationId = "loc_tide_observatory"
+    finishOtherQuestOffers(memory, kind === "start" ? ["q_harbor_orren_late_noon"] : [])
+    const orren = { ...ORREN, time: "dawn" }
+    const result =
+      path === "explore"
+        ? await exploreAt(memory, orren, "loc-tide-observatory")
+        : await world2d(memory, orren, "loc-tide-observatory")
+    expect(result.text).toContain("The dome is closed to visitors.")
+    if (kind === "start") {
+      expect(result.submit).toHaveBeenCalledTimes(1)
+      expect(result.atSubmit[0].text).toContain("The dome is closed to visitors.")
+      expect(result.submit.mock.calls[0][0].authoredGreetingId).toBe("orren-vale-greeting-stranger")
+      expect(result.atSubmit[0].prompt).toContain("The dome is closed to visitors.")
+    } else {
+      expect(result.submit).not.toHaveBeenCalled()
+    }
+  })
+
+  it.each(["explore", "2D"])(
+    "does not render Nerissa's internal character notes on %s",
+    async (path) => {
+      const memory = save()
+      const result = path === "explore" ? await explore(memory) : await world2d(memory)
+      const context = buildNpcTalkContext({
+        npcId: NERISSA.id,
+        mapId: "harbor_estuary",
+        locationId: "loc-harbor-docks",
+        memory,
+      })
+      expect(result.text).toContain("Salt water beads on the sea-stairs")
+      expect(context.persona).toBeTruthy()
+      expect(result.text).not.toContain(context.persona!)
+      expect(result.text).not.toContain("sultry")
+      expect(result.text).not.toContain("Reclaim a sunken merfolk treaty stone")
+      expect(result.atSubmit[0].prompt).not.toContain("sultry")
+    },
+  )
+
+  it("never renders internal notes passed as dialogue, and still renders the player-facing line", async () => {
+    const base = commitNpcTalk({
+      npcId: NERISSA.id,
+      mapId: "harbor_estuary",
+      locationId: "loc-harbor-docks",
+      memory: save(),
+    })
+    const context: NpcTalkContext = {
+      ...base,
+      lore: "Internal lore notes",
+      persona: "Internal persona",
+      memoryLines: ["Internal memory"],
+      ...({ notes: "Hidden notes", tone: "Hidden tone" } as object),
+    }
+    for (const hidden of [
+      "Internal lore notes",
+      "Internal persona",
+      "Internal memory",
+      "(Options offered when the beat is quiet or rising; free typing always works.)",
+    ]) {
+      await act(async () => {
+        root.render(createElement(DialoguePanel, { open: true, context, body: hidden }))
+      })
+      expect(panel()).toBeTruthy()
+      expect(panel()?.textContent).not.toContain(hidden)
+      await act(async () => {
+        root.render(
+          createElement(DialoguePanel, {
+            open: true,
+            context: {
+              ...context,
+              authoredGreeting: { id: "test", context: "greeting", text: hidden },
+            },
+          }),
+        )
+      })
+      expect(panel()?.textContent).not.toContain(hidden)
+    }
+    await act(async () => {
+      root.render(
+        createElement(DialoguePanel, { open: true, context, body: "Welcome to the harbor." }),
+      )
+    })
+    expect(panel()?.textContent).toContain("Welcome to the harbor.")
+    for (const hidden of ["Internal", "Hidden notes", "Hidden tone"])
+      expect(panel()?.textContent).not.toContain(hidden)
+  })
+
+  it("excludes writer instructions from selected dialogue and narrator context", () => {
+    const scene = requireExploreSceneByLocationId("loc-harbor-docks")
+    const nerissa = scene.hotspots.find((h) => h.refId === NERISSA.id)!
+    const memory = finishOtherQuestOffers(save())
+    memory.npcs = [{ id: "nerissa_tide", affection: 0, stage: "acquaintance", romanceable: false }]
+    return (async () => {
+      const context = commitNpcTalk({
+        npcId: NERISSA.id,
+        mapId: "harbor_estuary",
+        locationId: "loc-harbor-docks",
+        memory,
+      })
+      // Select among all shipped lines through the normal API.
+      const response = await getWorld2dNpcDialogue(context.dialogueRequest!)
+      expect(response?.text ?? "").not.toContain("Options offered when")
+      expect(
+        authoredGreetingPrompt(
+          {
+            locationId: scene.locationId,
+            authoredGreetingId: "nerissa-tide-dialogue-options",
+            action: {
+              id: "talk",
+              sessionId: "guest-test",
+              source: "radial",
+              verb: "talk",
+              target: { kind: "npc", id: nerissa.id },
+              clientTurn: 0,
+            },
+          },
+          nerissa,
+        ),
+      ).toBe("")
+    })()
   })
 })
