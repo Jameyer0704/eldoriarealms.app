@@ -1,9 +1,13 @@
 "use client"
 
+import { useRef, type ReactNode } from "react"
+import { useFrame } from "@react-three/fiber"
+import type { Group } from "three"
 import { Actor } from "@/lib/world3d/actors/Actor"
 import { MODEL_REGISTRY } from "@/lib/world3d/actors/registry"
 import { Nameplate } from "@/components/world3d/nameplate"
 import { PlaceholderActor } from "@/components/world3d/placeholder-actor"
+import { normalizeActorMaterials } from "@/lib/world3d/core/actor-materials"
 import type { ActorRenderContext } from "@/lib/world3d/core/actor-registry"
 
 const ALIASES = new Set([
@@ -48,7 +52,7 @@ export function renderWorldActor(ctx: ActorRenderContext) {
     anim: ctx.moving ? ("walk" as const) : (ctx.actor.anim ?? "idle"),
   }
   return (
-    <group>
+    <ActorMaterialFix>
       <Actor spec={spec} showNameplate={false} />
       <Nameplate label={ctx.actor.displayName} y={2.45} />
       {ctx.selected ? (
@@ -61,6 +65,15 @@ export function renderWorldActor(ctx: ActorRenderContext) {
         <capsuleGeometry args={[0.62, 1.05, 4, 8]} />
         <meshBasicMaterial />
       </mesh>
-    </group>
+    </ActorMaterialFix>
   )
+}
+
+/** glTF actors load after the first frame, so keep correcting clothing metalness as meshes appear. */
+function ActorMaterialFix({ children }: { children: ReactNode }) {
+  const ref = useRef<Group>(null)
+  useFrame(() => {
+    if (ref.current) normalizeActorMaterials(ref.current)
+  })
+  return <group ref={ref}>{children}</group>
 }

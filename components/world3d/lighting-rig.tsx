@@ -21,11 +21,25 @@ export function LightingRig({
   player: MutableRefObject<Vec3>
 }) {
   const lights = useRef<THREE.PointLight[]>([])
+  const fill = useRef<THREE.DirectionalLight>(null)
+  const fillTarget = useMemo(() => new THREE.Object3D(), [])
+  const character = useRef<THREE.PointLight>(null)
   const sun = useMemo(() => new THREE.Vector3(...lighting.sunPosition), [lighting.sunPosition])
   const scene = useThree((s) => s.scene)
+  const camera = useThree((s) => s.camera)
 
   useFrame(() => {
     applyAuthoredAtmosphere(scene, lighting)
+    if (fill.current) {
+      fill.current.position.copy(camera.position)
+      fill.current.intensity = lighting.fillIntensity
+    }
+    fillTarget.position.set(player.current[0], player.current[1] + 1.15, player.current[2])
+    fillTarget.updateMatrixWorld()
+    if (character.current) {
+      character.current.position.set(player.current[0], player.current[1] + 2.35, player.current[2])
+      character.current.intensity = lighting.characterLight
+    }
     if (!lighting.lanternsOn) {
       for (const light of lights.current) {
         if (light) light.intensity = 0
@@ -81,6 +95,20 @@ export function LightingRig({
           intensity={0}
         />
       ))}
+      <primitive object={fillTarget} />
+      <directionalLight
+        ref={fill}
+        target={fillTarget}
+        color={lighting.hemiSky}
+        intensity={lighting.fillIntensity}
+      />
+      <pointLight
+        ref={character}
+        color="#ffd2a0"
+        distance={7.5}
+        decay={1.55}
+        intensity={lighting.characterLight}
+      />
       {lighting.stars ? (
         <Stars radius={80} depth={40} count={profile.starCount} factor={3} fade speed={0.4} />
       ) : null}

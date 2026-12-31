@@ -31,6 +31,7 @@ export {
 } from "@/lib/world3d/core/camera"
 export { resolveArrival, beginApproach, hasArrived } from "@/lib/world3d/core/arrival"
 export { interactTargetFromHit, approachPoint, nearestInteractable } from "@/lib/world3d/core/picking"
+export { normalizeActorMaterials, normalizeActorMaterial } from "@/lib/world3d/core/actor-materials"
 export { registerActorRenderer, getRegisteredActorRenderer } from "@/lib/world3d/core/actor-registry"
 export type { ActorRenderer, ActorRenderContext } from "@/lib/world3d/core/actor-registry"
 export { GREYBOX } from "@/lib/world3d/core/greybox"

@@ -31,6 +31,8 @@ export interface LightingPreset {
   waterColor: string
   bloomThreshold: number
   bloomIntensity: number
+  fillIntensity: number
+  characterLight: number
 }
 
 const TIME_BASE: Record<
@@ -62,6 +64,8 @@ const TIME_BASE: Record<
       waterColor: "#3d6a78",
       bloomThreshold: 0.72,
       bloomIntensity: 0.45,
+      fillIntensity: 0.42,
+      characterLight: 0.55,
     },
     day: {
       sky: "#8eb4c8",
@@ -88,6 +92,8 @@ const TIME_BASE: Record<
       waterColor: "#2f6a78",
       bloomThreshold: 0.88,
       bloomIntensity: 0.22,
+      fillIntensity: 0.38,
+      characterLight: 0.2,
     },
     dusk: {
       sky: "#6a3d58",
@@ -114,6 +120,8 @@ const TIME_BASE: Record<
       waterColor: "#2a5870",
       bloomThreshold: 0.55,
       bloomIntensity: 0.85,
+      fillIntensity: 0.62,
+      characterLight: 1.35,
     },
     night: {
       sky: "#0b1220",
@@ -122,10 +130,10 @@ const TIME_BASE: Record<
       skyHorizon: "#2c3d5c",
       fogColor: "#121a2c",
       ambient: "#8aa0c8",
-      ambientIntensity: 0.28,
+      ambientIntensity: 0.36,
       hemiSky: "#4a6494",
       hemiGround: "#1a2230",
-      hemiIntensity: 0.4,
+      hemiIntensity: 0.52,
       sun: "#9eb0d8",
       sunIntensity: 0.26,
       sunPosition: [8, 16, -10],
@@ -140,6 +148,8 @@ const TIME_BASE: Record<
       waterColor: "#0e2a3c",
       bloomThreshold: 0.42,
       bloomIntensity: 1.05,
+      fillIntensity: 0.78,
+      characterLight: 1.85,
     },
   }
 
@@ -184,6 +194,8 @@ export function lightingPreset(timeOfDay: TimeOfDay, weather: Weather): Lighting
     lanternIntensity:
       base.lanternIntensity * (weather === "storm" ? 1.15 : 1) + (rain && !base.lanternsOn ? 0.4 : 0),
     bloomIntensity: base.bloomIntensity * (base.lanternsOn || rain ? 1 : 0.7),
+    fillIntensity: base.fillIntensity * (weather === "storm" ? 0.85 : 1),
+    characterLight: base.characterLight * (weather === "storm" ? 1.1 : 1),
   }
 }
 

@@ -29,7 +29,7 @@ export const ISO_CAMERA_DEFAULTS: CameraRigConfig = {
   zoomLambda: 8,
   defaultAzimuth: Math.PI * 0.28,
   defaultElevation: 0.7,
-  defaultDistance: 26,
+  defaultDistance: 18,
 }
 
 export function createCameraRigState(

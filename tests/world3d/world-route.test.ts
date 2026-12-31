@@ -16,6 +16,12 @@ describe("dev world 3d route", () => {
     expect(src).toMatch(/ssr:\s*false/)
   })
 
+  it("marks the play-shell canvas ready", () => {
+    const src = readFileSync(join(process.cwd(), "components/world3d/world-canvas.tsx"), "utf8")
+    expect(src).toMatch(/worldCanvasReady = true/)
+    expect(src).toMatch(/WorldCanvas/)
+  })
+
   it("exports the recast pathfinding seam", () => {
     const src = readFileSync(join(process.cwd(), "lib/world3d/core/navmesh.ts"), "utf8")
     expect(src).toMatch(/export async function createNavmesh/)

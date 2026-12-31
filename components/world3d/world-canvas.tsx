@@ -1,13 +1,10 @@
 "use client"
 
-import type { WorldCanvasProps } from "@/lib/world3d/types"
-
 /**
- * Host slot for the E1 WorldCanvas. The 3D engine is not in this cutover.
- * StageSlot keeps SceneStage mounted while this flag stays false.
+ * Play-shell entry for the E1 WorldCanvas.
+ * StageSlot lazy-loads this module and mounts the 3D world when worldCanvasReady is true.
  */
-export const worldCanvasReady: boolean = false
+export { WorldCanvas } from "@/components/world3d/WorldCanvas"
+export type { WorldCanvasEngineProps } from "@/components/world3d/world-canvas-props"
 
-export function WorldCanvas(_props: WorldCanvasProps) {
-  return null
-}
+export const worldCanvasReady = true

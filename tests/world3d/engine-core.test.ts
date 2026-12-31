@@ -11,6 +11,8 @@ import {
   nearestInteractable,
 } from "@/lib/world3d/core/picking"
 import { resolveQualitySetting, stepAutoQuality } from "@/lib/world3d/core/quality"
+import { normalizeActorMaterials } from "@/lib/world3d/core/actor-materials"
+import { Group, Mesh, MeshStandardMaterial, BoxGeometry } from "three"
 import { HARBOR_GREYBOX_ACTORS, HARBOR_GREYBOX_LEVEL } from "@/app/dev/world/harbor-greybox"
 
 describe("world3d lighting", () => {
@@ -29,6 +31,8 @@ describe("world3d lighting", () => {
     expect(night.lanternIntensity).toBeGreaterThan(dusk.lanternIntensity)
     expect(night.skyTop).not.toBe(dusk.skyTop)
     expect(night.ambientIntensity).toBeLessThan(dusk.ambientIntensity)
+    expect(night.fillIntensity).toBeGreaterThan(day.fillIntensity)
+    expect(night.characterLight).toBeGreaterThan(dusk.characterLight)
     expect(lightingPreset("dusk", "fog").skyHorizon).not.toBe(dusk.skyHorizon)
   })
 })
@@ -122,5 +126,18 @@ describe("world3d movement", () => {
     for (let i = 0; i < 40; i++) mover = stepAlongPath(mover, 0.05, 3.35)
     expect(mover.position[2]).toBeGreaterThan(1.8)
     expect(mover.moving).toBe(false)
+  })
+})
+
+describe("world3d actor materials", () => {
+  it("treats omitted clothing metalness as cloth and leaves authored skin alone", () => {
+    const root = new Group()
+    const cloth = new Mesh(new BoxGeometry(), new MeshStandardMaterial({ metalness: 1, roughness: 1 }))
+    const skin = new Mesh(new BoxGeometry(), new MeshStandardMaterial({ metalness: 0, roughness: 0.55 }))
+    root.add(cloth, skin)
+    expect(normalizeActorMaterials(root)).toBe(1)
+    expect((cloth.material as MeshStandardMaterial).metalness).toBeLessThan(0.1)
+    expect((skin.material as MeshStandardMaterial).metalness).toBe(0)
+    expect(normalizeActorMaterials(root)).toBe(0)
   })
 })
