@@ -364,7 +364,7 @@
       ]
     },
     {
-      "modelId": "rest-crate",
+      "modelId": "rest-crate-potatoes",
       "position": [
         -3.8,
         0,
@@ -373,7 +373,7 @@
       "rotationY": 0.2
     },
     {
-      "modelId": "rest-jar",
+      "modelId": "dun-bottle",
       "position": [
         -3.4,
         0.56,
@@ -489,7 +489,7 @@
       "scale": 1.5
     },
     {
-      "modelId": "furn-lamp",
+      "modelId": "town-lantern",
       "position": [
         -1.6,
         0,
@@ -497,7 +497,7 @@
       ]
     },
     {
-      "modelId": "furn-lamp",
+      "modelId": "town-lantern",
       "position": [
         1.8,
         0,
@@ -581,6 +581,162 @@
         0,
         -3.6
       ]
+    },
+    {
+      "modelId": "town-road",
+      "position": [
+        -6.6,
+        0.02,
+        0.2
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "town-road",
+      "position": [
+        -4.4,
+        0.02,
+        0.2
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "town-road",
+      "position": [
+        -2.2,
+        0.02,
+        0.2
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "town-road",
+      "position": [
+        0,
+        0.02,
+        0.2
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "town-road",
+      "position": [
+        2.2,
+        0.02,
+        0.2
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "town-road",
+      "position": [
+        4.4,
+        0.02,
+        0.2
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "town-road",
+      "position": [
+        6.6,
+        0.02,
+        0.2
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "town-road",
+      "position": [
+        0.1,
+        0.02,
+        -4.4
+      ]
+    },
+    {
+      "modelId": "town-road",
+      "position": [
+        0.1,
+        0.02,
+        -2.2
+      ]
+    },
+    {
+      "modelId": "town-road",
+      "position": [
+        0.1,
+        0.02,
+        2.4
+      ]
+    },
+    {
+      "modelId": "town-road",
+      "position": [
+        0.1,
+        0.02,
+        4.6
+      ]
+    },
+    {
+      "modelId": "town-hedge",
+      "position": [
+        -12.2,
+        0,
+        6.6
+      ],
+      "rotationY": 0.2
+    },
+    {
+      "modelId": "town-hedge",
+      "position": [
+        12.4,
+        0,
+        6.4
+      ],
+      "rotationY": -0.2
+    },
+    {
+      "modelId": "pir-grass",
+      "position": [
+        -13.4,
+        0,
+        -6.2
+      ]
+    },
+    {
+      "modelId": "pir-grass",
+      "position": [
+        13.6,
+        0,
+        5.8
+      ],
+      "rotationY": 0.4
+    },
+    {
+      "modelId": "town-rock",
+      "position": [
+        -14.2,
+        0,
+        2.2
+      ],
+      "rotationY": 0.5
+    },
+    {
+      "modelId": "rest-crate-potatoes",
+      "position": [
+        5.2,
+        0,
+        -3.4
+      ]
+    },
+    {
+      "modelId": "dun-barrel-stack",
+      "position": [
+        -4.8,
+        0,
+        4.8
+      ],
+      "rotationY": 0.2
     }
   ],
   "spawn": [

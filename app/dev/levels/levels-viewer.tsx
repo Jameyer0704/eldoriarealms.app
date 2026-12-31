@@ -15,11 +15,12 @@ const HOTSPOT_COLORS: Record<Hotspot["kind"], string> = {
   door: "#a9bdf2",
 }
 
-function LevelScene({ level }: { level: LevelDef }) {
+function LevelScene({ level, showLabels }: { level: LevelDef; showLabels: boolean }) {
   const [group, setGroup] = useState<THREE.Group | null>(null)
   const [lanterns, setLanterns] = useState<THREE.Vector3[]>([])
   const [error, setError] = useState<string | null>(null)
   const { gl, camera } = useThree()
+  const interior = level.ground.material === "wood" || level.ground.material === "tile"
 
   useEffect(() => {
     let cancelled = false
@@ -46,41 +47,51 @@ function LevelScene({ level }: { level: LevelDef }) {
     const cz = (level.bounds.min[2] + level.bounds.max[2]) / 2
     const span = Math.max(level.bounds.max[0] - level.bounds.min[0], level.bounds.max[2] - level.bounds.min[2])
     const interior = level.ground.material === "wood" || level.ground.material === "tile"
-    const pull = interior ? 0.62 : 1.08
-    camera.position.set(cx + span * pull, span * (interior ? 0.7 : 0.9), cz + span * (pull + 0.04))
-    camera.lookAt(cx, 1.4, cz)
+    const pull = interior ? 0.7 : 0.78
+    camera.position.set(cx + span * pull, span * (interior ? 0.5 : 0.52), cz + span * (pull + 0.08))
+    camera.lookAt(cx, interior ? 2.1 : 1.8, cz)
   }, [camera, level])
 
   if (error) return null
 
   return (
     <>
-      <color attach="background" args={["#3a2430"]} />
-      <fog attach="fog" args={["#6a3d3a", 36, 90]} />
-      <hemisphereLight args={["#ffd2a8", "#3a241c", 0.85]} />
-      <ambientLight intensity={0.34} color="#ffc9a0" />
+      <color attach="background" args={[interior ? "#24343c" : "#243848"]} />
+      <fog attach="fog" args={interior ? ["#4d5e66", 36, 120] : ["#5a6c74", 42, 150]} />
+      <hemisphereLight args={interior ? ["#c9d4d8", "#2c383c", 0.72] : ["#b7c9d2", "#24343c", 0.95]} />
+      <ambientLight intensity={interior ? 0.26 : 0.22} color={interior ? "#e0d4c8" : "#d2c6ba"} />
       <directionalLight
         castShadow
-        position={[14, 16, 8]}
-        intensity={1.7}
-        color="#ffb070"
+        position={[16, 22, 10]}
+        intensity={interior ? 0.78 : 1.05}
+        color={interior ? "#f0e0d0" : "#e8d0ba"}
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
+        shadow-camera-left={-42}
+        shadow-camera-right={42}
+        shadow-camera-top={42}
+        shadow-camera-bottom={-42}
+        shadow-camera-near={1}
+        shadow-camera-far={80}
       />
       {lanterns.map((pos, index) => (
-        <pointLight key={index} position={pos} intensity={6} distance={9} color="#ffbf78" />
+        <pointLight key={index} position={pos} intensity={interior ? 4.6 : 7.4} distance={interior ? 7.5 : 11} color="#ffc48a" />
       ))}
       {group ? <primitive object={group} /> : null}
-      {level.hotspots.map((hotspot) => (
-        <Marker key={hotspot.id} position={hotspot.position} color={HOTSPOT_COLORS[hotspot.kind]} label={hotspot.label} />
-      ))}
-      {level.exits.map((exit) => (
-        <ExitMarker key={exit.id} exit={exit} />
-      ))}
-      <mesh position={level.spawn} >
-        <sphereGeometry args={[0.22, 12, 12]} />
-        <meshStandardMaterial color="#fff4d2" emissive="#ffe4a8" emissiveIntensity={0.8} />
-      </mesh>
+      {showLabels
+        ? level.hotspots.map((hotspot) => (
+            <Marker key={hotspot.id} position={hotspot.position} color={HOTSPOT_COLORS[hotspot.kind]} label={hotspot.label} />
+          ))
+        : null}
+      {showLabels
+        ? level.exits.map((exit) => <ExitMarker key={exit.id} exit={exit} />)
+        : null}
+      {showLabels ? (
+        <mesh position={level.spawn}>
+          <sphereGeometry args={[0.22, 12, 12]} />
+          <meshStandardMaterial color="#fff4d2" emissive="#ffe4a8" emissiveIntensity={0.8} />
+        </mesh>
+      ) : null}
       <OrbitControls makeDefault target={[(level.bounds.min[0] + level.bounds.max[0]) / 2, 1.2, (level.bounds.min[2] + level.bounds.max[2]) / 2]} />
     </>
   )
@@ -151,6 +162,7 @@ function DrawCallProbe({ onCalls }: { onCalls: (calls: number) => void }) {
 export function LevelsViewer() {
   const [locationId, setLocationId] = useState(LEVELS[0]?.locationId ?? "loc-harbor-docks")
   const [calls, setCalls] = useState(0)
+  const [showLabels, setShowLabels] = useState(false)
   const level = useMemo(() => getLevelDef(locationId) ?? LEVELS[0], [locationId])
 
   useEffect(() => {
@@ -187,10 +199,13 @@ export function LevelsViewer() {
         <span>
           draw calls {calls} · estimate {estimateLevelDrawCalls(level)} · props {level.props.length}
         </span>
+        <label>
+          <input type="checkbox" checked={showLabels} onChange={(event) => setShowLabels(event.target.checked)} /> Show markers
+        </label>
       </header>
       <div style={{ height: "calc(100vh - 64px)" }}>
-        <Canvas shadows camera={{ fov: 42, near: 0.1, far: 120 }} gl={{ antialias: true }}>
-          <LevelScene key={level.locationId} level={level} />
+        <Canvas shadows camera={{ fov: 40, near: 0.1, far: 320 }} gl={{ antialias: true }}>
+          <LevelScene key={level.locationId} level={level} showLabels={showLabels} />
           <DrawCallProbe onCalls={setCalls} />
         </Canvas>
       </div>
