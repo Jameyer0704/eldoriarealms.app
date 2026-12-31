@@ -27,7 +27,7 @@ export interface AnimationSnapshot {
 
 /**
  * Crossfading animation state machine covering every AnimState.
- * Clip names resolve against the KayKit Rig_Medium libraries.
+ * Clip names resolve against the Quaternius Universal Animation Library.
  */
 export class AnimationMachine {
   readonly family: RigFamily
