@@ -11,7 +11,7 @@ import { buildExplorePromptBlock } from "@/lib/game/explore/explore-prompt-block
 import { authoredGreetingPrompt } from "@/lib/world2d/npc/greeting-prompt"
 import { sceneForRenderer } from "@/lib/game/explore/hotspot-overlays"
 import { getExploreSceneByLocationId } from "@/lib/game/explore/load-scenes"
-import { activeEncounter } from "@/lib/game/explore/combat-memory"
+import { combatIsActive } from "@/lib/game/turn/turn-combat"
 import { mergeExploreIntoStoryMemory } from "@/lib/game/explore/merge-explore-memory"
 import {
   commitHarborDoorArrivalInMemory,
@@ -539,7 +539,7 @@ async function captureTurnSnapshot(
 ): Promise<string | undefined> {
   const [session] = await db.select().from(gameSessions).where(eq(gameSessions.id, session_id))
   if (!session) return
-  if (activeEncounter(session.story_memory)) throw new Error("COMBAT_ACTIVE")
+  if (combatIsActive(session.story_memory)) throw new Error("COMBAT_ACTIVE")
   const [player] = await db.select().from(players).where(eq(players.id, playerId))
   if (!player) return
 
@@ -1156,7 +1156,7 @@ async function crossHarborDoor(sessionId: string, playerId: string, userId: stri
     const [player] = await tx.select().from(players)
       .where(and(eq(players.id, playerId), eq(players.session_id, sessionId), eq(players.user_id, userId)))
       .for("update")
-    if (!player || activeEncounter(session.story_memory)) throw new Error("TRAVEL_NOT_READY")
+    if (!player || combatIsActive(session.story_memory)) throw new Error("TRAVEL_NOT_READY")
     const plain = door
       ? plainDoorJourney(
           (session.story_memory ?? {}) as Record<string, unknown>,

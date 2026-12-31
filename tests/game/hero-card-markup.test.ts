@@ -32,6 +32,7 @@ describe("hero card share markup", () => {
       const src = read(rel)
       expect(src).toMatch(/heroCard=\{heroCard\}/)
     }
-    expect(read("components/game-board.tsx")).toMatch(/buildHeroCardData/)
+    expect(read("components/game-board.tsx")).toMatch(/PlayCharacterDrawer/)
+    expect(read("components/play/play-drawers.tsx")).toMatch(/CharacterPanel/)
   })
 })

@@ -12,7 +12,6 @@ import { planQuestRewardGrant } from "@/lib/game/quests/reward-credit"
 import { questDefById } from "@/lib/game/quests/authored"
 import { SLICE_MAIN_QUEST_ID } from "@/lib/game/content/quests/slice"
 import { canonicalQuestLocationId } from "@/lib/game/quests/world-stub"
-import { queueCreatureSpriteLoads } from "@/lib/world2d/models/creatures/phaser-adapter"
 
 describe("Eldoria playable slice integration wiring", () => {
   it("(a) deterministically picks Harbor or Rivervale by seed", () => {
@@ -88,17 +87,6 @@ describe("Eldoria playable slice integration wiring", () => {
     expect(second.ok && second.alreadyPaid).toBe(true)
   })
 
-  it("(i) queues #223 creature spritesheets for world2d host", () => {
-    const loaded: string[] = []
-    const keys = queueCreatureSpriteLoads({
-      spritesheet(key) {
-        loaded.push(key)
-      },
-    })
-    expect(keys).toContain("creature-wolf")
-    expect(keys).toContain("creature-goblin")
-    expect(loaded.length).toBe(keys.length)
-  })
 
   it("(j) aliases q_harbor_names_that_fade to q_names_that_fade and resolves Lantern Bridge quest", () => {
     expect(questDefById("q_harbor_names_that_fade")?.id).toBe("q_names_that_fade")

@@ -121,6 +121,30 @@ describe("dev harness gate", () => {
     expect(globalThis.fetch).toBe(before)
     vi.unstubAllEnvs()
   })
+
+  it("reinstalls the offline narrator after Next restores the original fetch", async () => {
+    vi.stubEnv("ELDORIA_DEV_HARNESS", "1")
+    vi.stubEnv("NODE_ENV", "test")
+    const original = globalThis.fetch
+    const { installOfflineNarrator, HARNESS_NARRATION } = await import("@/lib/dev-harness/offline-narrator")
+    try {
+      installOfflineNarrator()
+      const installed = globalThis.fetch
+      expect(installed).not.toBe(original)
+      globalThis.fetch = original
+      installOfflineNarrator()
+      expect(globalThis.fetch).not.toBe(original)
+      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        body: JSON.stringify({ stream: false }),
+      })
+      const body = (await res.json()) as { choices?: { message?: { content?: string } }[] }
+      expect(body.choices?.[0]?.message?.content).toContain(HARNESS_NARRATION)
+    } finally {
+      globalThis.fetch = original
+      vi.unstubAllEnvs()
+    }
+  })
 })
 
 describe("dev harness play (SQLite stand-in, real auth code)", () => {

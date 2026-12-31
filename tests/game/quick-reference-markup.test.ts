@@ -30,7 +30,7 @@ describe("quick reference markup", () => {
     expect(drawer).toMatch(/min-h-11/)
 
     const board = read("components/game-board.tsx")
-    expect(board).toMatch(/QuickReferenceModal/)
-    expect(board).toMatch(/onOpenGuide/)
+    expect(board).toMatch(/help=/)
+    expect(read("components/shell/game-shell.tsx")).toMatch(/CircleHelp|How a turn works|help/)
   })
 })

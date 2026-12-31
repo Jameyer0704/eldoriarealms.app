@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useRef } from "react"
 import { D20RollPill } from "@/components/story/d20-roll-pill"
 import { NpcPortraitBadge } from "@/components/story/npc-portrait-badge"
 import { parseStoryBlocks } from "@/components/story/parse-story"
@@ -20,13 +21,22 @@ export function StoryFeed({
   className?: string
 }) {
   const streaming = sanitizeStoryText(streamingText ?? "")
+  const feedRef = useRef<HTMLDivElement>(null)
   const visible = entries.filter((entry) => {
     const text = entry.kind === "player" ? sanitizePlayerAction(entry.text) : sanitizeStoryText(entry.text)
     return text.length > 0 || (entry.kind === "narration" && entry.roll)
   })
 
+  useEffect(() => {
+    const node = feedRef.current
+    if (!node) return
+    const scroller = node.parentElement ?? node
+    scroller.scrollTop = scroller.scrollHeight
+  }, [visible.length, streaming])
+
   return (
     <div
+      ref={feedRef}
       className={cn(styles.feed, className)}
       data-testid="story-feed"
       data-mode={mode}

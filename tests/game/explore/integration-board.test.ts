@@ -42,14 +42,13 @@ describe("X-I board integration", () => {
     )
   })
 
-  it("mounts WorldView2D (with Explore fallback) on the play board when a scene exists", () => {
+  it("mounts SceneStage on the play board when a scene exists", () => {
     const board = read("components/game-board.tsx")
-    expect(board).toMatch(/WorldView2D/)
-    expect(board).toMatch(/ExploreBoardMount/)
+    expect(board).toMatch(/StageSlot/)
+    expect(read("components/play/stage-slot.tsx")).toMatch(/SceneStage/)
     expect(board).toMatch(/exploreScenesByLocationId/)
-    expect(board).toMatch(/submitExploreTurn/)
-    expect(board).toMatch(/exploreAction/)
-    expect(board).toMatch(/disabled=\{isSending \|\| isWaitingForRoll/)
+    expect(board).toMatch(/onHotspot/)
+    expect(read("hooks/use-play-session.ts")).toMatch(/exploreAction/)
   })
 
   it("passes explore scenes from the game page server loader", () => {
@@ -68,7 +67,7 @@ describe("X-I board integration", () => {
     expect(read("lib/security/request-body.ts")).toMatch(/exploreAction/)
     expect(read("app/actions/game-engine-actions.ts")).toMatch(/exploreTurn/)
     expect(read("components/game/tool-panel-body.tsx")).toMatch(/RegionMapView/)
-    expect(read("components/game-board.tsx")).toMatch(/buildMapTravelExploreRequest/)
+    expect(read("hooks/use-play-session.ts")).toMatch(/buildMapTravelExploreRequest/)
     expect(read("lib/game/explore/dm-sentence.ts")).toMatch(/buildExploreCanonicalSentence/)
   })
 })

@@ -147,8 +147,11 @@ describe("quest completion payout", () => {
 
   it("live DM XP application keys the award and does not trust a client amount", () => {
     const engine = readFileSync(path.join(process.cwd(), "app/actions/game-engine-actions.ts"), "utf8")
-    expect(engine).toMatch(/questRewardLedger|grantedQuestRewardKeys/)
-    expect(engine).toMatch(/calculateQuestRewards|questDefById/)
+    const commit = readFileSync(path.join(process.cwd(), "lib/game/turn/turn-commit.ts"), "utf8")
+    const credit = readFileSync(path.join(process.cwd(), "lib/game/quests/completion-credit.ts"), "utf8")
+    expect(`${engine}\n${commit}\n${credit}`).toMatch(/questRewardLedger|grantedQuestRewardKeys|creditQuestCompletions/)
+    expect(`${engine}\n${commit}\n${credit}`).toMatch(/calculateQuestRewards|questDefById|creditQuestCompletions/)
     expect(engine).not.toMatch(/experience_points:\s*newXp/)
+    expect(commit).not.toMatch(/experience_points:\s*newXp/)
   })
 })

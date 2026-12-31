@@ -9,12 +9,11 @@ function read(rel: string): string {
 describe("H2 board integration mount", () => {
   it("mounts SceneStage, story text, grimoire, and boss band on the play board", () => {
     const board = read("components/game-board.tsx")
-    expect(board).toMatch(/BoardLivingScene/)
-    expect(board).toMatch(/BoardPlayLayout/)
-    expect(board).toMatch(/BoardToolPanels/)
-    expect(board).toMatch(/BoardCreatorEntry/)
+    expect(board).toMatch(/<StageSlot/)
+    expect(board).toMatch(/<PlayStoryColumn/)
+    expect(board).toMatch(/<GameShell/)
     expect(board).not.toMatch(/<StoryStage/)
-    expect(read("components/game/board-scene-band.tsx")).toMatch(/SceneStage/)
+    expect(read("components/play/stage-slot.tsx")).toMatch(/SceneStage/)
   })
 
   it("uses cartoon plates with object-fit cover and day\/night crossfade", () => {

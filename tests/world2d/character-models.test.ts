@@ -20,7 +20,6 @@ import {
   exploreSpritePaint,
   listExploreSpriteSheets,
 } from "@/lib/world2d/models/characters/explore-sheets"
-import { spawnCharacter } from "@/lib/world2d/models/characters/phaser-adapter"
 import {
   authoredWorldCharacter,
   listAuthoredWorldCharacterIds,
@@ -135,50 +134,6 @@ describe("character registry lookups", () => {
     expect(plan.idleAnimKey).toBe("kael-thornmantle-idle-left")
   })
 
-  it("spawns through the Phaser adapter at the shared scale and origin", () => {
-    const created: string[] = []
-    const sprite = {
-      x: 0,
-      y: 0,
-      setScale(value: number) {
-        created.push(`scale:${value}`)
-        return this
-      },
-      setOrigin(x: number, y: number) {
-        created.push(`origin:${x},${y}`)
-        return this
-      },
-      setDepth(value: number) {
-        created.push(`depth:${value}`)
-        return this
-      },
-      anims: {
-        play(key: string) {
-          created.push(`play:${key}`)
-        },
-      },
-    }
-    const handle = spawnCharacter(
-      {
-        add: { sprite: () => sprite },
-        anims: {
-          exists: () => false,
-          create: (config) => {
-            created.push(`anim:${config.key}:${config.frames.length}`)
-          },
-        },
-      },
-      "gran-hesk",
-      12,
-      34,
-    )
-    expect(handle.id).toBe("gran-hesk")
-    expect(created).toContain("scale:0.5")
-    expect(created).toContain("origin:0.5,1")
-    expect(created).toContain("play:gran-hesk-idle-down")
-    handle.playAttack()
-    expect(created).toContain("play:gran-hesk-attack-down")
-  })
 })
 
 describe("explore sprite sheet grids", () => {

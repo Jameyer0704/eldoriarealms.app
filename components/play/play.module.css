@@ -1,0 +1,140 @@
+.stageSlot,
+.worldCanvas {
+  min-height: 0;
+  height: 100%;
+}
+
+.story {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  gap: 8px;
+}
+
+.storyMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.guestMeter {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--el-muted, #c9bba8);
+}
+
+.feed {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.alert {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, #c45c4a 50%, transparent);
+  background: color-mix(in srgb, #c45c4a 16%, transparent);
+  color: #f6d2cb;
+  font-size: 0.875rem;
+}
+
+.composerStack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rollBar,
+.combatBar,
+.turnWait,
+.retryRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.rollBar button,
+.retryRow button,
+.saveExit {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--el-border, #3a3144);
+  background: var(--el-raised, #241c2c);
+  color: inherit;
+  cursor: pointer;
+}
+
+.drawerBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 2px 12px;
+}
+
+.mapSlot {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.mapSlot > * {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.modeStatus {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.helpBody {
+  padding: 12px 16px 20px;
+}
+
+.dialogue {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.dialogue img,
+.dialogueFallback {
+  width: 72px;
+  height: 72px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: #26324a;
+  display: grid;
+  place-items: center;
+}
+
+.dialogueCopy {
+  min-width: 0;
+  flex: 1;
+}
+
+.dialogueCopy h3 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+}
+
+.dialogueCopy p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.closeTalk {
+  min-height: 44px;
+  min-width: 44px;
+}

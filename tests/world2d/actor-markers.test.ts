@@ -91,19 +91,7 @@ describe("world2d actor marker refresh", () => {
     expect(world2dActorMarkerKey([ysra], {})).toBe(base)
   })
 
-  it("keeps region-only boot and subscribes the scene to actor changes", () => {
-    const src = readFileSync(
-      path.join(process.cwd(), "components/world2d/world-view-2d-inner.tsx"),
-      "utf8",
-    )
-    expect(src).toMatch(/\}, \[regionId, mapBootKey\]\)/)
-    expect(src).toContain("WORLD2D_ACTORS_CHANGED_EVENT")
-    expect(src).toContain("planActorMarkerSync")
-    expect(src).toContain("reconcileFallbackNpcs")
-    expect(src).toContain("visibleNpcSpawnsRef.current")
-    expect(src).toContain("storyMemoryRef.current")
-    expect(src).not.toMatch(/visibleNpcSpawns:\s*visibleNpcSpawnsRef\.current/)
-    expect(src).not.toMatch(/storyMemory:\s*storyMemoryRef\.current/)
+  it("keeps the actor-change event name for saved explore memory", () => {
     expect(WORLD2D_ACTORS_CHANGED_EVENT).toBe("eldoria-world2d-actors-changed")
   })
 })

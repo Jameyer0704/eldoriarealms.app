@@ -27,9 +27,7 @@ describe("NPC and bond logic stays engine-agnostic", () => {
     }
   })
 
-  it("keeps Phaser NPC preload in the adapter", () => {
-    const adapter = readFileSync(path.join(ROOT, "lib/world2d/npc/phaser-adapter.ts"), "utf8")
-    expect(adapter).toMatch(/from ["']phaser["']/)
-    expect(adapter).toMatch(/queueNpcSpriteLoads/)
+  it("does not ship a Phaser NPC preload adapter", () => {
+    expect(() => readFileSync(path.join(ROOT, "lib/world2d/npc/phaser-adapter.ts"), "utf8")).toThrow()
   })
 })

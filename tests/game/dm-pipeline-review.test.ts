@@ -29,7 +29,7 @@ describe("DM pipeline review follow-up", () => {
   })
 
   it("maps GUEST_TURN_LIMIT to the guest save prompt and refreshes usage", () => {
-    const board = fs.readFileSync("components/game-board.tsx", "utf8")
+    const board = fs.readFileSync("hooks/use-play-session.ts", "utf8")
     const room = fs.readFileSync("components/game-room.tsx", "utf8")
     const prompt = fs.readFileSync("components/game/guest-save-prompt.tsx", "utf8")
     expect(board).toMatch(/GUEST_TURN_LIMIT/)
@@ -41,8 +41,8 @@ describe("DM pipeline review follow-up", () => {
   })
 
   it("keeps Retry from replaying a saved narration", () => {
-    const src = fs.readFileSync("components/game-board.tsx", "utf8")
-    expect(src).toMatch(/countNarrationEvents\(rows\) > failedAction\.narrationCount/)
+    const src = fs.readFileSync("hooks/use-play-session.ts", "utf8")
+    expect(src).toMatch(/countNarrationEvents\(rows\) > narrationBaseline\.current/)
   })
 
   it("still parses the canonical roll line", () => {

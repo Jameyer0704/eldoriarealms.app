@@ -1,4 +1,3 @@
-import type Phaser from "phaser"
 import { ART_SPRITE_SCALE, MIN_UI_TAP_TARGET_CSS_PX } from "@/lib/world2d/constants"
 import { questMarkerKindForNpc } from "@/lib/world2d/quest-markers"
 import { type NpcTalkContext } from "@/lib/world2d/npc/context"
@@ -318,8 +317,8 @@ export function createInteractions(
     if (chip) {
       chip.setPosition?.(x, y - 36)
       chip.setVisible?.(true)
-      const text = chip.list?.find((c) => (c as Phaser.GameObjects.Text).setText) as
-        | Phaser.GameObjects.Text
+      const text = chip.list?.find((c) => (c as { setText?: (value: string) => void }).setText) as
+        | { setText?: (value: string) => void }
         | undefined
       text?.setText?.(verb)
     }
@@ -409,6 +408,6 @@ export function createInteractions(
   return handle
 }
 
-export function queueMarkerLoads(load: Phaser.Loader.LoaderPlugin): void {
+export function queueMarkerLoads(load: { atlas: (key: string, png: string, json: string) => void }): void {
   load.atlas(SLICE_MARKERS_ATLAS_KEY, SLICE_MARKERS_ATLAS_PNG, SLICE_MARKERS_ATLAS_JSON)
 }

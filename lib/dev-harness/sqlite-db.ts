@@ -313,11 +313,14 @@ function pgTimestamp(d: Date): string {
   return d.toISOString().replace("T", " ").replace("Z", "")
 }
 
-function bindValue(v: unknown): null | number | bigint | string | Uint8Array {
+function bindValue(v: unknown, sqlText = ""): null | number | bigint | string | Uint8Array {
   if (v === null || v === undefined) return null
   if (typeof v === "boolean") return v ? 1 : 0
   if (v instanceof Date) return pgTimestamp(v)
   if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(v)) {
+    // jsonb text such as lastTurn.capturedAt is stored as ISO. Rewriting that
+    // string to a Postgres timestamp makes `->>'capturedAt' = $stamp` miss.
+    if (/->>?|#>>?/.test(sqlText)) return v
     return v.replace("T", " ").replace("Z", "")
   }
   if (typeof v === "number" || typeof v === "bigint" || typeof v === "string") return v
@@ -443,7 +446,7 @@ function runStatement(sqlite: DatabaseSync, pgSql: string, params: unknown[]): {
   text = rewriteInsertDefaults(sqlite, text)
   const stmt = sqlite.prepare(text)
   stmt.setReturnArrays(true)
-  const bound = params.map(bindValue)
+  const bound = params.map((value) => bindValue(value, pgSql))
   const returnsRows = /^\s*(select|with)\b/i.test(text) || /\breturning\b/i.test(text)
   if (returnsRows) {
     const rows = stmt.all(...bound) as unknown as Row[]

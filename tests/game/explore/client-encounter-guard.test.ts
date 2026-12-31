@@ -90,7 +90,8 @@ describe("client-only encounter guard", () => {
     expect(fixture.state!.player.gold).toBe(4)
 
     const engine = readFileSync(path.join(process.cwd(), "app/actions/game-engine-actions.ts"), "utf8")
-    expect(engine).toMatch(/server.?registered encounter|registeredEncounter|explore\.combat/)
+    const turnCombat = readFileSync(path.join(process.cwd(), "lib/game/turn/turn-combat.ts"), "utf8")
+    expect(`${engine}\n${turnCombat}`).toMatch(/combatIsActive|readRegisteredCombat|registeredEncounter|explore\.combat/)
     expect(engine).toMatch(/parsed\.damageTaken/)
   })
 })

@@ -39,7 +39,7 @@ describe("story moment share markup", () => {
     expect(panel).toMatch(/TURN_REACTION_LABELS/)
 
     const board = read("components/game-board.tsx")
-    expect(board).toMatch(/allowStoryShare=\{initialSession\.content_mode !== "mature" && !nsfwMode\}/)
-    expect(board).toMatch(/worldName=\{heroCard\.realmTitle\}/)
+    expect(board).toMatch(/PlayStoryColumn/)
+    expect(board).toMatch(/mature=\{playSession.nsfwMode\}/)
   })
 })

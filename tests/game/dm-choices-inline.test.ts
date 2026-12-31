@@ -54,8 +54,8 @@ describe("inline You could choice fallback", () => {
   it("wires latest-beat choice cards to the play action handler", async () => {
     const fs = await import("node:fs")
     const board = fs.readFileSync("components/game-board.tsx", "utf8")
-    expect(board).toMatch(/onChoiceSelect=/)
-    expect(board).toMatch(/choices=\{\[\.\.\.suggestions\]\}/)
+    expect(board).toMatch(/onChoice=/)
+    expect(board).toMatch(/choices=\{playSession\.choices\}/)
     const panel = fs.readFileSync("components/hud/narration-panel.tsx", "utf8")
     expect(panel).toMatch(/choices=\{isLatest \? choices : \[\]\}/)
     expect(panel).toMatch(/onChoiceSelect=\{isLatest \? onChoiceSelect : undefined\}/)
@@ -63,13 +63,9 @@ describe("inline You could choice fallback", () => {
 
   it("renders scene action buttons outside the closed Options tray", async () => {
     const fs = await import("node:fs")
-    const src = fs.readFileSync("components/game-board.tsx", "utf8")
-    const tray = src.indexOf('id="move-options"')
-    const buttons = src.indexOf("{(!journey || journey === currentLocation) && actionButtons}")
-    expect(buttons).toBeGreaterThan(-1)
-    expect(tray).toBeGreaterThan(buttons)
-    expect(src.indexOf("<ApproachPills")).toBeLessThan(tray)
-    expect(src.indexOf("<QuickGlanceStrip")).toBeLessThan(tray)
+    const src = fs.readFileSync("components/play/play-story-column.tsx", "utf8")
+    expect(src.indexOf("<ChoiceCards")).toBeGreaterThan(-1)
+    expect(src).not.toMatch(/ApproachPills|QuickGlanceStrip|move-options/)
   })
 
   it("pads playableNarration for a choiceless non-roll beat", () => {

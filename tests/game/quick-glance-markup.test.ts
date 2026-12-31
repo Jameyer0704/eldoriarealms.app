@@ -21,15 +21,8 @@ describe("quick glance markup", () => {
     expect(read("lib/game/quick-glance.ts")).not.toMatch(/mature|adult|nsfw|18\+|21\+/i)
 
     const board = read("components/game-board.tsx")
-    expect(board).toMatch(/<QuickGlanceStrip/)
-    expect(board).toMatch(/onPrefill=\{prefillCompanionPrompt\}/)
-    expect(board).toMatch(/buildQuickGlance/)
-    const fn = board.match(
-      /const prefillCompanionPrompt = useCallback\(\(prompt: string\) => \{[\s\S]*?\}, \[\]\)/,
-    )
-    expect(fn?.[0]).toMatch(/setMobileDrawerOpen\(false\)/)
-    expect(fn?.[0]).toMatch(/inputRef\.current\?\.focus\(\)/)
-    expect(fn?.[0]).not.toMatch(/handleSendAction|streamTurn|fetch\(/)
-    expect(board).toMatch(/handleSendAction\(`I cast \$\{spell\}!`\)/)
+    expect(board).not.toMatch(/<QuickGlanceStrip/)
+    expect(board).toMatch(/PlayComposer/)
+    expect(board).not.toMatch(/handleSendAction/)
   })
 })

@@ -46,9 +46,9 @@ describe("Juno signed-in re-audit P2s", () => {
       }),
     ).toBe("Elarìel · Harbor Docks")
     expect(ADVENTURE_CONTINUE_LABEL).toBe("Continue")
-    const header = fs.readFileSync("components/game/game-header.tsx", "utf8")
+    const header = fs.readFileSync("components/shell/game-shell.tsx", "utf8")
     const board = fs.readFileSync("components/game-board.tsx", "utf8")
-    expect(board).toMatch(/campaignCardDisplayTitle/)
+    expect(board).toMatch(/heroName:/)
     expect(header).not.toMatch(/sessionName \|\| "Eldoria"/)
     const lobby = fs.readFileSync("components/game-lobby.tsx", "utf8")
     expect(lobby).toMatch(/Continue/)

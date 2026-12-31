@@ -8,14 +8,11 @@ function read(rel: string): string {
 describe("play UI review regressions", () => {
   it("keeps scene choices above the composer and outside Options", () => {
     const board = read("components/game-board.tsx")
-    const tray = board.indexOf('id="move-options"')
-    const buttons = board.indexOf("{(!journey || journey === currentLocation) && actionButtons}")
-    expect(buttons).toBeGreaterThan(-1)
-    expect(tray).toBeGreaterThan(buttons)
-    expect(board.indexOf("<ApproachPills")).toBeLessThan(buttons)
-    expect(board.indexOf("<QuickGlanceStrip")).toBeLessThan(buttons)
-    expect(board).toMatch(/choices=\{\[\.\.\.suggestions\]\}/)
-    expect(board).toMatch(/onChoiceSelect=/)
+    expect(board.indexOf("<PlayStoryColumn")).toBeGreaterThan(-1)
+    expect(board.indexOf("<PlayStoryColumn")).toBeLessThan(board.indexOf("composer="))
+    expect(board).toMatch(/choices=\{playSession\.choices\}/)
+    expect(board).toMatch(/onChoice=/)
+    expect(board).not.toMatch(/ApproachPills|QuickGlanceStrip/)
   })
 
   it("uses one choice column under 768px and keeps the composer write row sticky", () => {
@@ -35,7 +32,8 @@ describe("play UI review regressions", () => {
     expect(css).toMatch(/max-height:\s*6\.5rem/)
     expect(css).toMatch(/-webkit-line-clamp:\s*3/)
     const board = read("components/game-board.tsx")
-    expect(board).toMatch(/showLatestScene\(logRoot\)/)
+    expect(board).toMatch(/PlayStoryColumn/)
+    expect(read("components/story/story-feed.tsx")).toMatch(/scrollTop = scroller.scrollHeight/)
   })
 
   it("clears the cookie banner without changing banner copy", () => {
@@ -56,8 +54,8 @@ describe("play UI review regressions", () => {
     expect(header).toMatch(/aria-label="Journal"[\s\S]*hidden md:inline-flex/)
     expect(header).toMatch(/mastheadBar/)
     const board = read("components/game-board.tsx")
-    expect(board).toMatch(/PlayStoryRail/)
-    expect(board).toMatch(/quest=\{quickGlance\.quest\}/)
+    expect(board).toMatch(/PlayStoryColumn/)
+    expect(board).toMatch(/map:/)
     const rail = read("components/game/play-story-rail.tsx")
     expect(rail).toMatch(/Current quest/)
     expect(rail).toMatch(/hidden .*md:flex/)

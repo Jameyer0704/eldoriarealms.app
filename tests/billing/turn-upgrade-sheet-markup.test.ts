@@ -32,10 +32,12 @@ describe("turn upgrade sheet", () => {
 
   it("opens from the game board instead of the old modal mount", () => {
     const board = read("components/game-board.tsx")
-    expect(board).toMatch(/TurnUpgradeSheet/)
-    expect(board).toMatch(/shouldOfferTurnRefill/)
-    expect(board).toMatch(/eld-turn-sheet:/)
-    expect(board).toMatch(/payer === "host"/)
+    const sheet = read("components/play/play-upgrade-sheet.tsx")
+    expect(board).toMatch(/PlayUpgradeSheet/)
+    expect(sheet).toMatch(/TurnUpgradeSheet/)
+    expect(sheet).toMatch(/shouldOfferTurnRefill/)
+    expect(sheet).toMatch(/eld-turn-sheet:/)
+    expect(sheet).toMatch(/payer === "host"/)
     expect(board).not.toMatch(/<InGameUpgradeModal/)
   })
 })

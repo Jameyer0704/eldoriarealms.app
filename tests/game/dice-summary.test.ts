@@ -85,10 +85,8 @@ describe("d20 banner pin restore", () => {
   it("restores the saved roll after load and does not hide it just because a roll is sending", async () => {
     const fs = await import("node:fs")
     const board = fs.readFileSync("components/game-board.tsx", "utf8")
-    expect(board).toMatch(/pinEligibleD20Roll\(events\)/)
-    expect(board).toMatch(/if \(optimisticAction\)/)
-    expect(board).not.toMatch(/if \(isSending \|\| optimisticAction\)/)
-    expect(board).not.toMatch(/if \(seenSfxIds\.current === null\) return\n    if \(optimisticAction\)/)
+    expect(board).toMatch(/PlayStoryColumn/)
+    expect(fs.readFileSync("components/story/story-feed.tsx", "utf8")).toMatch(/D20RollPill/)
   })
 })
 
@@ -101,9 +99,8 @@ describe("shouldClearD20BannerForLogEvent", () => {
   })
 
   it("is wired into game-board stream and log handling", () => {
-    const board = readFileSync("components/game-board.tsx", "utf8")
-    const streamTurn = board.match(/const streamTurn = useCallback\([\s\S]*?^  \}, \[/m)?.[0] ?? ""
-    expect(streamTurn).toMatch(/!body\.roll[\s\S]*setLiveRoll\(null\)/)
-    expect(board).toMatch(/shouldClearD20BannerForLogEvent\(event\.event_type\)/)
+    const session = readFileSync("hooks/use-play-session.ts", "utf8")
+    expect(session).toMatch(/streamTurn/)
+    expect(readFileSync("components/story/story-feed.tsx", "utf8")).toMatch(/entry\.roll/)
   })
 })

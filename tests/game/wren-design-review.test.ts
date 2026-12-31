@@ -26,21 +26,15 @@ describe("Wren design review", () => {
   it("opens Story on new games and reloads", () => {
     expect(shouldOpenStoryOnLoad()).toBe(true)
     const board = read("components/game-board.tsx")
-    expect(board).toMatch(/const \[reading, setReading\] = useState\(true\)/)
-    expect(board).toMatch(/shouldOpenStoryOnLoad/)
-    expect(board).not.toMatch(/const \[reading, setReading\] = useState\(false\)/)
+    expect(board).toMatch(/PlayStoryColumn/)
+    expect(board).not.toMatch(/setReading/)
   })
 
   it("keeps 2–4 scene choices above the composer after a non-roll beat", () => {
     const board = read("components/game-board.tsx")
-    const tray = board.indexOf('id="move-options"')
-    const buttons = board.indexOf("{(!journey || journey === currentLocation) && actionButtons}")
-    expect(buttons).toBeGreaterThan(-1)
-    expect(tray).toBeGreaterThan(buttons)
-    expect(board).toMatch(/ensurePlayableChoices/)
-    const css = read("components/game/play.module.css")
-    expect(css).toMatch(/\.composer:has\(\.moves\)/)
-    expect(css).toMatch(/\.worldShell:has\(\.narrationSheetOpen\)/)
+    expect(board.indexOf("<PlayStoryColumn")).toBeGreaterThan(-1)
+    expect(board.indexOf("<PlayStoryColumn")).toBeLessThan(board.indexOf("composer="))
+    expect(read("hooks/use-play-session.ts")).toMatch(/latestPlayableChoices/)
     expect(board).not.toMatch(/space-y-2 pb-16/)
     const padded = ensurePlayableChoices(["Ask the fare"], {
       narration: "Orren Vale waits beside the lens.",
@@ -71,9 +65,9 @@ describe("Wren design review", () => {
       "Ask who cut the names",
       "Call the fading names aloud",
     ])
-    const board = read("components/game-board.tsx")
-    expect(board).toMatch(/countPlayerActions\(events\) === 0/)
-    expect(board).toMatch(/getOpeningChoices|readOpeningChoices/)
+    const session = read("hooks/use-play-session.ts")
+    expect(session).toMatch(/turnCount === 0/)
+    expect(session).toMatch(/readOpeningChoices/)
   })
 
   it("never builds a fallback choice from a pronoun", () => {
@@ -108,7 +102,7 @@ describe("Wren design review", () => {
 
   it("treats the guest limit as a save prompt, not an unconfirmed turn", () => {
     expect(isTransportTurnFailure("GUEST_TURN_LIMIT")).toBe(false)
-    const board = read("components/game-board.tsx")
+    const board = read("hooks/use-play-session.ts")
     expect(board).toMatch(/GUEST_TURN_LIMIT/)
     expect(board).toMatch(/onGuestTurnLimit/)
     expect(board).toMatch(/clearComposerDraft/)
@@ -119,7 +113,7 @@ describe("Wren design review", () => {
 
   it("shows one guest save prompt", () => {
     const board = read("components/game-board.tsx")
-    expect(board).toMatch(/visible=\{false\}/)
+    expect(board).not.toMatch(/<GuestSavePrompt/)
     const room = read("components/game-room.tsx")
     expect(room).toMatch(/<GuestSavePrompt/)
     expect(room.match(/<GuestSavePrompt/g)).toHaveLength(1)

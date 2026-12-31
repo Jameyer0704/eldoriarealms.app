@@ -4,7 +4,7 @@ import Link from "next/link"
 import type { GameSession, Player } from "@/lib/types"
 import { characterMetaFromConditions } from "@/lib/game/character-meta"
 import { CharacterCreator } from "./character-creator"
-import { CreatorHelpLabels, OnboardingHost } from "@/components/game/onboarding"
+import { CreatorHelpLabels } from "@/components/game/onboarding"
 import { WaitingRoom } from "./waiting-room"
 import { Tideglass } from "./game/tideglass"
 import { isTideComplete, readTide, type TideSave } from "@/lib/game/tideglass"
@@ -195,12 +195,6 @@ export function GameRoom({
         onDismiss={() => setGuestPromptDismissed(true)}
       />
     ) : null}
-    <OnboardingHost
-      sessionId={session.id}
-      locationId={player.location}
-      hitPoints={player.hit_points}
-      armorClass={player.armor_class}
-    />
     </>
   )
 }

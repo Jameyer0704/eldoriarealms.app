@@ -73,3 +73,15 @@ export function boardPortraitSrc(
   const slug = portraitSlugForSpeaker(portraitSlugForNpc(npcIdOrSlug.toLowerCase()))
   return boardCartoonPortraitPath(slug, mood) ?? eldoriaPortraitPath(slug, "neutral")
 }
+
+/** Play chrome should not request a portrait URL that is not on disk. */
+export function shippedBoardPortraitSrc(
+  npcIdOrSlug: string,
+  mood: PortraitMood = "neutral",
+): string {
+  const src = boardPortraitSrc(npcIdOrSlug, mood)
+  if (!src) return ""
+  const slug = portraitSlugForSpeaker(portraitSlugForNpc(npcIdOrSlug.toLowerCase()))
+  if (CARTOON_PORTRAIT_SLUGS.has(slug) || PAINTED_ONLY.has(slug)) return src
+  return ""
+}
