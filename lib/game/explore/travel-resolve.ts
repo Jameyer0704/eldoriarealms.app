@@ -22,6 +22,9 @@ import type {
 } from "@/lib/game/explore/travel-types"
 import { regionIdForGameLocation } from "@/lib/world/regions/location-bridge"
 import type { RegionId } from "@/lib/world/regions/types"
+import { lockedTravelMessage } from "@/lib/game/explore/travel-lock-message"
+import { resolveExploreBoardLocationId } from "@/lib/game/explore/board-location"
+import { placeLabel } from "@/lib/game/place-label"
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value)
@@ -159,8 +162,7 @@ export function resolveTravel(
     const step = neighbors(from, memory).find((n) => n.to === to || sameLocationId(n.to, to))
     if (!step) return { ok: false, refused: "That way is not open." }
     if (step.exit.lockedUntil && !hasQuestFlag(memory, step.exit.lockedUntil)) {
-      const reason = step.exit.lockedUntil.replace(/_/g, " ")
-      return { ok: false, refused: `Not yet. ${reason}` }
+      return { ok: false, refused: lockedTravelMessage(to, step.exit.lockedUntil) }
     }
     const travelClockTurns = step.travelTurns
     const storyTurns = travelClockTurns > 0 ? 1 : 0
@@ -204,8 +206,7 @@ export function resolveTravel(
     const b = path.path[i + 1]!
     const edge = neighbors(a, memory).find((n) => n.to === b)
     if (edge?.exit.lockedUntil && !hasQuestFlag(memory, edge.exit.lockedUntil)) {
-      const reason = edge.exit.lockedUntil.replace(/_/g, " ")
-      return { ok: false, refused: `Not yet. ${reason}` }
+      return { ok: false, refused: lockedTravelMessage(b, edge.exit.lockedUntil) }
     }
   }
 
@@ -446,6 +447,52 @@ export function commitResolvedExploreArrival(
   }
 }
 
+/** Resolve a plain solo door crossing without asking the narrator for a turn. */
+export function plainDoorJourney(
+  memory: Record<string, unknown>,
+  arrival: ResolvedExploreArrival,
+  playerLocation: string,
+):
+  | { ok: true; memory: Record<string, unknown>; to: string; narration: string }
+  | { ok: false; reason: string } {
+  const exit = arrival.scene?.exits.find((row) => row.hotspotId === arrival.hotspotId)
+  if (arrival.verb !== "go_through" || !exit) return { ok: false, reason: "You cannot go that way." }
+  const requested = (resolveLocationId(arrival.fromLocationId) ?? arrival.fromLocationId) as LocationId
+  const current = currentTravelId(memory, playerLocation || arrival.fromLocationId)
+  const same = (a: string, b: string) => a === b || sameLocationId(a, b) ||
+    Boolean(resolveLocationId(a) && resolveLocationId(a) === resolveLocationId(b))
+  const displayed = resolveExploreBoardLocationId(memory, playerLocation)
+  if (!same(current, requested) && !(displayed && same(displayed, requested))) {
+    return { ok: false, reason: "You are not there." }
+  }
+  if (exit.lockedUntil && !hasQuestFlag(memory, exit.lockedUntil)) {
+    return { ok: false, reason: lockedTravelMessage(exit.to, exit.lockedUntil) }
+  }
+  if (exit.hidden && exit.revealFlag && !hasQuestFlag(memory, exit.revealFlag)) {
+    return { ok: false, reason: "That way is not open yet." }
+  }
+  const to = (resolveLocationId(exit.to) ?? exit.to) as LocationId
+  if (same(current, to)) return { ok: false, reason: "You are already there." }
+
+  const graphStep = neighbors(current, memory).find((n) => same(n.to, to))
+  if (graphStep?.exit.lockedUntil && !hasQuestFlag(memory, graphStep.exit.lockedUntil)) {
+    return { ok: false, reason: lockedTravelMessage(to, graphStep.exit.lockedUntil) }
+  }
+
+  const next = commitResolvedExploreArrival(memory, arrival)
+  const arrived = currentTravelId(next, current)
+  if (!same(arrived, to)) return { ok: false, reason: "That way is not open yet." }
+  const record = locationById(to)
+  const label = record.stop ?? record.name
+  const visible = placeLabel(label)
+  return {
+    ok: true,
+    memory: next,
+    to: label,
+    narration: "You make your way to " + visible + " and look around.",
+  }
+}
+
 /** A failed narration restores the turn snapshot, except a travel arrival already committed. */
 export function preserveArrivalAfterNarrationFailure(
   snapshot: Record<string, unknown>,
@@ -474,7 +521,7 @@ export function edgeStoryTurnCost(from: LocationId, to: LocationId, memory: Reco
 
 export function destinationCardCopy(nodeState: string, lockedReason?: string): string | null {
   if (nodeState === "rumored") return "Someone spoke of this place."
-  if (nodeState === "locked" && lockedReason) return `Not yet. ${lockedReason}`
+  if (nodeState === "locked" && lockedReason) return lockedReason.endsWith(".") ? lockedReason : "Not yet. " + lockedReason
   return null
 }
 

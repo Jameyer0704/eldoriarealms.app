@@ -133,11 +133,6 @@ export function GameHeader({
             Math.min(currentPlayer.max_hit_points, currentPlayer.hit_points),
           )}
         >
-          {placeName ? (
-            <span className={cn(play.mastheadPlace, "md:hidden text-sm font-display text-[#F2BE72]")}>
-              {placeName}
-            </span>
-          ) : null}
           <span
             aria-hidden
             className={cn(play.mastheadHp, "text-xs tabular-nums text-[#7FD1C8]")}
@@ -286,6 +281,11 @@ export function GameHeader({
           )}
         </Button>
       </div>
+      {placeName ? (
+        <span className={cn(play.mastheadPlace, "md:hidden text-sm font-display text-[#F2BE72]")}>
+          {placeName}
+        </span>
+      ) : null}
     </header>
   )
 }

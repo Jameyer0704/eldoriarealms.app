@@ -12,6 +12,7 @@ import type {
   WorldRegionMapNode,
 } from "@/lib/game/explore/travel-types"
 import { sameLocationId } from "@/lib/game/location-id"
+import { lockedTravelMessage } from "@/lib/game/explore/travel-lock-message"
 import { regionIdForGameLocation } from "@/lib/world/regions/location-bridge"
 import { REGION_CATALOG, regionById } from "@/lib/world/regions/catalog"
 import { isRegionUnlocked } from "@/lib/world/regions/gating"
@@ -134,7 +135,7 @@ function lockedReasonForExit(
 ): string | undefined {
   if (!exit.lockedUntil) return undefined
   if (hasQuestFlag(memory, exit.lockedUntil)) return undefined
-  return exit.lockedUntil.replace(/_/g, " ")
+  return lockedTravelMessage(exit.to, exit.lockedUntil)
 }
 
 export function buildRegionMapModel(

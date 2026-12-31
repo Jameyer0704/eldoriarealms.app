@@ -17,6 +17,7 @@ import { mergeExploreIntoStoryMemory } from "@/lib/game/explore/merge-explore-me
 import {
   commitHarborDoorArrivalInMemory,
   commitResolvedExploreArrival,
+  plainDoorJourney,
   confirmMapArrivalInMemory,
   pendingArrivalFromExploreRequest,
   type ResolvedExploreArrival,
@@ -1155,7 +1156,7 @@ interface ProcessActionOpts {
 
 type DoorTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0]
 
-async function crossHarborDoor(sessionId: string, playerId: string, userId: string, action: string) {
+async function crossHarborDoor(sessionId: string, playerId: string, userId: string, action: string, door?: ResolvedExploreArrival) {
   return db.transaction(async (tx: DoorTransaction) => {
     const [session] = await tx.select().from(gameSessions).where(eq(gameSessions.id, sessionId)).for("update")
     if (!session || session.status !== "playing" || (session.max_players ?? 1) !== 1) return false
@@ -1163,7 +1164,17 @@ async function crossHarborDoor(sessionId: string, playerId: string, userId: stri
       .where(and(eq(players.id, playerId), eq(players.session_id, sessionId), eq(players.user_id, userId)))
       .for("update")
     if (!player || activeEncounter(session.story_memory)) throw new Error("TRAVEL_NOT_READY")
-    const journey = harborDoorJourney(action, player.location ?? "")
+    const plain = door
+      ? plainDoorJourney(
+          (session.story_memory ?? {}) as Record<string, unknown>,
+          door,
+          player.location ?? "",
+        )
+      : undefined
+    if (plain && !plain.ok) throw new Error("EXPLORE_REFUSED:" + plain.reason)
+    const journey = door
+      ? (plain?.ok ? { to: plain.to, narration: plain.narration } : undefined)
+      : harborDoorJourney(action, player.location ?? "")
     if (!journey) throw new Error("TRAVEL_NOT_READY")
     const recent = await tx.select().from(gameEvents)
       .where(eq(gameEvents.session_id, sessionId))
@@ -1201,10 +1212,17 @@ async function crossHarborDoor(sessionId: string, playerId: string, userId: stri
     const drafted = nestTurnSnapshot(before, { capturedAt: now.toISOString(), priorEventId: latest?.id ?? null, memory: before, player: sheet })
     drafted.scene = { ...drafted.scene, where: journey.to, present: [] }
     drafted.places = [...drafted.places.filter(place => place !== journey.to), journey.to].slice(-36)
-    const next = commitHarborDoorArrivalInMemory(
-      drafted as unknown as Record<string, unknown>,
-      journey.to,
-    )
+    let next: Record<string, unknown>
+    if (door) {
+      const crossed = plainDoorJourney(drafted as unknown as Record<string, unknown>, door, player.location ?? "")
+      if (!crossed.ok) throw new Error("EXPLORE_REFUSED:" + crossed.reason)
+      next = crossed.memory
+    } else {
+      next = commitHarborDoorArrivalInMemory(
+        drafted as unknown as Record<string, unknown>,
+        journey.to,
+      )
+    }
     await tx.update(players).set({ location: journey.to, updated_at: now }).where(eq(players.id, playerId))
     await tx.update(gameSessions).set({ story_memory: next, updated_at: now })
       .where(eq(gameSessions.id, sessionId))
@@ -1522,6 +1540,19 @@ async function processPlayerAction(
       opts.onNarrationReady?.()
       return
     }
+  }
+
+  // Every plain solo door crossing uses the same free, authored move as the tavern.
+  if (!isDiceResult && (session.max_players ?? 1) === 1 && pendingArrival?.verb === "go_through") {
+    const doorRate = await checkRateLimit("harbor-door:" + userId, { limit: 24, windowSeconds: 60 })
+    if (!doorRate.allowed) throw new Error("RATE_LIMITED")
+    if (await crossHarborDoor(session_id, player.id, userId, dmAction, pendingArrival)) {
+      await rememberClientActionId(session_id, opts.actionId)
+      revalidatePath("/game/" + session_id, "page")
+      opts.onNarrationReady?.()
+      return
+    }
+    throw new Error("TRAVEL_NOT_READY")
   }
 
   if (!isDiceResult && (session.max_players ?? 1) === 1 && harborDoorAlreadyHere(dmAction, player.location ?? "")) {

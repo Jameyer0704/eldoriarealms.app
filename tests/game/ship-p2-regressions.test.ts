@@ -40,7 +40,7 @@ describe("ship preview P2 regressions", () => {
     const state = readExploreTravelWorldState(memory, from as never)
     const result = resolveTravel({ from: from as never, to: to as never, mode: "walk" }, state, memory)
     expect(result.ok).toBe(false)
-    if (!result.ok) expect(result.refused).toMatch(/chapter 2 complete/i)
+    if (!result.ok) expect(result.refused).toBe("The road to the Lantern Bridge opens after you finish Chapter 2.")
     const edge = neighbors(from as never, memory).find((n) => n.to === to)
     expect(edge?.exit.lockedUntil).toBe("chapter_2_complete")
   })
@@ -62,7 +62,7 @@ describe("ship preview P2 regressions", () => {
 
   it("keeps the phone location name and story choices clear of overlapping controls", () => {
     const css = readFileSync(join(process.cwd(), "components/game/play.module.css"), "utf8")
-    expect(css).toMatch(/\.mastheadPlace \{[\s\S]*text-overflow: ellipsis/)
+    expect(css).toMatch(/\.mastheadPlace \{[^}]*grid-area: place;[^}]*white-space: normal/)
     expect(css).toMatch(/@media \(max-width: 47\.99rem\) \{[\s\S]*\.composer \.write \{[\s\S]*position: static/)
     const board = readFileSync(join(process.cwd(), "components/game-board.tsx"), "utf8")
     expect(board).toContain("exploreLocationId")
