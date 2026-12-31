@@ -3,6 +3,7 @@ import type { LevelDef } from "@/lib/world3d/types"
 import { collisionForProp, pierDeck, walkableDeck, type CollisionBox } from "@/lib/world3d/core/greybox"
 import { isGreyboxLevel } from "@/lib/world3d/core/level-kind"
 import { getNavmeshGeometry } from "@/lib/world3d/levels/navmesh"
+import { sceneryFor } from "@/lib/world3d/levels/environment"
 import type { NavmeshGeometry } from "@/lib/world3d/core/navmesh"
 
 function boxMesh(box: CollisionBox): THREE.Mesh {
@@ -10,6 +11,41 @@ function boxMesh(box: CollisionBox): THREE.Mesh {
   mesh.position.set(box.position[0], box.position[1] + box.size[1] / 2, box.position[2])
   mesh.updateMatrixWorld(true)
   return mesh
+}
+
+/**
+ * Road tiles and plank caps sit a few centimeters above the quay. Recast treats
+ * those caps as islands, so snap near-ground walkable verts onto the land plane.
+ * Raised docks stay at their own height.
+ */
+function flattenNearGround(geometry: THREE.BufferGeometry, groundY: number, tolerance = 0.5): void {
+  const position = geometry.getAttribute("position")
+  if (!position) return
+  for (let i = 0; i < position.count; i++) {
+    if (Math.abs(position.getY(i) - groundY) <= tolerance) position.setY(i, groundY)
+  }
+  position.needsUpdate = true
+}
+
+function landDeck(level: LevelDef): THREE.BufferGeometry {
+  const land = sceneryFor(level).land
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(
+      [
+        land.minX, land.y, land.minZ,
+        land.maxX, land.y, land.minZ,
+        land.maxX, land.y, land.maxZ,
+        land.minX, land.y, land.maxZ,
+      ],
+      3,
+    ),
+  )
+  geometry.setIndex([0, 1, 2, 0, 2, 3])
+  geometry.computeVertexNormals()
+  geometry.name = `${level.locationId}-land`
+  return geometry
 }
 
 /** Recast needs a solid walkable volume. E3 ships flat quads, so extrude them downward. */
@@ -56,8 +92,15 @@ function greyboxSources(level: LevelDef): THREE.Mesh[] {
 export function navmeshSourcesFromLevel(level: LevelDef): NavmeshGeometry[] {
   if (isGreyboxLevel(level)) return greyboxSources(level)
   const [walkable, obstacles] = getNavmeshGeometry(level)
+  const groundY = sceneryFor(level).land.y
   const sources: NavmeshGeometry[] = []
-  if (walkable) sources.push(thickenWalkable(walkable))
+  if (walkable) {
+    flattenNearGround(walkable, groundY)
+    sources.push(thickenWalkable(walkable))
+  }
+  const land = landDeck(level)
+  sources.push(thickenWalkable(land))
+  land.dispose()
   if (obstacles && (obstacles.getAttribute("position")?.count ?? 0) > 0) sources.push(obstacles)
   walkable?.dispose()
   return sources

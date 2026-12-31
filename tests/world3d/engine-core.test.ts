@@ -4,7 +4,12 @@ import { cameraWorldPosition, createCameraRigState, stepCameraFollow } from "@/l
 import { axesFromJoystick, axesFromKeys, cameraRelativeMove, joystickVisible } from "@/lib/world3d/core/input"
 import { groundSheen, lightingPreset } from "@/lib/world3d/core/lighting"
 import { createMover, setPath, stepAlongPath } from "@/lib/world3d/core/movement"
-import { approachPoint, interactTargetFromHit, nearestInteractable } from "@/lib/world3d/core/picking"
+import {
+  approachPoint,
+  interactTargetFromHit,
+  isAtmosphereObject,
+  nearestInteractable,
+} from "@/lib/world3d/core/picking"
 import { resolveQualitySetting, stepAutoQuality } from "@/lib/world3d/core/quality"
 import { HARBOR_GREYBOX_ACTORS, HARBOR_GREYBOX_LEVEL } from "@/app/dev/world/harbor-greybox"
 
@@ -21,8 +26,10 @@ describe("world3d lighting", () => {
     expect(rain.wetness).toBeGreaterThan(0.5)
     expect(groundSheen(rain.wetness).roughness).toBeLessThan(groundSheen(0).roughness)
     expect(lightingPreset("night", "fog").fogDensity).toBeGreaterThan(night.fogDensity)
-    expect(night.ambientIntensity).toBeGreaterThan(dusk.ambientIntensity)
-    expect(night.lanternDistance).toBeGreaterThan(dusk.lanternDistance)
+    expect(night.lanternIntensity).toBeGreaterThan(dusk.lanternIntensity)
+    expect(night.skyTop).not.toBe(dusk.skyTop)
+    expect(night.ambientIntensity).toBeLessThan(dusk.ambientIntensity)
+    expect(lightingPreset("dusk", "fog").skyHorizon).not.toBe(dusk.skyHorizon)
   })
 })
 
@@ -96,6 +103,12 @@ describe("world3d picking and arrival", () => {
   it("finds the tide register near its authored position", () => {
     const found = nearestInteractable([0.2, 0, 6.4], HARBOR_GREYBOX_LEVEL, HARBOR_GREYBOX_ACTORS)
     expect(found?.type).toBe("hotspot")
+  })
+
+  it("ignores sky and water meshes when picking a walk target", () => {
+    expect(isAtmosphereObject("sky")).toBe(true)
+    expect(isAtmosphereObject("water")).toBe(true)
+    expect(isAtmosphereObject("quay")).toBe(false)
   })
 })
 

@@ -4,6 +4,8 @@ import { distanceXZ, lengthXZ, normalizeXZ, yawFromDirection } from "@/lib/world
 export const WALK_SPEED = 3.35
 export const RUN_SPEED = 5.4
 export const ARRIVE_EPSILON = 0.18
+/** Cap hitch frames so a stalled tab does not teleport, while still walking through slow frames. */
+export const SIM_DT_CAP = 0.12
 
 export interface MoverState {
   position: Vec3

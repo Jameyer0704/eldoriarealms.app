@@ -33,7 +33,13 @@ export function canRenderGltfActor(modelId: string): boolean {
 /** E2 glTF actors, posed by E1 locomotion. Local origin so the player group can carry the body. */
 export function renderWorldActor(ctx: ActorRenderContext) {
   if (!canRenderGltfActor(ctx.actor.modelId)) {
-    return <PlaceholderActor actor={ctx.actor} moving={ctx.moving} selected={ctx.selected} />
+    return (
+      <PlaceholderActor
+        actor={{ ...ctx.actor, position: [0, 0, 0], facing: 0 }}
+        moving={ctx.moving}
+        selected={ctx.selected}
+      />
+    )
   }
   const spec = {
     ...ctx.actor,

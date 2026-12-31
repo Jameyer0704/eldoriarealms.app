@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo, useRef, type MutableRefObject } from "react"
-import { useFrame } from "@react-three/fiber"
+import { useFrame, useThree } from "@react-three/fiber"
 import { Stars } from "@react-three/drei"
 import * as THREE from "three"
 import type { LightingPreset } from "@/lib/world3d/core/lighting"
@@ -22,8 +22,10 @@ export function LightingRig({
 }) {
   const lights = useRef<THREE.PointLight[]>([])
   const sun = useMemo(() => new THREE.Vector3(...lighting.sunPosition), [lighting.sunPosition])
+  const scene = useThree((s) => s.scene)
 
   useFrame(() => {
+    applyAuthoredAtmosphere(scene, lighting)
     if (!lighting.lanternsOn) {
       for (const light of lights.current) {
         if (light) light.intensity = 0
@@ -84,4 +86,32 @@ export function LightingRig({
       ) : null}
     </>
   )
+}
+
+function applyAuthoredAtmosphere(scene: THREE.Scene, lighting: LightingPreset) {
+  const sky = scene.getObjectByName("sky") as THREE.Mesh | undefined
+  const skyMaterial = sky?.material as THREE.ShaderMaterial | undefined
+  if (sky && skyMaterial?.uniforms?.uTop) {
+    sky.renderOrder = -20
+    sky.raycast = () => {}
+    skyMaterial.uniforms.uTop.value.set(lighting.skyTop)
+    skyMaterial.uniforms.uMid?.value.set(lighting.skyMid)
+    skyMaterial.uniforms.uHorizon?.value.set(lighting.skyHorizon)
+    skyMaterial.uniforms.uHaze?.value.set(lighting.fogColor)
+  }
+
+  const water = scene.getObjectByName("water") as THREE.Mesh | undefined
+  const waterMaterial = water?.material as THREE.ShaderMaterial | undefined
+  if (water && waterMaterial?.uniforms?.uSky) {
+    water.raycast = () => {}
+    waterMaterial.uniforms.uSky.value.set(lighting.skyMid)
+    waterMaterial.uniforms.uHorizon?.value.set(lighting.skyHorizon)
+    waterMaterial.uniforms.uDeep?.value.set(lighting.waterColor)
+    waterMaterial.uniforms.uFogColor?.value.set(lighting.fogColor)
+    if (waterMaterial.uniforms.uFogNear) waterMaterial.uniforms.uFogNear.value = lighting.fogNear
+    if (waterMaterial.uniforms.uFogFar) waterMaterial.uniforms.uFogFar.value = lighting.fogFar
+  }
+
+  const horizon = scene.getObjectByName("horizon-land")
+  if (horizon) horizon.raycast = () => {}
 }

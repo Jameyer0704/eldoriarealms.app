@@ -34,6 +34,7 @@ import {
   createMover,
   RUN_SPEED,
   setPath,
+  SIM_DT_CAP,
   stepAlongPath,
   stepDirect,
   WALK_SPEED,
@@ -46,6 +47,7 @@ import { FpsMeter, type PerfSample } from "@/lib/world3d/core/perf"
 import {
   approachPoint,
   interactTargetFromHit,
+  isAtmosphereObject,
   nearestInteractable,
   pickFromUserData,
 } from "@/lib/world3d/core/picking"
@@ -207,14 +209,15 @@ export function WorldScene({
       raycaster.setFromCamera(pointerNdc, camera)
       const hits = raycaster.intersectObjects(scene.children, true)
       for (const hit of hits) {
+        if (isAtmosphereHit(hit.object)) continue
         let obj: THREE.Object3D | null = hit.object
+        let picked: ReturnType<typeof pickFromUserData> | null = null
         while (obj) {
           const data = obj.userData as Record<string, unknown>
-          if (data.pick) {
-            return pickFromUserData(data, [hit.point.x, hit.point.y, hit.point.z])
-          }
+          if (data.pick) picked = pickFromUserData(data, [hit.point.x, hit.point.y, hit.point.z])
           obj = obj.parent
         }
+        if (picked) return picked
         if (hit.face) {
           return pickFromUserData({ pick: "ground" }, [hit.point.x, 0, hit.point.z])
         }
@@ -246,7 +249,7 @@ export function WorldScene({
   }, [pickAt, walkTo])
 
   useFrame((_, dt) => {
-    const clamped = Math.min(dt, 0.05)
+    const clamped = Math.min(dt, SIM_DT_CAP)
     const keyAxes = axesFromKeys(handle.keys.current)
     const joyAxes = axesFromJoystick(handle.joystick.current.x, handle.joystick.current.y)
     const axes = combineAxes(keyAxes, joyAxes)
@@ -307,6 +310,29 @@ export function WorldScene({
     gl.info.reset()
     if (typeof window !== "undefined") {
       ;(window as unknown as { __WORLD3D_PERF__?: PerfSample }).__WORLD3D_PERF__ = sample
+      if (process.env.NODE_ENV !== "production") {
+        const projected = new THREE.Vector3()
+        ;(
+          window as unknown as {
+            __WORLD3D_DEBUG__?: {
+              player: Vec3
+              skyTop: string | null
+              project: (point: Vec3) => { x: number; y: number }
+            }
+          }
+        ).__WORLD3D_DEBUG__ = {
+          player: playerPos.current,
+          skyTop: readSkyTop(scene),
+          project: (point) => {
+            projected.set(point[0], point[1], point[2]).project(camera)
+            const rect = gl.domElement.getBoundingClientRect()
+            return {
+              x: rect.left + ((projected.x + 1) / 2) * rect.width,
+              y: rect.top + ((1 - projected.y) / 2) * rect.height,
+            }
+          },
+        }
+      }
     }
     if (hudClock.current >= 0.25) {
       hudClock.current = 0
@@ -422,9 +448,14 @@ export function WorldScene({
       {npcs.map((actor) => {
         if (renderer) {
           return (
-            <group key={actor.id} position={actor.position} rotation={[0, actor.facing ?? 0, 0]}>
+            <group
+              key={actor.id}
+              position={actor.position}
+              rotation={[0, actor.facing ?? 0, 0]}
+              userData={{ pick: "actor", actor }}
+            >
               {renderer({
-                actor: { ...actor, position: [0, 0, 0], facing: 0 },
+                actor,
                 moving: false,
                 selected: selectedId === actor.id,
               })}
@@ -486,4 +517,20 @@ export function initialQuality(setting: QualitySetting | undefined, width: numbe
 
 export function profileFromTier(tier: QualityTier): QualityProfile {
   return profileFor(tier)
+}
+
+function readSkyTop(scene: THREE.Scene): string | null {
+  const sky = scene.getObjectByName("sky") as THREE.Mesh | undefined
+  const material = sky?.material as THREE.ShaderMaterial | undefined
+  const color = material?.uniforms?.uTop?.value as THREE.Color | undefined
+  return color?.getHexString ? `#${color.getHexString()}` : null
+}
+
+function isAtmosphereHit(object: THREE.Object3D): boolean {
+  let current: THREE.Object3D | null = object
+  while (current) {
+    if (isAtmosphereObject(current.name)) return true
+    current = current.parent
+  }
+  return false
 }

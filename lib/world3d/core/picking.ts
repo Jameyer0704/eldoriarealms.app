@@ -77,6 +77,12 @@ export function nearestInteractable(
   return best
 }
 
+const ATMOSPHERE_NAMES = new Set(["sky", "water", "horizon-land", "stars"])
+
+export function isAtmosphereObject(name: string | undefined): boolean {
+  return Boolean(name && ATMOSPHERE_NAMES.has(name))
+}
+
 export function pickFromUserData(data: Record<string, unknown> | undefined, point: Vec3): PickHit {
   if (!data) return { kind: "ground", point }
   if (data.pick === "actor" && data.actor) {
