@@ -1,0 +1,126 @@
+.stageFill {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  background: #0a1018 center / cover no-repeat;
+}
+
+.stageCaption {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(14, 20, 32, 0.72);
+  color: var(--el-parchment);
+  font-family: var(--font-display), "Cormorant Garamond", serif;
+  font-size: 16px;
+}
+
+.storyInner {
+  padding: 16px 16px 20px;
+}
+
+.kicker {
+  margin: 0 0 8px;
+  color: var(--el-gold);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.prose {
+  margin: 0 0 14px;
+  color: var(--el-parchment);
+  font-family: var(--font-display), "Cormorant Garamond", serif;
+  font-size: 20px;
+  line-height: 1.55;
+}
+
+.choiceRow {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.choice {
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--el-border);
+  border-radius: 14px;
+  background: var(--el-raised);
+  color: var(--el-text);
+  text-align: left;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.composerForm {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.composerInput {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid var(--el-border);
+  border-radius: 12px;
+  background: var(--el-raised);
+  color: var(--el-text);
+  padding: 10px 12px;
+  font-size: 16px;
+}
+
+.send {
+  flex: 0 0 auto;
+  min-width: 72px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--el-gold);
+  color: var(--el-ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.drawerCopy,
+.helpCopy,
+.dialogueCopy {
+  margin: 0;
+  color: var(--el-text);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.dialoguePortrait {
+  display: block;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 12px;
+  border-radius: 999px;
+  object-fit: cover;
+  object-position: top;
+  border: 1px solid rgba(242, 190, 114, 0.45);
+}
+
+.demoBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.demoBar button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--el-border);
+  border-radius: 12px;
+  background: var(--el-overlay);
+  color: var(--el-text);
+  cursor: pointer;
+}
