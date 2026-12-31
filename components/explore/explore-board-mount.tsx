@@ -2,6 +2,7 @@
 
 import { getWorld2dNpcDialogue } from "@/app/actions/world2d-dialogue-actions"
 import { DialoguePanel } from "@/components/world2d/dialogue-panel"
+import { boardPortraitSrc } from "@/components/game/board-cartoon-portraits"
 import { buildNpcTalkContext } from "@/lib/world2d/npc/context"
 import {
   buildNpcDialogueRequest,
@@ -241,7 +242,7 @@ export function ExploreBoardMount({
           showGreetingBeforeNarrator(() => setAuthoredTalk({ context, text: authored.text }))
           if (disabled) return
           const req = buildRequest("talk", hotspotId)
-          await onSubmitExploreTurn({ ...req, authoredGreetingId: authored.id }, "Explore talk")
+          await onSubmitExploreTurn({ ...req, authoredGreetingId: authored.id }, `I talk to ${context.name}.`)
           setClientTurn((t) => t + 1)
         } finally {
           questTalkPending.current = false
@@ -380,6 +381,7 @@ export function ExploreBoardMount({
       open={Boolean(authoredTalk)}
       context={authoredTalk?.context ?? null}
       body={authoredTalk?.text}
+      portraitSrc={authoredTalk?.context.npcId ? boardPortraitSrc(authoredTalk.context.npcId) || null : null}
       onClose={() => setAuthoredTalk(null)}
     />
     </>

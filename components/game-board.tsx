@@ -1277,7 +1277,7 @@ export function GameBoard({
         return
       }
       if (message === "EXPLORE_REFUSED" || message.startsWith("EXPLORE_REFUSED:")) {
-        releaseFailedDraft(restore, false)
+        releaseFailedDraft()
         const reason = message.startsWith("EXPLORE_REFUSED:")
           ? message.slice("EXPLORE_REFUSED:".length).trim()
           : ""
@@ -1304,6 +1304,7 @@ export function GameBoard({
       if (narrationBaseline.current != null) {
         setIsSending(false)
       }
+      void refreshQuota()
       onGuestTurnSettled?.()
     }
   }, [applyTurnError, events, initialSession.id, loadGameData, onGuestTurnSent, onGuestTurnSettled, refreshQuota, releaseFailedDraft])

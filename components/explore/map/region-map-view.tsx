@@ -184,7 +184,6 @@ export function RegionMapView({
           )
         })}
       </div>
-      <MapLegend />
       {selection ? (
         <div className={styles.card} aria-label={`Destination: ${selection.name}`}>
           <p className={styles.cardHint} aria-live="polite">

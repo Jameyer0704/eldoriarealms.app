@@ -40,7 +40,7 @@ describe("ship preview P2 regressions", () => {
     const state = readExploreTravelWorldState(memory, from as never)
     const result = resolveTravel({ from: from as never, to: to as never, mode: "walk" }, state, memory)
     expect(result.ok).toBe(false)
-    if (!result.ok) expect(result.refused).toBe("The road to the Lantern Bridge opens after you finish Chapter 2.")
+    if (!result.ok) expect(result.refused).toBe("The road to Rivervale opens after you finish Chapter 2.")
     const edge = neighbors(from as never, memory).find((n) => n.to === to)
     expect(edge?.exit.lockedUntil).toBe("chapter_2_complete")
   })

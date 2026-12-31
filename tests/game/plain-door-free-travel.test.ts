@@ -213,7 +213,7 @@ describe("plain door travel uses no turn", () => {
 
   it("refuses a locked door without moving or charging", async () => {
     await expect(sendDoor("loc-harbor-docks", "hs-exit-lantern-bridge", "Lantern Bridge"))
-      .rejects.toThrow("The road to the Lantern Bridge opens after you finish Chapter 2.")
+      .rejects.toThrow("The road to Rivervale opens after you finish Chapter 2.")
     expect(st.tables.get(players)![0].location).toBe("Harbor Docks")
     const quota = await import("@/lib/billing/quota")
     expect(quota.recordAiCall).not.toHaveBeenCalled()

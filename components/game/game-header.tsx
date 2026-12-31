@@ -135,7 +135,7 @@ export function GameHeader({
         >
           <span
             aria-hidden
-            className={cn(play.mastheadHp, "text-xs tabular-nums text-[#7FD1C8]")}
+            className={cn(play.mastheadHp, "hidden md:inline text-xs tabular-nums text-[#7FD1C8]")}
           >
             {currentPlayer.hit_points} / {currentPlayer.max_hit_points} HP
             {typeof gold === "number" ? ` · ${formatGoldLabel(gold)}` : ""}
@@ -281,11 +281,15 @@ export function GameHeader({
           )}
         </Button>
       </div>
-      {placeName ? (
-        <span className={cn(play.mastheadPlace, "md:hidden text-sm font-display text-[#F2BE72]")}>
-          {placeName}
+      <div className={cn(play.mastheadPlace, "md:hidden flex items-baseline justify-between gap-2")}>
+        {placeName ? (
+          <span className="min-w-0 text-sm font-display text-[#F2BE72]">{placeName}</span>
+        ) : <span />}
+        <span aria-hidden className="shrink-0 text-xs tabular-nums text-[#7FD1C8]">
+          {currentPlayer.hit_points}/{currentPlayer.max_hit_points} HP
+          {typeof gold === "number" ? ` · ${formatGoldLabel(gold)}` : ""}
         </span>
-      ) : null}
+      </div>
     </header>
   )
 }

@@ -66,7 +66,7 @@ export function DialoguePanel({ open, context, body, portraitSrc, onClose, overl
   return (
     <section
       data-testid="dialogue-panel"
-      className={`${lifted ? "fixed max-h-40 overflow-y-auto" : "absolute bottom-3 md:right-[28rem]"} inset-x-3 z-40 rounded-lg border-2 border-[#2a1b33] bg-[#161e2c]/95 p-3 text-[#f6ecdc] shadow-xl`}
+      className={`${lifted ? "fixed max-h-40 overflow-y-auto z-[60]" : "fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] max-h-[45dvh] overflow-y-auto z-[60] md:absolute md:bottom-3 md:right-[28rem] md:z-40 md:max-h-none md:overflow-visible"} inset-x-3 rounded-lg border-2 border-[#2a1b33] bg-[#161e2c]/95 p-3 text-[#f6ecdc] shadow-xl`}
       style={{ minHeight: lifted ? 96 : 120, ...(lifted ? { bottom: overlayBottomPx } : {}) }}
     >
       <div className="flex items-start gap-3">

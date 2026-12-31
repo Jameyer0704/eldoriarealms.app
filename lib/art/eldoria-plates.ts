@@ -134,15 +134,47 @@ export function hiddenHarborLayers(slug: string, variant: LocationPlateVariant, 
   return { bg: `${stem}-mid${suffix}`, mid: null, fg: `${stem}-fg${suffix}` }
 }
 
+const SHIPPED_LOCATION_PLATE_SLUGS = new Set([
+  "harbor-docks",
+  "lantern-and-lark",
+  "maren-manor",
+  "moon-garden",
+  "moonpetal-grove",
+  "salt-archive",
+  "salt-market",
+  "tide-observatory",
+])
+
+const CARTOON_ONLY_PORTRAIT_SLUGS = new Set([
+  "brenna-kestrel",
+  "sable-marr",
+  "nerissa-solis",
+  "tomas-redfern",
+  "cassian-valen",
+  "calista-moreau",
+  "zephyr-thorne",
+  "corvus-sterling",
+  "freya-stonehelm",
+  "torin-skaldsson",
+  "ignis-ashborn",
+  "malakai-dusk",
+  "rowan-belladonna",
+  "sylva-nightbloom",
+  "garrick-vance",
+])
+
 export function eldoriaLocationPlatePath(
   locationId: string,
   time: TimeOfDay | string,
 ): string {
   const bucket = typeof time === "string" ? normalizeTimeOfDay(time) : time
-  const slug = locationSlugForId(locationId)
+  const rawSlug = locationSlugForId(locationId)
   const variant = locationPlateVariant(locationId, bucket)
-  return hiddenHarborLayers(slug, variant, false)?.bg ??
-    `/images/eldoria/locations/location-${slug}-${variant}.webp`
+  const hidden = hiddenHarborLayers(rawSlug, variant, false)?.bg
+  if (hidden) return hidden
+  const slug = SHIPPED_LOCATION_PLATE_SLUGS.has(rawSlug) ? rawSlug : "harbor-docks"
+  const safeVariant = slug === "harbor-docks" ? variant : variant === "dusk" ? "night" : variant
+  return `/images/eldoria/locations/location-${slug}-${safeVariant}.webp`
 }
 
 export function portraitSlugForNpc(npcSlugOrId: string): string {
@@ -157,6 +189,9 @@ export function eldoriaPortraitPath(
 ): string {
   const slug = portraitSlugForNpc(npcSlug)
   if (isBlockedSpeakerName(npcSlug) || isBlockedSpeakerName(slug)) return ""
+  if (CARTOON_ONLY_PORTRAIT_SLUGS.has(slug)) {
+    return `/assets/cartoon/portraits/portrait-${slug}-${mood}.webp`
+  }
   return `/images/eldoria/portraits/portrait-${slug}-${mood}.webp`
 }
 

@@ -20,20 +20,20 @@ describe("phone header and travel refusal copy", () => {
     const result = resolveTravel({ from, to, mode: "walk" }, state, {})
     expect(result).toEqual({
       ok: false,
-      refused: "The road to the Lantern Bridge opens after you finish Chapter 2.",
+      refused: "The road to Rivervale opens after you finish Chapter 2.",
     })
     expect(lockedTravelMessage(to, "chapter_9_complete")).toBe(
-      "The road to the Lantern Bridge opens after you finish Chapter 9.",
+      "The road to Rivervale opens after you finish Chapter 9.",
     )
     for (const flag of ["ashbound_road_open", "q-sg-vault-shard:lyra-meeting", "secret_internal_flag"]) {
       const message = lockedTravelMessage(to, flag)
-      expect(message).toBe("The road to the Lantern Bridge is not open yet. Continue your journey to find a way through.")
+      expect(message).toBe("The road to Rivervale is not open yet. Continue your journey to find a way through.")
       expect(message).not.toContain(flag)
       expect(message).not.toMatch(/_/)
     }
     const model = buildRegionMapModel("harbor_estuary", state, {})
     const edge = model.edges.find((e) => e.from === from && e.to === to)
-    expect(edge?.lockedReason).toBe("The road to the Lantern Bridge opens after you finish Chapter 2.")
+    expect(edge?.lockedReason).toBe("The road to Rivervale opens after you finish Chapter 2.")
   })
 
   it.each(["Harbor Docks", "Tide Observatory"])("shows the full %s name on a separate phone header row", (placeName) => {

@@ -93,6 +93,7 @@ function isConsumableType(type: unknown): boolean {
 function pushItem(
   actions: QuickGlanceAction[],
   seenIds: Set<string>,
+  seenLabels: Set<string>,
   item: QuickGlanceItem | null | undefined,
 ): void {
   if (!item || typeof item !== "object") return
@@ -102,7 +103,10 @@ function pushItem(
   if (typeof item.item_name !== "string") return
   const label = glanceLabel(item.item_name)
   if (!label) return
+  const labelKey = label.toLowerCase()
+  if (seenLabels.has(labelKey)) return
   seenIds.add(item.id)
+  seenLabels.add(labelKey)
   actions.push({
     id: item.id,
     kind: "item",
@@ -139,21 +143,22 @@ export function buildQuickGlance(input: {
   const quest = pickQuest(input.memory)
   const actions: QuickGlanceAction[] = []
   const seenIds = new Set<string>()
+  const seenLabels = new Set<string>()
   const seenSpells = new Set<string>()
   const items = Array.isArray(input.items) ? input.items : []
   const spells = Array.isArray(input.spells) ? input.spells : []
 
   for (const item of items) {
-    if (item?.is_equipped) pushItem(actions, seenIds, item)
+    if (item?.is_equipped) pushItem(actions, seenIds, seenLabels, item)
   }
   for (const item of items) {
-    if (isConsumableType(item?.item_type)) pushItem(actions, seenIds, item)
+    if (isConsumableType(item?.item_type)) pushItem(actions, seenIds, seenLabels, item)
   }
   for (const spell of spells) {
     pushSpell(actions, seenSpells, spell)
   }
   for (const item of items) {
-    pushItem(actions, seenIds, item)
+    pushItem(actions, seenIds, seenLabels, item)
   }
 
   return { quest, actions }

@@ -6,7 +6,9 @@ export function lockedTravelMessage(destination: string, flag: string): string {
   let place = ""
   try {
     const id = resolveLocationId(destination)
-    if (id) {
+    if (id === "loc_lantern_bridge") {
+      place = "Rivervale"
+    } else if (id) {
       const location = locationById(id)
       place = placeLabel(location.stop ?? location.name)
     }

@@ -112,7 +112,7 @@ describe("Harbor and Rivervale travel resolves every id form", () => {
     )
     expect(result.ok).toBe(false)
     if (!result.ok) {
-      expect(result.refused).toMatch(/^The road to the Lantern Bridge opens after you finish Chapter 2\.$/)
+      expect(result.refused).toMatch(/^The road to Rivervale opens after you finish Chapter 2\.$/)
       expect(result.refused).not.toMatch(/Unknown location/i)
     }
   })
