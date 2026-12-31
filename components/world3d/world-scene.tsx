@@ -39,8 +39,9 @@ import {
   WALK_SPEED,
   type MoverState,
 } from "@/lib/world3d/core/movement"
+import { isGreyboxLevel } from "@/lib/world3d/core/level-kind"
 import { createNavmesh, type NavmeshHandle } from "@/lib/world3d/core/navmesh"
-import { disposeMeshes, navmeshSourcesFromLevel } from "@/lib/world3d/core/navmesh-geometry"
+import { disposeNavmeshSources, navmeshSourcesFromLevel } from "@/lib/world3d/core/navmesh-geometry"
 import { FpsMeter, type PerfSample } from "@/lib/world3d/core/perf"
 import {
   approachPoint,
@@ -59,6 +60,8 @@ import {
   type QualitySetting,
   type QualityTier,
 } from "@/lib/world3d/core/quality"
+import { renderWorldActor } from "@/components/world3d/actor-bridge"
+import { AuthoredLevel } from "@/components/world3d/authored-level"
 import { CameraRig } from "@/components/world3d/camera-rig"
 import { DestinationRing } from "@/components/world3d/destination-ring"
 import { GreyboxLevel } from "@/components/world3d/greybox-level"
@@ -132,8 +135,13 @@ export function WorldScene({
     () => lightingPreset(props.timeOfDay, props.weather),
     [props.timeOfDay, props.weather],
   )
-  const lanterns = useMemo(() => lanternPositions(props.level), [props.level])
-  const renderer = props.actorRenderer ?? getRegisteredActorRenderer()
+  const greybox = isGreyboxLevel(props.level)
+  const [authoredLanterns, setAuthoredLanterns] = useState<Vec3[]>([])
+  const lanterns = useMemo(
+    () => (greybox ? lanternPositions(props.level) : authoredLanterns),
+    [authoredLanterns, greybox, props.level],
+  )
+  const renderer = props.actorRenderer ?? getRegisteredActorRenderer() ?? renderWorldActor
   const npcs = props.actors.filter((a) => a.kind !== "player")
   const livePlayer: ActorSpec = {
     ...(playerActor ?? {
@@ -173,7 +181,7 @@ export function WorldScene({
         pathfinder.current = props.pathfinder ?? straightLinePathfinder()
         setNavReady(true)
       })
-      .finally(() => disposeMeshes(sources))
+      .finally(() => disposeNavmeshSources(sources))
     return () => {
       cancelled = true
       nav.current?.dispose()
@@ -393,17 +401,35 @@ export function WorldScene({
     <>
       <LightingRig lighting={lighting} profile={profile} lanterns={lanterns} player={playerPos} />
       <CameraRig rig={rig} player={playerPos} desiredDistance={desiredDistance} />
-      <GreyboxLevel
-        level={props.level}
-        weather={props.weather}
-        wetness={lighting.wetness}
-        waterColor={lighting.waterColor}
-        profile={profile}
-        contactOpacity={lighting.contactOpacity}
-      />
+      {greybox ? (
+        <GreyboxLevel
+          level={props.level}
+          weather={props.weather}
+          wetness={lighting.wetness}
+          waterColor={lighting.waterColor}
+          profile={profile}
+          contactOpacity={lighting.contactOpacity}
+        />
+      ) : (
+        <AuthoredLevel
+          level={props.level}
+          weather={props.weather}
+          wetness={lighting.wetness}
+          profile={profile}
+          onLanterns={setAuthoredLanterns}
+        />
+      )}
       {npcs.map((actor) => {
         if (renderer) {
-          return <group key={actor.id}>{renderer({ actor, moving: false, selected: selectedId === actor.id })}</group>
+          return (
+            <group key={actor.id} position={actor.position} rotation={[0, actor.facing ?? 0, 0]}>
+              {renderer({
+                actor: { ...actor, position: [0, 0, 0], facing: 0 },
+                moving: false,
+                selected: selectedId === actor.id,
+              })}
+            </group>
+          )
         }
         return (
           <PlaceholderActor

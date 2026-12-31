@@ -10,7 +10,8 @@ export {
   ensureRecast,
 } from "@/lib/world3d/core/navmesh"
 export type { NavmeshGeometry, NavmeshHandle, NavmeshConfig } from "@/lib/world3d/core/navmesh"
-export { navmeshSourcesFromLevel } from "@/lib/world3d/core/navmesh-geometry"
+export { navmeshSourcesFromLevel, disposeNavmeshSources } from "@/lib/world3d/core/navmesh-geometry"
+export { isGreyboxLevel } from "@/lib/world3d/core/level-kind"
 export { lightingPreset, groundSheen } from "@/lib/world3d/core/lighting"
 export type { LightingPreset } from "@/lib/world3d/core/lighting"
 export {

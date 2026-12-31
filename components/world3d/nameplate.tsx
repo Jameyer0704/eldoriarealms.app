@@ -3,7 +3,7 @@
 import { useMemo } from "react"
 import * as THREE from "three"
 
-export function Nameplate({ label }: { label: string }) {
+export function Nameplate({ label, y = 1.95 }: { label: string; y?: number }) {
   const texture = useMemo(() => {
     const canvas = document.createElement("canvas")
     canvas.width = 256
@@ -33,7 +33,7 @@ export function Nameplate({ label }: { label: string }) {
 
   if (!texture) return null
   return (
-    <sprite position={[0, 1.95, 0]} scale={[1.6, 0.4, 1]}>
+    <sprite position={[0, y, 0]} scale={[1.6, 0.4, 1]}>
       <spriteMaterial map={texture} transparent depthWrite={false} />
     </sprite>
   )

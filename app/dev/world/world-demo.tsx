@@ -3,8 +3,54 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react"
 import { createPortal } from "react-dom"
 import { WorldCanvas } from "@/components/world3d/WorldCanvas"
-import type { InteractTarget, TimeOfDay, Weather } from "@/lib/world3d/types"
+import { requireLevelDef } from "@/lib/world3d/levels/catalog"
+import type { ActorSpec, InteractTarget, TimeOfDay, Weather } from "@/lib/world3d/types"
 import { HARBOR_GREYBOX_ACTORS, HARBOR_GREYBOX_LEVEL } from "./harbor-greybox"
+
+const HARBOR_LEVEL = requireLevelDef("loc-harbor-docks")
+
+const HARBOR_ACTORS: ActorSpec[] = [
+  {
+    id: "player",
+    kind: "player",
+    modelId: "player.fighter",
+    displayName: "You",
+    position: HARBOR_LEVEL.spawn,
+    facing: 0.2,
+  },
+  {
+    id: "ysra-venn",
+    kind: "npc",
+    modelId: "npc.ysra",
+    displayName: "Ysra Venn",
+    position: [-8.4, 0, 6.6],
+    facing: 0.6,
+  },
+  {
+    id: "orren-vale",
+    kind: "npc",
+    modelId: "npc.orren",
+    displayName: "Orren Vale",
+    position: [6.8, 0, -3.6],
+    facing: -2.2,
+  },
+  {
+    id: "corwin-tamsell",
+    kind: "npc",
+    modelId: "npc.townsfolk.merchant",
+    displayName: "Corwin Tamsell",
+    position: [-5.4, 0, 1.2],
+    facing: 1.1,
+  },
+  {
+    id: "nerissa-tide",
+    kind: "npc",
+    modelId: "npc.nerissa_tide",
+    displayName: "Nerissa Tide",
+    position: [5.2, 0, 5.4],
+    facing: -2.4,
+  },
+]
 
 const TIMES: TimeOfDay[] = ["dawn", "day", "dusk", "night"]
 const WEATHERS: Weather[] = ["clear", "fog", "rain", "storm"]
@@ -13,15 +59,18 @@ export function WorldDemo({
   initialTime,
   initialWeather,
   initialQuality = "auto",
+  greybox = false,
 }: {
   initialTime: TimeOfDay
   initialWeather: Weather
   initialQuality?: "low" | "medium" | "high" | "auto"
+  greybox?: boolean
 }) {
   const [timeOfDay, setTimeOfDay] = useState<TimeOfDay>(initialTime)
   const [weather, setWeather] = useState<Weather>(initialWeather)
   const [log, setLog] = useState("Walk the quay. Tap a lantern, an NPC, or the tide register.")
-  const actors = useMemo(() => HARBOR_GREYBOX_ACTORS, [])
+  const level = greybox ? HARBOR_GREYBOX_LEVEL : HARBOR_LEVEL
+  const actors = useMemo(() => (greybox ? HARBOR_GREYBOX_ACTORS : HARBOR_ACTORS), [greybox])
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
 
@@ -49,7 +98,7 @@ export function WorldDemo({
     >
       <div style={{ position: "absolute", inset: 0 }}>
       <WorldCanvas
-        level={HARBOR_GREYBOX_LEVEL}
+        level={level}
         actors={actors}
         timeOfDay={timeOfDay}
         weather={weather}

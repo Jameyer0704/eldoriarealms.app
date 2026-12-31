@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { Canvas } from "@react-three/fiber"
+import { ActorWorldProvider } from "@/lib/world3d/actors/actor-context"
 import { PerfHud } from "@/components/world3d/perf-hud"
 import { VirtualJoystick } from "@/components/world3d/virtual-joystick"
 import {
@@ -64,13 +65,15 @@ export function WorldCanvasInner(props: WorldCanvasEngineProps) {
         style={{ width: "100%", height: "100%" }}
         flat
       >
-        <WorldScene
-          props={props}
-          profile={profile}
-          onProfile={setTier}
-          onPerf={setPerf}
-          handle={handle}
-        />
+        <ActorWorldProvider value={{ showNameplates: true }}>
+          <WorldScene
+            props={props}
+            profile={profile}
+            onProfile={setTier}
+            onPerf={setPerf}
+            handle={handle}
+          />
+        </ActorWorldProvider>
       </Canvas>
       {showHud ? <PerfHud sample={perf} /> : null}
       {showStick ? (

@@ -23,6 +23,7 @@ export default async function DevWorldPage({
     time?: string | string[]
     weather?: string | string[]
     quality?: string | string[]
+    scene?: string | string[]
   }>
 }) {
   if (process.env.NODE_ENV === "production") notFound()
@@ -30,6 +31,7 @@ export default async function DevWorldPage({
   const timeRaw = first(query.time)
   const weatherRaw = first(query.weather)
   const qualityRaw = first(query.quality)
+  const sceneRaw = first(query.scene)
   const initialTime = TIMES.has(timeRaw as TimeOfDay) ? (timeRaw as TimeOfDay) : "dusk"
   const initialWeather = WEATHERS.has(weatherRaw as Weather) ? (weatherRaw as Weather) : "clear"
   const initialQuality =
@@ -37,6 +39,11 @@ export default async function DevWorldPage({
       ? qualityRaw
       : "auto"
   return (
-    <WorldDemo initialTime={initialTime} initialWeather={initialWeather} initialQuality={initialQuality} />
+    <WorldDemo
+      initialTime={initialTime}
+      initialWeather={initialWeather}
+      initialQuality={initialQuality}
+      greybox={sceneRaw === "greybox"}
+    />
   )
 }

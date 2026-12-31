@@ -5,8 +5,9 @@ import {
   disposeActiveNavmesh,
   findPath,
 } from "@/lib/world3d/core/navmesh"
-import { navmeshSourcesFromLevel } from "@/lib/world3d/core/navmesh-geometry"
+import { disposeNavmeshSources, navmeshSourcesFromLevel } from "@/lib/world3d/core/navmesh-geometry"
 import { HARBOR_GREYBOX_LEVEL } from "@/app/dev/world/harbor-greybox"
+import { requireLevelDef } from "@/lib/world3d/levels/catalog"
 
 afterEach(() => {
   disposeActiveNavmesh()
@@ -55,6 +56,15 @@ describe("world3d recast navmesh", () => {
     await createNavmesh(sources)
     const path = findPath(HARBOR_GREYBOX_LEVEL.spawn, [1.2, 0, 10.5])
     expect(path.length).toBeGreaterThanOrEqual(2)
-    for (const mesh of sources) mesh.geometry.dispose()
+    disposeNavmeshSources(sources)
+  })
+
+  it("paths across the authored harbor docks", async () => {
+    const level = requireLevelDef("loc-harbor-docks")
+    const sources = navmeshSourcesFromLevel(level)
+    await createNavmesh(sources)
+    const path = findPath(level.spawn, [0, 0, 6])
+    expect(path.length).toBeGreaterThanOrEqual(2)
+    disposeNavmeshSources(sources)
   })
 })
