@@ -11,6 +11,7 @@ const tmjJsonLoader = path.join(
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  devIndicators: false,
   turbopack: {
     rules: {
       "*.tmj": {

@@ -25,6 +25,7 @@ import { restoreCourtRecord } from "@/app/actions/tideglass-actions"
 import { getWorld2dNpcDialogue } from "@/app/actions/world2d-dialogue-actions"
 import { sanitizePlayerAction } from "@/components/story/sanitize-story"
 import { useGameSettingsSafe } from "@/contexts/game-settings"
+import { getAudioDirector } from "@/lib/audio/director"
 import { useGameData } from "@/hooks/useGameData"
 import { useGameEvents } from "@/hooks/useGameEvents"
 import { invokeServerAction, isStaleDeployClientError, tryAutoReloadForStaleDeploy } from "@/lib/client/stale-deploy"
@@ -45,7 +46,18 @@ import { decodeNarrationMessage } from "@/lib/game/dm-choices"
 import { countNarrationEvents, latestEventCursor, shouldClearStreamedNarration } from "@/lib/game/events"
 import { clearFailedTurn, loadFailedTurn, saveFailedTurn } from "@/lib/game/failed-turn"
 import { hotspotTurnRequest, lockedHotspotReason, talkTurnRequest } from "@/lib/game/play/hotspot-turn"
-import { combatGearFromInventory, combatSpellsFromPlayer } from "@/lib/game/play/combat-bridge"
+import { combatGearFromInventory, combatPlayerFromRow, combatSpellsFromPlayer, enemyTemplateFromScene } from "@/lib/game/play/combat-bridge"
+
+function combatErrorMessage(err: unknown, fallback: string): string {
+  const message = err instanceof Error ? err.message : ""
+  if (message === "NO_ENCOUNTER") return "No fight is waiting here."
+  if (message === "COMBAT_ACTIVE") return "A fight is already underway."
+  if (message === "COMBAT_UNAVAILABLE") return "Combat could not start."
+  if (message === "ENCOUNTER_CLEARED") return "That fight is already finished."
+  if (message === "NOT_YOUR_TURN") return "It's not your turn yet — wait for your party member to finish their action."
+  if (message === "STALE_COMBAT") return "The fight moved on. Try that action again."
+  return message || fallback
+}
 import {
   interactTargetFromStageId,
   routeWorldInteract,
@@ -64,7 +76,10 @@ import {
   actRegisteredCombatTurn,
   startRegisteredCombatTurn,
 } from "@/app/actions/registered-combat-actions"
+import { portForLocation } from "@/lib/game/arrival"
+import { lookupByLocationId } from "@/lib/game/location-id"
 import { readOpeningChoices } from "@/lib/game/opening-choice-source"
+import { openingForHarborPort } from "@/lib/game/opening-pipeline"
 import {
   latestPlayableChoices,
   openingNarrationReady,
@@ -89,6 +104,7 @@ import { resolveLocationId, type LocationId } from "@/lib/game/locations"
 import { isPlayerMuted, JOIN_AGE_GATE_MESSAGE, PARTY_HOST_OUT_OF_TURNS, PARTY_MUTED_MESSAGE } from "@/lib/game/party-gate"
 import { clearPendingTurn, loadPendingTurn, newClientActionId, savePendingTurn } from "@/lib/game/pending-turn"
 import { rollTurn } from "@/lib/game/roll-turn"
+import { projectHarborOpeningView } from "@/lib/game/play/harbor-opening-view"
 import { savedScene } from "@/lib/game/saved-scene"
 import { parseStoryMemory, type StoryMemory } from "@/lib/game/story-memory"
 import { isTideComplete, readTide, tideView } from "@/lib/game/tideglass"
@@ -188,21 +204,25 @@ export function usePlaySession({
   const abortRef = useRef<AbortController | null>(null)
   const clientTurn = useRef(0)
 
-  const readerMemory = useMemo(
-    () =>
-      storyMemory
-        ? savedScene(storyMemory, currentPlayer.location, initialSession.max_players)
-        : null,
-    [storyMemory, currentPlayer.location, initialSession.max_players],
-  )
+  const readerMemory = useMemo(() => {
+    if (!storyMemory) return null
+    const saved = savedScene(storyMemory, currentPlayer.location, initialSession.max_players)
+    if (initialSession.max_players !== 1) return saved
+    const place = currentLocation || currentPlayer.location || "Harbor Docks"
+    const boardId = playLocationId(saved as unknown as Record<string, unknown>, place)
+    const boardLabel = playPlaceLabel(boardId, place)
+    return projectHarborOpeningView(saved, currentPlayer.location, boardLabel)
+  }, [storyMemory, currentPlayer.location, currentLocation, initialSession.max_players])
   const memoryRecord = readerMemory as unknown as Record<string, unknown> | null
   const locationId = playLocationId(memoryRecord, currentLocation)
   const exploreScene = locationId
-    ? (exploreScenesByLocationId?.[locationId] ??
-      exploreScenesByLocationId?.[locationId.replaceAll("_", "-")])
+    ? lookupByLocationId(exploreScenesByLocationId, locationId)
     : undefined
   const allowMature = initialSession.content_mode === "mature" && nsfwMode
   const clock = clockFromMemory(memoryRecord)
+  const weather =
+    (memoryRecord?.atmosphere as { weather?: string } | undefined)?.weather ??
+    (typeof memoryRecord?.weather === "string" ? memoryRecord.weather : "clear")
   const sceneView = useMemo(
     () => worldView(events, currentLocation, storyMemory, currentPlayer.id),
     [events, currentLocation, storyMemory, currentPlayer.id],
@@ -528,6 +548,7 @@ export function usePlaySession({
 
   const continueCheck = useCallback(async () => {
     if (!check || isSending) return
+    getAudioDirector().emit("ui:dice")
     await streamTurn({ roll: true, requestId: check.requestId })
   }, [check, isSending, streamTurn])
 
@@ -536,6 +557,7 @@ export function usePlaySession({
   const travelTo = useCallback(
     async (rawTo: string, mode: "walk" | "fast" = "walk"): Promise<MapTravelResult> => {
       const to = resolveLocationId(rawTo)
+      setDialogue(null)
       if (!locationId || !exploreScene || !to) {
         return {
           ok: false,
@@ -562,6 +584,9 @@ export function usePlaySession({
         }
       }
       clientTurn.current += 1
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
+      }
       return { ok: true, locationId: to, narration }
     },
     [exploreScene, initialSession.id, latestNarration, locationId, sendAction],
@@ -594,9 +619,13 @@ export function usePlaySession({
         authored = null
       }
       const greetingId = isQuestStartGreeting(authored) ? authored.id : undefined
-      const body = authored && !isQuestStartGreeting(authored) ? authored.text : undefined
+      const authoredText = authored && "text" in authored ? authored.text : undefined
+      const body = authoredText?.trim() ? authoredText : undefined
       setDialogue({
-        context: { ...context, authoredGreeting: isQuestStartGreeting(authored) ? authored : undefined },
+        context: {
+          ...context,
+          authoredGreeting: isQuestStartGreeting(authored) && authoredText?.trim() ? authored : undefined,
+        },
         body,
       })
       const built = talkTurnRequest({
@@ -616,6 +645,7 @@ export function usePlaySession({
 
   const startCombat = useCallback(async () => {
     if (isSending || isInitializing) return
+    setDialogue(null)
     setIsSending(true)
     setError(null)
     try {
@@ -625,8 +655,7 @@ export function usePlaySession({
       await loadGameData()
       await refreshMemory()
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Combat could not start."
-      setError(message)
+      setError(combatErrorMessage(err, "Combat could not start."))
     } finally {
       setIsSending(false)
     }
@@ -644,8 +673,7 @@ export function usePlaySession({
         await loadGameData()
         await refreshMemory()
       } catch (err) {
-        const message = err instanceof Error ? err.message : "Combat action failed."
-        setError(message)
+        setError(combatErrorMessage(err, "Combat action failed."))
       } finally {
         setIsSending(false)
       }
@@ -721,7 +749,7 @@ export function usePlaySession({
       }).talk
       const level = worldLevelFromScene({
         scene: exploreScene,
-        locationId: locationId ?? "loc_harbor_docks",
+        locationId: locationId ?? "loc-harbor-docks",
         locationLabel: playPlaceLabel(locationId, currentLocation),
         timeOfDay: clockFromMemory(memoryRecord).time,
         weather: (memoryRecord?.atmosphere as { weather?: string } | undefined)?.weather ?? "clear",
@@ -808,7 +836,7 @@ export function usePlaySession({
       await Promise.race([
         pauseGameSession(initialSession.id),
         new Promise<never>((_, reject) => {
-          window.setTimeout(() => reject(new Error("SAVE_UNCONFIRMED")), 12000)
+          window.setTimeout(() => reject(new Error("SAVE_UNCONFIRMED")), 25000)
         }),
       ])
       router.push("/")
@@ -818,13 +846,38 @@ export function usePlaySession({
     }
   }, [disconnectSse, initialSession.id, isExiting, isInitializing, isSending, router, streamingNarration])
 
-  const stage = stageHotspotsFromScene({
-    scene: exploreScene,
-    memory: memoryRecord,
-    allowMature,
-  })
-  const entries = storyEntriesFromEvents(events, optimisticAction)
+  const stage = useMemo(
+    () =>
+      stageHotspotsFromScene({
+        scene: exploreScene,
+        memory: memoryRecord,
+        allowMature,
+      }),
+    [allowMature, exploreScene, memoryRecord],
+  )
   const turnCount = sessionTurnCount(events)
+  const entries = (() => {
+    const rows = storyEntriesFromEvents(events, optimisticAction)
+    const place = playPlaceLabel(locationId, currentLocation)
+    const here = (locationId ?? "").replaceAll("_", "-")
+    const harborOpening = Boolean(harbor) || (initialSession.max_players === 1 && turnCount === 0)
+    if (!harborOpening) return rows
+    if (here && here !== "loc-harbor-docks") return rows
+    const port = portForLocation(place) ?? portForLocation(locationId) ?? "quay"
+    const opening = openingForHarborPort(port)
+    if (rows.some((row) => row.kind === "narration" && row.text.includes(opening.scene.slice(0, 48)))) {
+      return rows
+    }
+    return [
+      {
+        kind: "narration" as const,
+        id: "harbor-opening",
+        text: opening.sceneAndDialogue,
+        speaker: { name: opening.companion },
+      },
+      ...rows,
+    ]
+  })()
   const authoredChoices = latestPlayableChoices(events)
   const choices = choicesFromLines(
     authoredChoices.length > 0
@@ -834,6 +887,68 @@ export function usePlaySession({
         : authoredChoices,
   )
   const guestTurnsLabel = isGuest ? `${Math.min(guestTurnsUsed, GUEST_TURN_CAP)} / ${GUEST_TURN_CAP} guest turns` : null
+  const presentNpcs = useMemo(
+    () => (Array.isArray(readerMemory?.scene.present) ? readerMemory.scene.present : []),
+    [readerMemory],
+  )
+  const partyMembers = useMemo(
+    () =>
+      allPlayers
+        .filter((player) => player.id !== currentPlayer.id)
+        .map((player) => ({
+          id: player.id,
+          name: player.character_name || "Companion",
+          characterClass: player.character_class,
+        })),
+    [allPlayers, currentPlayer.id],
+  )
+  const worldLevel = useMemo(
+    () =>
+      worldLevelFromScene({
+        scene: exploreScene,
+        locationId: locationId ?? "loc-harbor-docks",
+        locationLabel: playPlaceLabel(locationId, currentLocation),
+        timeOfDay: clock.time,
+        weather,
+        talk: stage.talk,
+      }),
+    [clock.time, currentLocation, exploreScene, locationId, weather, stage.talk],
+  )
+  const worldActors = useMemo(
+    () =>
+      worldActorsFromScene({
+        scene: exploreScene,
+        playerName: currentPlayer.character_name || "Hero",
+        talk: stage.talk,
+        locationId: locationId ?? "loc-harbor-docks",
+        locationLabel: playPlaceLabel(locationId, currentLocation),
+        playerClass: currentPlayer.character_class,
+        party: partyMembers,
+        present: presentNpcs,
+        timeOfDay: clock.time,
+        weather,
+        hideEnemies:
+          Boolean(registeredCombat) ||
+          inCombat ||
+          !enemyTemplateFromScene(exploreScene, memoryRecord, currentPlayer.level),
+      }),
+    [
+      clock.time,
+      currentLocation,
+      currentPlayer.character_class,
+      currentPlayer.character_name,
+      currentPlayer.level,
+      exploreScene,
+      inCombat,
+      locationId,
+      memoryRecord,
+      partyMembers,
+      presentNpcs,
+      registeredCombat,
+      stage.talk,
+      weather,
+    ],
+  )
 
   return {
     currentPlayer,
@@ -844,26 +959,14 @@ export function usePlaySession({
     locationId,
     place: playPlaceLabel(locationId, currentLocation),
     clock,
-    weather: (memoryRecord?.atmosphere as { weather?: string } | undefined)?.weather ?? "clear",
+    weather,
     stageHotspots: stage.hotspots,
     talkTargets: stage.talk,
-    worldLevel: worldLevelFromScene({
-      scene: exploreScene,
-      locationId: locationId ?? "loc_harbor_docks",
-      locationLabel: playPlaceLabel(locationId, currentLocation),
-      timeOfDay: clock.time,
-      weather: (memoryRecord?.atmosphere as { weather?: string } | undefined)?.weather ?? "clear",
-      talk: stage.talk,
-    }),
-    worldActors: worldActorsFromScene({
-      scene: exploreScene,
-      playerName: currentPlayer.character_name || "Hero",
-      talk: stage.talk,
-    }),
+    worldLevel,
+    worldActors,
+    combatSnapshot: combatPlayerFromRow(currentPlayer),
     worldTimeOfDay: worldTimeOfDay(clock.time),
-    worldWeather: worldWeather(
-      (memoryRecord?.atmosphere as { weather?: string } | undefined)?.weather ?? "clear",
-    ),
+    worldWeather: worldWeather(weather),
     exploreScene,
     speaker: stageSpeakerFromMemory(readerMemory, activeTalk),
     combat: combatEncounter
@@ -884,6 +987,7 @@ export function usePlaySession({
     combatSpells: combatSpellsFromPlayer(currentPlayer),
     enemies: sceneView.foes,
     inCombat,
+    combatAvailable: Boolean(enemyTemplateFromScene(exploreScene, memoryRecord, currentPlayer.level)),
     entries,
     choices,
     turnCount,

@@ -425,6 +425,7 @@ export function GameLobby({
                 />
               </div>
             ) : null}
+            <div className="mt-3 flex w-full justify-center sm:justify-start">
             <DisclosureSheet
               trigger={<>{hasAdventures ? "Saved adventures & options" : "Options"}<ChevronDown size={16} aria-hidden /></>}
               title="More options"
@@ -554,6 +555,7 @@ export function GameLobby({
                 <LobbyPricingTeaser plans={pricingTeaserPlans} />
               </div>
             </DisclosureSheet>
+            </div>
           </div>
           {!active && !signedIn && (
             <p className={styles.mobileGuestNote}>Free · 4 guest turns · no download</p>

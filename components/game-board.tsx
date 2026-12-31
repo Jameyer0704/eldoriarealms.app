@@ -1,9 +1,10 @@
 "use client"
 
 import { AmbienceHost } from "@/components/hud/ambience-host"
+import { PlayAudioHost } from "@/components/play/play-audio-host"
 import { AgeVerificationModal } from "@/components/game/age-verification-modal"
 import { PlayTurnAffordance } from "@/components/game/play-turn-affordance"
-import { shippedBoardPortraitSrc } from "@/components/game/board-cartoon-portraits"
+import { playHeroPortraitSrc, playPartyRailMembers } from "@/lib/game/play/party-rail-model"
 import { PlayComposer } from "@/components/play/play-composer"
 import {
   MapDrawerSlot,
@@ -17,6 +18,7 @@ import { PlayStoryColumn } from "@/components/play/play-story-column"
 import play from "@/components/play/play.module.css"
 import { GameShell } from "@/components/shell/game-shell"
 import { PlayUpgradeSheet } from "@/components/play/play-upgrade-sheet"
+import { getAudioDirector } from "@/lib/audio/director"
 import { StageSlot } from "@/components/play/stage-slot"
 import { useGameSettingsSafe } from "@/contexts/game-settings"
 import { usePlaySession } from "@/hooks/use-play-session"
@@ -95,24 +97,24 @@ export function GameBoard({
         ? { message: "The host has muted you. You can still read the story." }
         : null
   const memoryRecord = playSession.storyMemory as unknown as Record<string, unknown> | null
-  const heroSrc = shippedBoardPortraitSrc(playSession.currentPlayer.character_name || "hero", "neutral")
+  const heroSrc = playHeroPortraitSrc(playSession.currentPlayer)
+  const partyMembers = useMemo(
+    () =>
+      playPartyRailMembers({
+        currentPlayer: playSession.currentPlayer,
+        allPlayers: playSession.allPlayers,
+        talkTargets: playSession.talkTargets,
+        heroSrc,
+      }),
+    [heroSrc, playSession.allPlayers, playSession.currentPlayer, playSession.talkTargets],
+  )
 
   return (
     <>
       <AmbienceHost />
-      <AgeVerificationModal
-        open={playSession.showAgeVerification}
-        onOpenChange={playSession.setShowAgeVerification}
-        onConfirm={playSession.confirmAgeVerification}
-      />
-      <PlayUpgradeSheet
-        sessionId={playSession.sessionId}
-        isGuest={isGuest}
-        busy={busy || Boolean(playSession.streamingNarration)}
-        quotaExceeded={playSession.quotaExceeded}
-        usPurchasesAllowed={usPurchasesAllowed}
-        onQuotaExceededHandled={() => playSession.setQuotaExceeded(false)}
-      />
+      <PlayAudioHost locationId={playSession.locationId} weather={playSession.weather} timeOfDay={playSession.clock.time} inCombat={playSession.inCombat} combatEncounter={playSession.combatEncounter} streaming={Boolean(playSession.streamingNarration)} turnCount={playSession.turnCount} />
+      <AgeVerificationModal open={playSession.showAgeVerification} onOpenChange={playSession.setShowAgeVerification} onConfirm={playSession.confirmAgeVerification} />
+      <PlayUpgradeSheet sessionId={playSession.sessionId} isGuest={isGuest} busy={busy || Boolean(playSession.streamingNarration)} quotaExceeded={playSession.quotaExceeded} usPurchasesAllowed={usPurchasesAllowed} onQuotaExceededHandled={() => playSession.setQuotaExceeded(false)} />
       <GameShell
         headerModel={{
           heroName: playSession.currentPlayer.character_name || "Hero",
@@ -121,7 +123,9 @@ export function GameBoard({
           hp: `${playSession.currentPlayer.hit_points}/${playSession.currentPlayer.max_hit_points} HP`,
           gold: formatGoldLabel(playSession.currentPlayer.gold),
         }}
+        partyMembers={partyMembers}
         dialogueOpen={Boolean(playSession.dialogue)}
+        inCombat={playSession.inCombat}
         onDialogueOpenChange={(open) => {
           if (!open) playSession.closeDialogue()
         }}
@@ -131,15 +135,7 @@ export function GameBoard({
             <p>Pick a choice or type your own action. Risky moments roll a d20. Hit Points measure harm. Some roads open later in the story.</p>
           </div>
         }
-        dialogue={
-          playSession.dialogue ? (
-            <NpcDialogueOverlay
-              context={playSession.dialogue.context}
-              body={playSession.dialogue.body}
-              onClose={playSession.closeDialogue}
-            />
-          ) : null
-        }
+        dialogue={playSession.dialogue ? <NpcDialogueOverlay context={playSession.dialogue.context} body={playSession.dialogue.body} onClose={playSession.closeDialogue} /> : null}
         stage={
           <StageSlot
             locationId={playSession.locationId ?? "loc_harbor_docks"}
@@ -155,9 +151,17 @@ export function GameBoard({
             actors={playSession.worldActors}
             worldTimeOfDay={playSession.worldTimeOfDay}
             worldWeather={playSession.worldWeather}
+            combatEncounter={playSession.combatEncounter}
+            combatSnapshot={playSession.combatSnapshot}
+            combatInventory={playSession.combatInventory}
+            combatSpells={playSession.combatSpells}
+            playerClass={playSession.currentPlayer.character_class}
             onInteract={(target) => void playSession.onWorldInteract(target)}
             onExit={(exit) => void playSession.onWorldExit(exit)}
             onHotspot={(id) => void playSession.onHotspot(id)}
+            onCombatAction={(action) => void playSession.actCombat(action)}
+            onStartCombat={() => void playSession.startCombat()}
+            canStartCombat={!playSession.combatEncounter && Boolean(playSession.combatAvailable)}
           />
         }
         story={
@@ -175,7 +179,10 @@ export function GameBoard({
             combatPlayer={playSession.combatPlayer}
             combatInventory={playSession.combatInventory}
             combatSpells={playSession.combatSpells}
-            onChoice={(choice) => void playSession.sendAction(choice.text)}
+            onChoice={(choice) => {
+              getAudioDirector().emit("ui:choice")
+              void playSession.sendAction(choice.text)
+            }}
             onCombatAction={(action) => void playSession.sendAction(action)}
             onRegisteredCombatAction={(action) => void playSession.actCombat(action)}
             onCombatContinue={playSession.continueCombat}
@@ -251,13 +258,7 @@ export function GameBoard({
               onStoryItemGift={playSession.handleStoryItemGift}
             />
           ),
-          character: (
-            <PlayCharacterDrawer
-              player={playSession.currentPlayer}
-              sessionId={playSession.sessionId}
-              onAppearanceSaved={() => void playSession.loadGameData()}
-            />
-          ),
+          character: <PlayCharacterDrawer player={playSession.currentPlayer} sessionId={playSession.sessionId} onAppearanceSaved={() => void playSession.loadGameData()} />,
           journal: <PlayJournalDrawer memory={playSession.storyMemory} />,
           settings: (
             <PlaySettingsDrawer

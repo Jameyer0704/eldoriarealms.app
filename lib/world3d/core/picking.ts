@@ -44,6 +44,24 @@ export function targetKey(target: InteractTarget): string {
   return `exit:${target.exit.id}`
 }
 
+export function nearestActorByScreen(
+  click: { x: number; y: number },
+  projected: { actor: ActorSpec; point: { x: number; y: number } }[],
+  radiusPx = 52,
+): ActorSpec | null {
+  let best: ActorSpec | null = null
+  let bestDist = radiusPx
+  for (const row of projected) {
+    if (row.actor.kind === "player") continue
+    const dist = Math.hypot(click.x - row.point.x, click.y - row.point.y)
+    if (dist <= bestDist) {
+      best = row.actor
+      bestDist = dist
+    }
+  }
+  return best
+}
+
 export function nearestInteractable(
   point: Vec3,
   level: LevelDef,

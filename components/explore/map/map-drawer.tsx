@@ -257,6 +257,7 @@ export function MapDrawer({
                 height: hit.height,
               }}
               data-map-place={place.id}
+              data-testid={`travel-${place.id}`}
               data-map-locked={locked ? "true" : "false"}
               data-quest-step={quest?.stepId}
               aria-label={

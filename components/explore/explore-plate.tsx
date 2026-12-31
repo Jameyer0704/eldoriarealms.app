@@ -1,7 +1,7 @@
 "use client"
 
 import Image from "next/image"
-import { useState } from "react"
+import { useState, type CSSProperties } from "react"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { ExploreScene } from "@/lib/game/explore/schema"
 import {
@@ -39,20 +39,25 @@ export function ExplorePlate({
   parallax,
   className,
 }: ExplorePlateProps) {
-  const mobileLayers = useExploreLayerMobile()
+  const saveData = useExploreLayerMobile()
   const reducedMotion = useReducedMotion()
   const bucket = normalizeTimeOfDay(timeOfDay)
   const plateTime = explorePlateTime(bucket)
-  const layers = exploreSceneLayers(scene, plateTime, mobileLayers)
+  const layers = exploreSceneLayers(scene, plateTime, saveData)
+  const mobileLayers = exploreSceneLayers(scene, plateTime, true)
   const midLayer = layers.find((layer) => layer.slot === "mid")
   const [settled, setSettled] = useState<string>()
   const lighting =
     scene.lighting?.[
       bucket === "dawn" || bucket === "morning" || bucket === "afternoon" ? "morning" : bucket
     ]
+  const panStyle = {
+    ["--pan-x" as string]: `${parallax?.x ?? 0}px`,
+    ["--pan-y" as string]: `${parallax?.y ?? 0}px`,
+  } as CSSProperties
 
   return (
-    <div className={cn(styles.plateStack, className)}>
+    <div className={cn(styles.plateStack, className)} style={panStyle}>
       {midLayer && settled !== midLayer.src && (
         <Skeleton
           role="status"
@@ -60,30 +65,37 @@ export function ExplorePlate({
           className={cn(styles.sceneSkeleton, "motion-reduce:animate-none")}
         />
       )}
-      {layers.map(({ slot, src }) => (
-        <picture
-          key={`${slot}-${src}`}
-          className={cn(styles.plateLayer, slot === "fg" ? styles.foregroundLayer : null)}
-          style={{ transform: layerTransform(slot, parallax, reducedMotion) }}
-          data-layer={slot}
-        >
-          <Image
-            src={src}
-            alt=""
-            fill
-            sizes="100vw"
-            className={styles.plateImage}
-            priority={slot !== "fg"}
-            unoptimized
-            onLoad={() => {
-              if (slot === "mid") setSettled(src)
-            }}
-            onError={() => {
-              if (slot === "mid") setSettled(src)
-            }}
-          />
-        </picture>
-      ))}
+      {layers.map(({ slot, src }) => {
+        const mobileSrc = mobileLayers.find((layer) => layer.slot === slot)?.src ?? src.replace(/\.webp$/, "-mobile.webp")
+        return (
+          <picture
+            key={slot}
+            className={cn(styles.plateLayer, slot === "fg" ? styles.foregroundLayer : null)}
+            style={{ transform: layerTransform(slot, parallax, reducedMotion) }}
+            data-layer={slot}
+          >
+            <source
+              media={saveData ? "all" : "(max-width: 767px)"}
+              srcSet={mobileSrc}
+            />
+            <Image
+              src={src}
+              alt=""
+              fill
+              sizes="100vw"
+              className={styles.plateImage}
+              priority={slot !== "fg"}
+              unoptimized
+              onLoad={() => {
+                if (slot === "mid") setSettled(src)
+              }}
+              onError={() => {
+                if (slot === "mid") setSettled(src)
+              }}
+            />
+          </picture>
+        )
+      })}
       {lighting?.tint && lighting.tint !== "none" ? (
         <div
           className={styles.lightingOverlay}

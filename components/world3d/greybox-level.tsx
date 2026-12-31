@@ -269,23 +269,22 @@ export function GreyboxLevel({
         <mesh
           key={hotspot.id}
           position={[hotspot.position[0], 0.7, hotspot.position[2]]}
-          visible={false}
           userData={{ pick: "hotspot", hotspot }}
         >
           <cylinderGeometry args={[hotspot.radius, hotspot.radius, 1.6, 10]} />
-          <meshBasicMaterial />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
         </mesh>
       ))}
 
       {level.exits.map((exit) => (
         <group key={exit.id} position={exit.position}>
-          <mesh visible={false} position={[0, 0.8, 0]} userData={{ pick: "exit", exit }}>
+          <mesh position={[0, 0.8, 0]} userData={{ pick: "exit", exit }}>
             <cylinderGeometry args={[exit.radius, exit.radius, 1.8, 10]} />
-            <meshBasicMaterial />
+            <meshBasicMaterial transparent opacity={0} depthWrite={false} />
           </mesh>
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, 0]}>
-            <ringGeometry args={[exit.radius * 0.55, exit.radius * 0.72, 20]} />
-            <meshBasicMaterial color="#7fd1c8" transparent opacity={0.55} />
+            <ringGeometry args={[0.46, 0.58, 28]} />
+            <meshBasicMaterial color="#f2be72" transparent opacity={0.38} />
           </mesh>
         </group>
       ))}

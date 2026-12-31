@@ -32,6 +32,36 @@ export const ISO_CAMERA_DEFAULTS: CameraRigConfig = {
   defaultDistance: 18,
 }
 
+/** Keep the hero in the play view, with a light bias toward the nearest talkable actor. */
+export function framePlayCameraTarget(
+  player: Vec3,
+  actors: { kind: string; position: Vec3 }[] = [],
+  radius = 8.5,
+): Vec3 {
+  let nearest: { position: Vec3; dist: number } | null = null
+  for (const actor of actors) {
+    if (actor.kind === "player") continue
+    const dx = actor.position[0] - player[0]
+    const dz = actor.position[2] - player[2]
+    const dist = Math.hypot(dx, dz)
+    if (dist > radius) continue
+    if (!nearest || dist < nearest.dist) nearest = { position: actor.position, dist }
+  }
+  if (!nearest) return [player[0], player[1], player[2]]
+  const pull = 0.22
+  return [
+    player[0] + (nearest.position[0] - player[0]) * pull,
+    player[1],
+    player[2] + (nearest.position[2] - player[2]) * pull,
+  ]
+}
+
+export function playCameraDistance(width: number): number {
+  return width > 0 && width <= 640 ? 8.1 : 7.6
+}
+
+export const PLAY_CAMERA_ELEVATION = 0.5
+
 export function createCameraRigState(
   spawn: Vec3,
   config: CameraRigConfig = ISO_CAMERA_DEFAULTS,

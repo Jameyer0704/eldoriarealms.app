@@ -73,6 +73,21 @@
   pointer-events: none;
 }
 
+@media (max-width: 640px) {
+  .world3d-joystick {
+    left: 12px;
+    top: auto;
+    bottom: calc(46% + 160px);
+    width: 84px;
+    height: 84px;
+  }
+
+  .world3d-joystick-knob {
+    width: 36px;
+    height: 36px;
+  }
+}
+
 .world3d-hint {
   position: absolute;
   right: 12px;

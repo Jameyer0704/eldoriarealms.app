@@ -1,7 +1,66 @@
 .stageSlot,
 .worldCanvas {
+  position: relative;
   min-height: 0;
   height: 100%;
+}
+
+.worldCanvas :global(.world3d-hint) {
+  display: none;
+}
+
+.stageLoading {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 40%, rgba(18, 28, 40, 0.28), rgba(8, 10, 14, 0.72));
+  color: #f5d896;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+
+.engage {
+  position: absolute;
+  right: 16px;
+  top: 128px;
+  z-index: 8;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid #c99a4b;
+  background: rgba(16, 11, 8, 0.88);
+  color: #f5d896;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .engage {
+    top: auto;
+    top: 168px;
+    bottom: auto;
+    right: 12px;
+  }
+
+  .story {
+    gap: 6px;
+    padding: 6px 10px 10px;
+  }
+
+  .story > section[aria-label="Choose your path"] {
+    margin-top: 6px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(201, 154, 75, 0.28);
+  }
+
+  .feed > [data-testid="story-feed"] {
+    padding-bottom: 8px;
+    mask-image: none;
+  }
 }
 
 .hudHotspots {
@@ -32,9 +91,17 @@
 .story {
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
   min-height: 0;
   height: 100%;
-  gap: 8px;
+  gap: 6px;
+  overflow: hidden;
+  padding: 8px 12px 10px;
+  border: 1.5px solid rgba(201, 154, 75, 0.55);
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 0%, rgba(201, 154, 75, 0.12), transparent 65%),
+    linear-gradient(180deg, rgba(20, 15, 11, 0.92), rgba(11, 8, 6, 0.94));
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
 }
 
 .storyMeta {
@@ -52,8 +119,47 @@
 }
 
 .feed {
-  flex: 1 1 auto;
+  flex: 1 1 0%;
   min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  contain: paint;
+  isolation: isolate;
+}
+
+.feed > [data-testid="story-feed"] {
+  height: 100%;
+  max-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-bottom: 12px;
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(201, 154, 75, 0.55) transparent;
+  mask-image: linear-gradient(180deg, #000 0%, #000 calc(100% - 18px), transparent 100%);
+}
+
+.story > section[aria-label="Choose your path"] {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 2;
+  margin-top: 8px;
+  padding-top: 8px;
+  background: linear-gradient(180deg, rgba(16, 12, 9, 0.98), rgba(11, 8, 6, 0.99));
+}
+
+.story > section,
+.story > [data-testid="combat-panel"] {
+  flex: 0 0 auto;
+  min-height: 0;
+  position: relative;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(16, 12, 9, 0.96), rgba(11, 8, 6, 0.98));
+}
+
+.story > [data-testid="combat-panel"] {
+  flex: 0 0 auto;
   overflow: auto;
 }
 
@@ -123,6 +229,57 @@
   font-size: 0.85rem;
 }
 
+.audioSettings {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 0;
+}
+
+.audioRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 0.9rem;
+}
+
+.audioRow input[type="range"] {
+  width: min(180px, 46vw);
+  accent-color: #c99a4b;
+}
+
+.audioRow input[type="checkbox"] {
+  appearance: none;
+  width: 44px;
+  height: 24px;
+  border: 1.5px solid #c99a4b;
+  border-radius: 999px;
+  background: #1a140f;
+  position: relative;
+  cursor: pointer;
+}
+
+.audioRow input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #f5d896;
+}
+
+.audioRow input[type="checkbox"]:checked {
+  background: #7a5420;
+}
+
+.audioRow input[type="checkbox"]:checked::after {
+  left: 22px;
+}
+
 .helpBody {
   padding: 12px 16px 20px;
 }
@@ -135,13 +292,16 @@
 
 .dialogue img,
 .dialogueFallback {
-  width: 72px;
-  height: 72px;
-  border-radius: 10px;
+  width: 84px;
+  height: 84px;
+  border: 1.5px solid #c99a4b;
   object-fit: cover;
-  background: #26324a;
+  object-position: top center;
+  background: #14100d;
   display: grid;
   place-items: center;
+  color: #f5d896;
+  font-family: var(--eldoria-font-display, Cinzel, serif);
 }
 
 .dialogueCopy {

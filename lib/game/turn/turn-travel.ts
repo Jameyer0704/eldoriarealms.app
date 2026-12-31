@@ -8,6 +8,8 @@ import { readExploreTravelWorldState, resolveTravel } from "@/lib/game/explore/t
 import { lockedTravelMessage } from "@/lib/game/explore/travel-lock-message"
 import { neighbors } from "@/lib/game/explore/travel-graph"
 import { hasQuestFlag } from "@/lib/game/location-presence"
+import { projectHarborOpeningView } from "@/lib/game/play/harbor-opening-view"
+import type { StoryMemory } from "@/lib/game/story-memory"
 import { readWorldClock, type TimeOfDay } from "@/lib/game/world-clock"
 import { readQuestProgress } from "@/lib/game/quests/progress"
 import { resolveTypedTravelDestination } from "@/lib/game/turn/turn-intent"
@@ -54,7 +56,11 @@ export function commitAtmosphere(
   memory: Record<string, unknown>,
   locationId: string,
 ): { memory: Record<string, unknown>; atmosphere: AtmosphereCommit } {
-  const clock = readWorldClock(memory)
+  const opening =
+    memory.tideglass && typeof memory.scene === "object"
+      ? projectHarborOpeningView(memory as unknown as StoryMemory, locationId)
+      : null
+  const clock = readWorldClock((opening ?? memory) as Record<string, unknown>)
   let time = clock.time
   const resolved = resolveLocationId(locationId) ?? locationId
   const weather = weatherForLocation(resolved, time, memory)

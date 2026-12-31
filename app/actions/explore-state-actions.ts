@@ -18,7 +18,8 @@ import {
   resolveExploreCombatAction,
   resolveExploreCombatEnemyTurn,
 } from "@/lib/game/explore/combat-resolve"
-import { encounterFlag, encounterLocation, victoryReward } from "@/lib/game/explore/combat-rewards"
+import { encounterFlag, victoryReward } from "@/lib/game/explore/combat-rewards"
+import { combatLocationCandidates } from "@/lib/game/play/combat-location"
 import { defaultPlayerCellForScene, startExploreCombat } from "@/lib/game/explore/combat-start"
 import type { CombatActionResult, ExploreCombatPhase } from "@/lib/game/explore/combat-types"
 import { questFlagsFromMemory } from "@/lib/game/explore/conditions"
@@ -169,8 +170,9 @@ export async function takeExploreCombatTurn(
     ) {
       throw new Error("STALE_COMBAT")
     }
-    const locationId = encounterLocation(player.location)
-    const scene = locationId && getExploreSceneByLocationId(locationId)
+    const scene = combatLocationCandidates(memory, player.location)
+      .map((id) => getExploreSceneByLocationId(id))
+      .find((row) => row?.combat?.enabled)
     const flag = scene && encounterFlag(scene)
     if (!scene?.combat?.enabled || !flag) throw new Error("NO_ENCOUNTER")
     const flags = questFlagsFromMemory(memory)
@@ -203,7 +205,9 @@ export async function takeExploreCombatTurn(
       delete memory.lastTurn
       memory.rewindSpent = true
     } else {
-      if (!saved || saved.locationId !== locationId) throw new Error("STALE_COMBAT")
+      if (!saved || saved.locationId.replaceAll("_", "-") !== scene.locationId.replaceAll("_", "-")) {
+        throw new Error("STALE_COMBAT")
+      }
       // Honor any healing since the last command. Never accept a client HP total or dice seed.
       const hero = playerFighter(saved)!
       hero.hp = player.hit_points

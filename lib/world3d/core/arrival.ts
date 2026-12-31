@@ -28,11 +28,22 @@ export interface ArrivalResult {
 }
 
 /** Fire onInteract / onExit only after the player is inside the target radius. */
-export function resolveArrival(state: ArrivalState, player: Vec3): ArrivalResult {
+export function resolveArrival(
+  state: ArrivalState,
+  player: Vec3,
+  pathDone = false,
+): ArrivalResult {
   if (!state.pending) return { state, interact: null, exit: null }
   const key = targetKey(state.pending)
   if (state.firedKey === key) return { state, interact: null, exit: null }
-  if (!hasArrived(player, state.pending)) return { state, interact: null, exit: null }
+  const reached = hasArrived(player, state.pending)
+  // NPCs can stand just off the navmesh. Once the walk ends, talk from the closest reachable tile.
+  const closeEnough =
+    reached ||
+    (pathDone &&
+      state.pending.type !== "exit" &&
+      distanceXZ(player, targetPosition(state.pending)) <= targetRadius(state.pending) + 4.2)
+  if (!closeEnough) return { state, interact: null, exit: null }
 
   const next: ArrivalState = { pending: null, firedKey: key }
   if (state.pending.type === "exit") {

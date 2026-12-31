@@ -1,20 +1,17 @@
 "use client"
 
 import { useEffect, useMemo, useRef } from "react"
-import { useFrame } from "@react-three/fiber"
+import { useFrame, useThree } from "@react-three/fiber"
 import { CanvasTexture } from "three"
-import type { Group } from "three"
+import type { Group, Sprite } from "three"
+import * as THREE from "three"
+import { Actor } from "@/lib/world3d/actors/Actor"
+import { normalizeActorMaterials } from "@/lib/world3d/core/actor-materials"
+import { enemyModelId, playerModelId } from "@/lib/game/play/world-stage-model"
 import type { CombatSceneUnit } from "@/lib/world3d/combat3d"
+import type { ActorSpec } from "@/lib/world3d/types"
 
-const PLAYER_BODY = "#ead7b0"
 const PLAYER_TRIM = "#f2be72"
-const THUG_A = "#c4534c"
-const THUG_B = "#4f6ea3"
-
-function bodyColor(unit: CombatSceneUnit): string {
-  if (unit.team === "player") return PLAYER_BODY
-  return unit.id.endsWith("2") ? THUG_B : THUG_A
-}
 
 function nearbyUnits(unit: CombatSceneUnit, units: CombatSceneUnit[]): CombatSceneUnit[] {
   return units
@@ -55,6 +52,10 @@ function NameplateSprite({
   down: boolean
   units: CombatSceneUnit[]
 }) {
+  const sprite = useRef<Sprite>(null)
+  const camera = useThree((state) => state.camera)
+  const size = useThree((state) => state.size)
+  const projected = useMemo(() => new THREE.Vector3(), [])
   const texture = useMemo(() => {
     const canvas = document.createElement("canvas")
     canvas.width = 320
@@ -71,7 +72,8 @@ function NameplateSprite({
       ctx.fillStyle = "#f6ecdc"
       ctx.font = "600 28px sans-serif"
       ctx.textAlign = "center"
-      ctx.fillText(unit.name, 160, 42)
+      const plateName = unit.name.length > 18 ? `${unit.name.slice(0, 16).trimEnd()}…` : unit.name
+      ctx.fillText(plateName, 160, 42)
       ctx.fillStyle = "rgba(255,255,255,0.14)"
       ctx.fillRect(36, 56, 248, 12)
       ctx.fillStyle = unit.team === "enemy" ? "#f08a80" : "#8fd6a0"
@@ -89,8 +91,21 @@ function NameplateSprite({
 
   useEffect(() => () => texture.dispose(), [texture])
 
+  useFrame(() => {
+    const node = sprite.current
+    if (!node) return
+    node.getWorldPosition(projected).project(camera)
+    const x = ((projected.x + 1) / 2) * size.width
+    const y = ((1 - projected.y) / 2) * size.height
+    const phone = size.width <= 640
+    const top = phone ? 186 : 64
+    const bottom = size.height * (phone ? 0.52 : 0.64)
+    node.visible = x > 16 && x < size.width - 16 && y > top && y < bottom
+  })
+
   return (
     <sprite
+      ref={sprite}
       position={[nameplateShift(unit, units), nameplateLift(unit, down, units), 0]}
       scale={
         nearbyUnits(unit, units).length > 1
@@ -125,14 +140,30 @@ function roundRect(
   ctx.closePath()
 }
 
+function unitSpec(unit: CombatSceneUnit, playerClass?: string | null, enemyId?: string | null): ActorSpec {
+  return {
+    id: unit.id,
+    kind: unit.team === "player" ? "player" : "enemy",
+    modelId: unit.team === "player" ? playerModelId(playerClass) : enemyModelId(enemyId ?? unit.id),
+    displayName: unit.name,
+    position: [0, 0, 0],
+    facing: 0,
+    anim: unit.anim,
+  }
+}
+
 export function CombatActor({
   unit,
   units,
+  playerClass,
+  enemyId,
   onSelect,
   onHover,
 }: {
   unit: CombatSceneUnit
   units: CombatSceneUnit[]
+  playerClass?: string | null
+  enemyId?: string | null
   onSelect?: (id: string) => void
   onHover?: (id: string | null) => void
 }) {
@@ -140,28 +171,20 @@ export function CombatActor({
   const pose = useRef<Group>(null)
   const down = unit.hp <= 0 || unit.anim === "death"
 
-  useFrame(({ clock }, delta) => {
+  useFrame((_, delta) => {
     const node = group.current
     const inner = pose.current
     if (!node || !inner) return
+    normalizeActorMaterials(node)
     const follow = Math.min(1, delta * 9)
     node.position.x += (unit.position[0] - node.position.x) * follow
     node.position.z += (unit.position[2] - node.position.z) * follow
-    const t = clock.getElapsedTime()
     inner.rotation.y = unit.facing
     if (down) {
-      inner.rotation.z = Math.PI / 2
-      node.position.y += (0.28 - node.position.y) * follow
+      node.position.y += (0.02 - node.position.y) * follow
       return
     }
-    inner.rotation.z = 0
-    const bob = unit.anim === "walk" || unit.anim === "run" ? Math.abs(Math.sin(t * 10)) * 0.08 : 0
-    const lunge = unit.anim === "attack" || unit.anim === "cast" ? 0.18 : 0
-    const hit = unit.anim === "hit" ? Math.sin(t * 30) * 0.05 : 0
-    const victory = unit.anim === "victory" ? 0.08 + Math.abs(Math.sin(t * 4)) * 0.06 : 0
-    node.position.y += (bob + victory - node.position.y) * Math.min(1, delta * 12)
-    inner.position.x = Math.sin(unit.facing) * lunge + hit
-    inner.position.z = Math.cos(unit.facing) * lunge
+    node.position.y += (0 - node.position.y) * Math.min(1, delta * 12)
   })
 
   const ring =
@@ -197,36 +220,11 @@ export function CombatActor({
         {unit.active ? (
           <pointLight position={[0, 2.1, 0]} color="#ffe4a8" intensity={5} distance={3.6} />
         ) : null}
-        {unit.team === "enemy" ? (
-          <mesh position={[0, 0.95, 0]}>
-            <capsuleGeometry args={[0.62, 1.2, 4, 10]} />
-            <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-          </mesh>
-        ) : null}
-        <mesh position={[0, 0.72, 0]} castShadow>
-          <capsuleGeometry args={[0.3, 0.74, 6, 14]} />
-          <meshStandardMaterial
-            color={unit.anim === "hit" ? "#f08a80" : bodyColor(unit)}
-            roughness={0.48}
-            emissive={unit.active ? "#3a2a12" : "#000000"}
-            emissiveIntensity={unit.active ? 0.35 : 0}
-          />
+        <mesh position={[0, 0.95, 0]}>
+          <capsuleGeometry args={[0.62, 1.2, 4, 10]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
         </mesh>
-        <mesh position={[0, 1.34, 0]} castShadow>
-          <sphereGeometry args={[0.23, 16, 16]} />
-          <meshStandardMaterial color={unit.team === "player" ? "#f6e6cc" : "#d7b496"} />
-        </mesh>
-        {unit.team === "player" ? (
-          <mesh position={[0.24, 0.86, 0.12]} rotation={[0, 0, -0.6]} castShadow>
-            <boxGeometry args={[0.06, 0.58, 0.06]} />
-            <meshStandardMaterial color="#d5deea" metalness={0.45} roughness={0.28} />
-          </mesh>
-        ) : (
-          <mesh position={[0.26, 0.82, 0.1]} rotation={[0.2, 0, -0.8]} castShadow>
-            <boxGeometry args={[0.09, 0.52, 0.09]} />
-            <meshStandardMaterial color="#8a8175" />
-          </mesh>
-        )}
+        <Actor spec={unitSpec(unit, playerClass, enemyId)} showNameplate={false} />
       </group>
       <NameplateSprite unit={unit} down={down} units={units} />
     </group>
@@ -235,17 +233,29 @@ export function CombatActor({
 
 export function CombatActors({
   units,
+  playerClass,
+  enemyIds,
   onSelect,
   onHover,
 }: {
   units: CombatSceneUnit[]
+  playerClass?: string | null
+  enemyIds?: Record<string, string | undefined>
   onSelect?: (id: string) => void
   onHover?: (id: string | null) => void
 }) {
   return (
     <group>
       {units.map((unit) => (
-        <CombatActor key={unit.id} unit={unit} units={units} onSelect={onSelect} onHover={onHover} />
+        <CombatActor
+          key={unit.id}
+          unit={unit}
+          units={units}
+          playerClass={playerClass}
+          enemyId={enemyIds?.[unit.id]}
+          onSelect={onSelect}
+          onHover={onHover}
+        />
       ))}
     </group>
   )

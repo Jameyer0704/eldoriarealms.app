@@ -6,12 +6,8 @@ import type { LightingPreset } from "@/lib/world3d/core/lighting"
 import type { QualityProfile } from "@/lib/world3d/core/quality"
 
 export function PostFx({ profile, lighting }: { profile: QualityProfile; lighting: LightingPreset }) {
-  if (!profile.bloom && !profile.smaa && !profile.vignette) {
-    return (
-      <EffectComposer multisampling={0} enableNormalPass={false}>
-        <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-      </EffectComposer>
-    )
+  if (!profile.bloom && !profile.smaa) {
+    return null
   }
 
   return (

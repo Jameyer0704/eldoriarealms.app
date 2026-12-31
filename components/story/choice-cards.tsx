@@ -32,7 +32,8 @@ export function ChoiceCards({
               <button
                 type="button"
                 className={styles.choiceCard}
-                data-testid="story-choice-card"
+                data-testid={`choice-chip-${index + 1}`}
+                data-choice-card="story-choice-card"
                 data-path={choice.path}
                 disabled={disabled}
                 aria-label={`${STORY_PATH_LABEL[choice.path]}: ${choice.text}`}

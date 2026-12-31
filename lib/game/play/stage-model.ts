@@ -229,11 +229,12 @@ function scheduleMatches(npcId: string, locationId: string, time: string): boole
 
 function bandsInclude(bands: string, time: string): boolean {
   const text = bands.toLowerCase()
-  if (text.includes(time)) return true
-  if (time === "dusk" && text.includes("evening")) return true
-  if ((time === "dawn" || time === "night") && /dawn\s*\/\s*night/.test(text)) return true
+  const band = time.trim().toLowerCase()
+  if (text.includes(band)) return true
+  if (band === "dusk" && text.includes("evening")) return true
+  if ((band === "dawn" || band === "night") && /dawn\s*\/\s*night/.test(text)) return true
   if (text.includes("dawn–dusk") || text.includes("dawn-dusk")) {
-    return time === "dawn" || time === "morning" || time === "afternoon" || time === "dusk"
+    return band === "dawn" || band === "morning" || band === "afternoon" || band === "dusk"
   }
   return false
 }

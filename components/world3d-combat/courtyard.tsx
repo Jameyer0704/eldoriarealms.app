@@ -1,34 +1,14 @@
 "use client"
 
+import { useLayoutEffect, useMemo, useRef } from "react"
+import { Color, Object3D, type InstancedMesh } from "three"
 import { COURTYARD_GRID, cellToWorld, parseCellKey } from "@/lib/world3d/combat3d"
 import type { CombatGridDef } from "@/lib/world3d/combat3d"
 
-const STONE = "#7d7062"
-const STONE_DARK = "#564c43"
-const WALL = "#3b342e"
-const PILLAR = "#9a8a76"
+const WALL = "#2a211c"
+const PILLAR = "#7a6554"
 const LANTERN = "#f2be72"
-
-function Tile({
-  grid,
-  row,
-  col,
-  blocked,
-}: {
-  grid: CombatGridDef
-  row: number
-  col: number
-  blocked: boolean
-}) {
-  const [x, , z] = cellToWorld(grid, { row, col }, 0)
-  const checker = (row + col) % 2 === 0
-  return (
-    <mesh position={[x, -0.04, z]} receiveShadow raycast={() => null}>
-      <boxGeometry args={[grid.cellSize * 0.98, 0.08, grid.cellSize * 0.98]} />
-      <meshStandardMaterial color={blocked ? STONE_DARK : checker ? STONE : "#8a7b6c"} roughness={0.9} />
-    </mesh>
-  )
-}
+const STONE = ["#6d5646", "#745c4a", "#655040", "#7a624e", "#5e4a3c"]
 
 function Pillar({ grid, row, col }: { grid: CombatGridDef; row: number; col: number }) {
   const [x, , z] = cellToWorld(grid, { row, col }, 0)
@@ -62,31 +42,64 @@ function Lantern({ position }: { position: [number, number, number] }) {
   )
 }
 
+function Cobbles({ grid }: { grid: CombatGridDef }) {
+  const mesh = useRef<InstancedMesh>(null)
+  const count = grid.rows * grid.cols
+  const dummy = useMemo(() => new Object3D(), [])
+  const tint = useMemo(() => new Color(), [])
+
+  useLayoutEffect(() => {
+    const node = mesh.current
+    if (!node) return
+    let index = 0
+    for (let row = 0; row < grid.rows; row++) {
+      for (let col = 0; col < grid.cols; col++) {
+        const [x, , z] = cellToWorld(grid, { row, col }, 0)
+        dummy.position.set(x, 0.012 + ((row + col) % 4) * 0.004, z)
+        dummy.updateMatrix()
+        node.setMatrixAt(index, dummy.matrix)
+        node.setColorAt(index, tint.set(STONE[(row * 3 + col * 5) % STONE.length]))
+        index += 1
+      }
+    }
+    node.instanceMatrix.needsUpdate = true
+    if (node.instanceColor) node.instanceColor.needsUpdate = true
+  }, [dummy, grid, tint])
+
+  return (
+    <instancedMesh ref={mesh} args={[undefined, undefined, count]} receiveShadow raycast={() => null}>
+      <boxGeometry args={[grid.cellSize * 0.94, 0.02, grid.cellSize * 0.94]} />
+      <meshStandardMaterial roughness={0.86} metalness={0.04} />
+    </instancedMesh>
+  )
+}
+
 export function Courtyard({ grid = COURTYARD_GRID }: { grid?: CombatGridDef }) {
   const width = grid.cols * grid.cellSize
   const depth = grid.rows * grid.cellSize
-  const tiles = []
-  for (let row = 0; row < grid.rows; row++) {
-    for (let col = 0; col < grid.cols; col++) {
-      tiles.push(
-        <Tile
-          key={`${row},${col}`}
-          grid={grid}
-          row={row}
-          col={col}
-          blocked={grid.blocked.includes(`${row},${col}`)}
-        />,
-      )
-    }
-  }
 
   return (
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.09, 0]} receiveShadow>
         <planeGeometry args={[width + 6, depth + 6]} />
-        <meshStandardMaterial color="#2a2622" roughness={1} />
+        <meshStandardMaterial color="#1a1612" roughness={0.92} metalness={0.02} />
       </mesh>
-      {tiles}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, 0]} receiveShadow>
+        <planeGeometry args={[width, depth]} />
+        <meshStandardMaterial color="#3a2c24" roughness={0.9} metalness={0.02} />
+      </mesh>
+      <Cobbles grid={grid} />
+      {grid.blocked.map((key) => {
+        const cell = parseCellKey(key)
+        if (!cell) return null
+        const [x, , z] = cellToWorld(grid, cell, 0)
+        return (
+          <mesh key={`block-${key}`} position={[x, 0.03, z]} receiveShadow raycast={() => null}>
+            <boxGeometry args={[grid.cellSize * 0.92, 0.05, grid.cellSize * 0.92]} />
+            <meshStandardMaterial color="#3d322b" roughness={0.88} />
+          </mesh>
+        )
+      })}
       {grid.blocked.map((key) => {
         const cell = parseCellKey(key)
         if (!cell) return null

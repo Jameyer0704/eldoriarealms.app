@@ -35,7 +35,7 @@ describe("ChoiceCards", () => {
     await act(async () =>
       root.render(createElement(ChoiceCards, { choices: CHOICES, onSelect: () => undefined })),
     )
-    const cards = host.querySelectorAll("[data-testid='story-choice-card']")
+    const cards = host.querySelectorAll("[data-choice-card='story-choice-card']")
     expect(cards).toHaveLength(3)
     expect(host.textContent).toMatch(/Romantic/)
     expect(host.textContent).toMatch(/Adventure/)

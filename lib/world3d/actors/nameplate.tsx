@@ -20,8 +20,9 @@ export function Nameplate({
 }) {
   if (!visible || !name) return null
   return (
-    <Billboard position={[0, 2.18, 0]} follow>
+    <Billboard position={[0, 2.18, 0]} follow raycast={() => {}}>
       <Text
+        raycast={() => {}}
         fontSize={0.13}
         color={KIND_COLOR[kind]}
         anchorX="center"

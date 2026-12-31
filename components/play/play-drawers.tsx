@@ -11,6 +11,7 @@ import type { LocationId } from "@/lib/game/locations"
 import type { RomanceStage } from "@/lib/game/bonds/types"
 import type { InventoryItem, Player } from "@/lib/types"
 import { MapDrawerSlot } from "./map-drawer-slot"
+import { PlayAudioSettings } from "./play-audio-settings"
 import styles from "./play.module.css"
 
 export function PlayInventoryDrawer({
@@ -124,6 +125,7 @@ export function PlaySettingsDrawer({
       <p className={styles.modeStatus} data-testid="mature-mode-status">
         {mature ? "Mature Mode is on for this tale." : "This tale is PG-13."}
       </p>
+      <PlayAudioSettings />
       {!guest && solo ? (
         <NarratorMode
           sessionId={sessionId}

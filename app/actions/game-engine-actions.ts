@@ -173,6 +173,7 @@ import { ITEM_BY_NAME, lookupItem } from "@/lib/content/items"
 import { portForLocation } from "@/lib/game/arrival"
 import { courtArrival } from "@/lib/game/court-arrival"
 import { harborOpeningFallback, openingForHarborPort } from "@/lib/game/opening-pipeline"
+import { projectHarborOpeningView } from "@/lib/game/play/harbor-opening-view"
 import { OPENING_DM_WORD_CAP } from "@/lib/game/opening-prologue"
 import {
   applyStarterScenario,
@@ -2787,7 +2788,8 @@ async function persistStoryMemoryAfterTurn(
     updated = withCanon(applyCanonTags(updated, canonValidation))
     updated = withCanon(bumpCanonTurnCount(updated))
 
-    const clock = readWorldClock(updated as unknown as Record<string, unknown>)
+    const openingView = projectHarborOpeningView(updated, actor.location)
+    const clock = readWorldClock(openingView as unknown as Record<string, unknown>)
     const lastAdvance = updated.lastClockAdvanceTurn ?? 0
     const nextClock = clockAfterPlayerTurns(clock, turn, lastAdvance)
     const clockSteps = Math.floor((turn - lastAdvance) / TURNS_PER_CLOCK_STEP)

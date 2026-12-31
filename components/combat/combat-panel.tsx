@@ -206,7 +206,8 @@ export function CombatPanel({
                     key={action.kind}
                     type="button"
                     className={styles.actionCard}
-                    data-testid="combat-action-card"
+                    data-testid={`combat-action-${action.kind}`}
+                    data-combat-action="combat-action-card"
                     disabled={
                       locked ||
                       (action.kind === "item" && usableItems.length === 0) ||

@@ -171,7 +171,12 @@ export function ExploreStage({
   const [cameraNorm, setCameraNorm] = useState(0)
   const [pointer, setPointer] = useState<NormPoint | null>(null)
   const bandRef = useRef<HTMLDivElement>(null)
+  const trackRef = useRef<HTMLDivElement>(null)
+  const avatarRef = useRef<NormPoint>(spawn)
   const walkToken = useRef(0)
+  const parallaxFrame = useRef(0)
+  const pendingPointer = useRef<{ x: number; y: number } | null>(null)
+  avatarRef.current = avatar
   const travelPending = useRef<{ door: string } | null>(null)
   const [clientTurn, setClientTurn] = useState(0)
   const [radialHotspot, setRadialHotspot] = useState<ExploreHotspot | null>(null)
@@ -195,6 +200,29 @@ export function ExploreStage({
     travelPending.current = null
     walkToken.current++
   }, [scene.locationId, sessionId])
+
+  useEffect(() => () => {
+    walkToken.current++
+    if (parallaxFrame.current) window.cancelAnimationFrame(parallaxFrame.current)
+  }, [])
+
+  const paintAvatar = (point: NormPoint) => {
+    const track = trackRef.current
+    const band = bandRef.current
+    if (!track || !band) return
+    const width = band.clientWidth || 1
+    const height = band.clientHeight || 1
+    track.style.transform = `translate3d(${point.x * width}px, ${point.y * height}px, 0)`
+    const avatarEl = track.querySelector<HTMLElement>('[data-testid="explore-avatar"]')
+    if (avatarEl) {
+      avatarEl.style.left = `${point.x * 100}%`
+      avatarEl.style.top = `${point.y * 100}%`
+    }
+  }
+
+  useEffect(() => {
+    paintAvatar(avatarRef.current)
+  }, [avatar.x, avatar.y, mobileLayout])
 
   const ctx = useMemo(() => defaultContext(timeOfDay, conditionContext), [timeOfDay, conditionContext])
 
@@ -240,29 +268,31 @@ export function ExploreStage({
     (target: NormPoint, hotspotId?: string) => {
       const token = ++walkToken.current
       const goal = snapToNearestWalkable(scene.walkable, target.x, target.y)
-      const path = findWalkPath(scene.walkable, avatar, goal)
+      const from = avatarRef.current
+      const path = findWalkPath(scene.walkable, from, goal)
       if (!path.length) return
-      const fdx = goal.x - avatar.x
-      const fdy = goal.y - avatar.y
+      const fdx = goal.x - from.x
+      const fdy = goal.y - from.y
       setFacing(Math.abs(fdy) > Math.abs(fdx) ? (fdy >= 0 ? "down" : "up") : fdx >= 0 ? "right" : "left")
       setWalking(true)
 
       const plateWidth = bandRef.current?.clientWidth ?? 390
-      const totalNorm = pathLengthNorm([avatar, ...path])
+      const totalNorm = pathLengthNorm([from, ...path])
       const durationMs = reducedMotion
         ? EXPLORE_REDUCED_MOTION_MS
-        : Math.max(120, (totalNorm * plateWidth) / EXPLORE_WALK_SPEED_PX_PER_S * 1000)
+        : Math.max(360, (totalNorm * plateWidth) / EXPLORE_WALK_SPEED_PX_PER_S * 1000)
 
       const steps = reducedMotion ? [path[path.length - 1]!] : path
       const stepMs = steps.length <= 1 ? durationMs : durationMs / steps.length
-      document.documentElement.style.setProperty("--explore-step-ms", `${Math.round(stepMs)}ms`)
+      bandRef.current?.style.setProperty("--explore-step-ms", `${Math.round(stepMs)}ms`)
 
       let idx = 0
       const advance = () => {
         if (walkToken.current !== token) return
         const next = steps[idx]
         if (!next) return
-        setAvatar(next)
+        avatarRef.current = next
+        paintAvatar(next)
         if (mobileLayout) {
           setCameraNorm((prev) =>
             mobileCameraOffset(next, prev, { reducedMotion: reducedMotion }),
@@ -272,6 +302,7 @@ export function ExploreStage({
         if (idx < steps.length) {
           window.setTimeout(advance, stepMs)
         } else {
+          setAvatar(next)
           setWalking(false)
           if (hotspotId) {
             onArriveAtHotspot?.(hotspotId, next)
@@ -285,7 +316,7 @@ export function ExploreStage({
       }
       advance()
     },
-    [avatar, hotspots, mobileLayout, onArriveAtHotspot, reducedMotion, scene.walkable],
+    [hotspots, mobileLayout, onArriveAtHotspot, reducedMotion, scene.walkable],
   )
 
   const runHotspotAction = useCallback(
@@ -375,12 +406,13 @@ export function ExploreStage({
     (dx: number, dy: number) => {
       const cellX = 1 / 32
       const cellY = 1 / 18
+      const current = avatarRef.current
       walkTo({
-        x: avatar.x + dx * cellX,
-        y: avatar.y + dy * cellY,
+        x: current.x + dx * cellX,
+        y: current.y + dy * cellY,
       })
     },
-    [avatar.x, avatar.y, walkTo],
+    [walkTo],
   )
 
   useEffect(() => {
@@ -481,10 +513,19 @@ export function ExploreStage({
         className={styles.sceneBand}
         data-read={viewMode === "read"}
         onPointerMove={(e) => {
-          const rect = e.currentTarget.getBoundingClientRect()
-          setPointer({
-            x: (e.clientX - rect.left) / rect.width,
-            y: (e.clientY - rect.top) / rect.height,
+          if (e.pointerType === "touch") return
+          pendingPointer.current = { x: e.clientX, y: e.clientY }
+          if (parallaxFrame.current) return
+          parallaxFrame.current = window.requestAnimationFrame(() => {
+            parallaxFrame.current = 0
+            const pending = pendingPointer.current
+            const band = bandRef.current
+            if (!pending || !band) return
+            const rect = band.getBoundingClientRect()
+            setPointer({
+              x: (pending.x - rect.left) / rect.width,
+              y: (pending.y - rect.top) / rect.height,
+            })
           })
         }}
         onPointerDown={(e) => {
@@ -534,15 +575,26 @@ export function ExploreStage({
                 }}
               />
             ))}
-            <ExploreAvatar
-              x={avatar.x}
-              y={avatar.y}
-              facing={facing}
-              walking={walking}
-              reducedMotion={reducedMotion}
-              look={harborLook}
-              ancestry={ancestry}
-            />
+            <div
+              ref={trackRef}
+              data-explore-track=""
+              style={{
+                position: "absolute",
+                inset: 0,
+                transform: "translate3d(0px, 0px, 0)",
+                pointerEvents: "none",
+              }}
+            >
+              <ExploreAvatar
+                x={avatar.x}
+                y={avatar.y}
+                facing={facing}
+                walking={walking}
+                reducedMotion={reducedMotion}
+                look={harborLook}
+                ancestry={ancestry}
+              />
+            </div>
           </div>
         </div>
 

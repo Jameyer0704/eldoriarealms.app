@@ -57,6 +57,7 @@
   --eldoria-crimson-deep: #3d0609;
   --eldoria-teal-glow: #66d9cf;
   --eldoria-amber-glow: #ffaa44;
+  --eldoria-romance: #c99a4b;
   --eldoria-ink: #1a0f06;
 
   --eldoria-font-display: var(--font-eldoria-cinzel, "Eldoria Cinzel"), Cinzel, "Palatino Linotype", serif;
@@ -101,7 +102,7 @@ html body [data-testid="map-drawer"] {
   color: var(--eldoria-parchment);
   background:
     radial-gradient(ellipse 90% 60% at 50% 0%, rgba(201, 154, 75, 0.12), transparent 65%),
-    linear-gradient(180deg, rgba(20, 15, 11, 0.96), rgba(11, 8, 6, 0.98));
+    linear-gradient(180deg, #140f0b, #0b0806);
   border: 2px solid var(--eldoria-gold);
   border-radius: 0;
   box-shadow: var(--eldoria-shadow-panel);
@@ -118,6 +119,10 @@ html body [data-testid="map-drawer"] h2 {
 html body [data-testid="map-drawer"] button,
 html body [data-testid="map-drawer"] a {
   font-family: var(--eldoria-font-display);
+}
+
+.border-l-romance {
+  border-left-color: var(--eldoria-romance, #c99a4b);
 }
 
 .eldoria-filigree {

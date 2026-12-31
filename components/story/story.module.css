@@ -160,7 +160,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 10px 12px;
+  padding: 8px 12px;
   background: rgba(14, 11, 9, 0.72);
   border: 1px solid rgba(182, 136, 66, 0.28);
 }
@@ -169,9 +169,9 @@
 .dialogueText {
   margin: 0;
   font-family: var(--story-face);
-  font-size: clamp(1.08rem, 2.4vw, 1.22rem);
+  font-size: clamp(1.02rem, 2.4vw, 1.22rem);
   font-weight: 400;
-  line-height: 1.78;
+  line-height: 1.48;
   color: #f6ecd5;
   text-wrap: pretty;
   overflow-wrap: anywhere;
@@ -389,11 +389,11 @@
 
 .choiceList {
   list-style: none;
-  margin: 0 0 12px;
+  margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
 }
 
 .choiceCard {
@@ -405,7 +405,7 @@
   padding: 9px 14px;
   cursor: pointer;
   text-align: left;
-  background: linear-gradient(90deg, rgba(44, 31, 19, 0.78), rgba(24, 17, 12, 0.65));
+  background: linear-gradient(90deg, #2c1f13, #18110c);
   border: 1px solid rgba(182, 136, 66, 0.42);
   border-left: 3px solid var(--eldoria-gold, #c99a4b);
   color: var(--eldoria-parchment, #efe3c8);
@@ -616,15 +616,49 @@
     margin-bottom: 10px;
   }
 
+  .feed {
+    gap: 8px;
+  }
+
+  .narration {
+    gap: 6px;
+    padding: 6px 8px;
+  }
+
+  .prose,
+  .dialogueText {
+    font-size: 0.88rem;
+    line-height: 1.32;
+  }
+
+  .portraitBadge {
+    gap: 8px;
+    padding: 3px 10px 3px 3px;
+  }
+
+  .portraitImage,
+  .portraitFallback {
+    width: 28px;
+    height: 28px;
+  }
+
+  .choiceList {
+    gap: 5px;
+  }
+
   .choiceCard {
-    padding: 8px 10px;
+    padding: 7px 10px;
     font-size: 13px;
     gap: 9px;
     min-height: 44px;
   }
 
   .choicePath {
-    display: none;
+    display: inline-flex;
+    flex: 0 0 auto;
+    font-size: 8px;
+    letter-spacing: 0.04em;
+    padding: 2px 5px;
   }
 
   .choiceText {

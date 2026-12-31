@@ -9,7 +9,7 @@ import "@/styles/eldoria-theme.css"
 
 function stakeAccentClass(stake: ChoiceStake | null): string {
   if (stake === "risk") return "border-l-[#e03c3c]"
-  if (stake === "heart") return "border-l-[#c99a4b]"
+  if (stake === "heart") return "border-l-romance"
   if (stake === "wit") return "border-l-[#66d9cf]"
   return "border-l-[#9a6e2f]"
 }
@@ -37,7 +37,7 @@ export function StoryChoiceCards({
           aria-label={ariaLabel}
           onClick={() => onSelect(choice)}
           className={cn(
-            "touch-target group w-full min-h-[44px] text-left flex items-center gap-3",
+            "touch-target group w-full min-h-[52px] text-left flex items-center gap-3",
             "border-l-[3px] pl-[13px] pr-4 py-3",
             stakeAccentClass(stake),
             "border border-[rgba(182,136,66,0.42)] bg-[linear-gradient(90deg,rgba(44,31,19,0.78),rgba(24,17,12,0.65))]",

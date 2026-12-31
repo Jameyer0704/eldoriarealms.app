@@ -50,6 +50,7 @@ export { desiredCombatCamera } from "@/lib/world3d/combat3d/camera"
 export { animForFeedback, idleAnims, withDeaths } from "@/lib/world3d/combat3d/anim"
 export { floatFromFeedback, pruneFloats } from "@/lib/world3d/combat3d/floats"
 export { buildCombatSceneState } from "@/lib/world3d/combat3d/scene"
+export { presentEncounterDelta, sessionFromEncounter } from "@/lib/world3d/combat3d/live"
 export {
   DEMO_BAG,
   DEMO_PLAYER,
