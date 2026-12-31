@@ -1,0 +1,627 @@
+{
+  "locationId": "loc-salt-archive",
+  "name": "Salt Archive",
+  "ground": {
+    "size": [
+      18,
+      14
+    ],
+    "material": "tile"
+  },
+  "props": [
+    {
+      "modelId": "dun-floor-tile",
+      "position": [
+        -6,
+        0,
+        -4
+      ]
+    },
+    {
+      "modelId": "dun-floor-tile",
+      "position": [
+        -6,
+        0,
+        0
+      ]
+    },
+    {
+      "modelId": "dun-floor-tile",
+      "position": [
+        -6,
+        0,
+        4
+      ]
+    },
+    {
+      "modelId": "dun-floor-tile",
+      "position": [
+        -2,
+        0,
+        -4
+      ]
+    },
+    {
+      "modelId": "dun-floor-tile",
+      "position": [
+        -2,
+        0,
+        0
+      ]
+    },
+    {
+      "modelId": "dun-floor-tile",
+      "position": [
+        -2,
+        0,
+        4
+      ]
+    },
+    {
+      "modelId": "dun-floor-tile",
+      "position": [
+        2,
+        0,
+        -4
+      ]
+    },
+    {
+      "modelId": "dun-floor-tile",
+      "position": [
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "modelId": "dun-floor-tile",
+      "position": [
+        2,
+        0,
+        4
+      ]
+    },
+    {
+      "modelId": "dun-floor-tile",
+      "position": [
+        6,
+        0,
+        -4
+      ]
+    },
+    {
+      "modelId": "dun-floor-tile",
+      "position": [
+        6,
+        0,
+        0
+      ]
+    },
+    {
+      "modelId": "dun-floor-tile",
+      "position": [
+        6,
+        0,
+        4
+      ]
+    },
+    {
+      "modelId": "dun-wall-window",
+      "position": [
+        -6,
+        0,
+        -6
+      ]
+    },
+    {
+      "modelId": "dun-wall",
+      "position": [
+        -2,
+        0,
+        -6
+      ]
+    },
+    {
+      "modelId": "dun-wall-door",
+      "position": [
+        2,
+        0,
+        -6
+      ]
+    },
+    {
+      "modelId": "dun-wall",
+      "position": [
+        6,
+        0,
+        -6
+      ]
+    },
+    {
+      "modelId": "dun-wall-window",
+      "position": [
+        -8,
+        0,
+        -4
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "dun-wall",
+      "position": [
+        8,
+        0,
+        -4
+      ],
+      "rotationY": -1.571
+    },
+    {
+      "modelId": "dun-wall",
+      "position": [
+        -8,
+        0,
+        0
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "dun-wall-window",
+      "position": [
+        8,
+        0,
+        0
+      ],
+      "rotationY": -1.571
+    },
+    {
+      "modelId": "dun-wall-window",
+      "position": [
+        -8,
+        0,
+        4
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "dun-wall",
+      "position": [
+        8,
+        0,
+        4
+      ],
+      "rotationY": -1.571
+    },
+    {
+      "modelId": "dun-wall-corner",
+      "position": [
+        -8,
+        0,
+        -6
+      ]
+    },
+    {
+      "modelId": "dun-wall-corner",
+      "position": [
+        8,
+        0,
+        -6
+      ],
+      "rotationY": -1.571
+    },
+    {
+      "modelId": "dun-shelves",
+      "position": [
+        -6.4,
+        0,
+        -3.6
+      ]
+    },
+    {
+      "modelId": "dun-shelves",
+      "position": [
+        -6.4,
+        0,
+        -1.2
+      ]
+    },
+    {
+      "modelId": "dun-shelves",
+      "position": [
+        -6.4,
+        0,
+        1.4
+      ]
+    },
+    {
+      "modelId": "dun-shelves",
+      "position": [
+        6.4,
+        0,
+        -3.6
+      ],
+      "rotationY": 3.142
+    },
+    {
+      "modelId": "dun-shelves",
+      "position": [
+        6.4,
+        0,
+        -1.2
+      ],
+      "rotationY": 3.142
+    },
+    {
+      "modelId": "dun-shelves",
+      "position": [
+        6.4,
+        0,
+        1.4
+      ],
+      "rotationY": 3.142
+    },
+    {
+      "modelId": "furn-shelf",
+      "position": [
+        -3.2,
+        0,
+        -5.2
+      ]
+    },
+    {
+      "modelId": "furn-shelf",
+      "position": [
+        3.2,
+        0,
+        -5.2
+      ]
+    },
+    {
+      "modelId": "furn-cabinet",
+      "position": [
+        0,
+        0,
+        -5.3
+      ]
+    },
+    {
+      "modelId": "dun-table-long",
+      "position": [
+        0,
+        0,
+        -1.6
+      ]
+    },
+    {
+      "modelId": "dun-table",
+      "position": [
+        -2.8,
+        0,
+        2.2
+      ]
+    },
+    {
+      "modelId": "furn-table",
+      "position": [
+        3,
+        0,
+        2.4
+      ]
+    },
+    {
+      "modelId": "dun-chair",
+      "position": [
+        -2.8,
+        0,
+        3.4
+      ],
+      "rotationY": 3.142
+    },
+    {
+      "modelId": "furn-chair",
+      "position": [
+        3,
+        0,
+        3.5
+      ],
+      "rotationY": 3.142
+    },
+    {
+      "modelId": "furn-books",
+      "position": [
+        -0.6,
+        1,
+        -1.6
+      ]
+    },
+    {
+      "modelId": "furn-books",
+      "position": [
+        0.5,
+        1,
+        -1.4
+      ],
+      "rotationY": 0.3
+    },
+    {
+      "modelId": "furn-book",
+      "position": [
+        1.2,
+        1,
+        -1.8
+      ]
+    },
+    {
+      "modelId": "dun-chest",
+      "position": [
+        5.4,
+        0,
+        3.8
+      ],
+      "rotationY": -0.3
+    },
+    {
+      "modelId": "dun-box",
+      "position": [
+        -5.2,
+        0,
+        4
+      ]
+    },
+    {
+      "modelId": "dun-pillar",
+      "position": [
+        -2.2,
+        0,
+        -3.8
+      ]
+    },
+    {
+      "modelId": "dun-pillar",
+      "position": [
+        2.2,
+        0,
+        -3.8
+      ]
+    },
+    {
+      "modelId": "town-lantern",
+      "position": [
+        -4.6,
+        0,
+        0.2
+      ]
+    },
+    {
+      "modelId": "town-lantern",
+      "position": [
+        4.6,
+        0,
+        0.4
+      ]
+    },
+    {
+      "modelId": "dun-candle-triple",
+      "position": [
+        0.2,
+        1,
+        -1.5
+      ]
+    },
+    {
+      "modelId": "dun-candle",
+      "position": [
+        -2.6,
+        1,
+        2.1
+      ]
+    },
+    {
+      "modelId": "dun-candle",
+      "position": [
+        3.2,
+        1,
+        2.3
+      ]
+    },
+    {
+      "modelId": "dun-torch",
+      "position": [
+        -7.2,
+        1.6,
+        -5.4
+      ]
+    },
+    {
+      "modelId": "dun-torch",
+      "position": [
+        7.2,
+        1.6,
+        -5.4
+      ]
+    },
+    {
+      "modelId": "dun-banner",
+      "position": [
+        -1.6,
+        0,
+        -5.7
+      ]
+    },
+    {
+      "modelId": "dun-banner",
+      "position": [
+        1.6,
+        0,
+        -5.7
+      ]
+    },
+    {
+      "modelId": "furn-rug",
+      "position": [
+        0,
+        0.02,
+        1.2
+      ]
+    },
+    {
+      "modelId": "furn-frame",
+      "position": [
+        -7.4,
+        1.8,
+        -2.4
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "fx-lantern-string",
+      "position": [
+        0,
+        0,
+        0.4
+      ],
+      "scale": 1.1
+    },
+    {
+      "modelId": "fx-chandelier",
+      "position": [
+        0,
+        0,
+        0.2
+      ]
+    },
+    {
+      "modelId": "dun-candle-triple",
+      "position": [
+        0,
+        1,
+        -1.5
+      ]
+    },
+    {
+      "modelId": "dun-bottle",
+      "position": [
+        -0.8,
+        1,
+        -1.3
+      ]
+    },
+    {
+      "modelId": "dun-shelf-candles",
+      "position": [
+        6.5,
+        1.4,
+        2.6
+      ],
+      "rotationY": -1.571
+    }
+  ],
+  "spawn": [
+    0,
+    0,
+    4.8
+  ],
+  "exits": [
+    {
+      "id": "hs-exit-tide-observatory",
+      "toLocationId": "loc-tide-observatory",
+      "label": "Tide Observatory",
+      "position": [
+        0,
+        0,
+        5.6
+      ],
+      "radius": 1.8
+    }
+  ],
+  "hotspots": [
+    {
+      "id": "hs-npc-orren-vale",
+      "kind": "npc",
+      "refId": "orren-vale",
+      "label": "Orren Vale",
+      "position": [
+        -2.4,
+        0,
+        -0.4
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-npc-dame-ilsa-brennick",
+      "kind": "npc",
+      "refId": "dame-ilsa-brennick",
+      "label": "Dame Ilsa Brennick",
+      "position": [
+        2.6,
+        0,
+        -0.2
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-tide-ledgers",
+      "kind": "examine",
+      "refId": "hs-tide-ledgers",
+      "label": "Tide ledgers",
+      "position": [
+        0,
+        1,
+        -1.6
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-sealed-stacks",
+      "kind": "examine",
+      "refId": "hs-sealed-stacks",
+      "label": "Sealed stacks",
+      "position": [
+        5.4,
+        0,
+        3.6
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-moon-quill",
+      "kind": "item",
+      "refId": "i-concord-moon-quill",
+      "label": "Silver Concord Moon-Quill",
+      "position": [
+        3,
+        1,
+        2.4
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-exit-tide-observatory",
+      "kind": "door",
+      "refId": "loc-salt-archive->loc-tide-observatory",
+      "label": "Tide Observatory",
+      "position": [
+        0,
+        0,
+        5.6
+      ],
+      "radius": 1.3
+    }
+  ],
+  "ambient": {
+    "defaultTime": "dusk",
+    "defaultWeather": "clear",
+    "palette": "archive-amber"
+  },
+  "bounds": {
+    "min": [
+      -9,
+      -0.5,
+      -7
+    ],
+    "max": [
+      9,
+      6,
+      7
+    ]
+  }
+}

@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Eldoria — Concept A: BG3 Cinematic RPG HUD & Dialogue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --gold-hi: #f5d896;
+    --gold: #c99a4b;
+    --gold-mid: #9a6e2f;
+    --gold-deep: #5a3c16;
+    --bronze: #261b12;
+    --obsidian: #0d0a08;
+    --obsidian-glass: rgba(14, 11, 9, 0.84);
+    --parchment: #efe3c8;
+    --parchment-dim: #c6b696;
+    --crimson-hi: #e03c3c;
+    --crimson: #8f161b;
+    --crimson-deep: #3d0609;
+    --teal-glow: #66d9cf;
+    --amber-glow: #ffaa44;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #090706; color: var(--parchment);
+    font-family: "Fraunces", Georgia, serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── 3D ISOMETRIC GAME VIEWPORT STAND-IN ── */
+  .viewport {
+    position: relative; width: 100vw; height: 100vh; overflow: hidden;
+  }
+  .scene-3d {
+    position: absolute; inset: -3%;
+    background: url("/images/eldoria/locations/location-harbor-docks-dusk.webp") center 42% / cover no-repeat;
+    filter: brightness(0.68) contrast(1.08) saturate(1.12);
+    transform: scale(1.03);
+    animation: cameraBreathe 18s ease-in-out infinite alternate;
+  }
+  body.combat .scene-3d {
+    filter: brightness(0.52) contrast(1.18) saturate(1.05) blur(1.2px);
+  }
+  @keyframes cameraBreathe {
+    0% { transform: scale(1.03) translate(0, 0); }
+    100% { transform: scale(1.065) translate(-0.8%, -0.5%); }
+  }
+
+  /* Vignette + atmospheric depth */
+  .scene-vignette {
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 68% 58% at 50% 44%, transparent 25%, rgba(8, 6, 5, 0.72) 100%),
+      linear-gradient(180deg, rgba(9, 7, 6, 0.62) 0%, transparent 22%, transparent 56%, rgba(8, 6, 5, 0.94) 100%);
+  }
+
+  /* Living lantern glow & drifting fireflies */
+  .lantern-glow {
+    position: absolute; pointer-events: none; border-radius: 50%;
+    mix-blend-mode: screen; filter: blur(36px);
+  }
+  .lantern-1 {
+    width: 340px; height: 340px; left: 16%; top: 24%;
+    background: radial-gradient(circle, rgba(255, 174, 72, 0.42), transparent 70%);
+    animation: lanternPulse 4.6s ease-in-out infinite alternate;
+  }
+  .lantern-2 {
+    width: 280px; height: 280px; right: 20%; top: 18%;
+    background: radial-gradient(circle, rgba(255, 146, 56, 0.32), transparent 70%);
+    animation: lanternPulse 5.8s ease-in-out 1.4s infinite alternate;
+  }
+  @keyframes lanternPulse {
+    0% { opacity: 0.55; transform: scale(0.95) translateY(0); }
+    100% { opacity: 0.95; transform: scale(1.08) translateY(-8px); }
+  }
+
+  /* Animated water shimmer across lower harbor */
+  .water-shimmer {
+    position: absolute; left: 0; right: 0; bottom: 26%; height: 26%;
+    pointer-events: none; mix-blend-mode: screen; opacity: 0.32;
+    background:
+      repeating-linear-gradient(
+        180deg,
+        transparent 0px,
+        rgba(255, 198, 120, 0.18) 2px,
+        transparent 6px,
+        rgba(102, 217, 207, 0.12) 10px,
+        transparent 16px
+      );
+    mask-image: radial-gradient(ellipse 75% 80% at 50% 60%, black 20%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse 75% 80% at 50% 60%, black 20%, transparent 80%);
+    animation: shimmerDrift 6s ease-in-out infinite alternate;
+  }
+  @keyframes shimmerDrift {
+    0% { transform: translateX(-14px) scaleY(1); opacity: 0.24; }
+    100% { transform: translateX(14px) scaleY(1.06); opacity: 0.42; }
+  }
+
+  /* Drifting harbor embers/motes */
+  .mote {
+    position: absolute; width: 3px; height: 3px; border-radius: 50%;
+    background: #ffd78a; box-shadow: 0 0 8px 2px rgba(255, 186, 82, 0.75);
+    pointer-events: none; opacity: 0;
+    animation: moteFloat var(--d, 9s) linear var(--delay, 0s) infinite;
+  }
+  @keyframes moteFloat {
+    0% { transform: translate(0, 0) scale(0.7); opacity: 0; }
+    15% { opacity: 0.85; }
+    85% { opacity: 0.65; }
+    100% { transform: translate(var(--dx, 35px), -140px) scale(0.3); opacity: 0; }
+  }
+
+  /* ── ISOMETRIC 3D TACTICAL GRID (COMBAT OVERLAY) ── */
+  .iso-grid-wrap {
+    display: none;
+    position: absolute; inset: 0; pointer-events: none;
+    perspective: 900px; overflow: hidden;
+  }
+  body.combat .iso-grid-wrap { display: block; }
+  .iso-grid {
+    position: absolute; left: 50%; top: 46%;
+    width: 1120px; height: 680px;
+    transform: translate(-50%, -42%) rotateX(62deg) rotateZ(-36deg);
+    background-image:
+      linear-gradient(rgba(214, 169, 92, 0.28) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(214, 169, 92, 0.28) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 56% 52% at 50% 50%, black 35%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse 56% 52% at 50% 50%, black 35%, transparent 78%);
+  }
+  .iso-token {
+    position: absolute; width: 74px; height: 74px; border-radius: 50%;
+    transform: translate(-50%, -50%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .iso-token::before {
+    content: ""; position: absolute; inset: -10px; border-radius: 50%;
+    border: 2px solid var(--ring-color);
+    box-shadow: 0 0 22px var(--ring-color), inset 0 0 14px var(--ring-color);
+    animation: ringPulse 2.4s ease-in-out infinite;
+  }
+  .iso-token img {
+    width: 66px; height: 66px; border-radius: 50%; object-fit: cover; object-position: top;
+    border: 2.5px solid var(--gold-hi);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.85);
+    transform: rotateZ(36deg) rotateX(-46deg) scaleY(1.35);
+  }
+  .iso-token.player { left: 42%; top: 56%; --ring-color: #66d9cf; }
+  .iso-token.ally   { left: 32%; top: 64%; --ring-color: #c99a4b; }
+  .iso-token.enemy  { left: 59%; top: 43%; --ring-color: #e03c3c; }
+  .iso-move-arc {
+    position: absolute; left: 42%; top: 56%; width: 220px; height: 220px;
+    transform: translate(-50%, -50%); border-radius: 50%;
+    border: 2px dashed rgba(102, 217, 207, 0.55);
+    background: radial-gradient(circle, rgba(102, 217, 207, 0.1), transparent 72%);
+  }
+  @keyframes ringPulse {
+    0%, 100% { transform: scale(0.96); opacity: 0.72; }
+    50% { transform: scale(1.06); opacity: 1; }
+  }
+
+  /* ── TOP HUD: MINIMAP COMPASS (LEFT) + INITIATIVE/QUEST BAR (CENTER) + MODE TOGGLE (RIGHT) ── */
+  .top-hud {
+    position: absolute; top: 16px; left: 18px; right: 18px; z-index: 30;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+    pointer-events: none;
+  }
+  .top-hud > * { pointer-events: auto; }
+
+  .compass-widget {
+    display: flex; align-items: center; gap: 12px;
+    padding: 8px 16px 8px 10px;
+    background: linear-gradient(135deg, rgba(24, 18, 13, 0.92), rgba(11, 8, 6, 0.94));
+    border: 1.5px solid var(--gold-mid);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(245, 216, 150, 0.25);
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%);
+  }
+  .minimap-orb {
+    position: relative; width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(102, 217, 207, 0.16), rgba(12, 16, 20, 0.92)),
+      url("/images/eldoria/locations/location-harbor-docks-dusk.webp") center/cover;
+    border: 2px solid var(--gold);
+    box-shadow: 0 0 0 2px #1a120b, 0 0 14px rgba(201, 154, 75, 0.35);
+  }
+  .minimap-orb::after {
+    content: "N"; position: absolute; top: -7px; left: 50%; transform: translateX(-50%);
+    font-family: "Cinzel", serif; font-size: 9px; font-weight: 800; color: var(--gold-hi);
+    background: #1a120b; padding: 0 4px; border-radius: 2px; border: 1px solid var(--gold-mid);
+  }
+  .minimap-dot {
+    position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; border-radius: 50%;
+    transform: translate(-50%, -50%); background: var(--teal-glow);
+    box-shadow: 0 0 10px var(--teal-glow);
+  }
+  .loc-meta { display: flex; flex-direction: column; gap: 2px; padding-right: 10px; }
+  .loc-name {
+    font-family: "Cinzel", serif; font-size: 14px; font-weight: 700; letter-spacing: 0.08em;
+    color: var(--gold-hi); text-transform: uppercase;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+  }
+  .loc-sub {
+    font-family: "Inter", sans-serif; font-size: 11px; color: var(--parchment-dim);
+    letter-spacing: 0.04em;
+  }
+
+  /* Combat Initiative Ribbon (top center) */
+  .initiative-bar {
+    display: none; flex-direction: column; align-items: center; gap: 8px;
+  }
+  body.combat .initiative-bar { display: flex; }
+  .turn-ribbon {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 14px;
+    background: linear-gradient(180deg, rgba(28, 20, 14, 0.94), rgba(12, 9, 7, 0.96));
+    border: 1.5px solid var(--gold);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8), inset 0 1px 0 rgba(245, 216, 150, 0.3);
+  }
+  .init-card {
+    position: relative; width: 46px; height: 54px; overflow: hidden;
+    border: 1.5px solid var(--gold-mid); background: #14100d;
+    transition: transform 0.2s;
+  }
+  .init-card.active {
+    border: 2px solid var(--gold-hi); transform: translateY(-4px) scale(1.08);
+    box-shadow: 0 0 16px rgba(245, 216, 150, 0.55);
+  }
+  .init-card.enemy { border-color: var(--crimson-hi); }
+  .init-card img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .init-badge {
+    position: absolute; bottom: 0; inset-x: 0; font-family: "Cinzel", serif;
+    font-size: 9px; font-weight: 700; text-align: center; padding: 1px 0;
+    background: rgba(10, 7, 5, 0.88); color: var(--gold-hi);
+  }
+  .enemy-plate {
+    display: flex; align-items: center; gap: 12px;
+    padding: 6px 18px;
+    background: linear-gradient(90deg, transparent, rgba(58, 10, 13, 0.9) 15%, rgba(58, 10, 13, 0.9) 85%, transparent);
+    border-top: 1px solid rgba(224, 60, 60, 0.55);
+    border-bottom: 1px solid rgba(224, 60, 60, 0.55);
+  }
+  .enemy-plate-name {
+    font-family: "Cinzel", serif; font-size: 13px; font-weight: 700; letter-spacing: 0.09em;
+    color: #ffd5c8; text-transform: uppercase;
+  }
+  .enemy-hp-track {
+    width: 170px; height: 9px; background: #1e0809; border: 1px solid var(--gold-mid);
+    overflow: hidden;
+  }
+  .enemy-hp-fill {
+    width: 82%; height: 100%;
+    background: linear-gradient(90deg, #7c1116, #e03c3c, #ff6c5c);
+    box-shadow: 0 0 10px rgba(224, 60, 60, 0.65);
+  }
+  .enemy-hp-text {
+    font-family: "Inter", sans-serif; font-size: 11px; font-weight: 600; color: #f6c2b4;
+  }
+
+  /* Mode Switcher & Gold/Quest Pill (top right) */
+  .top-right-hud { display: flex; align-items: center; gap: 10px; }
+  .brass-pill {
+    white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 7px 13px;
+    background: linear-gradient(180deg, rgba(30, 22, 15, 0.92), rgba(14, 10, 7, 0.94));
+    border: 1.5px solid var(--gold-mid); color: var(--gold-hi);
+    font-family: "Cinzel", serif; font-size: 11px; font-weight: 700; letter-spacing: 0.07em;
+    text-transform: uppercase; cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(245, 216, 150, 0.2);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .brass-pill:hover {
+    border-color: var(--gold-hi);
+    box-shadow: 0 0 16px rgba(201, 154, 75, 0.45);
+  }
+  .coin-icon {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff0b8, #d49b35 65%, #7c5210);
+    border: 1px solid #f5d896; display: inline-block;
+  }
+
+  /* ── BOTTOM-LEFT PARTY PORTRAIT RAIL (BG3 SIGNATURE) ── */
+  .party-rail {
+    position: absolute; left: 18px; bottom: 20px; z-index: 30;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .party-card {
+    position: relative; width: 96px;
+    background: linear-gradient(180deg, #211811, #0e0a08);
+    border: 2px solid var(--gold-mid);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(245, 216, 150, 0.16);
+    padding: 4px;
+  }
+  .party-card.leader {
+    border-color: var(--gold-hi);
+    box-shadow: 0 0 22px rgba(201, 154, 75, 0.35), 0 12px 30px rgba(0, 0, 0, 0.9);
+  }
+  .party-portrait-wrap {
+    position: relative; width: 100%; height: 96px; overflow: hidden;
+    background: #14100d;
+  }
+  .party-card.ally .party-portrait-wrap { height: 74px; }
+  .party-portrait-wrap img {
+    width: 100%; height: 100%; object-fit: cover; object-position: top center;
+    animation: portraitBreathe 5.2s ease-in-out infinite alternate;
+  }
+  .party-lvl {
+    position: absolute; top: 4px; left: 4px;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: radial-gradient(circle, #332214, #140c06);
+    border: 1.5px solid var(--gold-hi);
+    font-family: "Cinzel", serif; font-size: 10px; font-weight: 800; color: var(--gold-hi);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .party-name {
+    font-family: "Cinzel", serif; font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+    text-align: center; color: var(--gold-hi); margin-top: 4px; text-transform: uppercase;
+  }
+  .party-hp-bar {
+    height: 7px; margin-top: 4px; background: #260708; border: 1px solid #6b4c24;
+    position: relative; overflow: hidden;
+  }
+  .party-hp-fill {
+    height: 100%; width: 100%;
+    background: linear-gradient(90deg, #8e151a, #d83636, #f05a4f);
+  }
+  .party-hp-num {
+    font-family: "Inter", sans-serif; font-size: 10px; font-weight: 600;
+    text-align: center; color: var(--parchment); margin-top: 2px;
+  }
+
+  /* ── CINEMATIC DIALOGUE LAYER (DIALOGUE MODE) ── */
+  .dialogue-stage {
+    position: absolute; left: 136px; right: 24px; bottom: 18px; z-index: 25;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  body.combat .dialogue-stage { display: none; }
+
+  /* Large breathing portrait busts flanking the dialogue plate */
+  .bust-row {
+    width: 100%; max-width: 980px;
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: -18px; padding: 0 24px; pointer-events: none;
+  }
+  .bust-frame {
+    position: relative; width: 210px; height: 246px;
+    padding: 6px;
+    background: linear-gradient(155deg, #f5d896, #9a6e2f 42%, #3a2410 75%, #c99a4b);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.88), 0 0 36px rgba(255, 174, 72, 0.22);
+    clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%, 0 16px);
+  }
+  .bust-frame.player-bust {
+    width: 176px; height: 206px; opacity: 0.92;
+    filter: brightness(0.86) saturate(0.95);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
+  }
+  .bust-inner {
+    width: 100%; height: 100%; overflow: hidden; background: #140f0c;
+    clip-path: polygon(13px 0, calc(100% - 13px) 0, 100% 13px, 100% 100%, 0 100%, 0 13px);
+    position: relative;
+  }
+  .bust-inner img {
+    width: 100%; height: 100%; object-fit: cover; object-position: top center;
+    transform-origin: center bottom;
+    animation: portraitBreathe 4.6s ease-in-out infinite alternate;
+  }
+  .bust-frame.player-bust .bust-inner img {
+    animation-delay: 1.5s;
+  }
+  @keyframes portraitBreathe {
+    0% { transform: scale(1.0) translateY(0px); }
+    100% { transform: scale(1.032) translateY(-3px); }
+  }
+  .bust-nameplate {
+    position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
+    white-space: nowrap; padding: 3px 14px;
+    background: linear-gradient(90deg, rgba(16, 11, 8, 0.95), rgba(34, 24, 15, 0.96), rgba(16, 11, 8, 0.95));
+    border: 1px solid var(--gold);
+    font-family: "Cinzel", serif; font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+    color: var(--gold-hi); text-transform: uppercase;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.85);
+  }
+
+  /* Gilded BG3 Dialogue Box */
+  .dialogue-plate {
+    position: relative; width: 100%; max-width: 980px;
+    background:
+      radial-gradient(ellipse 90% 60% at 50% 0%, rgba(201, 154, 75, 0.12), transparent 65%),
+      linear-gradient(180deg, rgba(20, 15, 11, 0.95), rgba(11, 8, 6, 0.97));
+    border: 2px solid var(--gold);
+    box-shadow:
+      0 24px 60px rgba(0, 0, 0, 0.92),
+      inset 0 0 0 1px rgba(245, 216, 150, 0.22),
+      inset 0 0 40px rgba(0, 0, 0, 0.65);
+    padding: 20px 28px 16px;
+  }
+  /* Corner filigree SVG ornaments */
+  .filigree {
+    position: absolute; width: 34px; height: 34px; pointer-events: none; color: var(--gold-hi);
+  }
+  .filigree.tl { top: -4px; left: -4px; }
+  .filigree.tr { top: -4px; right: -4px; transform: scaleX(-1); }
+  .filigree.bl { bottom: -4px; left: -4px; transform: scaleY(-1); }
+  .filigree.br { bottom: -4px; right: -4px; transform: scale(-1, -1); }
+
+  .speaker-header {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;
+    border-bottom: 1px solid rgba(201, 154, 75, 0.3); padding-bottom: 6px;
+  }
+  .speaker-title {
+    font-family: "Cinzel", serif; font-size: 16px; font-weight: 700; letter-spacing: 0.1em;
+    color: var(--gold-hi); text-transform: uppercase;
+  }
+  .speaker-role {
+    font-family: "Fraunces", serif; font-style: italic; font-size: 13px; color: var(--parchment-dim);
+  }
+
+  .dialogue-text {
+    font-size: 17px; line-height: 1.56; color: #f6ecd5;
+    min-height: 54px; margin-bottom: 14px;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  }
+  .caret {
+    display: inline-block; width: 2px; height: 1em; background: var(--gold-hi);
+    vertical-align: -2px; margin-left: 3px; animation: blink 0.9s steps(2) infinite;
+  }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+  /* Numbered BG3 Dialogue Choices */
+  .choices-list {
+    display: flex; flex-direction: column; gap: 7px; margin-bottom: 12px;
+  }
+  .choice-btn {
+    display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+    padding: 9px 14px; cursor: pointer;
+    background: linear-gradient(90deg, rgba(44, 31, 19, 0.78), rgba(24, 17, 12, 0.65));
+    border: 1px solid rgba(182, 136, 66, 0.42);
+    border-left: 3px solid var(--gold);
+    color: var(--parchment); font-family: "Fraunces", serif; font-size: 15px;
+    transition: all 0.18s ease;
+  }
+  .choice-btn:hover {
+    background: linear-gradient(90deg, rgba(96, 66, 30, 0.72), rgba(38, 26, 15, 0.82));
+    border-color: var(--gold-hi); color: #fff8e6;
+    transform: translateX(4px);
+    box-shadow: 0 0 18px rgba(201, 154, 75, 0.28);
+  }
+  .choice-num {
+    font-family: "Cinzel", serif; font-size: 13px; font-weight: 800;
+    color: var(--gold-hi); width: 22px; height: 22px; flex-shrink: 0;
+    border: 1px solid var(--gold); transform: rotate(45deg);
+    display: inline-flex; align-items: center; justify-content: center;
+    background: rgba(16, 11, 8, 0.9);
+  }
+  .choice-num span { transform: rotate(-45deg); }
+  .choice-tag {
+    margin-left: auto; font-family: "Cinzel", serif; font-size: 10px; font-weight: 700;
+    letter-spacing: 0.06em; padding: 2px 8px; text-transform: uppercase;
+    border: 1px solid rgba(102, 217, 207, 0.55); color: #9cf2e9;
+    background: rgba(18, 52, 50, 0.55);
+  }
+  .choice-tag.gold {
+    border-color: rgba(245, 216, 150, 0.55); color: var(--gold-hi);
+    background: rgba(66, 46, 18, 0.55);
+  }
+
+  /* Integrated Parchment-Etched Composer */
+  .composer-bar {
+    display: flex; align-items: center; gap: 10px;
+    padding: 6px 8px 6px 14px;
+    background: rgba(8, 6, 5, 0.88);
+    border: 1px solid rgba(182, 136, 66, 0.48);
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.75);
+  }
+  .composer-input {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: var(--parchment); font-family: "Fraunces", serif; font-size: 14px;
+  }
+  .composer-input::placeholder { color: rgba(198, 182, 150, 0.52); font-style: italic; }
+  .send-seal {
+    padding: 7px 18px; cursor: pointer;
+    background: linear-gradient(180deg, #b68436, #784f18);
+    border: 1px solid var(--gold-hi); color: #1a0f06;
+    font-family: "Cinzel", serif; font-size: 12px; font-weight: 800; letter-spacing: 0.09em;
+    text-transform: uppercase;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 240, 195, 0.6);
+  }
+
+  /* ── BG3 COMBAT HOTBAR (COMBAT MODE) ── */
+  .combat-dock {
+    display: none;
+    position: absolute; left: 132px; right: 20px; bottom: 16px; z-index: 30;
+    align-items: flex-end; justify-content: center; gap: 14px;
+  }
+  body.combat .combat-dock { display: flex; }
+
+  .hp-orb-housing {
+    position: relative; width: 102px; height: 102px; flex-shrink: 0;
+    border-radius: 50%; padding: 6px;
+    background: conic-gradient(from 0deg, #f5d896, #7b511b, #f5d896, #5a3c16, #f5d896);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.9), 0 0 24px rgba(224, 60, 60, 0.35);
+  }
+  .hp-orb-inner {
+    width: 100%; height: 100%; border-radius: 50%; overflow: hidden;
+    background: radial-gradient(circle at 38% 30%, #ff6b63, #b5181e 58%, #3c0508 100%);
+    border: 2px solid #2b180a;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: inset 0 8px 18px rgba(255, 200, 180, 0.25), inset 0 -10px 18px rgba(0, 0, 0, 0.7);
+  }
+  .hp-orb-val { font-family: "Cinzel", serif; font-size: 22px; font-weight: 800; color: #fff6ea; line-height: 1; }
+  .hp-orb-lbl { font-family: "Cinzel", serif; font-size: 9px; letter-spacing: 0.14em; color: #ffd4cc; margin-top: 2px; }
+
+  .hotbar-frame {
+    flex: 1; max-width: 720px;
+    background: linear-gradient(180deg, rgba(28, 20, 14, 0.96), rgba(12, 9, 7, 0.98));
+    border: 2px solid var(--gold);
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(245, 216, 150, 0.3);
+    padding: 10px 14px 12px;
+  }
+  .resource-row {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 9px; padding-bottom: 7px; border-bottom: 1px solid rgba(201, 154, 75, 0.28);
+  }
+  .gems { display: flex; align-items: center; gap: 14px; font-family: "Cinzel", serif; font-size: 11px; color: var(--gold-hi); }
+  .gem-item { display: inline-flex; align-items: center; gap: 6px; }
+  .gem { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  .gem.action { background: radial-gradient(circle, #8ff7b2, #1f9e53); box-shadow: 0 0 8px #2cd873; }
+  .gem.bonus  { background: radial-gradient(circle, #ffd588, #d9771c); box-shadow: 0 0 8px #ff9a3c; transform: rotate(45deg); border-radius: 2px; }
+  .gem.move   { background: radial-gradient(circle, #9cf2e9, #249fa0); box-shadow: 0 0 8px #66d9cf; }
+
+  .slots-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 10px; }
+  .skill-slot {
+    padding: 9px 8px; cursor: pointer; text-align: center;
+    background: linear-gradient(180deg, #2a1e15, #140e0a);
+    border: 1.5px solid var(--gold-mid); color: var(--parchment);
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    transition: all 0.16s ease;
+  }
+  .skill-slot:hover, .skill-slot.primary {
+    border-color: var(--gold-hi);
+    background: linear-gradient(180deg, #4b331c, #1d140c);
+    box-shadow: 0 0 16px rgba(245, 216, 150, 0.35);
+  }
+  .skill-icon { font-size: 18px; line-height: 1; }
+  .skill-name { font-family: "Cinzel", serif; font-size: 11px; font-weight: 700; color: var(--gold-hi); }
+  .skill-meta { font-family: "Inter", sans-serif; font-size: 10px; color: var(--parchment-dim); }
+
+  .end-turn-medallion {
+    width: 96px; height: 96px; flex-shrink: 0; border-radius: 50%; cursor: pointer;
+    background: radial-gradient(circle at 38% 30%, #f0c97a, #9e6b24 62%, #4a2d0c);
+    border: 3px solid var(--gold-hi); color: #190e05;
+    font-family: "Cinzel", serif; font-size: 12px; font-weight: 800; letter-spacing: 0.08em;
+    text-transform: uppercase; line-height: 1.15;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.85), 0 0 22px rgba(245, 216, 150, 0.35);
+  }
+
+  .combat-log-strip {
+    position: absolute; right: 20px; top: 82px; width: 290px; z-index: 26;
+    display: none; flex-direction: column; gap: 6px;
+    padding: 12px 14px;
+    background: linear-gradient(180deg, rgba(20, 14, 10, 0.9), rgba(10, 7, 5, 0.94));
+    border: 1.5px solid var(--gold-mid);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.8);
+  }
+  body.combat .combat-log-strip { display: flex; }
+  .combat-log-title {
+    font-family: "Cinzel", serif; font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+    color: var(--gold-hi); text-transform: uppercase; border-bottom: 1px solid rgba(201,154,75,0.3); padding-bottom: 4px;
+  }
+  .combat-log-line { font-size: 12.5px; line-height: 1.4; color: var(--parchment); }
+  .combat-log-line strong { color: #ff8e7a; }
+  .combat-log-line em { color: var(--teal-glow); font-style: normal; }
+
+  /* ── MOBILE RESPONSIVE (390x844) ── */
+  @media (max-width: 640px) {
+    .top-hud { top: 10px; left: 10px; right: 10px; gap: 8px; }
+    .compass-widget { padding: 5px 12px 5px 6px; gap: 8px; }
+    .minimap-orb { width: 38px; height: 38px; }
+    .loc-name { font-size: 11px; }
+    .loc-sub { font-size: 10px; }
+    .brass-pill { padding: 5px 9px; font-size: 10px; }
+    .brass-pill.hide-sm { display: none; }
+
+    /* Compact horizontal player badge under top HUD */
+    .party-rail {
+      left: 10px; right: 10px; top: 68px; bottom: auto;
+      flex-direction: row; align-items: center; gap: 8px;
+    }
+    .party-card {
+      width: auto; display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px;
+    }
+    .party-card.ally { display: none; }
+    .party-portrait-wrap { width: 40px; height: 40px; flex-shrink: 0; }
+    .party-lvl { width: 16px; height: 16px; font-size: 9px; top: 1px; left: 1px; }
+    .party-info-sm { display: flex; flex-direction: column; min-width: 96px; }
+    .party-name { text-align: left; margin-top: 0; font-size: 10px; }
+    .party-hp-num { text-align: left; font-size: 10px; }
+
+    .dialogue-stage { left: 10px; right: 10px; bottom: 10px; }
+    .bust-row { padding: 0 8px; margin-bottom: -12px; }
+    .bust-frame { width: 122px; height: 146px; padding: 4px; }
+    .bust-frame.player-bust { width: 104px; height: 124px; }
+    .bust-nameplate { font-size: 9px; padding: 2px 8px; bottom: 12px; }
+    .dialogue-plate { padding: 14px 14px 12px; }
+    .speaker-title { font-size: 13px; }
+    .speaker-role { font-size: 11px; }
+    .dialogue-text { font-size: 14px; line-height: 1.48; min-height: 62px; margin-bottom: 10px; }
+    .choice-btn { padding: 8px 10px; font-size: 13px; gap: 9px; }
+    .choice-tag { display: none; }
+    .composer-bar { padding: 5px 6px 5px 10px; }
+    .composer-input { font-size: 13px; }
+    .send-seal { padding: 6px 12px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="viewport">
+  <div class="scene-3d" aria-hidden="true"></div>
+  <div class="scene-vignette" aria-hidden="true"></div>
+  <div class="lantern-glow lantern-1" aria-hidden="true"></div>
+  <div class="lantern-glow lantern-2" aria-hidden="true"></div>
+  <div class="water-shimmer" aria-hidden="true"></div>
+
+  <!-- Drifting harbor embers -->
+  <div class="mote" style="left:22%; bottom:34%; --d:8s; --delay:0s; --dx:28px;"></div>
+  <div class="mote" style="left:48%; bottom:38%; --d:10s; --delay:2s; --dx:-22px;"></div>
+  <div class="mote" style="left:72%; bottom:30%; --d:7.5s; --delay:1s; --dx:34px;"></div>
+  <div class="mote" style="left:36%; bottom:44%; --d:11s; --delay:3.5s; --dx:18px;"></div>
+  <div class="mote" style="left:64%; bottom:42%; --d:9s; --delay:4.2s; --dx:-30px;"></div>
+
+  <!-- Isometric 3D Tactical Grid (Combat Mode) -->
+  <div class="iso-grid-wrap" aria-hidden="true">
+    <div class="iso-grid">
+      <div class="iso-move-arc"></div>
+      <div class="iso-token player"><img src="/images/eldoria/portraits/portrait-lyra-moonwhisper-neutral.webp" alt="Aria" /></div>
+      <div class="iso-token ally"><img src="/images/eldoria/portraits/portrait-ysra-venn-neutral.webp" alt="Ysra" /></div>
+      <div class="iso-token enemy"><img src="/assets/cartoon/bosses/boss-vane-keyart.webp" alt="Dock Thug" /></div>
+    </div>
+  </div>
+
+  <!-- TOP HUD -->
+  <header class="top-hud">
+    <div class="compass-widget">
+      <div class="minimap-orb"><span class="minimap-dot"></span></div>
+      <div class="loc-meta">
+        <div class="loc-name">Harbor Docks</div>
+        <div class="loc-sub">Dusk · Low Tide · Chapter I</div>
+      </div>
+    </div>
+
+    <div class="initiative-bar" aria-label="Turn Order">
+      <div class="turn-ribbon">
+        <div class="init-card active">
+          <img src="/images/eldoria/portraits/portrait-lyra-moonwhisper-neutral.webp" alt="Aria" />
+          <div class="init-badge">18 · YOU</div>
+        </div>
+        <div class="init-card enemy">
+          <img src="/assets/cartoon/bosses/boss-vane-keyart.webp" alt="Dock Thug" />
+          <div class="init-badge">14 · THUG</div>
+        </div>
+        <div class="init-card">
+          <img src="/images/eldoria/portraits/portrait-ysra-venn-neutral.webp" alt="Ysra" />
+          <div class="init-badge">11 · YSRA</div>
+        </div>
+      </div>
+      <div class="enemy-plate">
+        <span class="enemy-plate-name">Dock Thug · Lv.2</span>
+        <div class="enemy-hp-track"><div class="enemy-hp-fill"></div></div>
+        <span class="enemy-hp-text">18 / 22 HP · AC 13</span>
+      </div>
+    </div>
+
+    <div class="top-right-hud">
+      <div class="brass-pill"><span class="coin-icon"></span>75 GP</div>
+      <button class="brass-pill" id="modeToggle" type="button">⚔ Combat</button>
+    </div>
+  </header>
+
+  <!-- BOTTOM-LEFT PARTY RAIL (VISIBLE PLAYER CHARACTER) -->
+  <aside class="party-rail" aria-label="Party">
+    <div class="party-card leader">
+      <div class="party-portrait-wrap">
+        <img src="/images/eldoria/portraits/portrait-lyra-moonwhisper-neutral.webp" alt="Aria" />
+        <span class="party-lvl">3</span>
+      </div>
+      <div class="party-info-sm">
+        <div class="party-name">Aria · Rogue</div>
+        <div class="party-hp-bar"><div class="party-hp-fill"></div></div>
+        <div class="party-hp-num">24 / 24 HP</div>
+      </div>
+    </div>
+    <div class="party-card ally">
+      <div class="party-portrait-wrap">
+        <img src="/images/eldoria/portraits/portrait-ysra-venn-neutral.webp" alt="Ysra Venn" />
+        <span class="party-lvl">3</span>
+      </div>
+      <div class="party-info-sm">
+        <div class="party-name">Ysra Venn</div>
+        <div class="party-hp-bar"><div class="party-hp-fill" style="width:92%"></div></div>
+        <div class="party-hp-num">22 / 24 HP</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CINEMATIC DIALOGUE OVERLAY -->
+  <main class="dialogue-stage">
+    <div class="bust-row">
+      <div class="bust-frame">
+        <div class="bust-inner">
+          <img src="/assets/cartoon/portraits/portrait-nerissa-solis-warm.webp" alt="Nerissa Solis" />
+        </div>
+        <div class="bust-nameplate">Nerissa Solis</div>
+      </div>
+      <div class="bust-frame player-bust">
+        <div class="bust-inner">
+          <img src="/images/eldoria/portraits/portrait-lyra-moonwhisper-neutral.webp" alt="Aria (You)" />
+        </div>
+        <div class="bust-nameplate">Aria · You</div>
+      </div>
+    </div>
+
+    <section class="dialogue-plate">
+      <svg class="filigree tl" viewBox="0 0 36 36" fill="none"><path d="M2 34V6C2 3.8 3.8 2 6 2H34M2 14C8 14 14 8 14 2M8 22C12 18 18 12 22 8" stroke="currentColor" stroke-width="2"/></svg>
+      <svg class="filigree tr" viewBox="0 0 36 36" fill="none"><path d="M2 34V6C2 3.8 3.8 2 6 2H34M2 14C8 14 14 8 14 2M8 22C12 18 18 12 22 8" stroke="currentColor" stroke-width="2"/></svg>
+      <svg class="filigree bl" viewBox="0 0 36 36" fill="none"><path d="M2 34V6C2 3.8 3.8 2 6 2H34M2 14C8 14 14 8 14 2M8 22C12 18 18 12 22 8" stroke="currentColor" stroke-width="2"/></svg>
+      <svg class="filigree br" viewBox="0 0 36 36" fill="none"><path d="M2 34V6C2 3.8 3.8 2 6 2H34M2 14C8 14 14 8 14 2M8 22C12 18 18 12 22 8" stroke="currentColor" stroke-width="2"/></svg>
+
+      <div class="speaker-header">
+        <div class="speaker-title">Nerissa Solis</div>
+        <div class="speaker-role">Harbor Cartographer · Lantern Pier</div>
+      </div>
+
+      <p class="dialogue-text" id="dialogueText"></p>
+
+      <div class="choices-list">
+        <button class="choice-btn" type="button">
+          <span class="choice-num"><span>1</span></span>
+          <span>“Show me the ferry ledger before the tide rises—I'll keep your name out of it.”</span>
+          <span class="choice-tag">Persuasion · DC 12</span>
+        </button>
+        <button class="choice-btn" type="button">
+          <span class="choice-num"><span>2</span></span>
+          <span>Step closer into the lantern light and study the wax seal tucked inside her coat.</span>
+          <span class="choice-tag gold">Insight</span>
+        </button>
+        <button class="choice-btn" type="button">
+          <span class="choice-num"><span>3</span></span>
+          <span>“Bailiff Vane's men are watching the pier. Come to the Lantern &amp; Lark with me.”</span>
+          <span class="choice-tag gold">Bond +</span>
+        </button>
+      </div>
+
+      <form class="composer-bar" onsubmit="return false;">
+        <input class="composer-input" type="text" placeholder="Speak your own words or declare an action..." />
+        <button class="send-seal" type="submit">Act</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- COMBAT LOG RIBBON (COMBAT MODE) -->
+  <aside class="combat-log-strip">
+    <div class="combat-log-title">Round 1 · Pier Ambush</div>
+    <div class="combat-log-line"><em>Aria</em> won Initiative (18) and slipped behind the salt barrels.</div>
+    <div class="combat-log-line"><strong>Dock Thug</strong> hefts an iron belaying pin, blocking the gangplank.</div>
+  </aside>
+
+  <!-- BG3 COMBAT HOTBAR (COMBAT MODE) -->
+  <section class="combat-dock">
+    <div class="hp-orb-housing">
+      <div class="hp-orb-inner">
+        <div class="hp-orb-val">24</div>
+        <div class="hp-orb-lbl">24 / 24 HP</div>
+      </div>
+    </div>
+
+    <div class="hotbar-frame">
+      <div class="resource-row">
+        <div class="gems">
+          <span class="gem-item"><span class="gem action"></span>Action (1)</span>
+          <span class="gem-item"><span class="gem bonus"></span>Bonus (1)</span>
+          <span class="gem-item"><span class="gem move"></span>30 ft Move</span>
+        </div>
+        <div style="font-family:'Cinzel',serif;font-size:11px;color:#c6b696;">AC 14 · 75 GP</div>
+      </div>
+      <div class="slots-row">
+        <button class="skill-slot primary" type="button">
+          <svg class="skill-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f5d896" stroke-width="1.8"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg>
+          <span class="skill-name">Twin Daggers</span>
+          <span class="skill-meta">1d6+3 · Action</span>
+        </button>
+        <button class="skill-slot" type="button">
+          <svg class="skill-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f5d896" stroke-width="1.8"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/><path d="M15 9l4-4M17 11l3-3"/></svg>
+          <span class="skill-name">Sneak Strike</span>
+          <span class="skill-meta">+2d6 · Advantage</span>
+        </button>
+        <button class="skill-slot" type="button">
+          <svg class="skill-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#66d9cf" stroke-width="1.8"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h8a2.5 2.5 0 1 1-2.5 2.5"/></svg>
+          <span class="skill-name">Shadowstep</span>
+          <span class="skill-meta">Bonus · 15 ft</span>
+        </button>
+        <button class="skill-slot" type="button">
+          <svg class="skill-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff8d7a" stroke-width="1.8"><path d="M9 3h6M10 3v5l-5 9a3 3 0 0 0 2.6 4.5h8.8A3 3 0 0 0 19 17l-5-9V3"/><path d="M7.5 15h9"/></svg>
+          <span class="skill-name">Tide Tonic</span>
+          <span class="skill-meta">+2d4+2 HP</span>
+        </button>
+        <button class="skill-slot" type="button">
+          <svg class="skill-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f5d896" stroke-width="1.8"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></svg>
+          <span class="skill-name">Disengage</span>
+          <span class="skill-meta">No Opp. Attack</span>
+        </button>
+      </div>
+      <form class="composer-bar" onsubmit="return false;">
+        <input class="composer-input" type="text" placeholder="Declare a tactical maneuver or improvise with the harbor terrain..." />
+        <button class="send-seal" type="submit">Roll</button>
+      </form>
+    </div>
+
+    <button class="end-turn-medallion" type="button">End<br/>Turn</button>
+  </section>
+</div>
+
+<script>
+  const FULL_LINE = "“Twelve names vanished from the ferry register before sundown, Aria. If Vane's enforcers catch us holding the inked copy, neither of us makes the morning tide—so tell me quickly: who do you trust?”";
+  const target = document.getElementById("dialogueText");
+  const params = new URLSearchParams(location.search);
+  const instant = params.get("instant") === "1";
+
+  if (params.get("mode") === "combat") {
+    document.body.classList.add("combat");
+  }
+
+  function syncToggleLabel() {
+    const btn = document.getElementById("modeToggle");
+    btn.textContent = document.body.classList.contains("combat") ? "✦ Dialogue" : "⚔ Combat";
+  }
+  syncToggleLabel();
+  document.getElementById("modeToggle").addEventListener("click", () => {
+    document.body.classList.toggle("combat");
+    syncToggleLabel();
+  });
+
+  if (instant) {
+    target.innerHTML = FULL_LINE + '<span class="caret"></span>';
+  } else {
+    let i = 0;
+    const timer = setInterval(() => {
+      i += 2;
+      target.innerHTML = FULL_LINE.slice(0, i) + '<span class="caret"></span>';
+      if (i >= FULL_LINE.length) clearInterval(timer);
+    }, 24);
+  }
+</script>
+</body>
+</html>

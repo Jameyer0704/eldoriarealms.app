@@ -43,7 +43,7 @@ async function expectNoOverlap(page: Page, names: string[]) {
       }
     }
   }
-  expect(collisions, "shell regions must not overlap").toEqual([])
+  expect(collisions, "shell chrome panels must not overlap").toEqual([])
 }
 
 async function expectUncovered(page: Page, selector: string, label: string) {
@@ -82,21 +82,19 @@ test.describe("game shell layout", () => {
     await page.goto("/dev/shell")
     await expect(page.getByTestId("game-shell")).toBeVisible()
 
-    await expectNoOverlap(page, ["header", "stage", "story", "composer", "nav"])
+    await expectNoOverlap(page, ["header", "story", "composer", "nav"])
     await expectUncovered(page, "[data-shell-stat='hp']", "hp")
     await expectUncovered(page, "[data-shell-stat='gold']", "gold")
 
     const stage = await boxOf(page.locator("[data-shell-region='stage']"), "stage")
-    expect(stage.height).toBeGreaterThan(844 * 0.22)
-    expect(stage.height).toBeLessThan(844 * 0.4)
-
-    const header = await boxOf(page.locator("[data-shell-region='header']"), "header")
-    expect(header.height).toBeLessThan(72)
+    expect(stage.width).toBeGreaterThan(380)
+    expect(stage.height).toBeGreaterThan(800)
 
     await page.getByRole("button", { name: "Help" }).click()
     const help = page.locator("[data-shell-overlay='help']")
     await expect(help).toBeVisible()
     const helpBox = await boxOf(help, "help")
+    const header = await boxOf(page.locator("[data-shell-region='header']"), "header")
     expect(helpBox.y).toBeGreaterThanOrEqual(header.y + header.height - 1)
     await expectUncovered(page, "[data-shell-stat='hp']", "hp")
     await page.getByRole("button", { name: "Help" }).click()
@@ -106,31 +104,20 @@ test.describe("game shell layout", () => {
     await expect(dialogue).toBeVisible()
     const dialogueBox = await boxOf(dialogue, "dialogue")
     expect(dialogueBox.width).toBeGreaterThan(300)
-    expect(dialogueBox.height).toBeGreaterThan(700)
-    const centerHit = await page.evaluate(() => {
-      const node = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2)
-      return node instanceof Element
-        ? Boolean(node.closest("[data-shell-overlay='dialogue']"))
-        : false
-    })
-    expect(centerHit).toBe(true)
+    expect(dialogueBox.height).toBeGreaterThan(400)
   })
 
-  test("desktop 1280x800 uses a 55/45 split without overlapping regions", async ({ page }) => {
+  test("desktop 1280x800 floats HUD over a full-bleed stage", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto("/dev/shell")
     await expect(page.getByTestId("game-shell")).toBeVisible()
 
-    await expectNoOverlap(page, ["header", "stage", "story", "composer"])
+    await expectNoOverlap(page, ["header", "story", "composer"])
     await expect(page.locator("[data-shell-region='nav']")).toBeHidden()
 
     const stage = await boxOf(page.locator("[data-shell-region='stage']"), "stage")
-    const story = await boxOf(page.locator("[data-shell-region='story']"), "story")
-    const composer = await boxOf(page.locator("[data-shell-region='composer']"), "composer")
-    expect(stage.x).toBeLessThan(story.x)
-    expect(Math.abs(stage.width / 1280 - 0.55)).toBeLessThan(0.04)
-    expect(story.x).toBeGreaterThanOrEqual(stage.x + stage.width - 1)
-    expect(composer.y).toBeGreaterThanOrEqual(story.y + story.height - 1)
+    expect(stage.width).toBeGreaterThan(1200)
+    expect(stage.height).toBeGreaterThan(740)
 
     await page.getByRole("button", { name: "Open drawers" }).click()
     const drawer = page.locator("[data-shell-overlay='drawer']")
@@ -159,12 +146,11 @@ test.describe("game shell layout", () => {
     expect(composer.y + composer.height).toBeLessThanOrEqual(501)
   })
 
-  test("phone landscape keeps stage and story side by side without overlap", async ({ page }) => {
+  test("phone landscape keeps HUD chrome from overlapping", async ({ page }) => {
     await page.setViewportSize({ width: 844, height: 390 })
     await page.goto("/dev/shell")
-    await expectNoOverlap(page, ["header", "stage", "story", "composer", "nav"])
+    await expectNoOverlap(page, ["header", "story", "composer", "nav"])
     const stage = await boxOf(page.locator("[data-shell-region='stage']"), "stage")
-    const story = await boxOf(page.locator("[data-shell-region='story']"), "story")
-    expect(stage.x + stage.width).toBeLessThanOrEqual(story.x + 1)
+    expect(stage.width).toBeGreaterThan(800)
   })
 })

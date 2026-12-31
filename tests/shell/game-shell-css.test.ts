@@ -10,12 +10,12 @@ describe("game shell layout contract", () => {
   const css = read("components/shell/game-shell.module.css")
   const page = read("app/dev/shell/page.tsx")
 
-  it("uses one grid with a 55/45 desktop split and a 30% mobile stage banner", () => {
-    expect(css).toMatch(/display:\s*grid/)
-    expect(css).toMatch(/55fr/)
-    expect(css).toMatch(/45fr/)
+  it("floats cinematic HUD panels over a full-bleed stage", () => {
+    expect(css).toMatch(/pointer-events:\s*none/)
+    expect(css).toMatch(/pointer-events:\s*auto/)
+    expect(css).toMatch(/position:\s*absolute/)
     expect(css).toMatch(/--shell-stage-banner:\s*30dvh/)
-    expect(css).toMatch(/grid-template-areas:\s*"header header"\s*"stage story"\s*"stage composer"/)
+    expect(css).toMatch(/inset:\s*0/)
   })
 
   it("stacks dialogue above drawers and keeps help under the header", () => {

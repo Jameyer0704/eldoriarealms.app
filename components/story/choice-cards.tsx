@@ -25,22 +25,30 @@ export function ChoiceCards({
     <section className={styles.choices} aria-label="Choose your path">
       <h2 className={styles.choicesHeading}>What do you do?</h2>
       <ul className={styles.choiceList}>
-        {visible.map((choice) => (
-          <li key={`${choice.path}-${choice.text}`}>
-            <button
-              type="button"
-              className={styles.choiceCard}
-              data-testid="story-choice-card"
-              data-path={choice.path}
-              disabled={disabled}
-              aria-label={`${STORY_PATH_LABEL[choice.path]}: ${choice.text}`}
-              onClick={() => onSelect(choice)}
-            >
-              <span className={styles.choicePath}>{STORY_PATH_LABEL[choice.path]}</span>
-              <span className={styles.choiceText}>{choice.text}</span>
-            </button>
-          </li>
-        ))}
+        {visible.map((choice, index) => {
+          const tag = choice.tag ?? STORY_PATH_LABEL[choice.path]
+          return (
+            <li key={`${choice.path}-${choice.text}`}>
+              <button
+                type="button"
+                className={styles.choiceCard}
+                data-testid="story-choice-card"
+                data-path={choice.path}
+                disabled={disabled}
+                aria-label={`${STORY_PATH_LABEL[choice.path]}: ${choice.text}`}
+                onClick={() => onSelect(choice)}
+              >
+                <span className={styles.choiceNum} aria-hidden>
+                  <span>{index + 1}</span>
+                </span>
+                <span className={styles.choiceText}>{choice.text}</span>
+                <span className={styles.choicePath} data-tag={choice.path}>
+                  {tag}
+                </span>
+              </button>
+            </li>
+          )
+        })}
       </ul>
     </section>
   )

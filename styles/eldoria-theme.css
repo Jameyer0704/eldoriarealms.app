@@ -1,0 +1,161 @@
+/* Eldoria look A — BG3 cinematic RPG tokens and chrome. */
+
+@font-face {
+  font-family: "Eldoria Cinzel";
+  src: url("/fonts/Cinzel-Variable.ttf") format("truetype");
+  font-weight: 500 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Eldoria Fraunces";
+  src: url("/fonts/Fraunces-Variable.ttf") format("truetype");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Eldoria Fraunces";
+  src: url("/fonts/Fraunces-Italic-Variable.ttf") format("truetype");
+  font-weight: 400 600;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Eldoria Cormorant";
+  src: url("/fonts/CormorantGaramond-Variable.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Eldoria Cormorant";
+  src: url("/fonts/CormorantGaramond-Italic-Variable.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root,
+.eldoria-theme,
+[data-eldoria-theme] {
+  --eldoria-gold-hi: #f5d896;
+  --eldoria-gold: #c99a4b;
+  --eldoria-gold-mid: #9a6e2f;
+  --eldoria-gold-deep: #5a3c16;
+  --eldoria-bronze: #261b12;
+  --eldoria-obsidian: #0d0a08;
+  --eldoria-obsidian-glass: rgba(14, 11, 9, 0.84);
+  --eldoria-parchment: #efe3c8;
+  --eldoria-parchment-dim: #c6b696;
+  --eldoria-crimson-hi: #e03c3c;
+  --eldoria-crimson: #8f161b;
+  --eldoria-crimson-deep: #3d0609;
+  --eldoria-teal-glow: #66d9cf;
+  --eldoria-amber-glow: #ffaa44;
+  --eldoria-ink: #1a0f06;
+
+  --eldoria-font-display: var(--font-eldoria-cinzel, "Eldoria Cinzel"), Cinzel, "Palatino Linotype", serif;
+  --eldoria-font-prose: var(--font-eldoria-fraunces, "Eldoria Fraunces"), Fraunces, Georgia, serif;
+  --eldoria-font-body: var(--font-eldoria-cormorant, "Eldoria Cormorant"), "Cormorant Garamond", Georgia, serif;
+
+  --eldoria-frame: 2px solid var(--eldoria-gold);
+  --eldoria-shadow-panel: 0 24px 60px rgba(0, 0, 0, 0.92), inset 0 0 0 1px rgba(245, 216, 150, 0.22),
+    inset 0 0 40px rgba(0, 0, 0, 0.65);
+  --eldoria-tap: 44px;
+
+  --el-bg: var(--eldoria-obsidian);
+  --el-surface: #140f0c;
+  --el-raised: #211811;
+  --el-overlay: #2a1e15;
+  --el-text: var(--eldoria-parchment);
+  --el-parchment: var(--eldoria-parchment);
+  --el-text-muted: var(--eldoria-parchment-dim);
+  --el-gold: var(--eldoria-gold);
+  --el-gold-bright: var(--eldoria-gold-hi);
+  --el-gold-deep: var(--eldoria-gold-deep);
+  --el-teal: var(--eldoria-teal-glow);
+  --el-border: rgba(182, 136, 66, 0.42);
+  --el-ink: var(--eldoria-ink);
+}
+
+.eldoria-theme,
+[data-eldoria-theme] {
+  color: var(--eldoria-parchment);
+  font-family: var(--eldoria-font-prose);
+}
+
+/* Map drawer chrome — tokens only; map component files stay untouched. */
+html body [data-testid="map-drawer"] {
+  --map-ink: var(--eldoria-obsidian);
+  --map-ivory: var(--eldoria-parchment);
+  --map-muted: var(--eldoria-parchment-dim);
+  --map-gold: var(--eldoria-gold);
+  --map-gold-bright: var(--eldoria-gold-hi);
+  --map-teal: var(--eldoria-teal-glow);
+  --map-rose: #e8a090;
+  color: var(--eldoria-parchment);
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 0%, rgba(201, 154, 75, 0.12), transparent 65%),
+    linear-gradient(180deg, rgba(20, 15, 11, 0.96), rgba(11, 8, 6, 0.98));
+  border: 2px solid var(--eldoria-gold);
+  border-radius: 0;
+  box-shadow: var(--eldoria-shadow-panel);
+  font-family: var(--eldoria-font-body);
+}
+
+html body [data-testid="map-drawer"] h2 {
+  font-family: var(--eldoria-font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--eldoria-gold-hi);
+}
+
+html body [data-testid="map-drawer"] button,
+html body [data-testid="map-drawer"] a {
+  font-family: var(--eldoria-font-display);
+}
+
+.eldoria-filigree {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  pointer-events: none;
+  color: var(--eldoria-gold-hi);
+}
+
+.eldoria-filigree-tl {
+  top: -4px;
+  left: -4px;
+}
+
+.eldoria-filigree-tr {
+  top: -4px;
+  right: -4px;
+  transform: scaleX(-1);
+}
+
+.eldoria-filigree-bl {
+  bottom: -4px;
+  left: -4px;
+  transform: scaleY(-1);
+}
+
+.eldoria-filigree-br {
+  bottom: -4px;
+  right: -4px;
+  transform: scale(-1, -1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eldoria-theme *,
+  [data-eldoria-theme] * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

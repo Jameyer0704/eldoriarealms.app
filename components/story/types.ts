@@ -37,6 +37,8 @@ export type StoryFeedEntry = StoryNarrationEntry | StoryPlayerEntry
 export interface StoryChoice {
   path: StoryPath
   text: string
+  /** Optional skill-check or bond tag shown on the cinematic choice row. */
+  tag?: string
 }
 
 export interface TurnCount {

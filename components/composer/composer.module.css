@@ -3,79 +3,87 @@
   flex-direction: column;
   gap: 8px;
   width: 100%;
+  pointer-events: auto;
 }
 
 .row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-height: 52px;
+  padding: 6px 8px 6px 14px;
+  background: rgba(8, 6, 5, 0.88);
+  border: 1px solid rgba(182, 136, 66, 0.48);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.75);
 }
 
 .input {
   flex: 1 1 auto;
   min-width: 0;
-  min-height: 48px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  border: 1px solid var(--el-border);
-  background: var(--el-raised);
-  color: var(--el-text);
-  font-family: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  min-height: 44px;
+  padding: 8px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--eldoria-parchment, #efe3c8);
+  font-family: var(--eldoria-font-prose, Fraunces, Georgia, serif);
   font-size: 16px;
   line-height: 1.3;
-  caret-color: var(--el-gold-bright);
+  caret-color: var(--eldoria-gold-hi, #f5d896);
+  outline: none;
 }
 
 .input::placeholder {
-  color: color-mix(in srgb, var(--el-text-muted) 88%, var(--el-text));
+  color: rgba(198, 182, 150, 0.52);
+  font-style: italic;
 }
 
 .input:focus-visible,
 .send:focus-visible {
-  outline: 2px solid var(--el-gold-bright);
+  outline: 2px solid var(--eldoria-gold-hi, #f5d896);
   outline-offset: 2px;
 }
 
 .input:disabled,
 .send:disabled {
-  opacity: 0.55;
+  opacity: 0.88;
   cursor: not-allowed;
 }
 
 .composer[data-state="locked"] .input,
 .composer[data-state="busy"] .input,
 .composer[data-state="disabled"] .input {
-  background: color-mix(in srgb, var(--el-raised) 70%, var(--el-bg));
+  background: transparent;
 }
 
 .send {
   flex: 0 0 auto;
   min-width: 72px;
-  min-height: 48px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--el-gold);
-  color: var(--el-ink);
-  font-family: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  font-size: 0.95rem;
-  font-weight: 600;
+  min-height: 44px;
+  padding: 7px 18px;
   cursor: pointer;
+  background: linear-gradient(180deg, #b68436, #784f18);
+  border: 1px solid var(--eldoria-gold-hi, #f5d896);
+  color: #1a0f06;
+  font-family: var(--eldoria-font-display, Cinzel, serif);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 240, 195, 0.6);
 }
 
 .send:hover:not(:disabled) {
-  background: var(--el-gold-bright);
+  filter: brightness(1.08);
 }
 
 .lockMessage {
   margin: 0;
   padding: 10px 12px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--el-gold) 12%, var(--el-surface));
-  color: var(--el-parchment);
-  font-family: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  font-size: 0.9rem;
+  border: 1px solid rgba(201, 154, 75, 0.4);
+  background: rgba(66, 46, 18, 0.55);
+  color: var(--eldoria-parchment, #efe3c8);
+  font-family: var(--eldoria-font-body, "Cormorant Garamond", serif);
+  font-size: 0.95rem;
   line-height: 1.45;
 }
 
@@ -89,6 +97,25 @@
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+@media (max-width: 640px) {
+  .row {
+    padding: 5px 6px 5px 10px;
+  }
+
+  .input {
+    font-size: 16px;
+  }
+
+  .input::placeholder {
+    font-size: 12px;
+  }
+
+  .send {
+    padding: 6px 12px;
+    font-size: 11px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

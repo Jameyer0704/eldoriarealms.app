@@ -1,0 +1,592 @@
+{
+  "locationId": "loc-tide-observatory",
+  "name": "Tide Observatory",
+  "ground": {
+    "size": [
+      24,
+      20
+    ],
+    "material": "cobble"
+  },
+  "props": [
+    {
+      "modelId": "hex-tower-a",
+      "position": [
+        0,
+        0,
+        -6.4
+      ]
+    },
+    {
+      "modelId": "hex-tower-b",
+      "position": [
+        8.6,
+        0,
+        -5.2
+      ],
+      "rotationY": -0.3
+    },
+    {
+      "modelId": "hex-castle",
+      "position": [
+        -11.2,
+        0,
+        -8.2
+      ],
+      "rotationY": 0.15,
+      "scale": 0.48
+    },
+    {
+      "modelId": "dun-floor-tile",
+      "position": [
+        -4,
+        0,
+        0
+      ]
+    },
+    {
+      "modelId": "dun-floor-tile",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "modelId": "dun-floor-tile",
+      "position": [
+        4,
+        0,
+        0
+      ]
+    },
+    {
+      "modelId": "dun-floor-tile",
+      "position": [
+        -4,
+        0,
+        4
+      ]
+    },
+    {
+      "modelId": "dun-floor-tile",
+      "position": [
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "modelId": "dun-floor-tile",
+      "position": [
+        4,
+        0,
+        4
+      ]
+    },
+    {
+      "modelId": "dun-wall-half",
+      "position": [
+        -6,
+        0,
+        -2
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "dun-wall-half",
+      "position": [
+        6,
+        0,
+        -2
+      ],
+      "rotationY": -1.571
+    },
+    {
+      "modelId": "dun-table",
+      "position": [
+        -2.4,
+        0.15,
+        1.2
+      ]
+    },
+    {
+      "modelId": "dun-table-long",
+      "position": [
+        -3.6,
+        0.15,
+        -0.4
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "furn-cabinet",
+      "position": [
+        3.6,
+        0.15,
+        -0.6
+      ],
+      "rotationY": -0.4
+    },
+    {
+      "modelId": "furn-shelf",
+      "position": [
+        4.4,
+        0.15,
+        1.6
+      ],
+      "rotationY": -1.571
+    },
+    {
+      "modelId": "furn-books",
+      "position": [
+        -2.6,
+        1.15,
+        1.1
+      ]
+    },
+    {
+      "modelId": "furn-book",
+      "position": [
+        -1.8,
+        1.15,
+        1.4
+      ],
+      "rotationY": 0.3
+    },
+    {
+      "modelId": "furn-books",
+      "position": [
+        -3.6,
+        1.15,
+        -0.2
+      ],
+      "rotationY": 0.2
+    },
+    {
+      "modelId": "town-lantern",
+      "position": [
+        -0.2,
+        0.15,
+        -1.4
+      ]
+    },
+    {
+      "modelId": "fx-orrery",
+      "position": [
+        1.7,
+        0.15,
+        2.1
+      ]
+    },
+    {
+      "modelId": "dun-table-small",
+      "position": [
+        3.4,
+        0.15,
+        2.6
+      ]
+    },
+    {
+      "modelId": "furn-books",
+      "position": [
+        3.3,
+        1.15,
+        2.5
+      ],
+      "rotationY": 0.4
+    },
+    {
+      "modelId": "dun-chair",
+      "position": [
+        -2.4,
+        0.15,
+        2.6
+      ],
+      "rotationY": 3.142
+    },
+    {
+      "modelId": "dun-chair",
+      "position": [
+        -4.4,
+        0.15,
+        -0.2
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "dun-crates",
+      "position": [
+        5.6,
+        0.15,
+        3.4
+      ],
+      "rotationY": 0.2
+    },
+    {
+      "modelId": "dun-barrel-small",
+      "position": [
+        -5.4,
+        0.15,
+        3.2
+      ]
+    },
+    {
+      "modelId": "dun-banner",
+      "position": [
+        -4.6,
+        0.15,
+        -3.4
+      ]
+    },
+    {
+      "modelId": "dun-banner-red",
+      "position": [
+        4.8,
+        0.15,
+        -3.2
+      ]
+    },
+    {
+      "modelId": "town-lantern",
+      "position": [
+        -5.4,
+        0.15,
+        4.6
+      ]
+    },
+    {
+      "modelId": "town-lantern",
+      "position": [
+        5.4,
+        0.15,
+        4.6
+      ]
+    },
+    {
+      "modelId": "town-lantern",
+      "position": [
+        0,
+        0.15,
+        5.4
+      ]
+    },
+    {
+      "modelId": "fx-lantern-string",
+      "position": [
+        0,
+        0.15,
+        3.2
+      ],
+      "scale": 1.2
+    },
+    {
+      "modelId": "hex-fence",
+      "position": [
+        -7.2,
+        0,
+        2.2
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "hex-fence",
+      "position": [
+        7.2,
+        0,
+        2.2
+      ],
+      "rotationY": 1.571
+    },
+    {
+      "modelId": "hex-tree",
+      "position": [
+        -8.8,
+        0,
+        4.8
+      ]
+    },
+    {
+      "modelId": "hex-rock",
+      "position": [
+        8.4,
+        0,
+        5.2
+      ],
+      "rotationY": 0.4,
+      "scale": 1.3
+    },
+    {
+      "modelId": "pir-platform",
+      "position": [
+        0,
+        -0.1,
+        7.2
+      ]
+    },
+    {
+      "modelId": "pir-row",
+      "position": [
+        3.4,
+        -1.38,
+        8.8
+      ],
+      "rotationY": 0.55
+    },
+    {
+      "modelId": "pir-row-small",
+      "position": [
+        -3.6,
+        -1.38,
+        8.4
+      ],
+      "rotationY": -0.35
+    },
+    {
+      "modelId": "dun-stairs",
+      "position": [
+        0,
+        0,
+        6.2
+      ],
+      "rotationY": 3.142,
+      "scale": 0.45
+    },
+    {
+      "modelId": "hex-flag",
+      "position": [
+        2.4,
+        0,
+        -4.2
+      ]
+    },
+    {
+      "modelId": "town-road",
+      "position": [
+        0,
+        0.16,
+        5.2
+      ]
+    },
+    {
+      "modelId": "town-road",
+      "position": [
+        0,
+        0.16,
+        3
+      ]
+    },
+    {
+      "modelId": "town-road",
+      "position": [
+        0,
+        0.16,
+        0.8
+      ]
+    },
+    {
+      "modelId": "pir-rocks",
+      "position": [
+        -9.6,
+        -0.9,
+        6.6
+      ],
+      "rotationY": 0.3,
+      "scale": 0.8
+    },
+    {
+      "modelId": "pir-rocks-b",
+      "position": [
+        9.8,
+        -0.95,
+        6.2
+      ],
+      "rotationY": 1.2,
+      "scale": 0.7
+    },
+    {
+      "modelId": "pir-grass",
+      "position": [
+        -7.4,
+        0,
+        5.2
+      ]
+    },
+    {
+      "modelId": "pir-grass",
+      "position": [
+        7.6,
+        0,
+        4.8
+      ],
+      "rotationY": 0.6
+    },
+    {
+      "modelId": "town-lantern",
+      "position": [
+        -2.2,
+        0.15,
+        3.4
+      ]
+    },
+    {
+      "modelId": "town-lantern",
+      "position": [
+        2.2,
+        0.15,
+        3.4
+      ]
+    },
+    {
+      "modelId": "dun-bottle",
+      "position": [
+        -2.2,
+        1.15,
+        1
+      ]
+    }
+  ],
+  "spawn": [
+    0,
+    0.15,
+    4.6
+  ],
+  "exits": [
+    {
+      "id": "hs-exit-moon-garden",
+      "toLocationId": "loc-moon-garden",
+      "label": "Moon Garden",
+      "position": [
+        -9.6,
+        0,
+        3.2
+      ],
+      "radius": 1.8
+    },
+    {
+      "id": "hs-exit-harbor-docks",
+      "toLocationId": "loc-harbor-docks",
+      "label": "Harbor Docks",
+      "position": [
+        0,
+        0,
+        8.2
+      ],
+      "radius": 1.8
+    },
+    {
+      "id": "hs-exit-salt-archive",
+      "toLocationId": "loc-salt-archive",
+      "label": "Salt Archive",
+      "position": [
+        0,
+        0,
+        -4.6
+      ],
+      "radius": 1.8
+    }
+  ],
+  "hotspots": [
+    {
+      "id": "hs-npc-orren-vale",
+      "kind": "npc",
+      "refId": "orren-vale",
+      "label": "Orren Vale",
+      "position": [
+        -1.2,
+        0.15,
+        0.6
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-orrens-desk",
+      "kind": "examine",
+      "refId": "hs-orrens-desk",
+      "label": "Orren's desk",
+      "position": [
+        -2.4,
+        1.1,
+        1.2
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-chart-cabinet",
+      "kind": "examine",
+      "refId": "hs-chart-cabinet",
+      "label": "Chart cabinet",
+      "position": [
+        3.6,
+        0.15,
+        -0.4
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-brass-orrery",
+      "kind": "examine",
+      "refId": "hs-brass-orrery",
+      "label": "Brass orrery",
+      "position": [
+        1.6,
+        1,
+        2.2
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-exit-moon-garden",
+      "kind": "door",
+      "refId": "loc-tide-observatory->loc-moon-garden",
+      "label": "Moon Garden",
+      "position": [
+        -9.6,
+        0,
+        3.2
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-exit-harbor-docks",
+      "kind": "door",
+      "refId": "loc-tide-observatory->loc-harbor-docks",
+      "label": "Harbor Docks",
+      "position": [
+        0,
+        0,
+        8.2
+      ],
+      "radius": 1.3
+    },
+    {
+      "id": "hs-exit-salt-archive",
+      "kind": "door",
+      "refId": "loc-tide-observatory->loc-salt-archive",
+      "label": "Salt Archive",
+      "position": [
+        0,
+        0,
+        -4.6
+      ],
+      "radius": 1.3
+    }
+  ],
+  "ambient": {
+    "defaultTime": "dusk",
+    "defaultWeather": "clear",
+    "palette": "observatory-dusk"
+  },
+  "bounds": {
+    "min": [
+      -12,
+      -1,
+      -10
+    ],
+    "max": [
+      12,
+      14,
+      10
+    ]
+  }
+}
