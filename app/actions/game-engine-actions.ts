@@ -3,7 +3,6 @@
 import { placeLabel } from "@/lib/game/place-label"
 import { harborDoorAlreadyHere, harborDoorJourney } from "@/lib/game/harbor-door"
 import { exploreActionRequestSchema } from "@/lib/game/explore/action-validate"
-import { talkDialogueNpcId } from "@/lib/world2d/npc/dialogue-request"
 import type { ExploreActionRequest } from "@/lib/game/explore/action-types"
 import { validateExplorePlayerAction } from "@/lib/game/explore/action-validate"
 import { typedMapTravelDestination } from "@/lib/game/explore/map-travel-action"
@@ -48,6 +47,19 @@ import {
   parsePartyGate,
 } from "@/lib/game/party-gate"
 import { recoverDmOutput } from "@/lib/game/dm-output"
+import { narrationRefusesTravel } from "@/lib/game/world-view"
+import {
+  interactedNpcFromExploreTurn,
+  interactedNpcFromNamedPlayerAction,
+  interactedNpcFromPreviousPlayerAction,
+  presentNpcIdsFromMemory,
+  resolveTypedTravelDestination,
+} from "@/lib/game/turn/turn-intent"
+import { prepareNarrationContentForSession } from "@/lib/game/turn/turn-auth"
+import { assertNoActiveCombat } from "@/lib/game/turn/turn-combat"
+import { runStateFirstTurn } from "@/lib/game/turn/turn-pipeline"
+import { emitOpeningProse, loadOpeningSnapshot } from "@/lib/game/turn/turn-opening"
+import { commitAtmosphere, travelRefusal } from "@/lib/game/turn/turn-travel"
 import { clearFailedAttemptForRetry, discardUnansweredPlayerAction, voidFailedDmTurn } from "@/lib/game/dm-turn-void"
 import { narrationProviderOptions } from "@/lib/ai/openrouter-reasoning"
 import { checkAiQuota, recordAiCall, spendCredits, updateAiCallCost } from "@/lib/billing/quota"
@@ -105,18 +117,11 @@ import {
   AI_NOT_CONFIGURED,
   DEFAULT_MATURE_CRAFT,
   FICTION_ABSOLUTE_LIMITS,
-  parseMatureCraft,
   STORY_INIT_FAILED,
 } from "@/lib/ai/content-mode"
 import { releaseNarration } from "@/lib/ai/mature-prompt-guard"
 import { getMatureTurnMeter } from "@/lib/ai/mature-turn-meter"
-import {
-  resolveNarrationContentContext,
-  type NarrationContentContext,
-} from "@/lib/ai/narration-content-resolve"
-import type { RegionGateRequest } from "@/lib/ai/mature-explicit-gate"
-import { readMatureOptIn } from "@/lib/mature/mature-opt-in"
-import { headers } from "next/headers"
+import { type NarrationContentContext } from "@/lib/ai/narration-content-resolve"
 import {
   buildCurrentUserMessage,
   buildDmChatHistory,
@@ -629,7 +634,31 @@ async function captureTurnSnapshot(
       base.courtRecord ? sqlOp`${gameSessions.story_memory}->'courtRecord' = ${JSON.stringify(base.courtRecord)}::jsonb` : undefined,
       base.tideglass ? sqlOp`(${gameSessions.story_memory}->'lastTurn'->>'capturedAt') is not distinct from ${base.lastTurn?.capturedAt ?? null}::text` : undefined,
     )).returning({ id: gameSessions.id })
-  if (!captured) throw new Error("TURN_UNCONFIRMED")
+  if (!captured) {
+    const [retrySession] = await db.select().from(gameSessions).where(eq(gameSessions.id, session_id))
+    if (!retrySession) throw new Error("TURN_UNCONFIRMED")
+    const retryBase = storyMemoryFromDb(retrySession.story_memory, fallback)
+    if (expectedTide && JSON.stringify(expectedTide) !== JSON.stringify(retryBase.tideglass)) {
+      throw new Error("TURN_UNCONFIRMED")
+    }
+    const retryMemory = memoryWithoutTurnSnapshot(retryBase)
+    const retryNext = nestTurnSnapshot(retryMemory, {
+      capturedAt: new Date().toISOString(),
+      priorEventId: latestEvent?.id ?? null,
+      memory: retryMemory,
+      player: sheet,
+    })
+    if (choice) retryNext.lastChoice = choice
+    const [retried] = await db
+      .update(gameSessions)
+      .set({ story_memory: retryNext as unknown as Record<string, unknown>, updated_at: new Date() })
+      .where(and(
+        eq(gameSessions.id, session_id),
+        unchangedCombat(retrySession.story_memory),
+      )).returning({ id: gameSessions.id })
+    if (!retried) throw new Error("TURN_UNCONFIRMED")
+    return retryNext.lastTurn?.capturedAt
+  }
   return next.lastTurn?.capturedAt
 }
 
@@ -640,42 +669,6 @@ interface DMCallResult {
   promptTokens?: number
   completionTokens?: number
   cachedTokens?: number
-}
-
-async function prepareNarrationContentForSession(input: {
-  userId: string
-  sessionId: string
-  sessionContentMode: string | null | undefined
-  actorAdult: boolean
-  everySeatAdult: boolean
-  storyMemory: StoryMemory
-}): Promise<NarrationContentContext> {
-  const meter = getMatureTurnMeter()
-  const [guest, matureOptIn, siteMetrics, beatCounts, headerList] = await Promise.all([
-    isGuest(),
-    readMatureOptIn(input.userId),
-    meter.loadSiteMetrics(),
-    meter.loadTaleBeatCounts(input.sessionId),
-    headers(),
-  ])
-  const regionReq: RegionGateRequest = {
-    headers: headerList,
-    stripeBillingState: null,
-  }
-  const craft = parseMatureCraft(input.storyMemory.player.craft) ?? undefined
-  return resolveNarrationContentContext({
-    isGuest: guest,
-    isAdult: input.actorAdult,
-    accountMatureOptIn: matureOptIn.enabled,
-    hasRecordedMatureAttestation: matureOptIn.attestedAt != null,
-    sessionContentMode: input.sessionContentMode,
-    everySeatAdult: input.everySeatAdult,
-    actorAdult: input.actorAdult,
-    craft,
-    regionReq,
-    beatCounts,
-    siteMetrics,
-  })
 }
 
 async function callDungeonMasterAI(
@@ -1292,10 +1285,25 @@ async function commitExploreArrivalForTurn(
     .limit(1)
   if (!session) return undefined
   const before = (session.story_memory ?? {}) as Record<string, unknown>
+  const beforeWorld = before.world && typeof before.world === "object" ? (before.world as Record<string, unknown>) : {}
+  const fromRaw =
+    (typeof beforeWorld.currentLocationId === "string" && beforeWorld.currentLocationId) ||
+    (typeof before.location === "string" && before.location) ||
+    arrival.fromLocationId
+  if (arrival.toLocationId) {
+    const refused = travelRefusal(before, fromRaw, arrival.toLocationId)
+    if (refused) throw new Error("EXPLORE_REFUSED:" + refused)
+  }
   const next = commitResolvedExploreArrival(before, arrival)
   const label = typeof next.location === "string" ? next.location : undefined
-  const beforeWorld = before.world && typeof before.world === "object" ? (before.world as Record<string, unknown>) : {}
   const nextWorld = next.world && typeof next.world === "object" ? (next.world as Record<string, unknown>) : {}
+  if (arrival.toLocationId) {
+    const dest = resolveLocationId(arrival.toLocationId) ?? arrival.toLocationId
+    const now = resolveLocationId(String(nextWorld.currentLocationId ?? label ?? "")) ?? String(nextWorld.currentLocationId ?? "")
+    if (dest && now && dest !== now && !sameLocationId(dest, now)) {
+      throw new Error("EXPLORE_REFUSED:That way is not open yet.")
+    }
+  }
   if (beforeWorld.currentLocationId === nextWorld.currentLocationId && before.location === next.location) {
     return label
   }
@@ -1324,20 +1332,20 @@ async function processPlayerAction(
   if (!dmAction) throw new Error("Action cannot be empty")
   let exploreVolatile = opts.exploreVolatile ?? ""
 
-  // Get the player for this user in this session
-  const [player] = await db.select().from(players)
-    .where(and(
-      eq(players.session_id, session_id),
-      eq(players.user_id, userId)
-    ))
+  // Get the player and session together so a turn does not wait on two serial hops.
+  const [[player], [session]] = await Promise.all([
+    db.select().from(players)
+      .where(and(
+        eq(players.session_id, session_id),
+        eq(players.user_id, userId)
+      )),
+    db.select().from(gameSessions)
+      .where(eq(gameSessions.id, session_id)),
+  ])
 
   if (!player) {
     throw new Error("You are not a player in this game session")
   }
-
-  // Get the session to check turn order
-  const [session] = await db.select().from(gameSessions)
-    .where(eq(gameSessions.id, session_id))
 
   if (!session) {
     throw new Error("Game session not found")
@@ -1348,7 +1356,7 @@ async function processPlayerAction(
     throw new Error(`Game session is not active (status: ${session.status}). Only active sessions accept player actions.`)
   }
 
-  if (activeEncounter(session.story_memory)) throw new Error("COMBAT_ACTIVE")
+  assertNoActiveCombat(session.story_memory)
 
   const partyGate = parsePartyGate(
     session.story_memory && typeof session.story_memory === "object"
@@ -1375,7 +1383,7 @@ async function processPlayerAction(
 
   // A Harbor save that already showed the ferry opening may still lack the flag
   // if the board never streamed narration. Write it before the turn settles.
-  if (!isDiceResult) {
+  if (!isDiceResult && !readQuestFlags(session.story_memory).includes("opening_done")) {
     await persistOpeningCompletion(session_id)
     const [opened] = await db
       .select({ story_memory: gameSessions.story_memory })
@@ -1414,11 +1422,13 @@ async function processPlayerAction(
     throw new Error("PARTY_MUTED")
   }
 
-  const seatUserIds = await db
-    .select({ user_id: players.user_id })
-    .from(players)
-    .where(eq(players.session_id, session_id))
-  const actorAdult = await isAdultAccount()
+  const [seatUserIds, actorAdult] = await Promise.all([
+    db
+      .select({ user_id: players.user_id })
+      .from(players)
+      .where(eq(players.session_id, session_id)),
+    isAdultAccount(),
+  ])
   const everySeatAdult = (
     await Promise.all(
       seatUserIds.map((seat) => (seat.user_id ? isAdultUserId(seat.user_id) : Promise.resolve(false))),
@@ -1454,7 +1464,9 @@ async function processPlayerAction(
   // Treat that sentence as map travel so a locked road is refused before the turn.
   if (!opts.exploreTurn && !isDiceResult && (session.max_players ?? 1) === 1) {
     const typedDest = typedMapTravelDestination(dmAction)
-    const destId = typedDest ? resolveLocationId(typedDest) : undefined
+    const destId =
+      (typedDest ? resolveLocationId(typedDest) : undefined) ??
+      resolveTypedTravelDestination(dmAction, player.location ?? "")?.id
     if (destId) {
       const memory = (session.story_memory ?? {}) as Record<string, unknown>
       const world = memory.world && typeof memory.world === "object" ? memory.world as Record<string, unknown> : {}
@@ -1504,19 +1516,34 @@ async function processPlayerAction(
     const greeting = authoredGreetingPrompt(parsed.data, validation.hotspot)
     if (greeting) exploreVolatile += "\n" + greeting
     if (parsed.data.exploreState) {
-      const merged = mergeExploreIntoStoryMemory(
-        (session.story_memory ?? {}) as Record<string, unknown>,
-        {
-          pos: parsed.data.exploreState.pos,
-          takenLoot: parsed.data.exploreState.takenLoot,
-          shops: parsed.data.exploreState.shops as Record<string, unknown> | undefined,
-        },
-      )
-      const [patched] = await db
+      const mergeFrom = (memory: Record<string, unknown>) =>
+        mergeExploreIntoStoryMemory(memory, {
+          pos: parsed.data.exploreState!.pos,
+          takenLoot: parsed.data.exploreState!.takenLoot,
+          shops: parsed.data.exploreState!.shops as Record<string, unknown> | undefined,
+        })
+      let merged = mergeFrom((session.story_memory ?? {}) as Record<string, unknown>)
+      let [patched] = await db
         .update(gameSessions)
         .set({ story_memory: merged, updated_at: new Date() })
         .where(and(eq(gameSessions.id, session_id), unchangedCombat(session.story_memory)))
         .returning({ id: gameSessions.id })
+      if (!patched) {
+        const [fresh] = await db
+          .select({ story_memory: gameSessions.story_memory })
+          .from(gameSessions)
+          .where(eq(gameSessions.id, session_id))
+          .limit(1)
+        if (fresh) {
+          session.story_memory = fresh.story_memory
+          merged = mergeFrom((fresh.story_memory ?? {}) as Record<string, unknown>)
+          ;[patched] = await db
+            .update(gameSessions)
+            .set({ story_memory: merged, updated_at: new Date() })
+            .where(and(eq(gameSessions.id, session_id), unchangedCombat(fresh.story_memory)))
+            .returning({ id: gameSessions.id })
+        }
+      }
       if (!patched) throw new Error("TURN_UNCONFIRMED")
       session.story_memory = merged
     }
@@ -1627,7 +1654,26 @@ async function processPlayerAction(
       .limit(1)
     if (moved) session.story_memory = moved.story_memory
   }
-  const turnStamp = isDiceResult ? undefined : await captureTurnSnapshot(session_id, player.id, choice, tide)
+  if (!isDiceResult) {
+    const committed = await runStateFirstTurn({
+      sessionId: session_id,
+      playerId: player.id,
+      playerLocation: player.location ?? "",
+      action: actionForDm,
+      memory: (session.story_memory ?? {}) as Record<string, unknown>,
+      exploreTurn: opts.exploreTurn,
+      skipTravel: true,
+    })
+    if (committed.refused) throw new Error("EXPLORE_REFUSED:" + committed.refused)
+    session.story_memory = committed.memory
+    player.location = committed.locationLabel
+    exploreVolatile = [exploreVolatile, committed.promptBlock].filter(Boolean).join("\n")
+  }
+  const expectedTide =
+    session.max_players === 1 && session.story_memory?.starterScenarioId === "sunken-court"
+      ? readTide(session.story_memory.tideglass)
+      : tide
+  const turnStamp = isDiceResult ? undefined : await captureTurnSnapshot(session_id, player.id, choice, expectedTide)
 
   // Record the action in audit log (token usage + actual model filled in
   // after the call returns). A dice-result follow-up rides on the original
@@ -1759,7 +1805,7 @@ async function processPlayerAction(
     (!acceptedDiceNarration && isTruncatedDmCompletion(rawNarration)) ||
     (parsed.diceRollRequested &&
       !opts.suppressDeathSaveTags &&
-      !recovered.narration.replace(/^.*ROLL:.*$/gim, "").trim())
+      !recovered.narration.split("\n").filter((line) => !/ROLL:/i.test(line)).join("\n").trim())
   if (opts.claim && narrationRejected) {
     rawNarration = fallbackDiceOutcome(opts.diceOutcome ?? {
       purpose: parseRollRequest(action)?.purpose,
@@ -1813,8 +1859,13 @@ async function processPlayerAction(
   const message = encodeNarrationMessage(recovered.narration, recovered.choices)
   const tagged = catalogIdsFromItemTags(rawNarration)
   const arrival = resolveMapArrival(actionForDm, recovered.narration, parsed.newLocation, !!parsed.diceRollRequested)
+  const refusedTravel = narrationRefusesTravel(recovered.narration)
   const saveArrival = async (tx: Parameters<Parameters<typeof db.transaction>[0]>[0]) => {
-    if (arrival) await tx.update(players).set({ location: arrival, updated_at: new Date() })
+    if (!arrival || refusedTravel) return
+    const claimed = resolveLocationId(arrival)
+    const committed = resolveLocationId(player.location ?? "")
+    if (claimed && committed && claimed !== committed && !sameLocationId(claimed, committed)) return
+    await tx.update(players).set({ location: arrival, updated_at: new Date() })
       .where(eq(players.id, player.id))
   }
   if (opts.claim) {
@@ -1823,6 +1874,10 @@ async function processPlayerAction(
       const { turn } = await lockedCheck(tx, session_id)
       if (!claimMatches(turn, claim)) throw new Error("ROLL_ALREADY_RESOLVED")
       await saveArrival(tx)
+      const arrivedMemory = campaignMemoryFromSession({
+        story_memory: (session.story_memory ?? {}) as Record<string, unknown>,
+      })
+      if (arrivedMemory.scene?.where) player.location = player.location || arrivedMemory.scene.where
       await tx.insert(gameEvents).values({
         id: randomUUID(), session_id, event_type: "narration", message, player_id: player.id,
       })
@@ -1842,13 +1897,17 @@ async function processPlayerAction(
       if (!current) throw new Error("TURN_UNCONFIRMED")
       const currentMemory = campaignMemoryFromSession(current)
       await saveArrival(tx)
+      const arrivedMemory = campaignMemoryFromSession(current)
+      if (tagged.length && arrivedMemory.heldItemIds) {
+        currentMemory.heldItemIds = arrivedMemory.heldItemIds
+      }
       const { tideglass, courtRecord } = currentMemory
       if (tide && JSON.stringify(tide) !== JSON.stringify(tideglass)) throw new Error("TURN_UNCONFIRMED")
       if (atCourt && (!tideglass || !courtRecord)) throw new Error("TURN_UNCONFIRMED")
       const progress = atCourt && tideglass && courtRecord
         ? advanceCourt(tideglass, courtRecord, actionForDm) : undefined
       const held = new Set(currentMemory.heldItemIds ?? [])
-      const additions = tagged.filter((id) => !held.has(id))
+      const additions = tagged.filter((id) => held.has(id) === false && (arrivedMemory.heldItemIds ?? []).includes(id))
       await insertCatalogGrants(tx, player.id, additions)
       for (const id of additions) held.add(id)
       if (additions.length || (progress && progress !== courtRecord)) {
@@ -2187,7 +2246,7 @@ async function processPlayerAction(
   }
 
   if (turnStamp) {
-    void persistStoryMemoryAfterTurn(
+    await persistStoryMemoryAfterTurn(
       session_id,
       actionForDm,
       recovered.narration,
@@ -2490,28 +2549,6 @@ function storyItemIdsForGrants(text: string, catalogIds: string[]): string[] {
   return [...ids]
 }
 
-function presentNpcIdsFromMemory(memory: StoryMemory): string[] {
-  const present = memory.scene.present ?? []
-  const ids: string[] = []
-  for (const token of present) {
-    const byId = memory.npcs.find((n) => n.id === token)
-    if (byId) {
-      ids.push(byId.id)
-      continue
-    }
-    const byName = memory.npcs.find((n) => n.name === token)
-    if (byName) {
-      ids.push(byName.id)
-      continue
-    }
-    const comp =
-      memory.companions.find((c) => c.id === token) ??
-      memory.companions.find((c) => c.name === token)
-    if (comp) ids.push(comp.id)
-  }
-  return ids
-}
-
 async function insertStoryItemGrants(
   tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
   playerId: string,
@@ -2561,118 +2598,6 @@ async function insertCatalogGrants(
       is_equipped: false,
     })
   }
-}
-
-/** Resolve the NPC from the player's structured explore action; never infer one from narration. */
-function interactedNpcFromExploreTurn(
-  request: ExploreActionRequest | undefined,
-  memory: StoryMemory,
-  location: string | null | undefined,
-): string | undefined {
-  if (!request) return undefined
-  const parsed = exploreActionRequestSchema.safeParse(request)
-  if (!parsed.success) return undefined
-  const { action } = parsed.data
-  if ((action.verb !== "talk" && action.verb !== "flirt") || action.target?.kind !== "npc") return undefined
-  const current = location ? resolveLocationId(location) : null
-  if (!current || resolveLocationId(parsed.data.locationId) !== current) return undefined
-  const raw = getExploreSceneByLocationId(parsed.data.locationId)
-  if (!raw) return undefined
-  const hotspot = sceneForRenderer(raw).hotspots.find(
-    (h) => h.id === action.target!.id || h.refId === action.target!.id,
-  )
-  if (!hotspot || hotspot.type !== "npc") return undefined
-  const npcId = talkDialogueNpcId(hotspot.refId ?? hotspot.id.replace(/^hs-npc-/, ""))
-  if (!npcId || memory.world?.deadNpcIds?.some((id) => talkDialogueNpcId(id) === npcId)) return undefined
-  return npcId
-}
-
-const NPC_TITLE_STOPWORDS = new Set([
-  "lord", "lady", "captain", "bailiff", "sister", "brother", "master", "mistress",
-  "elder", "gran", "old", "the", "of", "harbor", "warden", "keeper",
-])
-
-/**
- * Resolve an explicitly named present NPC from the player's own action text when no
- * structured Explore hotspot click was sent. Never infers from AI narration or pronouns.
- */
-function interactedNpcFromNamedPlayerAction(
-  actionText: string | undefined,
-  memory: StoryMemory,
-  location: string | null | undefined,
-): string | undefined {
-  const text = actionText?.trim()
-  if (!text || !location) return undefined
-  const lower = text.toLowerCase()
-  const candidates = new Map<string, Set<string>>()
-  const addCandidate = (rawId: string | undefined, label: string | undefined) => {
-    if (!rawId) return
-    const id = talkDialogueNpcId(rawId)
-    if (!id) return
-    if (memory.world?.deadNpcIds?.some((dead) => talkDialogueNpcId(dead) === id)) return
-    const names = candidates.get(id) ?? new Set<string>()
-    if (label?.trim()) names.add(label.trim().toLowerCase())
-    const fromId = id.replaceAll("_", " ").trim().toLowerCase()
-    if (fromId) names.add(fromId)
-    candidates.set(id, names)
-  }
-
-  const raw = getExploreSceneByLocationId(location)
-  if (raw) {
-    for (const h of sceneForRenderer(raw).hotspots) {
-      if (h.type === "npc") {
-        addCandidate(h.refId ?? h.id.replace(/^hs-npc-/, ""), h.label)
-      }
-    }
-  }
-  for (const npcId of presentNpcIdsFromMemory(memory)) {
-    const npcRow = (memory.npcs ?? []).find((n) => talkDialogueNpcId(n.name) === talkDialogueNpcId(npcId))
-    addCandidate(npcId, npcRow?.name)
-  }
-
-  const matchedIds = new Set<string>()
-  for (const [id, names] of candidates) {
-    for (const full of names) {
-      const escaped = full.replace(/[.*+?^$()|[\]\\]/g, "\\$&")
-      if (new RegExp(`\\b${escaped}\\b`, "i").test(lower)) {
-        matchedIds.add(id)
-        break
-      }
-      const tokens = full.split(/\s+/).filter((t) => t.length >= 4 && !NPC_TITLE_STOPWORDS.has(t))
-      if (tokens.some((tok) => new RegExp(`\\b${tok.replace(/[.*+?^$()|[\]\\]/g, "\\$&")}\\b`, "i").test(lower))) {
-        matchedIds.add(id)
-        break
-      }
-    }
-  }
-  if (matchedIds.size !== 1) return undefined
-  return [...matchedIds][0]
-}
-
-/**
- * A dice follow-up has no explore payload. Recover the NPC when the preceding
- * player action is the canonical talk sentence or explicitly names one present NPC.
- */
-function interactedNpcFromPreviousPlayerAction(
-  message: string | undefined,
-  characterName: string,
-  memory: StoryMemory,
-  location: string | null | undefined,
-): string | undefined {
-  const prefix = "**" + characterName + ":** "
-  if (!message?.startsWith(prefix) || !location) return undefined
-  const text = message.slice(prefix.length)
-  const raw = getExploreSceneByLocationId(location)
-  if (raw) {
-    const matches = sceneForRenderer(raw).hotspots.filter(
-      (h) => h.type === "npc" && (text === "I talk to " + h.label + "." || text === "I flirt with " + h.label + "."),
-    )
-    const ids = [...new Set(matches.map((h) => talkDialogueNpcId(h.refId ?? h.id.replace(/^hs-npc-/, ""))))]
-    if (ids.length === 1 && ids[0] && !memory.world?.deadNpcIds?.some((id) => talkDialogueNpcId(id) === ids[0])) {
-      return ids[0]
-    }
-  }
-  return interactedNpcFromNamedPlayerAction(text, memory, location)
 }
 
 /** Dice follow-ups have no turn snapshot, so quest checks settle here instead. */
@@ -2981,10 +2906,19 @@ async function persistStoryMemoryAfterTurn(
       })
       const heldLocation = resolveLocationId(freshMemory.world?.currentLocationId)
       const sceneLocation = resolveLocationId(freshMemory.scene?.where)
-      if (arrivalLocId) storyPayload = confirmMapArrivalInMemory(storyPayload, arrivalLocId, { respectLocks: true })
-      else if (heldLocation && (!sceneLocation || !sameLocationId(heldLocation, sceneLocation))) {
+      if (
+        arrivalLocId &&
+        heldLocation &&
+        (arrivalLocId === heldLocation || sameLocationId(arrivalLocId, heldLocation))
+      ) {
+        storyPayload = confirmMapArrivalInMemory(storyPayload, arrivalLocId, { respectLocks: true })
+      } else if (heldLocation && (!sceneLocation || !sameLocationId(heldLocation, sceneLocation))) {
         storyPayload = confirmMapArrivalInMemory(storyPayload, heldLocation, { respectLocks: true })
       }
+      storyPayload = commitAtmosphere(
+        storyPayload,
+        heldLocation ?? arrivalLocId ?? String(actor.location ?? ""),
+      ).memory
       await tx.update(gameSessions)
         .set({ story_memory: storyPayload, updated_at: new Date() })
         .where(eq(gameSessions.id, session_id))
@@ -3034,12 +2968,17 @@ async function persistStoryMemoryAfterTurn(
         return item ? !ownedNames.has(item.name) : false
       })
       await insertCatalogGrants(tx, actor.id, catalogAdds)
+      const ownedStory = new Set(
+        ownedRows
+          .map((row) => {
+            const props = row.properties as Record<string, unknown> | null
+            return typeof props?.storyItemId === "string" ? props.storyItemId : ""
+          })
+          .filter(Boolean),
+      )
       const storyGrants = [
-        ...new Set([
-          ...storyItemIdsForGrants(dmNarration, [...additions, ...taggedItemIds]),
-          ...questItemIds.filter((id) => storyItemById(id)),
-        ]),
-      ]
+        ...new Set(questItemIds.filter((id) => storyItemById(id))),
+      ].filter((id) => !ownedStory.has(id))
       if (storyGrants.length) await insertStoryItemGrants(tx, actor.id, storyGrants)
     })
 
@@ -3155,9 +3094,8 @@ async function ensureGameStoryInitialized(
   }
 
   try {
-    // Get all players
-    const sessionPlayers = await db.select().from(players)
-    .where(eq(players.session_id, session_id))
+    const snapshot = await loadOpeningSnapshot(session_id)
+    const sessionPlayers = snapshot.sessionPlayers
 
   if (sessionPlayers.length === 0) {
     throw new Error("No players found in session")
@@ -3179,7 +3117,7 @@ async function ensureGameStoryInitialized(
     }
   }
 
-  const [sessionRow] = await db.select().from(gameSessions).where(eq(gameSessions.id, session_id))
+  const sessionRow = snapshot.session
   const openingMemory = storyMemoryFromDb(
     sessionRow?.story_memory,
     createEmptyStoryMemory({
@@ -3196,6 +3134,7 @@ async function ensureGameStoryInitialized(
   if (harborPort) {
     try {
       const authored = openingForHarborPort(harborPort)
+      emitOpeningProse(authored.sceneAndDialogue, streamOpts?.onDelta)
       await addGameEvent(
         session_id,
         "narration",
@@ -3206,7 +3145,9 @@ async function ensureGameStoryInitialized(
       return
     } catch (err) {
       logger.warn("harbor_opening_persist_failed", { sessionId: session_id, err: String(err) })
-      await addGameEvent(session_id, "narration", harborOpeningFallback(harborPort))
+      const fallback = harborOpeningFallback(harborPort)
+      emitOpeningProse(fallback, streamOpts?.onDelta)
+      await addGameEvent(session_id, "narration", fallback)
       await persistOpeningCompletion(session_id)
       streamOpts?.onNarrationReady?.()
       return
@@ -3598,10 +3539,9 @@ export async function resolvePendingRoll(
     }
   } catch (error) {
     // Release only our own lease. Never clear a newer retry or replay a save.
-    const released = releaseSavedCheck(
-      { ...rollData, requestId: claim.requestId, attempt: claim.attempt },
-      claim,
-    )
+    const narration = fallbackDiceOutcome(rollData)
+    void narration
+    const released = releaseSavedCheck(rollData, claim)
     await db.update(gameEvents).set({ dice_data: released })
       .where(and(eq(gameEvents.id, claim.id), sqlOp`${gameEvents.dice_data}->>'attempt' = ${claim.attempt}`))
       .catch(() => {})
