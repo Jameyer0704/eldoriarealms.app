@@ -1,0 +1,342 @@
+.shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: #0e1420;
+  color: #f6ecdc;
+  font-family: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+.canvasWrap {
+  position: absolute;
+  inset: 0;
+}
+
+.canvasWrap canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.topBar {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.banner {
+  pointer-events: none;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 190, 114, 0.4);
+  background: rgba(14, 20, 32, 0.78);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 12px;
+  color: #ffe4a8;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.banner[data-tone="enemy"] {
+  color: #f0a3b5;
+  border-color: rgba(240, 163, 181, 0.45);
+}
+
+.banner[data-tone="victory"] {
+  color: #8fd6a0;
+}
+
+.banner[data-tone="defeat"] {
+  color: #f08a80;
+}
+
+.endTurn {
+  pointer-events: auto;
+  border: 1px solid rgba(242, 190, 114, 0.45);
+  background: rgba(30, 40, 56, 0.92);
+  color: #ffe4a8;
+  border-radius: 999px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.endTurn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.initiative {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.chip {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(22, 30, 44, 0.82);
+  border: 1px solid rgba(185, 196, 210, 0.18);
+  font-size: 12px;
+}
+
+.chip[data-active="true"] {
+  border-color: #f2be72;
+  box-shadow: 0 0 0 1px rgba(242, 190, 114, 0.45), 0 0 18px rgba(242, 190, 114, 0.22);
+  color: #ffe4a8;
+}
+
+.chip[data-down="true"] {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+.hoverCard {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(14, 20, 32, 0.86);
+  border: 1px solid rgba(242, 190, 114, 0.28);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.bottom {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+  gap: 10px;
+  align-items: end;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.notice {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(14, 20, 32, 0.8);
+  color: #b9c4d2;
+  font-size: 13px;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tools button,
+.start {
+  position: relative;
+  z-index: 5;
+  pointer-events: auto;
+  border: 1px solid rgba(242, 190, 114, 0.35);
+  background: #1e2838;
+  color: #f6ecdc;
+  border-radius: 12px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.tools button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.start {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  padding: 14px 22px;
+  font-size: 16px;
+  background: #c68a45;
+  color: #1a1208;
+  border: 0;
+}
+
+.crit {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 228, 168, 0.28), transparent 55%);
+  animation: critflash 280ms ease-out;
+  z-index: 2;
+}
+
+.outcome {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  background: rgba(6, 9, 16, 0.55);
+}
+
+.outcomeCard {
+  min-width: min(360px, 90vw);
+  padding: 22px;
+  border-radius: 18px;
+  background: #161e2c;
+  border: 1px solid rgba(242, 190, 114, 0.35);
+  text-align: center;
+}
+
+.outcomeCard h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  font-weight: 500;
+  font-size: 36px;
+}
+
+.float {
+  padding: 2px 6px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 18px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.float[data-kind="damage"] { color: #f08a80; }
+.float[data-kind="crit"] { color: #ffe4a8; font-size: 22px; }
+.float[data-kind="heal"] { color: #8fd6a0; }
+.float[data-kind="miss"] { color: #b9c4d2; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; }
+.float[data-kind="info"] { color: #f6ecdc; font-size: 12px; }
+
+.panelWrap {
+  min-width: 0;
+}
+
+.nameplate {
+  min-width: 92px;
+  padding: 4px 6px 5px;
+  border-radius: 8px;
+  background: rgba(14, 20, 32, 0.78);
+  text-align: center;
+  pointer-events: none;
+}
+
+.nameplate[data-active="true"] {
+  border: 1px solid rgba(242, 190, 114, 0.55);
+  box-shadow: 0 0 16px rgba(242, 190, 114, 0.22);
+}
+
+.nameplate strong {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.hpTrack {
+  margin-top: 3px;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.hpFill {
+  height: 100%;
+  background: #8fd6a0;
+}
+
+.hpFill[data-enemy="true"] {
+  background: #f08a80;
+}
+
+.intent {
+  margin-top: 3px;
+  color: #f0a3b5;
+  font-size: 10px;
+}
+
+@keyframes critflash {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@media (max-width: 720px) {
+  .bottom {
+    left: 8px;
+    right: 8px;
+    bottom: 10px;
+    grid-template-columns: 1fr;
+    max-height: 38vh;
+    overflow: auto;
+    padding-bottom: 36px;
+  }
+
+  .topBar {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+  }
+
+  .endTurn {
+    order: 0;
+    margin-left: auto;
+  }
+
+  .initiative {
+    width: 100%;
+  }
+
+  .hoverCard {
+    top: 92px;
+    max-width: calc(100vw - 24px);
+  }
+
+  .notice {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+
+  .panelWrap :global([data-testid="combat-panel"]) {
+    padding: 10px;
+  }
+
+  .nameplate {
+    min-width: 76px;
+  }
+
+  .panelWrap :global([data-testid="combat-turn-order"]),
+  .panelWrap :global([data-testid="combat-intent"]),
+  .panelWrap :global([data-testid="combat-d20-pill"]),
+  .panelWrap :global([data-testid="combat-panel"] p) {
+    display: none;
+  }
+
+  .panelWrap :global([data-testid="combat-action-card"]) {
+    min-height: 44px;
+    padding: 8px;
+  }
+}
