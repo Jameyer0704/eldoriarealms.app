@@ -27,51 +27,42 @@ export const LOOPING_STATES: ReadonlySet<AnimState> = new Set([
 export const CROSSFADE_SECONDS = 0.18
 
 export const HUMANOID_CLIP_MAP: Record<AnimState, string> = {
-  idle: "Idle_A",
-  walk: "Walking_A",
-  run: "Running_A",
-  talk: "Waving",
+  idle: "Idle_Loop",
+  walk: "Walk_Loop",
+  run: "Jog_Fwd_Loop",
+  talk: "Idle_Talking_Loop",
   interact: "Interact",
-  attack: "Melee_1H_Attack_Slice_Diagonal",
-  cast: "Ranged_Magic_Spellcasting",
-  block: "Melee_Blocking",
-  hit: "Hit_A",
-  death: "Death_A",
-  victory: "Cheering",
+  attack: "Sword_Attack",
+  cast: "Spell_Simple_Shoot",
+  block: "Sword_Block",
+  hit: "Hit_Chest",
+  death: "Death01",
+  victory: "Dance_Loop",
 }
 
 export const SKELETON_CLIP_MAP: Record<AnimState, string> = {
-  idle: "Skeletons_Idle",
-  walk: "Skeletons_Walking",
-  run: "Running_A",
-  talk: "Skeletons_Taunt",
+  idle: "Zombie_Idle_Loop",
+  walk: "Zombie_Walk_Fwd_Loop",
+  run: "Zombie_Walk_Fwd_Loop",
+  talk: "Zombie_Scratch",
   interact: "Interact",
-  attack: "Melee_1H_Attack_Chop",
-  cast: "Ranged_Magic_Spellcasting",
-  block: "Melee_Blocking",
-  hit: "Hit_A",
-  death: "Skeletons_Death",
-  victory: "Cheering",
+  attack: "Zombie_Scratch",
+  cast: "Spell_Simple_Shoot",
+  block: "Sword_Block",
+  hit: "Hit_Chest",
+  death: "Death01",
+  victory: "Dance_Loop",
 }
 
-export const IDLE_VARIANTS_HUMANOID = ["Idle_A", "Idle_B"] as const
-export const IDLE_VARIANTS_SKELETON = ["Skeletons_Idle", "Idle_B"] as const
+export const IDLE_VARIANTS_HUMANOID = ["Idle_Loop", "Idle_FoldArms_Loop", "Idle_Lantern_Loop"] as const
+export const IDLE_VARIANTS_SKELETON = ["Zombie_Idle_Loop", "Idle_FoldArms_Loop"] as const
 
-export const TALK_GESTURES_HUMANOID = ["Waving", "Interact", "Use_Item"] as const
-export const TALK_GESTURES_SKELETON = ["Skeletons_Taunt", "Interact"] as const
+export const TALK_GESTURES_HUMANOID = ["Idle_Talking_Loop", "Yes", "Interact"] as const
+export const TALK_GESTURES_SKELETON = ["Zombie_Scratch", "Interact"] as const
 
-export const HUMANOID_ANIM_URLS = [
-  "/models/characters/anim/general.glb",
-  "/models/characters/anim/movement.glb",
-  "/models/characters/anim/combat-melee.glb",
-  "/models/characters/anim/combat-ranged.glb",
-  "/models/characters/anim/simulation.glb",
-] as const
+export const HUMANOID_ANIM_URLS = ["/models/characters/anim/universal.glb"] as const
 
-export const SKELETON_ANIM_URLS = [
-  ...HUMANOID_ANIM_URLS,
-  "/models/characters/anim/skeleton.glb",
-] as const
+export const SKELETON_ANIM_URLS = HUMANOID_ANIM_URLS
 
 export function clipMapFor(family: RigFamily): Record<AnimState, string> {
   return family === "skeleton" ? SKELETON_CLIP_MAP : HUMANOID_CLIP_MAP
@@ -102,15 +93,15 @@ export function clipForAttack(family: RigFamily, attackStyle?: string): string {
   if (family === "skeleton") return SKELETON_CLIP_MAP.attack
   switch (attackStyle) {
     case "bow":
-      return "Ranged_Bow_Release"
+      return "OverhandThrow"
     case "magic":
-      return "Ranged_Magic_Shoot"
+      return "Spell_Simple_Shoot"
     case "dual":
-      return "Melee_Dualwield_Attack_Slice"
+      return "Sword_Regular_Combo"
     case "twohand":
-      return "Melee_2H_Attack_Slice"
+      return "Sword_Heavy_Combo"
     case "unarmed":
-      return "Melee_Unarmed_Attack_Punch_A"
+      return "Punch_Cross"
     default:
       return HUMANOID_CLIP_MAP.attack
   }

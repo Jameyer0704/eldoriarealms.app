@@ -10,25 +10,25 @@ import { ANIM_STATES } from "@/lib/world3d/actors/clips"
 import type { Pathfinder } from "@/lib/world3d/actors/pathfinder"
 
 const CAST: Array<Omit<ActorSpec, "position" | "anim">> = [
+  { id: "nerissa", kind: "npc", modelId: "npc.nerissa", displayName: "Nerissa Solis" },
+  { id: "cael", kind: "npc", modelId: "npc.cael", displayName: "Lord Cael Maren" },
+  { id: "kael", kind: "npc", modelId: "npc.kael", displayName: "Kael Thornmantle" },
+  { id: "innkeep", kind: "npc", modelId: "npc.townsfolk.innkeep", displayName: "Innkeep" },
+  { id: "merchant", kind: "npc", modelId: "npc.townsfolk.merchant", displayName: "Merchant" },
+  { id: "fisher", kind: "npc", modelId: "npc.townsfolk.fisher", displayName: "Fisher" },
+  { id: "guard", kind: "npc", modelId: "npc.townsfolk.guard", displayName: "Harbor Guard" },
+  { id: "thug", kind: "enemy", modelId: "enemy.dock-thug", displayName: "Dock Thug" },
   { id: "player", kind: "player", modelId: "player.fighter", displayName: "Fighter" },
   { id: "player-wizard", kind: "player", modelId: "player.wizard", displayName: "Wizard" },
   { id: "player-rogue", kind: "player", modelId: "player.rogue", displayName: "Rogue" },
   { id: "player-ranger", kind: "player", modelId: "player.ranger", displayName: "Ranger" },
   { id: "player-barbarian", kind: "player", modelId: "player.barbarian", displayName: "Barbarian" },
   { id: "player-knight", kind: "player", modelId: "player.knight", displayName: "Knight" },
-  { id: "nerissa", kind: "npc", modelId: "npc.nerissa", displayName: "Nerissa Solis" },
-  { id: "cael", kind: "npc", modelId: "npc.cael", displayName: "Lord Cael Maren" },
-  { id: "kael", kind: "npc", modelId: "npc.kael", displayName: "Kael Thornmantle" },
-  { id: "merchant", kind: "npc", modelId: "npc.townsfolk.merchant", displayName: "Merchant" },
-  { id: "fisher", kind: "npc", modelId: "npc.townsfolk.fisher", displayName: "Fisher" },
-  { id: "guard", kind: "npc", modelId: "npc.townsfolk.guard", displayName: "Harbor Guard" },
-  { id: "innkeep", kind: "npc", modelId: "npc.townsfolk.innkeep", displayName: "Innkeep" },
-  { id: "thug", kind: "enemy", modelId: "enemy.dock-thug", displayName: "Dock Thug" },
   { id: "bruiser", kind: "enemy", modelId: "enemy.thug", displayName: "Harbor Bruiser" },
-  { id: "skel-minion", kind: "enemy", modelId: "enemy.skeleton.minion", displayName: "Skeleton" },
-  { id: "skel-warrior", kind: "enemy", modelId: "enemy.skeleton.warrior", displayName: "Skeleton Warrior" },
-  { id: "skel-rogue", kind: "enemy", modelId: "enemy.skeleton.rogue", displayName: "Skeleton Rogue" },
-  { id: "skel-mage", kind: "enemy", modelId: "enemy.skeleton.mage", displayName: "Skeleton Mage" },
+  { id: "skel-minion", kind: "enemy", modelId: "enemy.skeleton.minion", displayName: "Undead" },
+  { id: "skel-warrior", kind: "enemy", modelId: "enemy.skeleton.warrior", displayName: "Undead Warrior" },
+  { id: "skel-rogue", kind: "enemy", modelId: "enemy.skeleton.rogue", displayName: "Undead Rogue" },
+  { id: "skel-mage", kind: "enemy", modelId: "enemy.skeleton.mage", displayName: "Undead Mage" },
 ]
 
 const straightPathfinder: Pathfinder = {
@@ -46,20 +46,20 @@ function Ground() {
 
 function Scene({ anim }: { anim: AnimState }) {
   const actors = useMemo<ActorSpec[]>(() => {
-    const cols = 5
+    const cols = 6
     const rows = Math.ceil(CAST.length / cols)
     return CAST.map((entry, index) => {
       const row = Math.floor(index / cols)
       const col = index % cols
       const rowCount = Math.min(cols, CAST.length - row * cols)
-      const x = (col - (rowCount - 1) / 2) * 3.15
-      const z = (row - (rows - 1) / 2) * 3.9
+      const x = (col - (rowCount - 1) / 2) * 1.52
+      const z = (1.15 - row) * 3.4
       return {
         ...entry,
         position: [x, 0, z] as [number, number, number],
         facing: 0,
         anim,
-        scale: 1.08,
+        scale: 1,
       }
     })
   }, [anim])
@@ -67,18 +67,18 @@ function Scene({ anim }: { anim: AnimState }) {
   return (
     <>
       <color attach="background" args={["#1c1612"]} />
-      <fog attach="fog" args={["#1c1612", 24, 42]} />
-      <ambientLight intensity={0.38} color="#ffe6c4" />
-      <hemisphereLight args={["#ffe2b8", "#2a3344", 0.95]} />
+      <fog attach="fog" args={["#1c1612", 22, 40]} />
+      <ambientLight intensity={0.95} color="#ffe6c4" />
+      <hemisphereLight args={["#ffe2b8", "#3a3028", 1.35]} />
       <directionalLight
         castShadow
-        position={[7, 12, 6]}
-        intensity={2.15}
+        position={[4, 8, 10]}
+        intensity={2.8}
         color="#ffd7a1"
         shadow-mapSize-width={2048}
         shadow-mapSize-height={2048}
       />
-      <directionalLight position={[-7, 5, 9]} intensity={0.85} color="#9ec4ff" />
+      <directionalLight position={[-6, 4, 8]} intensity={1.35} color="#c5d7ff" />
       <pointLight position={[-5, 3.4, 3]} intensity={28} color="#ffb15a" distance={22} />
       <pointLight position={[6, 3.1, -2]} intensity={20} color="#ffcf8a" distance={20} />
       <Ground />
@@ -93,7 +93,7 @@ function Scene({ anim }: { anim: AnimState }) {
           <Actor key={spec.id} spec={spec} />
         ))}
       </ActorWorldProvider>
-      <OrbitControls target={[0, 1.05, 0.15]} maxPolarAngle={Math.PI / 2.1} minDistance={7} maxDistance={26} />
+      <OrbitControls target={[0, 1.15, 2.2]} maxPolarAngle={Math.PI / 2.05} minDistance={4} maxDistance={24} />
     </>
   )
 }
@@ -152,7 +152,7 @@ export function ActorsDemo() {
         </button>
       </header>
       <div style={{ height: "calc(100vh - 58px)" }}>
-        <Canvas shadows camera={{ position: [0, 5.4, 16.2], fov: 37 }}>
+        <Canvas shadows camera={{ position: [0, 1.72, 10.8], fov: 40 }}>
           <Scene anim={anim} />
         </Canvas>
       </div>

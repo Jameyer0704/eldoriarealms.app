@@ -15,10 +15,10 @@ export interface OutfitPreset {
 }
 
 const SLOT_ALIASES: Record<string, string[]> = {
-  outfit: ["body", "cape", "cloak", "coat"],
-  hair: ["head", "hair"],
-  accent: ["cape", "cloak", "hat", "hood"],
-  skin: ["head", "arm", "leg"],
+  outfit: ["peasant", "ranger", "body", "arms", "legs", "feet", "pauldron", "bracer", "hood", "belt", "coat"],
+  hair: ["hair", "beard", "sphere"],
+  accent: ["pauldron", "bracer", "belt", "hood"],
+  skin: ["superhero", "skin"],
 }
 
 function meshMatchesSlot(meshName: string, slot: string): boolean {
@@ -26,6 +26,11 @@ function meshMatchesSlot(meshName: string, slot: string): boolean {
   const aliases = SLOT_ALIASES[slot] ?? [slot.toLowerCase()]
   if (lower.includes(slot.toLowerCase())) return true
   return aliases.some((alias) => lower.includes(alias))
+}
+
+function isFaceMesh(meshName: string): boolean {
+  const lower = meshName.toLowerCase()
+  return lower.includes("eye") || lower.includes("brow") || lower === "face" || lower.startsWith("face.")
 }
 
 function cloneMaterial(material: Material): Material {
@@ -57,7 +62,7 @@ export function applyOutfit(root: Object3D, outfit: OutfitPreset | undefined) {
   })
 }
 
-/** Keep KayKit atlas color readable while pushing the authored hue. */
+/** Push an authored hue while keeping the baked texture readable. */
 export function mixTint(hex: string, amount: number): Color {
   return new Color("#ffffff").lerp(new Color(hex), amount)
 }
@@ -79,9 +84,23 @@ function applyColorToMaterial(
   std.needsUpdate = true
 }
 
+function slotForMesh(meshName: string, tint: Record<string, string>): { hex: string; amount: number } | null {
+  if (isFaceMesh(meshName)) return null
+  if (tint.hair && meshMatchesSlot(meshName, "hair")) return { hex: tint.hair, amount: 0.72 }
+  if (tint.skin && meshMatchesSlot(meshName, "skin")) return { hex: tint.skin, amount: 0.62 }
+  if (tint.accent && meshMatchesSlot(meshName, "accent")) return { hex: tint.accent, amount: 0.4 }
+  const outfit = tint.outfit ?? tint.primary
+  if (outfit && meshMatchesSlot(meshName, "outfit")) return { hex: outfit, amount: 0.28 }
+  for (const [slot, hex] of Object.entries(tint)) {
+    if (slot === "outfit" || slot === "primary" || slot === "hair" || slot === "skin" || slot === "accent") continue
+    if (meshMatchesSlot(meshName, slot)) return { hex, amount: 0.4 }
+  }
+  return null
+}
+
 /**
  * Recolor cloned materials. `tint` keys are material slots or mesh-name fragments
- * (`outfit`, `hair`, `accent`, `cape`, `head`, …) mapped to hex colors.
+ * (`outfit`, `hair`, `skin`, `accent`, …) mapped to hex colors.
  */
 export function applyTint(
   root: Object3D,
@@ -89,34 +108,21 @@ export function applyTint(
   extras?: Pick<OutfitPreset, "emissive" | "emissiveIntensity">,
 ) {
   if (!tint && !extras?.emissive) return
-  const entries = Object.entries(tint ?? {})
-  const fallback = tint?.outfit ?? tint?.primary ?? entries[0]?.[1]
-
   root.traverse((node) => {
     const mesh = node as Mesh
     if (!mesh.isMesh) return
+    const chosen = tint ? slotForMesh(mesh.name, tint) : null
+    if (!chosen && !extras?.emissive) return
     const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
     for (const material of materials) {
       if (!material) continue
-      let chosen: string | undefined
-      let amount = 0.34
-      for (const [slot, hex] of entries) {
-        if (slot === "outfit" || slot === "primary" || meshMatchesSlot(mesh.name, slot)) {
-          chosen = hex
-          amount = slot === "hair" || meshMatchesSlot(mesh.name, "hair") ? 0.84 : 0.34
-          if (slot !== "outfit" && slot !== "primary") break
-        }
-      }
-      if (!chosen) chosen = fallback
-      if (chosen || extras?.emissive) {
-        applyColorToMaterial(
-          material,
-          chosen ?? "#ffffff",
-          amount,
-          extras?.emissive,
-          extras?.emissiveIntensity,
-        )
-      }
+      applyColorToMaterial(
+        material,
+        chosen?.hex ?? "#ffffff",
+        chosen?.amount ?? 0,
+        extras?.emissive,
+        extras?.emissiveIntensity,
+      )
     }
   })
 }

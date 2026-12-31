@@ -125,8 +125,8 @@ export function Actor({ spec, pathfinder, playerPosition, showNameplate }: Actor
 
   const placeholder = useMemo(
     () => (
-      <mesh position={[0, 0.9, 0]}>
-        <capsuleGeometry args={[0.28, 1.1, 4, 8]} />
+      <mesh position={[0, 0.95, 0]}>
+        <capsuleGeometry args={[0.28, 1.25, 4, 8]} />
         <meshStandardMaterial color="#6b5344" />
       </mesh>
     ),

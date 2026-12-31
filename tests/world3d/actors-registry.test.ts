@@ -49,10 +49,15 @@ describe("world3d actor registry", () => {
   it("resolves authored aliases and falls back safely", () => {
     expect(resolveModelId("nerissa-solis")).toBe("npc.nerissa")
     expect(resolveModelId("cael-maren")).toBe("npc.cael_maren")
-    expect(getModelDef("npc.kael").url).toContain("ranger.glb")
+    expect(getModelDef("npc.kael").url).toContain("kael.glb")
     expect(getModelDef("unknown-model").id).toBe("player.fighter")
-    expect(getModelDef("npc.nerissa").outfit?.hide).toContain("Mage_Hat")
-    expect(getModelDef("npc.cael").outfit?.hide).toContain("Knight_Helmet")
+    expect(getModelDef("npc.nerissa").url).toContain("nerissa.glb")
+    expect(getModelDef("npc.nerissa").outfit?.tint?.hair).toBe("#c43b2c")
+    expect(getModelDef("npc.cael").url).toContain("cael.glb")
+    expect(getModelDef("player.fighter").url).toContain("fighter.glb")
+    expect(getModelDef("player.wizard").url).toContain("wizard.glb")
+    expect(getModelDef("player.rogue").url).toContain("rogue.glb")
+    expect(getModelDef("player.ranger").url).toContain("ranger.glb")
   })
 
   it("ships optimized glbs for every unique character file", () => {

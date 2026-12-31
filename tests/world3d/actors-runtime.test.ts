@@ -28,9 +28,9 @@ describe("animation state machine", () => {
 
   it("uses skeleton clips for undead idle and death", () => {
     const machine = new AnimationMachine({ family: "skeleton" })
-    expect(machine.resolveClip("idle")).toBe("Skeletons_Idle")
-    expect(machine.resolveClip("death")).toBe("Skeletons_Death")
-    expect(machine.resolveClip("talk")).toBe("Skeletons_Taunt")
+    expect(machine.resolveClip("idle")).toBe("Zombie_Idle_Loop")
+    expect(machine.resolveClip("death")).toBe("Death01")
+    expect(machine.resolveClip("talk")).toBe("Zombie_Scratch")
   })
 })
 
